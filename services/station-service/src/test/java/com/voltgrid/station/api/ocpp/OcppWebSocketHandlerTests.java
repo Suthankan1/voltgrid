@@ -8,11 +8,18 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -134,5 +141,39 @@ class OcppWebSocketHandlerTests {
         handler.afterConnectionClosed(unauthenticatedSession, CloseStatus.NORMAL);
 
         verify(connectivityService, never()).markOffline(org.mockito.ArgumentMatchers.anyString());
+    }
+
+    @Test
+    void refusesSendCallWhenSessionGenerationIsStale() throws Exception {
+        Map<String, Object> attributes = new HashMap<>();
+        attributes.put(OcppHandshakeInterceptor.STATION_ID_ATTRIBUTE, "STATION-GEN");
+        when(session1.getAttributes()).thenReturn(attributes);
+        when(session1.isOpen()).thenReturn(true);
+        when(connectivityService.registerConnection(eq("STATION-GEN"), any(Instant.class))).thenReturn(3L);
+        when(connectivityService.isGenerationActive("STATION-GEN", 3L)).thenReturn(false);
+
+        handler.afterConnectionEstablished(session1);
+
+        assertThat(handler.sendCall(
+                "STATION-GEN", "msg-1", "RequestStartTransaction", "{\"idToken\":{\"idToken\":\"x\"}}"))
+                .isFalse();
+        verify(session1, never()).sendMessage(any(TextMessage.class));
+    }
+
+    @Test
+    void sendsCallWhenSessionGenerationIsActive() throws Exception {
+        Map<String, Object> attributes = new HashMap<>();
+        attributes.put(OcppHandshakeInterceptor.STATION_ID_ATTRIBUTE, "STATION-GEN");
+        when(session1.getAttributes()).thenReturn(attributes);
+        when(session1.isOpen()).thenReturn(true);
+        when(connectivityService.registerConnection(eq("STATION-GEN"), any(Instant.class))).thenReturn(4L);
+        when(connectivityService.isGenerationActive("STATION-GEN", 4L)).thenReturn(true);
+
+        handler.afterConnectionEstablished(session1);
+
+        assertThat(handler.sendCall(
+                "STATION-GEN", "msg-2", "RequestStartTransaction", "{\"idToken\":{\"idToken\":\"x\"}}"))
+                .isTrue();
+        verify(session1).sendMessage(any(TextMessage.class));
     }
 }

@@ -226,6 +226,11 @@ public class OcppWebSocketHandler
         if (session == null || !session.isOpen()) {
             return false;
         }
+        Long generation = (Long) session.getAttributes().get(CONNECTION_GENERATION_ATTRIBUTE);
+        if (generation == null || !connectivityService.isGenerationActive(stationId, generation)) {
+            // Stale or superseded sessions must not present a successful charger transmission.
+            return false;
+        }
         try {
             var callArray = jsonMapper.createArrayNode();
             callArray.add(2); // CALL

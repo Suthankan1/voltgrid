@@ -27,10 +27,13 @@ Local (`./mvnw test` in `services/station-service`):
 | Full `StationCommandDispatchRecoveryIntegrationTests` | Pass |
 | Full `StationCommandTimeoutReconnectIntegrationTests` | Pass |
 
+## Session generation
+
+`OcppWebSocketHandler.sendCall` refuses transmission when the WebSocket session generation is missing or no longer the active station generation. Combined with ambiguous-send → `UNCERTAIN`, a superseded connection cannot be reported as a charger rejection.
+
 ## Not claimed
 
 - Physical charger acceptance.
 - Exactly-once delivery.
-- Session-generation fencing immediately before transmission.
 - Crash between command-state and dispatch-row updates across separate processes.
 - Concurrent multi-process relay ownership.
