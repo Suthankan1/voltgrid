@@ -484,10 +484,14 @@ public class StationCommandService {
 
     @Transactional
     public void handleStationDisconnect(String stationId) {
+        // PENDING was already written to the charger, so the outcome is uncertain.
+        // REQUESTED still has an unpublished sealed dispatch and must remain recoverable.
         repository.updateDisconnectedCommands(stationId, CommandStatus.PENDING, CommandStatus.UNCERTAIN,
                 "{\"status\":\"Uncertain\",\"reason\":\"Station disconnected before response\"}");
-        repository.updateDisconnectedCommands(stationId, CommandStatus.REQUESTED, CommandStatus.UNCERTAIN,
-                "{\"status\":\"Uncertain\",\"reason\":\"Station disconnected during dispatch\"}");
+    }
+
+    public int recoverOutstandingDispatches(String stationId) {
+        return dispatchRelay.recoverForStation(stationId);
     }
 
     @Transactional

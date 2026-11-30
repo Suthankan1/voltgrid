@@ -108,6 +108,10 @@ public class OcppWebSocketHandler
                     oldSession.close(CloseStatus.POLICY_VIOLATION.withReason("Superseded by new connection"));
                 } catch (Exception ignored) {}
             }
+
+            if (commandService != null) {
+                commandService.recoverOutstandingDispatches(stationId);
+            }
         }
     }
 

@@ -562,6 +562,47 @@ class StationCommandLifecycleIntegrationTests {
     }
 
     @Test
+    void keepsRequestedCommandsRecoverableAfterDisconnect() {
+        commandService.setCommandSender(new OcppCommandSender() {
+            @Override
+            public boolean sendCall(String stationId, String messageId, String action, String payloadJson) {
+                throw new IllegalStateException("connection dropped before the call was written");
+            }
+
+            @Override
+            public boolean isStationConnected(String stationId) {
+                return false;
+            }
+        });
+
+        String stationId = "STATION-CMD-03";
+        var cmd = commandService.requestStartTransaction(
+                stationId, 1, "TAG-KEEP", "7002", "idemp-keep-" + UUID.randomUUID());
+        assertThat(cmd.status()).isEqualTo(CommandStatus.REQUESTED);
+
+        commandService.handleStationDisconnect(stationId);
+        assertThat(commandService.getCommand(cmd.id()).orElseThrow().status()).isEqualTo(CommandStatus.REQUESTED);
+
+        outboundCalls.clear();
+        commandService.setCommandSender(new OcppCommandSender() {
+            @Override
+            public boolean sendCall(String stationId, String messageId, String action, String payloadJson) {
+                outboundCalls.put(messageId, action + ":" + payloadJson);
+                return true;
+            }
+
+            @Override
+            public boolean isStationConnected(String stationId) {
+                return true;
+            }
+        });
+
+        assertThat(commandService.recoverOutstandingDispatches(stationId)).isEqualTo(1);
+        assertThat(commandService.getCommand(cmd.id()).orElseThrow().status()).isEqualTo(CommandStatus.PENDING);
+        assertThat(outboundCalls).containsKey(cmd.messageId());
+    }
+
+    @Test
     void shouldDetectConflictingIdempotencyKeyPayloads() {
         String stationId = "STATION-CMD-01";
         String key = "idemp-conflict-" + UUID.randomUUID();
