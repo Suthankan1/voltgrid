@@ -8,6 +8,7 @@ import com.voltgrid.station.domain.security.AuthenticatedUser;
 import graphql.GraphQLError;
 import graphql.GraphqlErrorBuilder;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.graphql.data.method.annotation.GraphQlExceptionHandler;
 import org.springframework.graphql.execution.ErrorType;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -17,9 +18,9 @@ import java.util.stream.Collectors;
 @ControllerAdvice
 public class StationGraphQlExceptionHandler {
 
-    private final AdministrativeAuditService auditService;
+    private final ObjectProvider<AdministrativeAuditService> auditService;
 
-    public StationGraphQlExceptionHandler(AdministrativeAuditService auditService) {
+    public StationGraphQlExceptionHandler(ObjectProvider<AdministrativeAuditService> auditService) {
         this.auditService = auditService;
     }
 
@@ -57,19 +58,22 @@ public class StationGraphQlExceptionHandler {
             TenantAccessDeniedException exception
     ) {
         AuthenticatedUser actor = SecurityContext.get();
-        auditService.recordDeniedEvent(
-                exception.eventType(),
-                actor != null ? actor.userId() : null,
-                "USER",
-                exception.organizationId() != null
-                        ? exception.organizationId()
-                        : actor != null ? actor.activeOrganizationId() : null,
-                exception.resourceType(),
-                exception.resourceId(),
-                exception.action(),
-                exception.getMessage(),
-                null
-        );
+        AdministrativeAuditService audits = auditService.getIfAvailable();
+        if (audits != null) {
+            audits.recordDeniedEvent(
+                    exception.eventType(),
+                    actor != null ? actor.userId() : null,
+                    "USER",
+                    exception.organizationId() != null
+                            ? exception.organizationId()
+                            : actor != null ? actor.activeOrganizationId() : null,
+                    exception.resourceType(),
+                    exception.resourceId(),
+                    exception.action(),
+                    exception.getMessage(),
+                    null
+            );
+        }
         return errorBuilder
                 .errorType(ErrorType.FORBIDDEN)
                 .message(exception.getMessage())
