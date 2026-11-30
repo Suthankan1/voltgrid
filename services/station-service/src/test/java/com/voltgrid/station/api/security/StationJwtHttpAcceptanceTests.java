@@ -8,6 +8,12 @@ import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationMembershipEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationMembershipJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.TransactionMeterSampleJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.TransactionMeterSampleEntity;
+import com.voltgrid.station.infrastructure.persistence.jpa.ChargingTransactionJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.ChargingTransactionId;
+import com.voltgrid.station.infrastructure.persistence.jpa.ChargingTransactionEntity;
+import com.voltgrid.station.domain.TransactionStatus;
 
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -42,6 +48,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -356,6 +363,194 @@ class StationJwtHttpAcceptanceTests {
                 .anyMatch(event -> "STATION_MAPPED".equals(event.path("eventType").asString())
                         && "map-station-quarantined".equals(event.path("resourceId").asString())))
                 .isTrue();
+    }
+
+    @Test
+    void signedTokensScopeTransactionQueriesAcrossOrganizations(
+            @Autowired OrganizationJpaRepository organizations,
+            @Autowired OrganizationMembershipJpaRepository memberships,
+            @Autowired ChargingStationJpaRepository stations,
+            @Autowired ChargingTransactionJpaRepository transactions
+    ) throws Exception {
+        String orgA = "tx-org-a";
+        String orgB = "tx-org-b";
+        String ownerA = "tx-owner-a";
+        String ownerB = "tx-owner-b";
+        organizations.save(new OrganizationEntity(orgA, "TX Organization A", "ACTIVE"));
+        organizations.save(new OrganizationEntity(orgB, "TX Organization B", "ACTIVE"));
+        memberships.save(new OrganizationMembershipEntity(
+                "tx-membership-a", orgA, ownerA, "tx-a@example.test", "ORG_OWNER", "ACTIVE"));
+        memberships.save(new OrganizationMembershipEntity(
+                "tx-membership-b", orgB, ownerB, "tx-b@example.test", "ORG_OWNER", "ACTIVE"));
+        stations.save(new ChargingStationEntity("tx-station-a", "TX Station A", StationStatus.ONLINE, null, orgA, null));
+        stations.save(new ChargingStationEntity("tx-station-b", "TX Station B", StationStatus.ONLINE, null, orgB, null));
+
+        Instant started = Instant.parse("2026-01-15T10:00:00Z");
+        transactions.save(new ChargingTransactionEntity(
+                new ChargingTransactionId("tx-station-a", "tx-a-1"),
+                1, 1, TransactionStatus.ENDED, started, started.plusSeconds(600), 2));
+        transactions.save(new ChargingTransactionEntity(
+                new ChargingTransactionId("tx-station-b", "tx-b-1"),
+                1, 1, TransactionStatus.ENDED, started, started.plusSeconds(600), 2));
+
+        String tokenA = signed(claims().subject(ownerA).claim("org_id", orgA).build());
+        String tokenB = signed(claims().subject(ownerB).claim("org_id", orgB).build());
+
+        var own = graphQl(tokenA, """
+                {
+                  stationTransactions(stationId: "tx-station-a", organizationId: "tx-org-a") {
+                    transactionId stationId
+                  }
+                  transaction(stationId: "tx-station-a", transactionId: "tx-a-1", organizationId: "tx-org-a") {
+                    transactionId
+                  }
+                  foreignStation: stationTransactions(stationId: "tx-station-b", organizationId: "tx-org-a") {
+                    transactionId
+                  }
+                }
+                """);
+        assertThat(own.has("errors")).isFalse();
+        assertThat(own.at("/data/stationTransactions").size()).isEqualTo(1);
+        assertThat(own.at("/data/stationTransactions/0/transactionId").asString()).isEqualTo("tx-a-1");
+        assertThat(own.at("/data/transaction/transactionId").asString()).isEqualTo("tx-a-1");
+        assertThat(own.at("/data/foreignStation").size()).isZero();
+
+        var deniedOrg = graphQl(tokenA, """
+                {
+                  stationTransactions(stationId: "tx-station-b", organizationId: "tx-org-b") {
+                    transactionId
+                  }
+                }
+                """);
+        assertThat(deniedOrg.has("errors")).isTrue();
+
+        var networkPage = graphQl(tokenA, """
+                {
+                  networkTransactionPage(page: 0, size: 10, organizationId: "tx-org-a") {
+                    content { transaction { transactionId stationId } }
+                    totalElements
+                  }
+                }
+                """);
+        assertThat(networkPage.has("errors")).as("network page: %s", networkPage).isFalse();
+        assertThat(networkPage.at("/data/networkTransactionPage/content").valueStream()
+                .map(node -> node.path("transaction").path("transactionId").asString()))
+                .containsExactly("tx-a-1");
+        assertThat(networkPage.at("/data/networkTransactionPage/content").valueStream()
+                .map(node -> node.path("transaction").path("stationId").asString()))
+                .doesNotContain("tx-station-b");
+
+        var foreignFilter = graphQl(tokenA, """
+                {
+                  networkTransactionPage(
+                    page: 0,
+                    size: 10,
+                    organizationId: "tx-org-a",
+                    stationId: "tx-station-b"
+                  ) { content { transaction { transactionId } } }
+                }
+                """);
+        assertThat(foreignFilter.has("errors")).isTrue();
+
+        var otherOrg = graphQl(tokenB, """
+                {
+                  stationTransactions(stationId: "tx-station-b", organizationId: "tx-org-b") {
+                    transactionId
+                  }
+                }
+                """);
+        assertThat(otherOrg.at("/data/stationTransactions/0/transactionId").asString()).isEqualTo("tx-b-1");
+    }
+
+    @Test
+    void signedTokensScopeMeterAndCompletenessQueriesAcrossOrganizations(
+            @Autowired OrganizationJpaRepository organizations,
+            @Autowired OrganizationMembershipJpaRepository memberships,
+            @Autowired ChargingStationJpaRepository stations,
+            @Autowired ChargingTransactionJpaRepository transactions,
+            @Autowired TransactionMeterSampleJpaRepository meterSamples
+    ) throws Exception {
+        String orgA = "meter-org-a";
+        String orgB = "meter-org-b";
+        String ownerA = "meter-owner-a";
+        String ownerB = "meter-owner-b";
+        organizations.save(new OrganizationEntity(orgA, "Meter Organization A", "ACTIVE"));
+        organizations.save(new OrganizationEntity(orgB, "Meter Organization B", "ACTIVE"));
+        memberships.save(new OrganizationMembershipEntity(
+                "meter-membership-a", orgA, ownerA, "meter-a@example.test", "ORG_OWNER", "ACTIVE"));
+        memberships.save(new OrganizationMembershipEntity(
+                "meter-membership-b", orgB, ownerB, "meter-b@example.test", "ORG_OWNER", "ACTIVE"));
+        stations.save(new ChargingStationEntity("meter-station-a", "Meter Station A", StationStatus.ONLINE, null, orgA, null));
+        stations.save(new ChargingStationEntity("meter-station-b", "Meter Station B", StationStatus.ONLINE, null, orgB, null));
+
+        Instant sampled = Instant.parse("2026-02-01T12:00:00Z");
+        transactions.save(new ChargingTransactionEntity(
+                new ChargingTransactionId("meter-station-a", "meter-tx-a"),
+                1, 1, TransactionStatus.ENDED, sampled, sampled.plusSeconds(300), 1));
+        transactions.save(new ChargingTransactionEntity(
+                new ChargingTransactionId("meter-station-b", "meter-tx-b"),
+                1, 1, TransactionStatus.ENDED, sampled, sampled.plusSeconds(300), 1));
+        meterSamples.save(new TransactionMeterSampleEntity(
+                "meter-station-a", "meter-tx-a", 1, sampled, new BigDecimal("1.25"),
+                "Energy.Active.Import.Register", "Sample.Periodic", null, null, "kWh", 0));
+        meterSamples.save(new TransactionMeterSampleEntity(
+                "meter-station-b", "meter-tx-b", 1, sampled, new BigDecimal("9.99"),
+                "Energy.Active.Import.Register", "Sample.Periodic", null, null, "kWh", 0));
+
+        String tokenA = signed(claims().subject(ownerA).claim("org_id", orgA).build());
+        String tokenB = signed(claims().subject(ownerB).claim("org_id", orgB).build());
+
+        var ownMeters = graphQl(tokenA, """
+                {
+                  transactionMeterSamples(
+                    stationId: "meter-station-a",
+                    transactionId: "meter-tx-a",
+                    organizationId: "meter-org-a"
+                  ) { sequenceNumber value }
+                  transactionCompleteness(
+                    stationId: "meter-station-a",
+                    transactionId: "meter-tx-a",
+                    organizationId: "meter-org-a"
+                  ) { status }
+                }
+                """);
+        assertThat(ownMeters.has("errors")).as("own meters: %s", ownMeters).isFalse();
+        assertThat(ownMeters.at("/data/transactionMeterSamples").size()).isEqualTo(1);
+        assertThat(ownMeters.at("/data/transactionMeterSamples/0/value").asString()).contains("1.25");
+        assertThat(ownMeters.at("/data/transactionCompleteness/status").isMissingNode()).isFalse();
+
+        var foreignMeters = graphQl(tokenA, """
+                {
+                  transactionMeterSamples(
+                    stationId: "meter-station-b",
+                    transactionId: "meter-tx-b",
+                    organizationId: "meter-org-a"
+                  ) { value }
+                }
+                """);
+        assertThat(foreignMeters.has("errors")).isTrue();
+
+        var deniedOrg = graphQl(tokenA, """
+                {
+                  transactionCompleteness(
+                    stationId: "meter-station-b",
+                    transactionId: "meter-tx-b",
+                    organizationId: "meter-org-b"
+                  ) { status }
+                }
+                """);
+        assertThat(deniedOrg.has("errors")).isTrue();
+
+        var otherOrg = graphQl(tokenB, """
+                {
+                  transactionMeterSamples(
+                    stationId: "meter-station-b",
+                    transactionId: "meter-tx-b",
+                    organizationId: "meter-org-b"
+                  ) { value }
+                }
+                """);
+        assertThat(otherOrg.at("/data/transactionMeterSamples/0/value").asString()).contains("9.99");
     }
 
     private JsonNode graphQl(String token, String query) throws Exception {
