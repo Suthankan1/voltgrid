@@ -234,6 +234,13 @@ public class StationCommandDispatchRelay {
         }
     }
 
+    public void abandonUnpublished(UUID commandId, String errorCode) {
+        claimTransaction.executeWithoutResult(transaction ->
+                dispatchRepository.lockByCommandId(commandId)
+                        .filter(row -> row.getPublishedAt() == null)
+                        .ifPresent(row -> abandon(row, errorCode)));
+    }
+
     private void abandon(StationCommandDispatchEntity row, String errorCode) {
         row.setPublishedAt(Instant.now());
         row.setSealedPayload("");

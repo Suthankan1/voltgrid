@@ -59,4 +59,24 @@ public interface StationCommandJpaRepository extends JpaRepository<StationComman
             """)
     int updateExpiredCommands(
             String stationId, List<CommandStatus> expectedStatuses, CommandStatus status, Instant now);
+
+    @Query("""
+            select command.id from StationCommandEntity command
+            where command.status = :status and command.expiresAt <= :now
+            """)
+    List<UUID> findExpiredIds(CommandStatus status, Instant now);
+
+    @Query("""
+            select command.id from StationCommandEntity command
+            where command.stationId = :stationId and command.status = :status and command.expiresAt <= :now
+            """)
+    List<UUID> findExpiredIds(String stationId, CommandStatus status, Instant now);
+
+    @Modifying
+    @Query("""
+            update StationCommandEntity command
+            set command.status = :status
+            where command.status in :expectedStatuses and command.expiresAt <= :now
+            """)
+    int updateExpiredCommands(List<CommandStatus> expectedStatuses, CommandStatus status, Instant now);
 }
