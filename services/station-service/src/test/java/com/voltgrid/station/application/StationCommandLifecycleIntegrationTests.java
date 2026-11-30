@@ -4,6 +4,7 @@ import com.voltgrid.station.api.ocpp.OcppMessageProcessor;
 import com.voltgrid.station.domain.CommandStatus;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandJpaRepository;
 import com.voltgrid.station.support.PostgresTestConfiguration;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,8 +12,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -20,7 +25,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "voltgrid.security.require-auth=false",
+        "voltgrid.station.command-dispatch.recovery-enabled=false"
+})
 @Import(PostgresTestConfiguration.class)
 class StationCommandLifecycleIntegrationTests {
 
@@ -39,10 +47,18 @@ class StationCommandLifecycleIntegrationTests {
     @Autowired
     private PlatformTransactionManager transactionManager;
 
+    @Autowired
+    private StationCommandDispatchRepository dispatchRepository;
+
+    @MockitoBean
+    private AuthorizationClient authorizationClient;
+
     private final ConcurrentHashMap<String, String> outboundCalls = new ConcurrentHashMap<>();
 
     @BeforeEach
     void setupCommandSender() {
+        when(authorizationClient.authorize(anyString(), anyString())).thenReturn(
+                new AuthorizationResult(AuthorizationOutcome.ACCEPTED, AuthorizationReasonCode.ALLOWED));
         stationRepository.save(new ChargingStationEntity(
                 "STATION-CMD-01", "CMD Station 1", com.voltgrid.station.domain.StationStatus.ONLINE
         ));
@@ -546,6 +562,47 @@ class StationCommandLifecycleIntegrationTests {
     }
 
     @Test
+    void keepsRequestedCommandsRecoverableAfterDisconnect() {
+        commandService.setCommandSender(new OcppCommandSender() {
+            @Override
+            public boolean sendCall(String stationId, String messageId, String action, String payloadJson) {
+                throw new IllegalStateException("connection dropped before the call was written");
+            }
+
+            @Override
+            public boolean isStationConnected(String stationId) {
+                return false;
+            }
+        });
+
+        String stationId = "STATION-CMD-03";
+        var cmd = commandService.requestStartTransaction(
+                stationId, 1, "TAG-KEEP", "7002", "idemp-keep-" + UUID.randomUUID());
+        assertThat(cmd.status()).isEqualTo(CommandStatus.REQUESTED);
+
+        commandService.handleStationDisconnect(stationId);
+        assertThat(commandService.getCommand(cmd.id()).orElseThrow().status()).isEqualTo(CommandStatus.REQUESTED);
+
+        outboundCalls.clear();
+        commandService.setCommandSender(new OcppCommandSender() {
+            @Override
+            public boolean sendCall(String stationId, String messageId, String action, String payloadJson) {
+                outboundCalls.put(messageId, action + ":" + payloadJson);
+                return true;
+            }
+
+            @Override
+            public boolean isStationConnected(String stationId) {
+                return true;
+            }
+        });
+
+        assertThat(commandService.recoverOutstandingDispatches(stationId)).isEqualTo(1);
+        assertThat(commandService.getCommand(cmd.id()).orElseThrow().status()).isEqualTo(CommandStatus.PENDING);
+        assertThat(outboundCalls).containsKey(cmd.messageId());
+    }
+
+    @Test
     void shouldDetectConflictingIdempotencyKeyPayloads() {
         String stationId = "STATION-CMD-01";
         String key = "idemp-conflict-" + UUID.randomUUID();
@@ -577,6 +634,7 @@ class StationCommandLifecycleIntegrationTests {
         TransactionTemplate template = new TransactionTemplate(transactionManager);
 
         String idempKey = "rollback-idemp-" + UUID.randomUUID();
+        long dispatchesBefore = dispatchRepository.count();
 
         try {
             template.execute(status -> {
@@ -597,6 +655,7 @@ class StationCommandLifecycleIntegrationTests {
         // Verify entity was rolled back and does not exist in DB
         var existing = commandRepository.findByStationIdAndIdempotencyKey(stationId, idempKey);
         assertThat(existing).isEmpty();
+        assertThat(dispatchRepository.count()).isEqualTo(dispatchesBefore);
     }
 
     @Test

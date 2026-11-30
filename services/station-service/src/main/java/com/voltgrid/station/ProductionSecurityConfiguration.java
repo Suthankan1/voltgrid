@@ -7,6 +7,7 @@ import org.postgresql.Driver;
 import org.postgresql.PGProperty;
 import org.postgresql.jdbc.GSSEncMode;
 import org.postgresql.jdbc.SslMode;
+import com.voltgrid.station.application.CommandDispatchSealer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -24,13 +25,21 @@ public final class ProductionSecurityConfiguration {
             @Value("${voltgrid.security.jwt.jwk-set-uri:}") String jwks,
             @Value("${voltgrid.service-auth.station-service-key:${SERVICE_IDENTITY_STATION_SERVICE_KEY:}}") String stationKey,
             @Value("${spring.datasource.url:}") String datasourceUrl,
-            @Value("${spring.kafka.properties.security.protocol:${spring.kafka.security.protocol:PLAINTEXT}}") String kafkaSecurityProtocol
+            @Value("${spring.kafka.properties.security.protocol:${spring.kafka.security.protocol:PLAINTEXT}}") String kafkaSecurityProtocol,
+            @Value("${voltgrid.station.command-dispatch-key:}") String commandDispatchKey
     ) {
         if (!requireOperatorAuth || !requireDeviceAuth || !requireSecureTransport || !grpcTls || stationKey.length() < 32
                 || !issuer.startsWith("https://") || !jwks.startsWith("https://")
-                || !isSecureDatabaseUrl(datasourceUrl) || !isSecureKafkaProtocol(kafkaSecurityProtocol)) {
+                || !isSecureDatabaseUrl(datasourceUrl) || !isSecureKafkaProtocol(kafkaSecurityProtocol)
+                || !isAcceptableCommandDispatchKey(commandDispatchKey)) {
             throw new IllegalStateException("Production security requires authenticated endpoints, explicit credentials and TLS");
         }
+    }
+
+    public static boolean isAcceptableCommandDispatchKey(String key) {
+        return key != null
+                && key.length() >= 32
+                && !CommandDispatchSealer.LOCAL_DISPATCH_FIXTURE.equals(key);
     }
 
     public static boolean isSecureDatabaseUrl(String url) {
