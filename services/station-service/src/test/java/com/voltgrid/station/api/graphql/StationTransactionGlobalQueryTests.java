@@ -2,8 +2,10 @@ package com.voltgrid.station.api.graphql;
 
 import com.voltgrid.station.application.NetworkTransactionQueryService;
 import com.voltgrid.station.application.NetworkTransactionSnapshot;
+import com.voltgrid.station.application.PageResult;
 import com.voltgrid.station.application.StationTransactionQueryService;
 import com.voltgrid.station.application.TransactionCompletenessService;
+import com.voltgrid.station.application.TransactionPageFilter;
 import com.voltgrid.station.application.security.TenantAccessDeniedException;
 import com.voltgrid.station.application.security.TenantAuthorizationService;
 import com.voltgrid.station.domain.security.Permission;
@@ -23,6 +25,9 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
@@ -79,8 +84,8 @@ class StationTransactionGlobalQueryTests {
     void shouldExposeAllTransactions() {
         var transaction = transaction();
 
-        when(queryService.findAll())
-                .thenReturn(List.of(transaction));
+        when(queryService.findPage(eq(0), eq(500), any(TransactionPageFilter.class)))
+                .thenReturn(new PageResult<>(List.of(transaction), 0, 500, 1, 1, false));
 
         var result = controller.transactions();
 
@@ -108,7 +113,7 @@ class StationTransactionGlobalQueryTests {
                 view.lastSequenceNumber()
         );
 
-        verify(queryService).findAll();
+        verify(queryService).findPage(eq(0), eq(500), any(TransactionPageFilter.class));
     }
 
     @Test
@@ -129,8 +134,8 @@ class StationTransactionGlobalQueryTests {
                 completeness
         );
 
-        when(networkTransactionQueryService.findAll())
-                .thenReturn(List.of(snapshot));
+        when(networkTransactionQueryService.findPage(eq(0), eq(100), any(TransactionPageFilter.class)))
+                .thenReturn(new PageResult<>(List.of(snapshot), 0, 100, 1, 1, false));
 
         var result = controller.networkTransactions();
 
@@ -173,7 +178,7 @@ class StationTransactionGlobalQueryTests {
                 view.completeness().missingSequenceNumbers()
         );
 
-        verify(networkTransactionQueryService).findAll();
+        verify(networkTransactionQueryService).findPage(eq(0), eq(100), any(TransactionPageFilter.class));
     }
 
     private ChargingTransaction transaction() {

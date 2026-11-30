@@ -19,11 +19,15 @@ import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest;
 import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import org.springframework.data.domain.Pageable;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @GraphQlTest(
@@ -49,11 +53,14 @@ class StationTransactionGraphQlControllerTests {
     @Test
     void shouldQueryStationTransactions() {
         when(
-                queryService.findByStationId(
-                        "STATION-003"
+                queryService.findPage(
+                        eq(0),
+                        eq(500),
+                        any(TransactionPageFilter.class)
                 )
         ).thenReturn(
-                List.of(
+                new PageResult<>(
+                        List.of(
                         new ChargingTransaction(
                                 "STATION-003",
                                 "TX-002",
@@ -80,6 +87,12 @@ class StationTransactionGraphQlControllerTests {
                                 null,
                                 1
                         )
+                        ),
+                        0,
+                        500,
+                        2,
+                        1,
+                        false
                 )
         );
 
@@ -164,13 +177,24 @@ class StationTransactionGraphQlControllerTests {
         );
 
         when(
-                networkTransactionQueryService.findAll()
+                networkTransactionQueryService.findPage(
+                        eq(0),
+                        eq(100),
+                        any(TransactionPageFilter.class)
+                )
         ).thenReturn(
-                List.of(
+                new PageResult<>(
+                        List.of(
                         new NetworkTransactionSnapshot(
                                 transaction,
                                 completeness
                         )
+                        ),
+                        0,
+                        100,
+                        1,
+                        1,
+                        false
                 )
         );
 
@@ -869,8 +893,9 @@ class StationTransactionGraphQlControllerTests {
     void shouldQueryTransactionMeterSamples() {
         when(
                 queryService.findMeterSamples(
-                        "STATION-003",
-                        "TX-0093"
+                        eq("STATION-003"),
+                        eq("TX-0093"),
+                        any(Pageable.class)
                 )
         ).thenReturn(
                 List.of(

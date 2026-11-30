@@ -10,6 +10,7 @@ import com.voltgrid.station.application.security.TenantAuthorizationService;
 import com.voltgrid.station.domain.TransactionDataStatus;
 import com.voltgrid.station.domain.security.Permission;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.stereotype.Controller;
@@ -63,25 +64,18 @@ public class StationTransactionGraphQlController {
             tenantAuthorizationService.assertAuthorized(org, Permission.SESSION_READ);
         }
 
-        var list = (org != null && !org.isBlank())
-                ? queryService.findByOrganizationId(org)
-                : queryService.findAll();
+        int boundedPage = page != null ? Math.max(0, page) : 0;
+        int boundedSize = size != null
+                ? Math.min(Math.max(1, size), MAX_PAGE_SIZE)
+                : MAX_UNPAGINATED_LIMIT;
 
-        if (page != null && size != null) {
-            int boundedPage = Math.max(0, page);
-            int boundedSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
-            int fromIndex = boundedPage * boundedSize;
-            if (fromIndex >= list.size()) {
-                return List.of();
-            }
-            return list.subList(fromIndex, Math.min(fromIndex + boundedSize, list.size()))
-                    .stream()
-                    .map(ChargingTransactionView::from)
-                    .toList();
-        }
-
-        return list.stream()
-                .limit(MAX_UNPAGINATED_LIMIT)
+        return queryService.findPage(
+                        boundedPage,
+                        boundedSize,
+                        new TransactionPageFilter(null, null, null, org)
+                )
+                .content()
+                .stream()
                 .map(ChargingTransactionView::from)
                 .toList();
     }
@@ -99,14 +93,25 @@ public class StationTransactionGraphQlController {
             tenantAuthorizationService.assertAuthorized(org, Permission.INTEGRITY_READ);
         }
 
-        var list = (org != null && !org.isBlank())
-                ? networkTransactionQueryService.findByOrganizationId(org)
-                : networkTransactionQueryService.findAll();
-
-        return list.stream()
-                .limit(MAX_UNPAGINATED_LIMIT)
-                .map(NetworkTransactionView::from)
-                .toList();
+        // Cap the non-paged network list with a DB-side page (NetworkTransactionQueryService max size is 100).
+        int remaining = MAX_UNPAGINATED_LIMIT;
+        int page = 0;
+        var combined = new java.util.ArrayList<NetworkTransactionView>();
+        while (remaining > 0) {
+            int size = Math.min(remaining, MAX_PAGE_SIZE);
+            var result = networkTransactionQueryService.findPage(
+                    page,
+                    size,
+                    new TransactionPageFilter(null, null, null, org)
+            );
+            combined.addAll(result.content().stream().map(NetworkTransactionView::from).toList());
+            if (!result.hasNext() || result.content().isEmpty()) {
+                break;
+            }
+            remaining -= result.content().size();
+            page++;
+        }
+        return List.copyOf(combined);
     }
 
     public List<NetworkTransactionView> networkTransactions() {
@@ -166,25 +171,18 @@ public class StationTransactionGraphQlController {
             tenantAuthorizationService.assertAuthorized(org, Permission.SESSION_READ);
         }
 
-        var list = (org != null && !org.isBlank())
-                ? queryService.findByStationIdAndOrganizationId(stationId, org)
-                : queryService.findByStationId(stationId);
+        int boundedPage = page != null ? Math.max(0, page) : 0;
+        int boundedSize = size != null
+                ? Math.min(Math.max(1, size), MAX_PAGE_SIZE)
+                : MAX_UNPAGINATED_LIMIT;
 
-        if (page != null && size != null) {
-            int boundedPage = Math.max(0, page);
-            int boundedSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
-            int fromIndex = boundedPage * boundedSize;
-            if (fromIndex >= list.size()) {
-                return List.of();
-            }
-            return list.subList(fromIndex, Math.min(fromIndex + boundedSize, list.size()))
-                    .stream()
-                    .map(ChargingTransactionView::from)
-                    .toList();
-        }
-
-        return list.stream()
-                .limit(MAX_UNPAGINATED_LIMIT)
+        return queryService.findPage(
+                        boundedPage,
+                        boundedSize,
+                        new TransactionPageFilter(stationId, null, null, org)
+                )
+                .content()
+                .stream()
                 .map(ChargingTransactionView::from)
                 .toList();
     }
@@ -243,25 +241,17 @@ public class StationTransactionGraphQlController {
             }
         }
 
-        var list = (org != null && !org.isBlank())
-                ? queryService.findMeterSamplesAndOrganizationId(stationId, transactionId, org)
-                : queryService.findMeterSamples(stationId, transactionId);
+        int boundedPage = page != null ? Math.max(0, page) : 0;
+        int boundedSize = size != null
+                ? Math.min(Math.max(1, size), MAX_PAGE_SIZE)
+                : MAX_UNPAGINATED_LIMIT;
+        var pageable = PageRequest.of(boundedPage, boundedSize);
 
-        if (page != null && size != null) {
-            int boundedPage = Math.max(0, page);
-            int boundedSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
-            int fromIndex = boundedPage * boundedSize;
-            if (fromIndex >= list.size()) {
-                return List.of();
-            }
-            return list.subList(fromIndex, Math.min(fromIndex + boundedSize, list.size()))
-                    .stream()
-                    .map(TransactionMeterSampleView::from)
-                    .toList();
-        }
+        var list = (org != null && !org.isBlank())
+                ? queryService.findMeterSamplesAndOrganizationId(stationId, transactionId, org, pageable)
+                : queryService.findMeterSamples(stationId, transactionId, pageable);
 
         return list.stream()
-                .limit(MAX_UNPAGINATED_LIMIT)
                 .map(TransactionMeterSampleView::from)
                 .toList();
     }

@@ -2,6 +2,7 @@ package com.voltgrid.station.infrastructure.persistence.jpa;
 
 import com.voltgrid.station.application.TransactionMeterSampleReader;
 import com.voltgrid.station.domain.TransactionMeterSample;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -23,10 +24,21 @@ public class JpaTransactionMeterSampleReader
             String stationId,
             String transactionId
     ) {
+        return findByTransaction(stationId, transactionId, Pageable.unpaged());
+    }
+
+    @Override
+    public List<TransactionMeterSample> findByTransaction(
+            String stationId,
+            String transactionId,
+            Pageable pageable
+    ) {
+        Pageable effective = pageable == null ? Pageable.unpaged() : pageable;
         return repository
                 .findByStationIdAndTransactionIdOrderBySampledAtAscIdAsc(
                         stationId,
-                        transactionId
+                        transactionId,
+                        effective
                 )
                 .stream()
                 .map(this::toDomain)

@@ -20,5 +20,5 @@
 ## Not claimed
 
 - Alias/depth/complexity parity with Operations for every Station document.
-- Transaction/network list DB-side bounds (still inventory under #7).
+- Transaction/network list DB-side bounds — continued in [06-transaction-database-side-list-bounds.md](06-transaction-database-side-list-bounds.md).
 - Restore/replay application scenarios and retention activation.

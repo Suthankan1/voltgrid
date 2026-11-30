@@ -2,6 +2,7 @@ package com.voltgrid.station.application;
 
 import com.voltgrid.station.domain.ChargingTransaction;
 import com.voltgrid.station.domain.TransactionMeterSample;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -63,6 +64,15 @@ public class StationTransactionQueryService {
     }
 
     @Transactional(readOnly = true)
+    public PageResult<ChargingTransaction> findPage(
+            int page,
+            int size,
+            TransactionPageFilter filter
+    ) {
+        return transactionReader.findPage(page, size, filter);
+    }
+
+    @Transactional(readOnly = true)
     public List<ChargingTransaction> findByStationId(
             String stationId
     ) {
@@ -97,10 +107,38 @@ public class StationTransactionQueryService {
     }
 
     @Transactional(readOnly = true)
+    public List<TransactionMeterSample> findMeterSamples(
+            String stationId,
+            String transactionId,
+            Pageable pageable
+    ) {
+        return meterSampleReader.findByTransaction(
+                stationId,
+                transactionId,
+                pageable
+        );
+    }
+
+    @Transactional(readOnly = true)
     public List<TransactionMeterSample> findMeterSamplesAndOrganizationId(
             String stationId,
             String transactionId,
             String organizationId
+    ) {
+        return findMeterSamplesAndOrganizationId(
+                stationId,
+                transactionId,
+                organizationId,
+                Pageable.unpaged()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public List<TransactionMeterSample> findMeterSamplesAndOrganizationId(
+            String stationId,
+            String transactionId,
+            String organizationId,
+            Pageable pageable
     ) {
         if (organizationId != null && !organizationId.isBlank()) {
             var tx = findByIdAndOrganizationId(stationId, transactionId, organizationId);
@@ -110,7 +148,8 @@ public class StationTransactionQueryService {
         }
         return meterSampleReader.findByTransaction(
                 stationId,
-                transactionId
+                transactionId,
+                pageable
         );
     }
 }
