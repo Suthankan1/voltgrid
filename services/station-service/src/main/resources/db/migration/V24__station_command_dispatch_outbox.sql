@@ -1,4 +1,4 @@
--- Durable command dispatch outbox. The sealed payload is ciphertext, never the raw RFID token.
+-- Durable command dispatch outbox (V24). The sealed payload is ciphertext, never the raw RFID token.
 -- Unpublished rows are recovered after a crash. Delivery is at-least-once, keyed by the original OCPP message id.
 
 ALTER TABLE station_commands ADD COLUMN IF NOT EXISTS organization_id VARCHAR(64);
