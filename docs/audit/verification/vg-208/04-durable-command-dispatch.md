@@ -7,7 +7,7 @@
 
 ## What changed
 
-A committed start or stop command is written with a `station_command_dispatches` row in the same database transaction (`V23`). The WebSocket call is sent only after that transaction commits. Rollback removes both rows and sends nothing.
+A committed start or stop command is written with a `station_command_dispatches` row in the same database transaction (`V24`). The WebSocket call is sent only after that transaction commits. Rollback removes both rows and sends nothing.
 
 The wire payload, including the RFID `idToken`, is stored as AES-GCM ciphertext (`v1:` + base64). The command JSON keeps `[REDACTED]`. A token is also stored only as an HMAC-SHA256 fingerprint so the same idempotency key with a different token conflicts. The local development key is rejected when the production profile starts.
 
