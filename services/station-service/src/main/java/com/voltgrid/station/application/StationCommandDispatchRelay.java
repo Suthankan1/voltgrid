@@ -34,8 +34,10 @@ public class StationCommandDispatchRelay {
     static final Duration CLAIM_LEASE = Duration.ofSeconds(30);
 
     private static final Logger log = LoggerFactory.getLogger(StationCommandDispatchRelay.class);
-    private static final String DISCONNECTED_RESPONSE =
-            "{\"status\":\"Rejected\",\"reason\":\"Station disconnected or send failed\"}";
+    private static final String UNCERTAIN_DELIVERY_RESPONSE =
+            "{\"status\":\"Uncertain\",\"reason\":\"Station disconnected or send outcome was ambiguous\"}";
+    private static final String EXPIRED_BEFORE_SEND_RESPONSE =
+            "{\"status\":\"Uncertain\",\"reason\":\"Command expired before transmission\"}";
 
     private final StationCommandDispatchRepository dispatchRepository;
     private final StationCommandJpaRepository commandRepository;
@@ -158,10 +160,31 @@ public class StationCommandDispatchRelay {
                         "{\"status\":\"Rejected\",\"reason\":\"" + decision.reason() + "\"}");
                 return reload(claimed.commandId());
             }
+
+            // Authorization and claim work can race with timeout and concurrent recovery.
+            // Re-check ownership, status and expiry immediately before touching the socket.
+            SendGate gate = verifyBeforeSend(claimed);
+            if (gate == SendGate.STALE_CLAIM) {
+                log.info("Skipping transmission for command {} because the dispatch claim is no longer current",
+                        claimed.commandId());
+                return reload(claimed.commandId());
+            }
+            if (gate == SendGate.EXPIRED) {
+                complete(claimed, CommandStatus.UNCERTAIN, EXPIRED_BEFORE_SEND_RESPONSE);
+                return reload(claimed.commandId());
+            }
+            if (gate == SendGate.NOT_REQUESTED) {
+                claimTransaction.executeWithoutResult(transaction -> dispatchRepository.lockByCommandId(claimed.commandId())
+                        .filter(row -> claimed.owner().equals(row.getClaimOwner()))
+                        .ifPresent(row -> abandon(row, "command_state_changed")));
+                return reload(claimed.commandId());
+            }
+
             boolean sent = commandSender != null && commandSender.sendCall(
                     claimed.stationId(), claimed.messageId(), claimed.action(), claimed.wire());
             if (!sent) {
-                complete(claimed, CommandStatus.REJECTED, DISCONNECTED_RESPONSE);
+                // A false send result is not proof the charger rejected the command.
+                complete(claimed, CommandStatus.UNCERTAIN, UNCERTAIN_DELIVERY_RESPONSE);
                 return reload(claimed.commandId());
             }
             complete(claimed, CommandStatus.PENDING, null);
@@ -171,6 +194,28 @@ public class StationCommandDispatchRelay {
             recordRetry(claimed, "send_failed");
             return reload(claimed.commandId());
         }
+    }
+
+    private SendGate verifyBeforeSend(Claimed claimed) {
+        SendGate gate = claimTransaction.execute(transaction -> {
+            StationCommandDispatchEntity row = dispatchRepository.lockByCommandId(claimed.commandId()).orElse(null);
+            if (row == null || row.getPublishedAt() != null || !claimed.owner().equals(row.getClaimOwner())) {
+                return SendGate.STALE_CLAIM;
+            }
+            StationCommandEntity command = commandRepository.findById(claimed.commandId()).orElse(null);
+            if (command == null) {
+                abandon(row, "missing_command");
+                return SendGate.STALE_CLAIM;
+            }
+            if (command.getStatus() != CommandStatus.REQUESTED) {
+                return SendGate.NOT_REQUESTED;
+            }
+            if (command.getExpiresAt() != null && !command.getExpiresAt().isAfter(Instant.now())) {
+                return SendGate.EXPIRED;
+            }
+            return SendGate.READY;
+        });
+        return gate != null ? gate : SendGate.STALE_CLAIM;
     }
 
     private AuthDecision authorize(Claimed claimed) {
@@ -265,6 +310,13 @@ public class StationCommandDispatchRelay {
         ALLOWED,
         REJECTED,
         UNAVAILABLE
+    }
+
+    private enum SendGate {
+        READY,
+        STALE_CLAIM,
+        EXPIRED,
+        NOT_REQUESTED
     }
 
     private record AuthDecision(AuthorizationGate gate, String reason) {}

@@ -126,6 +126,31 @@ class StationCommandDispatchRecoveryIntegrationTests {
     }
 
     @Test
+    void treatsFalseSendResultAsUncertainDelivery() {
+        commandService.setCommandSender(new OcppCommandSender() {
+            @Override
+            public boolean sendCall(String stationId, String messageId, String action, String payloadJson) {
+                sendAttempts.incrementAndGet();
+                return false;
+            }
+
+            @Override
+            public boolean isStationConnected(String stationId) {
+                return false;
+            }
+        });
+
+        var command = commandService.requestStartTransaction(
+                "STATION-DISPATCH-01", 1, "RFID-FALSE-SEND", "41008", "false-send-" + UUID.randomUUID());
+
+        assertThat(sendAttempts.get()).isEqualTo(1);
+        assertThat(command.status()).isEqualTo(CommandStatus.UNCERTAIN);
+        assertThat(command.responsePayload()).contains("Uncertain");
+        assertThat(command.responsePayload()).contains("ambiguous");
+        assertThat(command.responsePayload()).doesNotContain("\"status\":\"Rejected\"");
+    }
+
+    @Test
     void rejectsRevokedTokenBeforeTransmission() {
         when(authorizationClient.authorize(anyString(), anyString())).thenReturn(
                 new AuthorizationResult(AuthorizationOutcome.REJECTED, AuthorizationReasonCode.UNKNOWN_TOKEN));

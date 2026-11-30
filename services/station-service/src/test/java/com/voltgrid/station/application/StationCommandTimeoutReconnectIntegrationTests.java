@@ -128,6 +128,31 @@ class StationCommandTimeoutReconnectIntegrationTests {
     }
 
     @Test
+    void doesNotTransmitAfterExpiryDuringAuthorization() {
+        commandService.setCommandSender(failingSender());
+        var command = commandService.requestStartTransaction(
+                "STATION-TIMEOUT-01", 1, "RFID-EXPIRE-AUTH", "51005", "timeout-auth-" + UUID.randomUUID());
+        assertThat(command.status()).isEqualTo(CommandStatus.REQUESTED);
+
+        when(authorizationClient.authorize(anyString(), anyString())).thenAnswer(invocation -> {
+            expire(command.id());
+            return new AuthorizationResult(AuthorizationOutcome.ACCEPTED, AuthorizationReasonCode.ALLOWED);
+        });
+        commandService.setCommandSender(successfulSender());
+        sendAttempts.set(0);
+        outbound.clear();
+
+        assertThat(dispatchRelay.recoverNext()).isTrue();
+        assertThat(sendAttempts.get()).isZero();
+        assertThat(outbound).isEmpty();
+
+        var updated = commandService.getCommand(command.id()).orElseThrow();
+        assertThat(updated.status()).isEqualTo(CommandStatus.UNCERTAIN);
+        assertThat(updated.responsePayload()).contains("expired before transmission");
+        assertThat(updated.responsePayload()).doesNotContain("\"status\":\"Rejected\"");
+    }
+
+    @Test
     void processRestartRecoversUnpublishedRequestedCommand() {
         commandService.setCommandSender(failingSender());
         var command = commandService.requestStartTransaction(
