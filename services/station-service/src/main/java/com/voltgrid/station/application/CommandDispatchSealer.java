@@ -21,7 +21,7 @@ import java.util.HexFormat;
 @Component
 public class CommandDispatchSealer {
 
-    public static final String LOCAL_DEVELOPMENT_KEY = "0123456789abcdef0123456789abcdef";
+    public static final String LOCAL_DISPATCH_FIXTURE = "local-voltgrid-command-dispatch-fixture";
     private static final int GCM_IV_LENGTH = 12;
     private static final int GCM_TAG_BITS = 128;
     private static final String PREFIX = "v1:";
@@ -30,9 +30,9 @@ public class CommandDispatchSealer {
     private final SecureRandom random = new SecureRandom();
 
     public CommandDispatchSealer(
-            @Value("${voltgrid.station.command-dispatch-key:" + LOCAL_DEVELOPMENT_KEY + "}") String keyMaterial
+            @Value("${voltgrid.station.command-dispatch-key:}") String keyMaterial
     ) {
-        String material = keyMaterial == null || keyMaterial.isBlank() ? LOCAL_DEVELOPMENT_KEY : keyMaterial;
+        String material = keyMaterial == null || keyMaterial.isBlank() ? LOCAL_DISPATCH_FIXTURE : keyMaterial;
         try {
             this.key = MessageDigest.getInstance("SHA-256").digest(material.getBytes(StandardCharsets.UTF_8));
         } catch (GeneralSecurityException exception) {

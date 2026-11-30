@@ -39,7 +39,7 @@ public final class ProductionSecurityConfiguration {
     public static boolean isAcceptableCommandDispatchKey(String key) {
         return key != null
                 && key.length() >= 32
-                && !CommandDispatchSealer.LOCAL_DEVELOPMENT_KEY.equals(key);
+                && !CommandDispatchSealer.LOCAL_DISPATCH_FIXTURE.equals(key);
     }
 
     public static boolean isSecureDatabaseUrl(String url) {

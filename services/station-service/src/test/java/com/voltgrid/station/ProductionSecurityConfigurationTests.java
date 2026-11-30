@@ -165,7 +165,7 @@ class ProductionSecurityConfigurationTests {
     void rejectsLocalCommandDispatchKey() {
         assertThat(ProductionSecurityConfiguration.isAcceptableCommandDispatchKey(VALID_DISPATCH_KEY)).isTrue();
         assertThat(ProductionSecurityConfiguration.isAcceptableCommandDispatchKey(
-                CommandDispatchSealer.LOCAL_DEVELOPMENT_KEY)).isFalse();
+                CommandDispatchSealer.LOCAL_DISPATCH_FIXTURE)).isFalse();
         assertThat(ProductionSecurityConfiguration.isAcceptableCommandDispatchKey("short")).isFalse();
         assertThatThrownBy(() -> new ProductionSecurityConfiguration(
                 true,
@@ -177,7 +177,7 @@ class ProductionSecurityConfigurationTests {
                 VALID_STATION_KEY,
                 VALID_DB_URL,
                 VALID_KAFKA_PROTOCOL,
-                CommandDispatchSealer.LOCAL_DEVELOPMENT_KEY
+                CommandDispatchSealer.LOCAL_DISPATCH_FIXTURE
         )).isInstanceOf(IllegalStateException.class);
     }
 
