@@ -1,5 +1,6 @@
 package com.voltgrid.station;
 
+import com.voltgrid.station.application.CommandDispatchSealer;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -13,10 +14,11 @@ class ProductionSecurityConfigurationTests {
     private static final String VALID_STATION_KEY = "station-service-production-secret-key-at-least-32-chars";
     private static final String VALID_DB_URL = "jdbc:postgresql://db.voltgrid.internal:5432/voltgrid_station?sslmode=verify-full&sslrootcert=/etc/ssl/certs/rds.pem";
     private static final String VALID_KAFKA_PROTOCOL = "SSL";
+    private static final String VALID_DISPATCH_KEY = "production-command-dispatch-key-material";
 
     @Test
     void allowsValidProductionConfiguration() {
-        assertThatCode(() -> new ProductionSecurityConfiguration(
+        assertThatCode(() -> underTest(
                 true,
                 true,
                 true,
@@ -31,7 +33,7 @@ class ProductionSecurityConfigurationTests {
 
     @Test
     void rejectsPlaintextDatabaseUrl() {
-        assertThatThrownBy(() -> new ProductionSecurityConfiguration(
+        assertThatThrownBy(() -> underTest(
                 true,
                 true,
                 true,
@@ -47,7 +49,7 @@ class ProductionSecurityConfigurationTests {
 
     @Test
     void rejectsPlaintextKafkaProtocol() {
-        assertThatThrownBy(() -> new ProductionSecurityConfiguration(
+        assertThatThrownBy(() -> underTest(
                 true,
                 true,
                 true,
@@ -62,7 +64,7 @@ class ProductionSecurityConfigurationTests {
 
     @Test
     void rejectsDisabledSecureTransport() {
-        assertThatThrownBy(() -> new ProductionSecurityConfiguration(
+        assertThatThrownBy(() -> underTest(
                 true,
                 true,
                 false,
@@ -77,7 +79,7 @@ class ProductionSecurityConfigurationTests {
 
     @Test
     void rejectsDisabledGrpcTls() {
-        assertThatThrownBy(() -> new ProductionSecurityConfiguration(
+        assertThatThrownBy(() -> underTest(
                 true,
                 true,
                 true,
@@ -92,7 +94,7 @@ class ProductionSecurityConfigurationTests {
 
     @Test
     void rejectsShortStationKey() {
-        assertThatThrownBy(() -> new ProductionSecurityConfiguration(
+        assertThatThrownBy(() -> underTest(
                 true,
                 true,
                 true,
@@ -107,7 +109,7 @@ class ProductionSecurityConfigurationTests {
 
     @Test
     void rejectsInsecureHttpIssuerOrJwks() {
-        assertThatThrownBy(() -> new ProductionSecurityConfiguration(
+        assertThatThrownBy(() -> underTest(
                 true,
                 true,
                 true,
@@ -119,7 +121,7 @@ class ProductionSecurityConfigurationTests {
                 VALID_KAFKA_PROTOCOL
         )).isInstanceOf(IllegalStateException.class);
 
-        assertThatThrownBy(() -> new ProductionSecurityConfiguration(
+        assertThatThrownBy(() -> underTest(
                 true,
                 true,
                 true,
@@ -160,11 +162,56 @@ class ProductionSecurityConfigurationTests {
     }
 
     @Test
+    void rejectsLocalCommandDispatchKey() {
+        assertThat(ProductionSecurityConfiguration.isAcceptableCommandDispatchKey(VALID_DISPATCH_KEY)).isTrue();
+        assertThat(ProductionSecurityConfiguration.isAcceptableCommandDispatchKey(
+                CommandDispatchSealer.LOCAL_DISPATCH_FIXTURE)).isFalse();
+        assertThat(ProductionSecurityConfiguration.isAcceptableCommandDispatchKey("short")).isFalse();
+        assertThatThrownBy(() -> new ProductionSecurityConfiguration(
+                true,
+                true,
+                true,
+                true,
+                VALID_ISSUER,
+                VALID_JWKS,
+                VALID_STATION_KEY,
+                VALID_DB_URL,
+                VALID_KAFKA_PROTOCOL,
+                CommandDispatchSealer.LOCAL_DISPATCH_FIXTURE
+        )).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
     void validatesKafkaProtocols() {
         assertThat(ProductionSecurityConfiguration.isSecureKafkaProtocol("SSL")).isTrue();
         assertThat(ProductionSecurityConfiguration.isSecureKafkaProtocol("SASL_SSL")).isTrue();
         assertThat(ProductionSecurityConfiguration.isSecureKafkaProtocol("PLAINTEXT")).isFalse();
         assertThat(ProductionSecurityConfiguration.isSecureKafkaProtocol("SASL_PLAINTEXT")).isFalse();
         assertThat(ProductionSecurityConfiguration.isSecureKafkaProtocol(null)).isFalse();
+    }
+
+    private static ProductionSecurityConfiguration underTest(
+            boolean requireOperatorAuth,
+            boolean requireDeviceAuth,
+            boolean requireSecureTransport,
+            boolean grpcTls,
+            String issuer,
+            String jwks,
+            String stationKey,
+            String datasourceUrl,
+            String kafkaSecurityProtocol
+    ) {
+        return new ProductionSecurityConfiguration(
+                requireOperatorAuth,
+                requireDeviceAuth,
+                requireSecureTransport,
+                grpcTls,
+                issuer,
+                jwks,
+                stationKey,
+                datasourceUrl,
+                kafkaSecurityProtocol,
+                VALID_DISPATCH_KEY
+        );
     }
 }

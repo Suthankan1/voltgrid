@@ -43,6 +43,12 @@ public class StationCommandEntity {
     @Column(name = "evse_id")
     private Integer evseId;
 
+    @Column(name = "organization_id", length = 64)
+    private String organizationId;
+
+    @Column(name = "token_fingerprint", length = 64)
+    private String tokenFingerprint;
+
     @Column(name = "requested_at", nullable = false)
     private Instant requestedAt;
 
@@ -149,6 +155,22 @@ public class StationCommandEntity {
 
     public void setEvseId(Integer evseId) {
         this.evseId = evseId;
+    }
+
+    public String getOrganizationId() {
+        return organizationId;
+    }
+
+    public void setOrganizationId(String organizationId) {
+        this.organizationId = organizationId;
+    }
+
+    public String getTokenFingerprint() {
+        return tokenFingerprint;
+    }
+
+    public void setTokenFingerprint(String tokenFingerprint) {
+        this.tokenFingerprint = tokenFingerprint;
     }
 
     public Instant getRequestedAt() {
