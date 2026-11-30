@@ -80,4 +80,26 @@ class GraphQlBoundedDataAccessIntegrationTests {
         assertThat(stations.size()).isLessThanOrEqualTo(500);
         assertThat(stations.size()).isGreaterThanOrEqualTo(25);
     }
+
+    @Test
+    void pagesStationsWithStableOrganizationScopedOrderingFromTheDatabase() {
+        var page0 = stationController.stations("org_voltgrid_default", 0, 5);
+        var page1 = stationController.stations("org_voltgrid_default", 1, 5);
+
+        assertThat(page0).extracting(com.voltgrid.station.domain.ChargingStation::id)
+                .containsExactly(
+                        "STATION-PAGE-001",
+                        "STATION-PAGE-002",
+                        "STATION-PAGE-003",
+                        "STATION-PAGE-004",
+                        "STATION-PAGE-005");
+        assertThat(page1).extracting(com.voltgrid.station.domain.ChargingStation::id)
+                .containsExactly(
+                        "STATION-PAGE-006",
+                        "STATION-PAGE-007",
+                        "STATION-PAGE-008",
+                        "STATION-PAGE-009",
+                        "STATION-PAGE-010");
+        assertThat(page0).doesNotContainAnyElementsOf(page1);
+    }
 }

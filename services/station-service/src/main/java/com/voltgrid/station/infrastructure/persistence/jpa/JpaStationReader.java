@@ -2,6 +2,7 @@ package com.voltgrid.station.infrastructure.persistence.jpa;
 
 import com.voltgrid.station.application.StationReader;
 import com.voltgrid.station.domain.ChargingStation;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -37,18 +38,27 @@ public class JpaStationReader implements StationReader {
 
     @Override
     public List<ChargingStation> findByOrganizationId(String organizationId) {
-        return repository.findAll()
+        return findByOrganizationId(organizationId, Pageable.unpaged());
+    }
+
+    @Override
+    public List<ChargingStation> findByOrganizationId(String organizationId, Pageable pageable) {
+        if (organizationId == null || organizationId.isBlank()) {
+            return List.of();
+        }
+        Pageable effective = pageable == null ? Pageable.unpaged() : pageable;
+        return repository.findByOrganizationIdOrderByIdAsc(organizationId, effective)
                 .stream()
-                .filter(e -> organizationId != null && organizationId.equals(e.getOrganizationId()))
                 .map(this::toDomain)
                 .toList();
     }
 
     @Override
     public Optional<ChargingStation> findByIdAndOrganizationId(String id, String organizationId) {
-        return repository.findById(id)
-                .filter(e -> organizationId != null && organizationId.equals(e.getOrganizationId()))
-                .map(this::toDomain);
+        if (organizationId == null || organizationId.isBlank()) {
+            return Optional.empty();
+        }
+        return repository.findByIdAndOrganizationId(id, organizationId).map(this::toDomain);
     }
 
     private ChargingStation toDomain(ChargingStationEntity entity) {
