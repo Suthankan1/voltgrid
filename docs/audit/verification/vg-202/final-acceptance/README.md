@@ -19,3 +19,5 @@
 - [Denied-action audit on production GraphQL and HTTP paths](07-denied-action-audit-production-paths.md)
 - [Local test and review evidence](08-test-and-review-evidence.md)
 - [Consolidated findings disposition](09-findings-disposition.md)
+- [Audit runtime database role](10-audit-runtime-database-role.md)
+- [Restricted runtime database login](11-restricted-runtime-database-login.md)

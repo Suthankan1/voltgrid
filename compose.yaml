@@ -71,8 +71,11 @@ services:
 
     environment:
       STATION_DB_URL: jdbc:postgresql://postgres:5432/voltgrid_station
-      STATION_DB_USER: voltgrid
-      STATION_DB_PASSWORD: voltgrid_dev
+      # Application LOGIN inherits voltgrid_station_runtime after migrations.
+      STATION_DB_USER: voltgrid_station_app
+      STATION_DB_PASSWORD: voltgrid_app_dev
+      STATION_FLYWAY_USER: voltgrid_station_migrator
+      STATION_FLYWAY_PASSWORD: voltgrid_migrator_dev
 
       AUTHORIZATION_GRPC_HOST: authorization-service
       AUTHORIZATION_GRPC_PORT: "9090"
