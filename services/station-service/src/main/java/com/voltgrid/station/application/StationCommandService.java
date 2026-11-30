@@ -4,6 +4,8 @@ import com.voltgrid.station.application.security.TenantAccessDeniedException;
 import com.voltgrid.station.domain.CommandStatus;
 import com.voltgrid.station.domain.StationCommand;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchEntity;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandJpaRepository;
 import org.slf4j.Logger;
@@ -14,11 +16,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
+
+import org.postgresql.util.PSQLException;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Duration;
@@ -36,37 +39,34 @@ public class StationCommandService {
 
     private final StationCommandJpaRepository repository;
     private final ChargingStationJpaRepository chargingStationRepository;
+    private final StationCommandDispatchRepository dispatchRepository;
+    private final CommandDispatchSealer dispatchSealer;
+    private final StationCommandDispatchRelay dispatchRelay;
     private final JsonMapper jsonMapper;
     private final TransactionTemplate transactionTemplate;
-    private final TransactionTemplate dispatchResultTransaction;
-    private OcppCommandSender commandSender;
 
     @Autowired
     public StationCommandService(
             StationCommandJpaRepository repository,
             @Autowired(required = false) ChargingStationJpaRepository chargingStationRepository,
+            StationCommandDispatchRepository dispatchRepository,
+            CommandDispatchSealer dispatchSealer,
+            StationCommandDispatchRelay dispatchRelay,
             JsonMapper jsonMapper,
             PlatformTransactionManager transactionManager
     ) {
         this.repository = repository;
         this.chargingStationRepository = chargingStationRepository;
+        this.dispatchRepository = dispatchRepository;
+        this.dispatchSealer = dispatchSealer;
+        this.dispatchRelay = dispatchRelay;
         this.jsonMapper = jsonMapper;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
-        this.dispatchResultTransaction = new TransactionTemplate(transactionManager);
-        this.dispatchResultTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-    }
-
-    public StationCommandService(
-            StationCommandJpaRepository repository,
-            JsonMapper jsonMapper,
-            PlatformTransactionManager transactionManager
-    ) {
-        this(repository, null, jsonMapper, transactionManager);
     }
 
     @Autowired(required = false)
     public void setCommandSender(@org.springframework.context.annotation.Lazy OcppCommandSender commandSender) {
-        this.commandSender = commandSender;
+        dispatchRelay.setCommandSender(commandSender);
     }
 
     public StationCommand requestStartTransaction(
@@ -79,62 +79,112 @@ public class StationCommandService {
         if (evseId < 0) {
             throw new IllegalArgumentException("evseId must not be negative: " + evseId);
         }
-
-        int parsedRemoteStartId;
-        if (remoteStartId != null && !remoteStartId.isBlank()) {
-            try {
-                parsedRemoteStartId = Integer.parseInt(remoteStartId.trim());
-                if (parsedRemoteStartId <= 0) {
-                    throw new IllegalArgumentException("remoteStartId must be positive: " + remoteStartId);
-                }
-            } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("Invalid remoteStartId: " + remoteStartId, e);
-            }
-        } else {
-            parsedRemoteStartId = ThreadLocalRandom.current().nextInt(1, Integer.MAX_VALUE);
+        if (idToken == null || idToken.isBlank() || idToken.length() > 36) {
+            throw new IllegalArgumentException("idToken must contain 1 to 36 characters");
         }
+        String storedKey = normalizeIdempotencyKey(idempotencyKey);
+        boolean callerSuppliedRemoteStart = remoteStartId != null && !remoteStartId.isBlank();
+        Integer suppliedRemoteStartId = callerSuppliedRemoteStart ? parseRemoteStartId(remoteStartId) : null;
+        String tokenFingerprint = dispatchSealer.fingerprint(idToken);
 
-        if (idempotencyKey != null && !idempotencyKey.isBlank()) {
-            var existing = repository.findByStationIdAndIdempotencyKey(stationId, idempotencyKey);
+        if (storedKey != null) {
+            var existing = repository.findByStationIdAndIdempotencyKey(stationId, storedKey);
             if (existing.isPresent()) {
-                var entity = existing.get();
-                if (entity.getEvseId() != null && entity.getEvseId() != evseId) {
-                    throw new ConflictingCommandException("Conflicting evseId for idempotency key " + idempotencyKey);
-                }
-                if (entity.getRemoteStartId() != null && entity.getRemoteStartId() != parsedRemoteStartId) {
-                    throw new ConflictingCommandException("Conflicting remoteStartId for idempotency key " + idempotencyKey);
-                }
-                if (!"RequestStartTransaction".equals(entity.getAction())) {
-                    throw new ConflictingCommandException("Conflicting action for idempotency key " + idempotencyKey);
-                }
-                return toDomain(entity);
+                return toDomain(checkConflictAndReturn(
+                        existing.get(), evseId, suppliedRemoteStartId, tokenFingerprint, null,
+                        "RequestStartTransaction", storedKey));
             }
         }
 
+        DataIntegrityViolationException lastConflict = null;
+        for (int attempt = 0; attempt < 5; attempt++) {
+            int parsedRemoteStartId = suppliedRemoteStartId != null
+                    ? suppliedRemoteStartId
+                    : ThreadLocalRandom.current().nextInt(1, Integer.MAX_VALUE);
+            try {
+                return toDomain(createStartCommand(
+                        stationId, evseId, idToken, parsedRemoteStartId, storedKey, tokenFingerprint));
+            } catch (DataIntegrityViolationException dive) {
+                lastConflict = dive;
+                if (storedKey != null) {
+                    var conflict = repository.findByStationIdAndIdempotencyKey(stationId, storedKey);
+                    if (conflict.isPresent()) {
+                        return toDomain(checkConflictAndReturn(
+                                conflict.get(), evseId, suppliedRemoteStartId, tokenFingerprint, null,
+                                "RequestStartTransaction", storedKey));
+                    }
+                }
+                if (isConstraint(dive, "uq_station_commands_open_remote_start")) {
+                    if (callerSuppliedRemoteStart) {
+                        throw new IllegalArgumentException("remoteStartId is already active: " + suppliedRemoteStartId);
+                    }
+                    continue;
+                }
+                throw dive;
+            }
+        }
+        throw lastConflict;
+    }
+
+    public StationCommand requestStopTransaction(
+            String stationId,
+            String transactionId,
+            String idempotencyKey
+    ) {
+        if (transactionId == null || transactionId.isBlank() || transactionId.length() > 255) {
+            throw new IllegalArgumentException("transactionId must contain 1 to 255 characters");
+        }
+        String storedKey = normalizeIdempotencyKey(idempotencyKey);
+        if (storedKey != null) {
+            var existing = repository.findByStationIdAndIdempotencyKey(stationId, storedKey);
+            if (existing.isPresent()) {
+                return toDomain(checkConflictAndReturn(
+                        existing.get(), null, null, null, transactionId, "RequestStopTransaction", storedKey));
+            }
+        }
+
+        try {
+            return toDomain(createStopCommand(stationId, transactionId, storedKey));
+        } catch (DataIntegrityViolationException dive) {
+            if (storedKey != null && isConstraint(dive, "uq_station_commands_idempotency")) {
+                var conflict = repository.findByStationIdAndIdempotencyKey(stationId, storedKey);
+                if (conflict.isPresent()) {
+                    return toDomain(checkConflictAndReturn(
+                            conflict.get(), null, null, null, transactionId, "RequestStopTransaction", storedKey));
+                }
+            }
+            throw dive;
+        }
+    }
+
+    private StationCommandEntity createStartCommand(
+            String stationId,
+            int evseId,
+            String idToken,
+            int remoteStartId,
+            String idempotencyKey,
+            String tokenFingerprint
+    ) {
         UUID commandId = UUID.randomUUID();
         String messageId = UUID.randomUUID().toString();
         Instant now = Instant.now();
-        Instant expiresAt = now.plus(DEFAULT_COMMAND_TIMEOUT);
 
-        // Build wire payload with raw idToken
         var wireNode = jsonMapper.createObjectNode();
         if (evseId > 0) {
             wireNode.put("evseId", evseId);
         }
-        wireNode.put("remoteStartId", parsedRemoteStartId);
+        wireNode.put("remoteStartId", remoteStartId);
         var wireIdToken = wireNode.putObject("idToken");
-        wireIdToken.put("idToken", idToken != null ? idToken : "");
+        wireIdToken.put("idToken", idToken);
         wireIdToken.put("type", "ISO14443");
         String wirePayloadJson = jsonMapper.writeValueAsString(wireNode);
 
-        // Build persisted payload with redacted idToken to prevent PII / credential leakage in database
         var persistedNode = jsonMapper.createObjectNode();
         persistedNode.put("evseId", evseId);
-        persistedNode.put("remoteStartId", parsedRemoteStartId);
+        persistedNode.put("remoteStartId", remoteStartId);
         var persistedIdToken = persistedNode.putObject("idToken");
         persistedIdToken.put("idToken", "[REDACTED]");
         persistedIdToken.put("type", "ISO14443");
-        String persistedPayloadJson = jsonMapper.writeValueAsString(persistedNode);
 
         var entity = new StationCommandEntity(
                 commandId,
@@ -143,82 +193,29 @@ public class StationCommandService {
                 "RequestStartTransaction",
                 CommandStatus.REQUESTED,
                 idempotencyKey,
-                persistedPayloadJson,
+                jsonMapper.writeValueAsString(persistedNode),
                 now,
-                expiresAt
+                now.plus(DEFAULT_COMMAND_TIMEOUT)
         );
-        entity.setRemoteStartId(parsedRemoteStartId);
+        entity.setRemoteStartId(remoteStartId);
         entity.setEvseId(evseId);
-
-        // Dispatch safety: Never dispatch inside an uncommitted transaction.
-        if (TransactionSynchronizationManager.isActualTransactionActive()) {
-            StationCommandEntity saved;
-            try {
-                saved = repository.save(entity);
-            } catch (DataIntegrityViolationException dive) {
-                if (idempotencyKey != null && !idempotencyKey.isBlank()) {
-                    var conflict = repository.findByStationIdAndIdempotencyKey(stationId, idempotencyKey);
-                    if (conflict.isPresent()) {
-                        return toDomain(checkConflictAndReturn(conflict.get(), evseId, parsedRemoteStartId, null, "RequestStartTransaction", idempotencyKey));
-                    }
-                }
-                throw dive;
-            }
-
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    dispatchCommittedCommand(saved, wirePayloadJson);
-                }
-            });
-            return toDomain(saved);
-        }
-
-        // Standalone dispatch: Commit the REQUESTED entity before sending over WebSocket
-        StationCommandEntity committedEntity;
-        try {
-            committedEntity = transactionTemplate.execute(status -> repository.save(entity));
-        } catch (DataIntegrityViolationException dive) {
-            if (idempotencyKey != null && !idempotencyKey.isBlank()) {
-                var conflict = repository.findByStationIdAndIdempotencyKey(stationId, idempotencyKey);
-                if (conflict.isPresent()) {
-                    return toDomain(checkConflictAndReturn(conflict.get(), evseId, parsedRemoteStartId, null, "RequestStartTransaction", idempotencyKey));
-                }
-            }
-            throw dive;
-        }
-
-        return toDomain(dispatchCommittedCommand(committedEntity, wirePayloadJson));
+        entity.setOrganizationId(organizationId(stationId));
+        entity.setTokenFingerprint(tokenFingerprint);
+        var dispatch = new StationCommandDispatchEntity(
+                commandId,
+                stationId,
+                messageId,
+                "RequestStartTransaction",
+                dispatchSealer.seal(wirePayloadJson),
+                now
+        );
+        return persistAndDispatch(entity, dispatch);
     }
 
-    public StationCommand requestStopTransaction(
-            String stationId,
-            String transactionId,
-            String idempotencyKey
-    ) {
-        if (!isValidTransactionId(transactionId)) {
-            throw new IllegalArgumentException("transactionId must contain 1 to 36 characters");
-        }
-
-        if (idempotencyKey != null && !idempotencyKey.isBlank()) {
-            var existing = repository.findByStationIdAndIdempotencyKey(stationId, idempotencyKey);
-            if (existing.isPresent()) {
-                var entity = existing.get();
-                if (entity.getTransactionId() != null && !entity.getTransactionId().equals(transactionId)) {
-                    throw new ConflictingCommandException("Conflicting transactionId for idempotency key " + idempotencyKey);
-                }
-                if (!"RequestStopTransaction".equals(entity.getAction())) {
-                    throw new ConflictingCommandException("Conflicting action for idempotency key " + idempotencyKey);
-                }
-                return toDomain(entity);
-            }
-        }
-
+    private StationCommandEntity createStopCommand(String stationId, String transactionId, String idempotencyKey) {
         UUID commandId = UUID.randomUUID();
         String messageId = UUID.randomUUID().toString();
         Instant now = Instant.now();
-        Instant expiresAt = now.plus(DEFAULT_COMMAND_TIMEOUT);
-
         var payloadNode = jsonMapper.createObjectNode();
         payloadNode.put("transactionId", transactionId);
         String payloadJson = jsonMapper.writeValueAsString(payloadNode);
@@ -232,64 +229,51 @@ public class StationCommandService {
                 idempotencyKey,
                 payloadJson,
                 now,
-                expiresAt
+                now.plus(DEFAULT_COMMAND_TIMEOUT)
         );
         entity.setTransactionId(transactionId);
+        entity.setOrganizationId(organizationId(stationId));
+        var dispatch = new StationCommandDispatchEntity(
+                commandId,
+                stationId,
+                messageId,
+                "RequestStopTransaction",
+                dispatchSealer.seal(payloadJson),
+                now
+        );
+        return persistAndDispatch(entity, dispatch);
+    }
 
+    private StationCommandEntity persistAndDispatch(
+            StationCommandEntity entity,
+            StationCommandDispatchEntity dispatch
+    ) {
         if (TransactionSynchronizationManager.isActualTransactionActive()) {
-            StationCommandEntity saved;
-            try {
-                saved = repository.save(entity);
-            } catch (DataIntegrityViolationException dive) {
-                if (idempotencyKey != null && !idempotencyKey.isBlank()) {
-                    var conflict = repository.findByStationIdAndIdempotencyKey(stationId, idempotencyKey);
-                    if (conflict.isPresent()) {
-                        return toDomain(checkConflictAndReturn(conflict.get(), null, null, transactionId, "RequestStopTransaction", idempotencyKey));
-                    }
-                }
-                throw dive;
-            }
-
+            StationCommandEntity saved = repository.saveAndFlush(entity);
+            dispatchRepository.saveAndFlush(dispatch);
+            UUID commandId = saved.getId();
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    dispatchCommittedCommand(saved, payloadJson);
+                    dispatchRelay.dispatch(commandId);
                 }
             });
-            return toDomain(saved);
+            return saved;
         }
 
-        StationCommandEntity committedEntity;
-        try {
-            committedEntity = transactionTemplate.execute(status -> repository.save(entity));
-        } catch (DataIntegrityViolationException dive) {
-            if (idempotencyKey != null && !idempotencyKey.isBlank()) {
-                var conflict = repository.findByStationIdAndIdempotencyKey(stationId, idempotencyKey);
-                if (conflict.isPresent()) {
-                    return toDomain(checkConflictAndReturn(conflict.get(), null, null, transactionId, "RequestStopTransaction", idempotencyKey));
-                }
-            }
-            throw dive;
-        }
-
-        return toDomain(dispatchCommittedCommand(committedEntity, payloadJson));
-    }
-
-    private StationCommandEntity dispatchCommittedCommand(StationCommandEntity command, String wirePayload) {
-        boolean sent = commandSender != null && commandSender.sendCall(
-                command.getStationId(), command.getMessageId(), command.getAction(), wirePayload);
-        return dispatchResultTransaction.execute(status -> {
-            repository.updateDispatchResult(command.getId(), CommandStatus.REQUESTED,
-                    sent ? CommandStatus.PENDING : CommandStatus.REJECTED,
-                    sent ? null : "{\"status\":\"Rejected\",\"reason\":\"Station disconnected or send failed\"}");
-            return repository.findById(command.getId()).orElseThrow();
+        StationCommandEntity committed = transactionTemplate.execute(status -> {
+            StationCommandEntity saved = repository.saveAndFlush(entity);
+            dispatchRepository.saveAndFlush(dispatch);
+            return saved;
         });
+        return dispatchRelay.dispatch(committed.getId());
     }
 
     private StationCommandEntity checkConflictAndReturn(
             StationCommandEntity entity,
             Integer evseId,
             Integer remoteStartId,
+            String tokenFingerprint,
             String transactionId,
             String expectedAction,
             String idempotencyKey
@@ -303,10 +287,66 @@ public class StationCommandService {
         if (remoteStartId != null && entity.getRemoteStartId() != null && !remoteStartId.equals(entity.getRemoteStartId())) {
             throw new ConflictingCommandException("Conflicting remoteStartId for idempotency key " + idempotencyKey);
         }
+        if (tokenFingerprint != null && entity.getTokenFingerprint() != null
+                && !dispatchSealer.sameFingerprint(tokenFingerprint, entity.getTokenFingerprint())) {
+            throw new ConflictingCommandException("Conflicting idToken for idempotency key " + idempotencyKey);
+        }
         if (transactionId != null && entity.getTransactionId() != null && !transactionId.equals(entity.getTransactionId())) {
             throw new ConflictingCommandException("Conflicting transactionId for idempotency key " + idempotencyKey);
         }
         return entity;
+    }
+
+    private int parseRemoteStartId(String remoteStartId) {
+        try {
+            int parsed = Integer.parseInt(remoteStartId.trim());
+            if (parsed <= 0) {
+                throw new IllegalArgumentException("remoteStartId must be positive: " + remoteStartId);
+            }
+            return parsed;
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Invalid remoteStartId: " + remoteStartId, exception);
+        }
+    }
+
+    private String normalizeIdempotencyKey(String idempotencyKey) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            return null;
+        }
+        if (idempotencyKey.length() > 128) {
+            throw new IllegalArgumentException("idempotencyKey must be at most 128 characters");
+        }
+        return idempotencyKey;
+    }
+
+    private String organizationId(String stationId) {
+        if (chargingStationRepository == null || stationId == null) {
+            return null;
+        }
+        return chargingStationRepository.findById(stationId)
+                .map(station -> station.getOrganizationId())
+                .orElse(null);
+    }
+
+    private boolean isConstraint(DataIntegrityViolationException exception, String constraintName) {
+        Throwable cursor = exception;
+        while (cursor != null) {
+            if (cursor instanceof PSQLException postgres
+                    && postgres.getServerErrorMessage() != null
+                    && constraintName.equals(postgres.getServerErrorMessage().getConstraint())) {
+                return true;
+            }
+            if (cursor instanceof org.hibernate.exception.ConstraintViolationException constraint
+                    && constraintName.equals(constraint.getConstraintName())) {
+                return true;
+            }
+            String message = cursor.getMessage();
+            if (message != null && message.contains(constraintName)) {
+                return true;
+            }
+            cursor = cursor.getCause();
+        }
+        return false;
     }
 
     @Transactional
