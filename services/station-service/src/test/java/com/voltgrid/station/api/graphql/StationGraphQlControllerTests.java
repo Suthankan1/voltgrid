@@ -4,9 +4,13 @@ import com.voltgrid.station.application.StationAlreadyExistsException;
 import com.voltgrid.station.application.StationConnectorQueryService;
 import com.voltgrid.station.application.StationQueryService;
 import com.voltgrid.station.application.StationRegistrationService;
+import com.voltgrid.station.api.security.SecurityContext;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.application.security.StationCredentialService;
+import com.voltgrid.station.application.security.TenantAccessDeniedException;
 import com.voltgrid.station.application.security.TenantAuthorizationService;
+import com.voltgrid.station.domain.security.AuthenticatedUser;
+import com.voltgrid.station.domain.security.Permission;
 import com.voltgrid.station.domain.ChargingStation;
 import com.voltgrid.station.domain.ConnectorStatus;
 import com.voltgrid.station.domain.StationConnector;
@@ -25,8 +29,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @GraphQlTest(StationGraphQlController.class)
@@ -155,6 +164,50 @@ class StationGraphQlControllerTests {
         response.path("registerStation.id").entity(String.class).isEqualTo("STATION-002");
         response.path("registerStation.name").entity(String.class).isEqualTo("Kandy Express");
         response.path("registerStation.status").entity(String.class).isEqualTo("OFFLINE");
+    }
+
+    @Test
+    void recordsDeniedAdministrativeAuditThroughGraphQlExceptionHandler() {
+        SecurityContext.set(new AuthenticatedUser("operator-1", "operator@example.test", Set.of(), "org_voltgrid_default"));
+        try {
+            doThrow(TenantAccessDeniedException.of(
+                    "Organization permission denied",
+                    "ACCESS_DENIED",
+                    "org_voltgrid_default",
+                    "ORGANIZATION",
+                    "org_voltgrid_default",
+                    Permission.STATION_READ.name()
+            )).when(tenantAuthorizationService).assertAuthorized("org_voltgrid_default", Permission.STATION_READ);
+
+            graphQlTester.document("""
+                    query {
+                        stations {
+                            id
+                        }
+                    }
+                    """)
+                    .execute()
+                    .errors()
+                    .satisfy(errors -> {
+                        org.assertj.core.api.Assertions.assertThat(errors).hasSize(1);
+                        org.assertj.core.api.Assertions.assertThat(errors.get(0).getMessage())
+                                .isEqualTo("Organization permission denied");
+                    });
+
+            verify(auditService).recordDeniedEvent(
+                    eq("ACCESS_DENIED"),
+                    eq("operator-1"),
+                    eq("USER"),
+                    eq("org_voltgrid_default"),
+                    eq("ORGANIZATION"),
+                    eq("org_voltgrid_default"),
+                    eq("STATION_READ"),
+                    eq("Organization permission denied"),
+                    isNull()
+            );
+        } finally {
+            SecurityContext.clear();
+        }
     }
 
     @Test

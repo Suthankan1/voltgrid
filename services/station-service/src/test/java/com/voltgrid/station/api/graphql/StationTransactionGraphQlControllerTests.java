@@ -6,6 +6,7 @@ import com.voltgrid.station.application.PageResult;
 import com.voltgrid.station.application.StationTransactionQueryService;
 import com.voltgrid.station.application.TransactionCompletenessService;
 import com.voltgrid.station.application.TransactionPageFilter;
+import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.domain.ChargingTransaction;
 import com.voltgrid.station.domain.TransactionCompleteness;
 import com.voltgrid.station.domain.TransactionDataStatus;
@@ -41,6 +42,9 @@ class StationTransactionGraphQlControllerTests {
 
     @MockitoBean
     private NetworkTransactionQueryService networkTransactionQueryService;
+
+    @MockitoBean
+    private AdministrativeAuditService auditService;
 
     @Test
     void shouldQueryStationTransactions() {

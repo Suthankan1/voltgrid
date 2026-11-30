@@ -1,10 +1,14 @@
 package com.voltgrid.station.api.graphql;
 
+import com.voltgrid.station.api.security.SecurityContext;
 import com.voltgrid.station.application.StationAlreadyExistsException;
+import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.application.security.TenantAccessDeniedException;
+import com.voltgrid.station.domain.security.AuthenticatedUser;
 import graphql.GraphQLError;
 import graphql.GraphqlErrorBuilder;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.graphql.data.method.annotation.GraphQlExceptionHandler;
 import org.springframework.graphql.execution.ErrorType;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -13,6 +17,12 @@ import java.util.stream.Collectors;
 
 @ControllerAdvice
 public class StationGraphQlExceptionHandler {
+
+    private final ObjectProvider<AdministrativeAuditService> auditService;
+
+    public StationGraphQlExceptionHandler(ObjectProvider<AdministrativeAuditService> auditService) {
+        this.auditService = auditService;
+    }
 
     @GraphQlExceptionHandler
     public GraphQLError handleDuplicateStation(
@@ -47,6 +57,23 @@ public class StationGraphQlExceptionHandler {
             GraphqlErrorBuilder<?> errorBuilder,
             TenantAccessDeniedException exception
     ) {
+        AuthenticatedUser actor = SecurityContext.get();
+        AdministrativeAuditService audits = auditService.getIfAvailable();
+        if (audits != null) {
+            audits.recordDeniedEvent(
+                    exception.eventType(),
+                    actor != null ? actor.userId() : null,
+                    "USER",
+                    exception.organizationId() != null
+                            ? exception.organizationId()
+                            : actor != null ? actor.activeOrganizationId() : null,
+                    exception.resourceType(),
+                    exception.resourceId(),
+                    exception.action(),
+                    exception.getMessage(),
+                    null
+            );
+        }
         return errorBuilder
                 .errorType(ErrorType.FORBIDDEN)
                 .message(exception.getMessage())

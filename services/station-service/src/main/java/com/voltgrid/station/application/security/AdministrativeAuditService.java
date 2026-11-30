@@ -5,6 +5,7 @@ import com.voltgrid.station.infrastructure.persistence.jpa.AdministrativeAuditEv
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import tools.jackson.core.JacksonException;
@@ -62,7 +63,11 @@ public class AdministrativeAuditService {
         return auditRepository.save(event);
     }
 
-    @Transactional
+    /**
+     * Denied administrative attempts must survive an outer mutation rollback.
+     * A denied write that leaves tenant state unchanged still needs an append-only audit row.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public AdministrativeAuditEventEntity recordDeniedEvent(
             String eventType,
             String actorId,
@@ -77,12 +82,12 @@ public class AdministrativeAuditService {
         String eventId = "audit_" + UUID.randomUUID().toString().replace("-", "");
         var event = new AdministrativeAuditEventEntity(
                 eventId,
-                organizationId,
+                organizationId != null && !organizationId.isBlank() ? organizationId : "UNKNOWN",
                 eventType,
                 actorId != null ? actorId : "SYSTEM",
                 actorType != null ? actorType : "USER",
                 resourceType,
-                resourceId,
+                resourceId != null ? resourceId : organizationId,
                 action,
                 "DENIED",
                 correlationId,

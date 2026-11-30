@@ -16,5 +16,6 @@
 - [Integrated cross-service membership lifecycle](04d-integrated-membership-lifecycle.md)
 - [Device credentials, versioned PBKDF2, concurrency limits and running gRPC matrix](05-device-credentials-and-grpc-lifecycle.md)
 - [Approved ownership mapping and administrative audit lifecycle](06-ownership-mapping-and-audit-lifecycle.md)
+- [Denied-action audit on production GraphQL and HTTP paths](07-denied-action-audit-production-paths.md)
 - [Local test and review evidence](08-test-and-review-evidence.md)
 - [Consolidated findings disposition](09-findings-disposition.md)
