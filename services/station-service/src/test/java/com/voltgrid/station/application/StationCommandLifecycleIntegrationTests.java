@@ -659,7 +659,7 @@ class StationCommandLifecycleIntegrationTests {
     }
 
     @Test
-    void shouldRejectCommandWhenStationIsDisconnected() {
+    void marksDisconnectedSendAsUncertainNotChargerRejection() {
         var command = commandService.requestStartTransaction(
                 "STATION-DISCONNECTED",
                 1,
@@ -668,8 +668,9 @@ class StationCommandLifecycleIntegrationTests {
                 "disc-idemp-" + UUID.randomUUID()
         );
 
-        assertThat(command.status()).isEqualTo(CommandStatus.REJECTED);
-        assertThat(command.responsePayload()).contains("Rejected");
+        assertThat(command.status()).isEqualTo(CommandStatus.UNCERTAIN);
+        assertThat(command.responsePayload()).contains("Uncertain");
+        assertThat(command.responsePayload()).doesNotContain("\"status\":\"Rejected\"");
     }
 
     @Test
