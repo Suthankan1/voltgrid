@@ -76,21 +76,14 @@ public class StationGraphQlController {
     ) {
         String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(organizationId);
         tenantAuthorizationService.assertAuthorized(org, Permission.STATION_READ);
-        var stations = stationQueryService.findByOrganizationId(org);
 
         if (page != null && size != null) {
             int boundedPage = Math.max(0, page);
             int boundedSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
-            int fromIndex = boundedPage * boundedSize;
-            if (fromIndex >= stations.size()) {
-                return List.of();
-            }
-            return stations.subList(fromIndex, Math.min(fromIndex + boundedSize, stations.size()));
+            return stationQueryService.findByOrganizationId(org, boundedPage, boundedSize);
         }
 
-        return stations.stream()
-                .limit(MAX_UNPAGINATED_LIMIT)
-                .toList();
+        return stationQueryService.findByOrganizationId(org, 0, MAX_UNPAGINATED_LIMIT);
     }
 
     public List<ChargingStation> stations(String organizationId) {

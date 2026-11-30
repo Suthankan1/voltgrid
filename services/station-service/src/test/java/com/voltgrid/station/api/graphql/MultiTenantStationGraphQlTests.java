@@ -28,6 +28,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
@@ -90,7 +91,7 @@ class MultiTenantStationGraphQlTests {
 
         var st1 = new ChargingStation("STA-1", "Station 1", StationStatus.ONLINE, null, orgId, "site-1");
         var st2 = new ChargingStation("STA-2", "Station 2", StationStatus.OFFLINE, null, orgId, "site-1");
-        when(stationQueryService.findByOrganizationId(orgId)).thenReturn(List.of(st1, st2));
+        when(stationQueryService.findByOrganizationId(eq(orgId), anyInt(), anyInt())).thenReturn(List.of(st1, st2));
 
         var result = controller.stations(orgId);
 

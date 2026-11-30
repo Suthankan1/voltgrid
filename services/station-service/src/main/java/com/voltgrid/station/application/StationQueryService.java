@@ -1,6 +1,7 @@
 package com.voltgrid.station.application;
 
 import com.voltgrid.station.domain.ChargingStation;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,6 +26,10 @@ public class StationQueryService {
 
     public List<ChargingStation> findByOrganizationId(String organizationId) {
         return stationReader.findByOrganizationId(organizationId);
+    }
+
+    public List<ChargingStation> findByOrganizationId(String organizationId, int page, int size) {
+        return stationReader.findByOrganizationId(organizationId, PageRequest.of(page, size));
     }
 
     public Optional<ChargingStation> findByIdAndOrganizationId(String id, String organizationId) {
