@@ -1,35 +1,43 @@
 # Current GraphQL authorization inventory
 
-The resolver names match their schema fields. This is a source inventory of the secure-mode request path. The listed tests provide focused coverage. The signed-token, two-organization HTTP matrix remains open for every field.
+Regenerated from `services/station-service/src/main/resources/graphql/station.graphqls` and
+`services/operations-service/src/main/resources/graphql/schema.graphqls` on 2026-12-01.
 
-| Service and resolver | Field | Required permission | Scope, query and denial behavior |
-| --- | --- | --- | --- |
-| Station `StationGraphQlController` | `stations` | `STATION_READ` | Station query by authorized organization. Organization denial raises an error. |
-| Station `StationGraphQlController` | `station` | `STATION_READ` | Station query by ID and organization. Missing or foreign station returns null in an authorized organization context. |
-| Station `StationGraphQlController` | `stationConnectors` | `STATION_READ` | Verify scoped station before connector query by station ID. Missing or foreign station returns an empty list. |
-| Station `StationTransactionGraphQlController` | `transactions` | `SESSION_READ` | Transaction query by organization via station ownership. Organization denial raises an error. |
-| Station `StationTransactionGraphQlController` | `networkTransactions` | `SESSION_READ`, `INTEGRITY_READ` | Network query by organization via station ownership. Permission denial raises an error. |
-| Station `StationTransactionGraphQlController` | `networkTransactionPage` | `SESSION_READ`, `INTEGRITY_READ` | Organization passed to the filtered page query. A supplied station filter must match a station in that organization, or the query raises an error. |
-| Station `StationTransactionGraphQlController` | `stationTransactions` | `SESSION_READ` | Transaction query by station and organization. Missing or foreign station returns an empty list. |
-| Station `StationTransactionGraphQlController` | `transaction` | `SESSION_READ` | Scoped station lookup and transaction lookup by station, transaction and organization. Station denial raises an error. Missing transaction returns null. |
-| Station `StationTransactionGraphQlController` | `transactionMeterSamples` | `METER_READ` | Scoped station lookup and meter query by station, transaction and organization. Station denial raises an error. |
-| Station `StationTransactionGraphQlController` | `transactionCompleteness` | `INTEGRITY_READ` | Scoped station lookup precedes completeness calculation by station and transaction. Station denial raises an error. |
-| Station `StationGraphQlController` | `organizations` | Authenticated subject | Active organizations for active memberships by subject. A provider-authorized platform administrator receives the organization list. |
-| Station `StationGraphQlController` | `organization` | `ORG_READ` | Permission evaluated for the requested organization before lookup by ID. Access denial raises an error. |
-| Station `StationGraphQlController` | `sites` | `SITE_READ` | Site repository query by authorized organization. Access denial raises an error. |
-| Station `StationGraphQlController` | `organizationMembers` | `MEMBER_READ` | Membership repository query by authorized organization. Access denial raises an error. |
-| Station `StationGraphQlController` | `administrativeAuditEvents` | `AUDIT_READ` | Audit service pages by authorized organization. Access denial raises an error. |
-| Station `StationGraphQlController` | `registerStation` | `STATION_REGISTER` | Registration uses the resolved organization. A supplied site must be active and belong to that organization. Access denial raises an error. |
-| Station `StationGraphQlController` | `mapStation` | `STATION_REGISTER` | Maps a quarantined or same-tenant station onto the authorized organization and optional active site. Cross-tenant reassignment requires `PLATFORM_ADMIN`. Missing/foreign/inactive site and organization denial raise an error. |
-| Station `StationGraphQlController` | `createOrganization` | `PLATFORM_ADMIN` | Platform role from the validated identity. The organization repository inserts the record. Access denial raises an error. |
-| Station `StationGraphQlController` | `createSite` | `SITE_MANAGE` | Site repository inserts against the authorized organization. Access denial raises an error. |
-| Station `StationGraphQlController` | `inviteMember` | `MEMBER_MANAGE` | Organization lock and permission check precede membership insert. Invalid roles and access denial raise an error. |
-| Station `StationGraphQlController` | `updateMemberRole` | `MEMBER_MANAGE` | Organization lock and permission check precede lookup by organization and user. The final active owner cannot be downgraded. Denial raises an error. |
-| Station `StationGraphQlController` | `revokeMember` | `MEMBER_MANAGE` | Organization lock and permission check precede lookup by organization and user. The final active owner cannot be revoked. Missing membership returns false. |
-| Station `StationGraphQlController` | `provisionStationCredential` | `CREDENTIAL_PROVISION` | Resolve the station and check permission on its stored organization before calling the credential service. Denial raises an error. |
-| Station `StationGraphQlController` | `rotateStationCredential` | `CREDENTIAL_ROTATE` | Resolve the station and check permission on its stored organization before calling the credential service. Denial raises an error. |
-| Station `StationGraphQlController` | `revokeStationCredential` | `CREDENTIAL_REVOKE` | Resolve the station and check permission on its stored organization before calling the credential service. Denial raises an error. |
-| Operations `StationStatusGraphQlController` | `stationStatus` | `STATION_READ` via Station authorization | Projection query by station and organization. A mismatch with the active organization raises an error. An absent scoped projection returns null. |
-| Operations `StationStatusGraphQlController` | `stationStatuses` | `STATION_READ` via Station authorization | Projection repository scrolls by organization with optional status filtering. A mismatch with the active organization raises an error. |
+Signed-token HTTP matrix column: coverage by real RS256 JWT + HTTP `/graphql` + PostgreSQL fixtures
+(`StationJwtHttpAcceptanceTests`, `OperationsJwtHttpAcceptanceTests`).
 
-`MultiTenantStationGraphQlTests` exercises scoped station reads, registration with a site, credential provisioning, `mapStation`, and audit listing using test doubles. `MembershipOwnerProtectionTests` exercises role changes and revocation through the Spring transaction and actual PostgreSQL repositories using an injected identity. `StationJwtHttpAcceptanceTests` covers `mapStation`, `stationTransactions`, `transaction`, `networkTransactionPage`, `transactionMeterSamples` and `transactionCompleteness` with real signed tokens, two organizations and PostgreSQL. The existing transaction and Operations resolver tests cover query and pagination behavior. Remaining open: Operations projection fields under the two-org HTTP harness and live revocation propagation across replicas.
+| Service and resolver | Field | Required permission | Denial / scope contract | Signed JWT HTTP |
+| --- | --- | --- | --- | --- |
+| Station `StationGraphQlController` | `stations` | `STATION_READ` | Org-scoped DB page; foreign org denied | Covered (role matrix) |
+| Station `StationGraphQlController` | `station` | `STATION_READ` | Missing/foreign station null in authorized org; foreign org error | Covered |
+| Station `StationGraphQlController` | `stationConnectors` | `STATION_READ` | Foreign station empty list | Covered (role matrix) |
+| Station `StationTransactionGraphQlController` | `transactions` | `SESSION_READ` | Org-scoped; foreign org denied; technician denied | Covered (role matrix) |
+| Station `StationTransactionGraphQlController` | `networkTransactions` | `SESSION_READ`, `INTEGRITY_READ` | Org-scoped list | Covered (role matrix) |
+| Station `StationTransactionGraphQlController` | `networkTransactionPage` | `SESSION_READ`, `INTEGRITY_READ` | Org page; foreign station filter denied | Covered |
+| Station `StationTransactionGraphQlController` | `stationTransactions` | `SESSION_READ` | Foreign station empty; foreign org error | Covered |
+| Station `StationTransactionGraphQlController` | `transaction` | `SESSION_READ` | Scoped lookup | Covered |
+| Station `StationTransactionGraphQlController` | `transactionMeterSamples` | `METER_READ` | Cross-tenant denied | Covered |
+| Station `StationTransactionGraphQlController` | `transactionCompleteness` | `INTEGRITY_READ` | Cross-tenant denied | Covered |
+| Station `StationGraphQlController` | `organizations` | Authenticated subject | Active memberships for subject | Covered (role matrix) |
+| Station `StationGraphQlController` | `organization` | `ORG_READ` | Foreign org denied | Covered (role matrix) |
+| Station `StationGraphQlController` | `sites` | `SITE_READ` | Org-scoped | Covered |
+| Station `StationGraphQlController` | `organizationMembers` | `MEMBER_READ` | Org-scoped | Covered (role matrix) |
+| Station `StationGraphQlController` | `administrativeAuditEvents` | `AUDIT_READ` | Org-scoped page; support denied | Covered |
+| Station `StationGraphQlController` | `registerStation` | `STATION_REGISTER` | Org/site checks | Covered (role matrix) |
+| Station `StationGraphQlController` | `mapStation` | `STATION_REGISTER` (+ `PLATFORM_ADMIN` for cross-tenant) | Quarantine map allowed; cross-tenant blocked | Covered |
+| Station `StationGraphQlController` | `createOrganization` | `PLATFORM_ADMIN` | Non-platform denied | Covered (role matrix) |
+| Station `StationGraphQlController` | `createSite` | `SITE_MANAGE` | Support denied after downgrade | Covered |
+| Station `StationGraphQlController` | `inviteMember` | `MEMBER_MANAGE` | Owner invite | Covered (role matrix) |
+| Station `StationGraphQlController` | `updateMemberRole` | `MEMBER_MANAGE` | Final-owner protected; self-escalation denied | Covered |
+| Station `StationGraphQlController` | `revokeMember` | `MEMBER_MANAGE` | Next-request denial after revoke | Covered |
+| Station `StationGraphQlController` | `provisionStationCredential` | `CREDENTIAL_PROVISION` | Owner allowed | Covered (role matrix) |
+| Station `StationGraphQlController` | `rotateStationCredential` | `CREDENTIAL_ROTATE` | Support denied | Covered (role matrix) |
+| Station `StationGraphQlController` | `revokeStationCredential` | `CREDENTIAL_REVOKE` | Operator denied; owner allowed | Covered (role matrix) |
+| Operations `StationStatusGraphQlController` | `stationStatus` | `STATION_READ` via Station | Foreign station null; membership fail-closed | Covered |
+| Operations `StationStatusGraphQlController` | `stationStatuses` | `STATION_READ` via Station | Org-scoped connection | Covered |
+
+## Remaining open for #14
+
+- Live membership revocation/downgrade propagation across Operations replicas (#6 coordination).
+- Exhaustive DRIVER/HOST/FLEET future-role default-deny executable matrix (roles not yet productized).
+- Owner review / full acceptance closure of #14.
