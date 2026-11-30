@@ -271,6 +271,93 @@ class StationJwtHttpAcceptanceTests {
                 .containsExactlyInAnyOrder("MEMBERSHIP_ROLE_UPDATED", "MEMBERSHIP_REVOKED");
     }
 
+    @Test
+    void signedTokensAuthorizeMapStationAndRejectCrossTenantReassignment(
+            @Autowired OrganizationJpaRepository organizations,
+            @Autowired OrganizationMembershipJpaRepository memberships,
+            @Autowired ChargingStationJpaRepository stations
+    ) throws Exception {
+        String orgA = "map-org-a";
+        String orgB = "map-org-b";
+        String ownerA = "map-owner-a";
+        String ownerB = "map-owner-b";
+        organizations.save(new OrganizationEntity(orgA, "Map Organization A", "ACTIVE"));
+        organizations.save(new OrganizationEntity(orgB, "Map Organization B", "ACTIVE"));
+        memberships.save(new OrganizationMembershipEntity(
+                "map-membership-a", orgA, ownerA, "map-a@example.test", "ORG_OWNER", "ACTIVE"));
+        memberships.save(new OrganizationMembershipEntity(
+                "map-membership-b", orgB, ownerB, "map-b@example.test", "ORG_OWNER", "ACTIVE"));
+        stations.save(new ChargingStationEntity(
+                "map-station-quarantined", "Quarantined", StationStatus.OFFLINE, null, null, null));
+        stations.save(new ChargingStationEntity(
+                "map-station-owned-b", "Owned by B", StationStatus.ONLINE, null, orgB, null));
+
+        String tokenA = signed(claims().subject(ownerA).claim("org_id", orgA).build());
+        String tokenB = signed(claims().subject(ownerB).claim("org_id", orgB).build());
+
+        var site = graphQl(tokenA, """
+                mutation {
+                    createSite(input: {id: "map-site-a", organizationId: "map-org-a", name: "Map Site A"}) { id }
+                }
+                """);
+        assertThat(site.at("/data/createSite/id").asString()).isEqualTo("map-site-a");
+
+        var mapped = graphQl(tokenA, """
+                mutation {
+                    mapStation(input: {
+                        stationId: "map-station-quarantined",
+                        organizationId: "map-org-a",
+                        siteId: "map-site-a"
+                    }) { id organizationId siteId }
+                }
+                """);
+        assertThat(mapped.has("errors")).isFalse();
+        assertThat(mapped.at("/data/mapStation/organizationId").asString()).isEqualTo(orgA);
+        assertThat(mapped.at("/data/mapStation/siteId").asString()).isEqualTo("map-site-a");
+
+        var foreignSite = graphQl(tokenA, """
+                mutation {
+                    mapStation(input: {
+                        stationId: "map-station-quarantined",
+                        organizationId: "map-org-a",
+                        siteId: "map-site-missing"
+                    }) { id }
+                }
+                """);
+        assertThat(foreignSite.has("errors")).isTrue();
+
+        var crossTenant = graphQl(tokenA, """
+                mutation {
+                    mapStation(input: {
+                        stationId: "map-station-owned-b",
+                        organizationId: "map-org-a",
+                        siteId: "map-site-a"
+                    }) { id }
+                }
+                """);
+        assertThat(crossTenant.has("errors")).isTrue();
+        assertThat(stations.findById("map-station-owned-b").orElseThrow().getOrganizationId()).isEqualTo(orgB);
+
+        var deniedOrgB = graphQl(tokenB, """
+                mutation {
+                    mapStation(input: {
+                        stationId: "map-station-quarantined",
+                        organizationId: "map-org-a",
+                        siteId: "map-site-a"
+                    }) { id }
+                }
+                """);
+        assertThat(deniedOrgB.has("errors")).isTrue();
+
+        var audit = graphQl(tokenA, """
+                { administrativeAuditEvents(organizationId: "map-org-a") { content { eventType resourceId } } }
+                """);
+        assertThat(audit.at("/data/administrativeAuditEvents/content").valueStream()
+                .anyMatch(event -> "STATION_MAPPED".equals(event.path("eventType").asString())
+                        && "map-station-quarantined".equals(event.path("resourceId").asString())))
+                .isTrue();
+    }
+
     private JsonNode graphQl(String token, String query) throws Exception {
         var response = request("Bearer " + token, JSON.writeValueAsString(Map.of("query", query)));
         assertThat(response.statusCode()).isEqualTo(200);
