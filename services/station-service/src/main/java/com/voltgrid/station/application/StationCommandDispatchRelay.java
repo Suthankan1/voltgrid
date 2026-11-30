@@ -1,0 +1,254 @@
+package com.voltgrid.station.application;
+
+import com.voltgrid.station.domain.CommandStatus;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchEntity;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandEntity;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandJpaRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Recovers committed OCPP commands that were not dispatched. Sends outside the database lock.
+ * A claimed row can be sent again after the claim lease expires, so delivery is at-least-once
+ * and uses the original message id. A timeout or exhausted attempt is recorded as uncertain,
+ * not as a charger rejection.
+ */
+@Service
+public class StationCommandDispatchRelay {
+
+    static final int MAX_ATTEMPTS = 3;
+    static final Duration CLAIM_LEASE = Duration.ofSeconds(30);
+
+    private static final Logger log = LoggerFactory.getLogger(StationCommandDispatchRelay.class);
+    private static final String DISCONNECTED_RESPONSE =
+            "{\"status\":\"Rejected\",\"reason\":\"Station disconnected or send failed\"}";
+
+    private final StationCommandDispatchRepository dispatchRepository;
+    private final StationCommandJpaRepository commandRepository;
+    private final CommandDispatchSealer sealer;
+    private final JsonMapper jsonMapper;
+    private final TransactionTemplate claimTransaction;
+    private final TransactionTemplate resultTransaction;
+    private final AuthorizationClient authorizationClient;
+    private volatile OcppCommandSender commandSender;
+
+    public StationCommandDispatchRelay(
+            StationCommandDispatchRepository dispatchRepository,
+            StationCommandJpaRepository commandRepository,
+            CommandDispatchSealer sealer,
+            JsonMapper jsonMapper,
+            PlatformTransactionManager transactionManager,
+            @Autowired(required = false) AuthorizationClient authorizationClient
+    ) {
+        this.dispatchRepository = dispatchRepository;
+        this.commandRepository = commandRepository;
+        this.sealer = sealer;
+        this.jsonMapper = jsonMapper;
+        this.authorizationClient = authorizationClient;
+        this.claimTransaction = new TransactionTemplate(transactionManager);
+        this.resultTransaction = new TransactionTemplate(transactionManager);
+        this.resultTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    }
+
+    @Autowired(required = false)
+    public void setCommandSender(@org.springframework.context.annotation.Lazy OcppCommandSender commandSender) {
+        this.commandSender = commandSender;
+    }
+
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public StationCommandEntity dispatch(UUID commandId) {
+        String owner = UUID.randomUUID().toString();
+        Claimed claimed = claimTransaction.execute(status -> claim(dispatchRepository.lockByCommandId(commandId), owner));
+        if (claimed == null) {
+            return commandRepository.findById(commandId).orElseThrow();
+        }
+        return finish(claimed);
+    }
+
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public boolean recoverNext() {
+        String owner = UUID.randomUUID().toString();
+        Claimed claimed = claimTransaction.execute(status -> claim(dispatchRepository.lockNextRecoverable(), owner));
+        if (claimed == null) {
+            return false;
+        }
+        finish(claimed);
+        return true;
+    }
+
+    private Claimed claim(Optional<StationCommandDispatchEntity> locked, String owner) {
+        if (locked.isEmpty()) {
+            return null;
+        }
+        StationCommandDispatchEntity row = locked.get();
+        if (row.getPublishedAt() != null || row.getAttempts() >= MAX_ATTEMPTS) {
+            return null;
+        }
+        if (row.getClaimOwner() != null && row.getClaimedAt() != null
+                && row.getClaimedAt().isAfter(Instant.now().minus(CLAIM_LEASE))) {
+            return null;
+        }
+        StationCommandEntity command = commandRepository.findById(row.getCommandId()).orElse(null);
+        if (command == null) {
+            return null;
+        }
+        if (command.getStatus() != CommandStatus.REQUESTED) {
+            abandon(row, null);
+            return null;
+        }
+        String wire;
+        try {
+            wire = sealer.open(row.getSealedPayload());
+        } catch (RuntimeException exception) {
+            log.warn("Command {} has an unreadable dispatch seal and will not be sent", row.getCommandId());
+            abandon(row, "seal_invalid");
+            command.setStatus(CommandStatus.UNCERTAIN);
+            command.setResponsePayload("{\"status\":\"Uncertain\",\"reason\":\"Dispatch seal is unreadable\"}");
+            commandRepository.save(command);
+            return null;
+        }
+        row.setClaimOwner(owner);
+        row.setClaimedAt(Instant.now());
+        dispatchRepository.saveAndFlush(row);
+        return new Claimed(command.getId(), owner, wire, command.getStationId(), command.getMessageId(), command.getAction());
+    }
+
+    private StationCommandEntity finish(Claimed claimed) {
+        try {
+            AuthDecision decision = authorize(claimed);
+            if (decision.gate() == AuthorizationGate.UNAVAILABLE) {
+                recordRetry(claimed, "authorization_unavailable");
+                return reload(claimed.commandId());
+            }
+            if (decision.gate() == AuthorizationGate.REJECTED) {
+                complete(claimed, CommandStatus.REJECTED,
+                        "{\"status\":\"Rejected\",\"reason\":\"" + decision.reason() + "\"}");
+                return reload(claimed.commandId());
+            }
+            boolean sent = commandSender != null && commandSender.sendCall(
+                    claimed.stationId(), claimed.messageId(), claimed.action(), claimed.wire());
+            if (!sent) {
+                complete(claimed, CommandStatus.REJECTED, DISCONNECTED_RESPONSE);
+                return reload(claimed.commandId());
+            }
+            complete(claimed, CommandStatus.PENDING, null);
+            return reload(claimed.commandId());
+        } catch (RuntimeException exception) {
+            log.warn("Command {} was not dispatched and remains recoverable", claimed.commandId());
+            recordRetry(claimed, "send_failed");
+            return reload(claimed.commandId());
+        }
+    }
+
+    private AuthDecision authorize(Claimed claimed) {
+        if (!"RequestStartTransaction".equals(claimed.action()) || authorizationClient == null) {
+            return new AuthDecision(AuthorizationGate.ALLOWED, null);
+        }
+        String token = idToken(claimed.wire());
+        if (token.isBlank()) {
+            return new AuthDecision(AuthorizationGate.REJECTED, "INVALID_TOKEN");
+        }
+        AuthorizationResult result;
+        try {
+            result = authorizationClient.authorize(claimed.stationId(), token);
+        } catch (RuntimeException exception) {
+            log.warn("Authorization check failed closed for command {}", claimed.commandId());
+            return new AuthDecision(AuthorizationGate.UNAVAILABLE, null);
+        }
+        if (result == null || result.outcome() == null) {
+            return new AuthDecision(AuthorizationGate.UNAVAILABLE, null);
+        }
+        if (result.outcome() == AuthorizationOutcome.ACCEPTED) {
+            return new AuthDecision(AuthorizationGate.ALLOWED, null);
+        }
+        if (result.reason() == null || result.reason() == AuthorizationReasonCode.UNSPECIFIED) {
+            return new AuthDecision(AuthorizationGate.UNAVAILABLE, null);
+        }
+        return new AuthDecision(AuthorizationGate.REJECTED, result.reason().name());
+    }
+
+    private void complete(Claimed claimed, CommandStatus status, String responsePayload) {
+        resultTransaction.executeWithoutResult(transaction -> commandRepository.updateDispatchResult(
+                claimed.commandId(), CommandStatus.REQUESTED, status, responsePayload));
+        claimTransaction.executeWithoutResult(transaction -> dispatchRepository.lockByCommandId(claimed.commandId())
+                .filter(row -> claimed.owner().equals(row.getClaimOwner()))
+                .ifPresent(row -> abandon(row, null)));
+    }
+
+    private void recordRetry(Claimed claimed, String errorCode) {
+        boolean exhausted = Boolean.TRUE.equals(claimTransaction.execute(transaction -> {
+            StationCommandDispatchEntity row = dispatchRepository.lockByCommandId(claimed.commandId()).orElse(null);
+            if (row == null || !claimed.owner().equals(row.getClaimOwner()) || row.getPublishedAt() != null) {
+                return false;
+            }
+            row.setClaimOwner(null);
+            row.setClaimedAt(null);
+            row.setAttempts(row.getAttempts() + 1);
+            row.setLastError(errorCode);
+            dispatchRepository.saveAndFlush(row);
+            if (row.getAttempts() >= MAX_ATTEMPTS) {
+                abandon(row, errorCode);
+                return true;
+            }
+            return false;
+        }));
+        if (exhausted) {
+            resultTransaction.executeWithoutResult(transaction -> commandRepository.updateDispatchResult(
+                    claimed.commandId(),
+                    CommandStatus.REQUESTED,
+                    CommandStatus.UNCERTAIN,
+                    "{\"status\":\"Uncertain\",\"reason\":\"Dispatch attempts exhausted\"}"));
+        }
+    }
+
+    private void abandon(StationCommandDispatchEntity row, String errorCode) {
+        row.setPublishedAt(Instant.now());
+        row.setSealedPayload("");
+        row.setClaimOwner(null);
+        row.setClaimedAt(null);
+        if (errorCode != null) {
+            row.setLastError(errorCode);
+        }
+        dispatchRepository.saveAndFlush(row);
+    }
+
+    private StationCommandEntity reload(UUID commandId) {
+        return commandRepository.findById(commandId).orElseThrow();
+    }
+
+    private String idToken(String wire) {
+        var value = jsonMapper.readTree(wire).path("idToken").path("idToken");
+        return value.isString() ? value.stringValue() : "";
+    }
+
+    private enum AuthorizationGate {
+        ALLOWED,
+        REJECTED,
+        UNAVAILABLE
+    }
+
+    private record AuthDecision(AuthorizationGate gate, String reason) {}
+
+    private record Claimed(
+            UUID commandId,
+            String owner,
+            String wire,
+            String stationId,
+            String messageId,
+            String action
+    ) {}
+}
