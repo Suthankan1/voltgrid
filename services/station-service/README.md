@@ -239,9 +239,15 @@ Database configuration can be overridden with:
 
 ```text
 STATION_DB_URL
-STATION_DB_USER
+STATION_DB_USER            # application LOGIN inheriting voltgrid_station_runtime
 STATION_DB_PASSWORD
+STATION_FLYWAY_USER        # migration owner (defaults to STATION_DB_USER for local single-user)
+STATION_FLYWAY_PASSWORD
 ```
+
+Production and compose should keep the Flyway owner separate from the restricted application LOGIN.
+Local Postgres bootstrap creates `voltgrid_station_migrator` and `voltgrid_station_app` via
+`infrastructure/local/postgres/init-station-roles.sql`.
 
 JPA Open Session in View is explicitly disabled:
 

@@ -12,6 +12,7 @@ services:
 
     volumes:
       - station-postgres-data:/var/lib/postgresql
+      - ./init-station-roles.sql:/docker-entrypoint-initdb.d/01-init-station-roles.sql:ro
 
     healthcheck:
       test:

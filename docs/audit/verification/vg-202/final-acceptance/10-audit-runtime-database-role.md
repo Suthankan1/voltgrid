@@ -18,8 +18,8 @@ Production application logins should be granted membership in `voltgrid_station_
 | `AdministrativeAuditRuntimeRoleTests.migrationOwnerStillBlockedByAppendOnlyTrigger` | Pass — owner rewrite blocked by V17 trigger |
 | `HistoricalStationMigrationTests.freshInstallValidates` | Pass — current version `25` |
 
-## Not claimed
+## Not claimed (at merge of this document)
 
-- Wiring `STATION_DB_USER` exclusively to the runtime role for every station-service table.
+- Wiring `STATION_DB_USER` exclusively to the runtime role for every station-service table — continued in [11-restricted-runtime-database-login.md](11-restricted-runtime-database-login.md).
 - Retention / legal-hold purge policy (#18).
 - Closure of #16 (denied-path production wiring is PR #110; remaining instrumentation and owner review outstanding).
