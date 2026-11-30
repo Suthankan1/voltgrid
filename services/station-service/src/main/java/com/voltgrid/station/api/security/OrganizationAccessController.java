@@ -35,6 +35,8 @@ public class OrganizationAccessController {
         try {
             var role = authorization.authorizedRole(organizationId);
             if (!RolePermissions.hasPermission(role, Permission.STATION_READ)) {
+                recordDenial(organizationId, switching ? "SELECT_CONTEXT" : "CHECK_ACCESS",
+                        "Organization permission denied");
                 return ResponseEntity.status(403).build();
             }
             if (switching) {
@@ -43,8 +45,28 @@ public class OrganizationAccessController {
             }
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Access(organizationId, role.name()));
         } catch (TenantAccessDeniedException denied) {
+            recordDenial(
+                    denied.organizationId() != null ? denied.organizationId() : organizationId,
+                    switching ? "SELECT_CONTEXT" : "CHECK_ACCESS",
+                    denied.getMessage()
+            );
             return ResponseEntity.status(403).build();
         }
+    }
+
+    private void recordDenial(String organizationId, String action, String reason) {
+        var actor = SecurityContext.get();
+        audit.recordDeniedEvent(
+                "ORGANIZATION_ACCESS_DENIED",
+                actor != null ? actor.userId() : null,
+                "USER",
+                organizationId,
+                "ORGANIZATION",
+                organizationId,
+                action,
+                reason,
+                null
+        );
     }
 
     public record Access(String organizationId, String role) {}

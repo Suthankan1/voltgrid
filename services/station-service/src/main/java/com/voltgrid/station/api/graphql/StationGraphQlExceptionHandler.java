@@ -1,7 +1,10 @@
 package com.voltgrid.station.api.graphql;
 
+import com.voltgrid.station.api.security.SecurityContext;
 import com.voltgrid.station.application.StationAlreadyExistsException;
+import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.application.security.TenantAccessDeniedException;
+import com.voltgrid.station.domain.security.AuthenticatedUser;
 import graphql.GraphQLError;
 import graphql.GraphqlErrorBuilder;
 import jakarta.validation.ConstraintViolationException;
@@ -13,6 +16,12 @@ import java.util.stream.Collectors;
 
 @ControllerAdvice
 public class StationGraphQlExceptionHandler {
+
+    private final AdministrativeAuditService auditService;
+
+    public StationGraphQlExceptionHandler(AdministrativeAuditService auditService) {
+        this.auditService = auditService;
+    }
 
     @GraphQlExceptionHandler
     public GraphQLError handleDuplicateStation(
@@ -47,6 +56,20 @@ public class StationGraphQlExceptionHandler {
             GraphqlErrorBuilder<?> errorBuilder,
             TenantAccessDeniedException exception
     ) {
+        AuthenticatedUser actor = SecurityContext.get();
+        auditService.recordDeniedEvent(
+                exception.eventType(),
+                actor != null ? actor.userId() : null,
+                "USER",
+                exception.organizationId() != null
+                        ? exception.organizationId()
+                        : actor != null ? actor.activeOrganizationId() : null,
+                exception.resourceType(),
+                exception.resourceId(),
+                exception.action(),
+                exception.getMessage(),
+                null
+        );
         return errorBuilder
                 .errorType(ErrorType.FORBIDDEN)
                 .message(exception.getMessage())

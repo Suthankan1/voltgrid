@@ -400,7 +400,14 @@ public class StationGraphQlController {
     private void authorizeMembershipUpdate(String organizationId) {
         // Serialize membership changes before reading the caller's role or counting owners.
         organizationRepository.lockForMembershipUpdate(organizationId)
-                .orElseThrow(() -> new TenantAccessDeniedException("Organization permission denied"));
+                .orElseThrow(() -> TenantAccessDeniedException.of(
+                        "Organization permission denied",
+                        "MEMBERSHIP_DENIED",
+                        organizationId,
+                        "ORGANIZATION",
+                        organizationId,
+                        "MEMBER_MANAGE"
+                ));
         tenantAuthorizationService.assertAuthorized(organizationId, Permission.MEMBER_MANAGE);
     }
 
@@ -408,19 +415,42 @@ public class StationGraphQlController {
         if ("ACTIVE".equals(membership.getStatus()) && Role.ORG_OWNER.name().equals(membership.getRole())
                 && membershipRepository.countByOrganizationIdAndRoleAndStatus(
                         membership.getOrganizationId(), Role.ORG_OWNER.name(), "ACTIVE") <= 1) {
-            throw new TenantAccessDeniedException("An organization must retain an active owner");
+            throw TenantAccessDeniedException.of(
+                    "An organization must retain an active owner",
+                    "MEMBERSHIP_DENIED",
+                    membership.getOrganizationId(),
+                    "MEMBERSHIP",
+                    membership.getUserId(),
+                    "PROTECT_OWNER"
+            );
         }
     }
 
     private static Role organizationRole(String value) {
-        if (value == null) throw new TenantAccessDeniedException("Invalid organization role");
+        if (value == null) {
+            throw TenantAccessDeniedException.of(
+                    "Invalid organization role",
+                    "MEMBERSHIP_DENIED",
+                    null,
+                    "MEMBERSHIP",
+                    null,
+                    "UPDATE_ROLE"
+            );
+        }
         try {
             Role role = Role.valueOf(value);
             if (role != Role.PLATFORM_ADMIN) return role;
         } catch (IllegalArgumentException ignored) {
             // Unknown roles are rejected with the same response.
         }
-        throw new TenantAccessDeniedException("Invalid organization role");
+        throw TenantAccessDeniedException.of(
+                "Invalid organization role",
+                "MEMBERSHIP_DENIED",
+                null,
+                "MEMBERSHIP",
+                null,
+                "UPDATE_ROLE"
+        );
     }
 
     // --- Station Credential Management ---

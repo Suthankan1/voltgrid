@@ -35,13 +35,27 @@ public class TenantAuthorizationService {
 
         if (user == null) {
             if (requireAuth) {
-                throw new TenantAccessDeniedException("Unauthenticated access denied");
+                throw TenantAccessDeniedException.of(
+                        "Unauthenticated access denied",
+                        "ACCESS_DENIED",
+                        organizationId,
+                        "ORGANIZATION",
+                        organizationId,
+                        permission != null ? permission.name() : "AUTHORIZE"
+                );
             }
             return;
         }
 
         if (!RolePermissions.hasPermission(authorizedRole(organizationId), permission)) {
-            throw new TenantAccessDeniedException("Organization permission denied");
+            throw TenantAccessDeniedException.of(
+                    "Organization permission denied",
+                    "ACCESS_DENIED",
+                    organizationId,
+                    "ORGANIZATION",
+                    organizationId,
+                    permission != null ? permission.name() : "AUTHORIZE"
+            );
         }
     }
 
@@ -50,7 +64,14 @@ public class TenantAuthorizationService {
         if (user == null || organizationId == null || organizationId.isBlank()
                 || organizationRepository.findById(organizationId)
                         .filter(org -> "ACTIVE".equals(org.getStatus())).isEmpty()) {
-            throw new TenantAccessDeniedException("Active organization access required");
+            throw TenantAccessDeniedException.of(
+                    "Active organization access required",
+                    "ACCESS_DENIED",
+                    organizationId,
+                    "ORGANIZATION",
+                    organizationId,
+                    "AUTHORIZE"
+            );
         }
         if (user.roles().contains(Role.PLATFORM_ADMIN.name())) {
             return Role.PLATFORM_ADMIN;
@@ -59,15 +80,29 @@ public class TenantAuthorizationService {
                 .filter(membership -> "ACTIVE".equals(membership.getStatus()))
                 .map(OrganizationMembershipEntity::getRole)
                 .filter(role -> !Role.PLATFORM_ADMIN.name().equals(role))
-                .map(TenantAuthorizationService::parseRole)
-                .orElseThrow(() -> new TenantAccessDeniedException("Active organization membership required"));
+                .map(role -> parseRole(role, organizationId))
+                .orElseThrow(() -> TenantAccessDeniedException.of(
+                        "Active organization membership required",
+                        "ACCESS_DENIED",
+                        organizationId,
+                        "ORGANIZATION",
+                        organizationId,
+                        "AUTHORIZE"
+                ));
     }
 
-    private static Role parseRole(String role) {
+    private static Role parseRole(String role, String organizationId) {
         try {
             return Role.valueOf(role);
         } catch (IllegalArgumentException e) {
-            throw new TenantAccessDeniedException("Invalid organization role");
+            throw TenantAccessDeniedException.of(
+                    "Invalid organization role",
+                    "ACCESS_DENIED",
+                    organizationId,
+                    "ORGANIZATION",
+                    organizationId,
+                    "AUTHORIZE"
+            );
         }
     }
 
@@ -75,7 +110,14 @@ public class TenantAuthorizationService {
         AuthenticatedUser user = SecurityContext.get();
         if (user == null) {
             if (requireAuth) {
-                throw new TenantAccessDeniedException("Unauthenticated access denied");
+                throw TenantAccessDeniedException.of(
+                        "Unauthenticated access denied",
+                        "ACCESS_DENIED",
+                        requestedOrgId,
+                        "ORGANIZATION",
+                        requestedOrgId,
+                        "AUTHORIZE"
+                );
             }
             return requestedOrgId != null ? requestedOrgId : "";
         }
