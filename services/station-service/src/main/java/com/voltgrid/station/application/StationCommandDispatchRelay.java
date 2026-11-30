@@ -90,6 +90,25 @@ public class StationCommandDispatchRelay {
         return true;
     }
 
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public int recoverForStation(String stationId) {
+        if (stationId == null || stationId.isBlank()) {
+            return 0;
+        }
+        int recovered = 0;
+        for (int attempt = 0; attempt < 25; attempt++) {
+            String owner = UUID.randomUUID().toString();
+            Claimed claimed = claimTransaction.execute(status ->
+                    claim(dispatchRepository.lockNextRecoverableForStation(stationId), owner));
+            if (claimed == null) {
+                return recovered;
+            }
+            finish(claimed);
+            recovered++;
+        }
+        return recovered;
+    }
+
     private Claimed claim(Optional<StationCommandDispatchEntity> locked, String owner) {
         if (locked.isEmpty()) {
             return null;
@@ -213,6 +232,13 @@ public class StationCommandDispatchRelay {
                     CommandStatus.UNCERTAIN,
                     "{\"status\":\"Uncertain\",\"reason\":\"Dispatch attempts exhausted\"}"));
         }
+    }
+
+    public void abandonUnpublished(UUID commandId, String errorCode) {
+        claimTransaction.executeWithoutResult(transaction ->
+                dispatchRepository.lockByCommandId(commandId)
+                        .filter(row -> row.getPublishedAt() == null)
+                        .ifPresent(row -> abandon(row, errorCode)));
     }
 
     private void abandon(StationCommandDispatchEntity row, String errorCode) {

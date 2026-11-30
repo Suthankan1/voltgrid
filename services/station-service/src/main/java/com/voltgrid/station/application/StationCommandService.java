@@ -484,16 +484,44 @@ public class StationCommandService {
 
     @Transactional
     public void handleStationDisconnect(String stationId) {
+        // PENDING was already written to the charger, so the outcome is uncertain.
+        // REQUESTED still has an unpublished sealed dispatch and must remain recoverable.
         repository.updateDisconnectedCommands(stationId, CommandStatus.PENDING, CommandStatus.UNCERTAIN,
                 "{\"status\":\"Uncertain\",\"reason\":\"Station disconnected before response\"}");
-        repository.updateDisconnectedCommands(stationId, CommandStatus.REQUESTED, CommandStatus.UNCERTAIN,
-                "{\"status\":\"Uncertain\",\"reason\":\"Station disconnected during dispatch\"}");
+    }
+
+    public int recoverOutstandingDispatches(String stationId) {
+        return dispatchRelay.recoverForStation(stationId);
     }
 
     @Transactional
     public void checkTimeouts(String stationId) {
+        Instant now = Instant.now();
+        abandonExpiredRequested(repository.findExpiredIds(stationId, CommandStatus.REQUESTED, now));
         repository.updateExpiredCommands(stationId, List.of(CommandStatus.REQUESTED, CommandStatus.PENDING),
-                CommandStatus.TIMED_OUT, Instant.now());
+                CommandStatus.TIMED_OUT, now);
+    }
+
+    /**
+     * Marks expired REQUESTED and PENDING commands as TIMED_OUT.
+     * A timeout is not a charger rejection. Unpublished sealed dispatches are abandoned so a later
+     * reconnect cannot send a command that has already expired.
+     */
+    @Transactional
+    public int checkTimeouts() {
+        Instant now = Instant.now();
+        List<UUID> expiredRequested = repository.findExpiredIds(CommandStatus.REQUESTED, now);
+        abandonExpiredRequested(expiredRequested);
+        return repository.updateExpiredCommands(
+                List.of(CommandStatus.REQUESTED, CommandStatus.PENDING),
+                CommandStatus.TIMED_OUT,
+                now);
+    }
+
+    private void abandonExpiredRequested(List<UUID> commandIds) {
+        for (UUID commandId : commandIds) {
+            dispatchRelay.abandonUnpublished(commandId, "timed_out");
+        }
     }
 
     private static boolean isValidTransactionId(String transactionId) {
