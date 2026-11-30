@@ -1,6 +1,7 @@
 package com.voltgrid.station.api.security;
 
 import com.voltgrid.station.support.PostgresTestConfiguration;
+import com.voltgrid.station.domain.ConnectorStatus;
 import com.voltgrid.station.domain.StationStatus;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationJpaRepository;
@@ -8,6 +9,9 @@ import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationMembershipEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationMembershipJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationConnectorEntity;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationConnectorId;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationConnectorJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.TransactionMeterSampleJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.TransactionMeterSampleEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingTransactionJpaRepository;
@@ -551,6 +555,196 @@ class StationJwtHttpAcceptanceTests {
                 }
                 """);
         assertThat(otherOrg.at("/data/transactionMeterSamples/0/value").asString()).contains("9.99");
+    }
+
+    @Test
+    void signedTokensEnforceRoleBoundariesOnRemainingStationFields(
+            @Autowired OrganizationJpaRepository organizations,
+            @Autowired OrganizationMembershipJpaRepository memberships,
+            @Autowired ChargingStationJpaRepository stations,
+            @Autowired StationConnectorJpaRepository connectors,
+            @Autowired ChargingTransactionJpaRepository transactions
+    ) throws Exception {
+        String orgA = "role-org-a";
+        String orgB = "role-org-b";
+        String owner = "role-owner";
+        String operator = "role-operator";
+        String support = "role-support";
+        String finance = "role-finance";
+        String technician = "role-technician";
+        organizations.save(new OrganizationEntity(orgA, "Role Organization A", "ACTIVE"));
+        organizations.save(new OrganizationEntity(orgB, "Role Organization B", "ACTIVE"));
+        memberships.save(new OrganizationMembershipEntity(
+                "role-m-owner", orgA, owner, "owner@role.test", "ORG_OWNER", "ACTIVE"));
+        memberships.save(new OrganizationMembershipEntity(
+                "role-m-operator", orgA, operator, "operator@role.test", "OPERATOR", "ACTIVE"));
+        memberships.save(new OrganizationMembershipEntity(
+                "role-m-support", orgA, support, "support@role.test", "SUPPORT", "ACTIVE"));
+        memberships.save(new OrganizationMembershipEntity(
+                "role-m-finance", orgA, finance, "finance@role.test", "FINANCE", "ACTIVE"));
+        memberships.save(new OrganizationMembershipEntity(
+                "role-m-tech", orgA, technician, "tech@role.test", "TECHNICIAN", "ACTIVE"));
+        stations.save(new ChargingStationEntity("role-station-a", "Role Station A", StationStatus.ONLINE, null, orgA, null));
+        stations.save(new ChargingStationEntity("role-station-b", "Role Station B", StationStatus.ONLINE, null, orgB, null));
+        connectors.save(new StationConnectorEntity(
+                new StationConnectorId("role-station-a", 1, 1),
+                ConnectorStatus.AVAILABLE,
+                Instant.parse("2026-01-15T10:00:00Z")));
+        connectors.save(new StationConnectorEntity(
+                new StationConnectorId("role-station-b", 1, 1),
+                ConnectorStatus.AVAILABLE,
+                Instant.parse("2026-01-15T10:00:00Z")));
+        Instant started = Instant.parse("2026-01-15T10:00:00Z");
+        transactions.save(new ChargingTransactionEntity(
+                new ChargingTransactionId("role-station-a", "role-tx-a"),
+                1, 1, TransactionStatus.ENDED, started, started.plusSeconds(120), 1));
+        transactions.save(new ChargingTransactionEntity(
+                new ChargingTransactionId("role-station-b", "role-tx-b"),
+                1, 1, TransactionStatus.ENDED, started, started.plusSeconds(120), 1));
+
+        String ownerToken = signed(claims().subject(owner).claim("org_id", orgA).build());
+        String operatorToken = signed(claims().subject(operator).claim("org_id", orgA).build());
+        String supportToken = signed(claims().subject(support).claim("org_id", orgA).build());
+        String financeToken = signed(claims().subject(finance).claim("org_id", orgA).build());
+        String technicianToken = signed(claims().subject(technician).claim("org_id", orgA).build());
+
+        var stationsPage = graphQl(ownerToken, """
+                { stations(organizationId: "role-org-a", page: 0, size: 10) { id } }
+                """);
+        assertThat(stationsPage.has("errors")).isFalse();
+        assertThat(stationsPage.at("/data/stations").valueStream().map(n -> n.path("id").asString()))
+                .contains("role-station-a")
+                .doesNotContain("role-station-b");
+        var foreignStations = graphQl(ownerToken, """
+                { stations(organizationId: "role-org-b", page: 0, size: 10) { id } }
+                """);
+        assertThat(foreignStations.has("errors")).isTrue();
+
+        var connectorsQuery = graphQl(operatorToken, """
+                {
+                  own: stationConnectors(stationId: "role-station-a") { connectorId }
+                  foreign: stationConnectors(stationId: "role-station-b") { connectorId }
+                }
+                """);
+        assertThat(connectorsQuery.has("errors")).isFalse();
+        assertThat(connectorsQuery.at("/data/own").size()).isEqualTo(1);
+        assertThat(connectorsQuery.at("/data/foreign").size()).isZero();
+
+        var orgQueries = graphQl(ownerToken, """
+                {
+                  organizations { id }
+                  organization(id: "role-org-a") { id name }
+                  organizationMembers(organizationId: "role-org-a") { userId role }
+                }
+                """);
+        assertThat(orgQueries.has("errors")).isFalse();
+        assertThat(orgQueries.at("/data/organization/id").asString()).isEqualTo(orgA);
+        assertThat(orgQueries.at("/data/organizationMembers").valueStream()
+                .map(n -> n.path("userId").asString()))
+                .contains(owner, operator, support, finance, technician);
+        var foreignOrganization = graphQl(ownerToken, """
+                { organization(id: "role-org-b") { id } }
+                """);
+        assertThat(foreignOrganization.has("errors")).isTrue();
+
+        var txLists = graphQl(financeToken, """
+                {
+                  transactions(organizationId: "role-org-a", page: 0, size: 10) { transactionId stationId }
+                  networkTransactions(organizationId: "role-org-a") {
+                    transaction { transactionId stationId }
+                  }
+                }
+                """);
+        assertThat(txLists.has("errors")).as("%s", txLists).isFalse();
+        assertThat(txLists.at("/data/transactions").valueStream()
+                .map(n -> n.path("transactionId").asString()))
+                .containsExactly("role-tx-a");
+        assertThat(txLists.at("/data/networkTransactions").valueStream()
+                .map(n -> n.path("transaction").path("stationId").asString()))
+                .containsExactly("role-station-a");
+
+        var technicianDeniedSession = graphQl(technicianToken, """
+                { transactions(organizationId: "role-org-a") { transactionId } }
+                """);
+        assertThat(technicianDeniedSession.has("errors")).isTrue();
+
+        var supportDeniedAudit = graphQl(supportToken, """
+                { administrativeAuditEvents(organizationId: "role-org-a") { content { id } } }
+                """);
+        assertThat(supportDeniedAudit.has("errors")).isTrue();
+
+        var supportDeniedSite = graphQl(supportToken, """
+                mutation {
+                  createSite(input: {id: "role-site-denied", organizationId: "role-org-a", name: "Denied"}) { id }
+                }
+                """);
+        assertThat(supportDeniedSite.has("errors")).isTrue();
+
+        var registered = graphQl(ownerToken, """
+                mutation {
+                  registerStation(input: {id: "role-station-new", name: "New", organizationId: "role-org-a"}) {
+                    id organizationId
+                  }
+                }
+                """);
+        assertThat(registered.has("errors")).isFalse();
+        assertThat(registered.at("/data/registerStation/organizationId").asString()).isEqualTo(orgA);
+
+        var invited = graphQl(ownerToken, """
+                mutation {
+                  inviteMember(input: {
+                    organizationId: "role-org-a",
+                    userId: "role-invitee",
+                    userEmail: "invitee@role.test",
+                    role: "OPERATOR"
+                  }) { userId role }
+                }
+                """);
+        assertThat(invited.at("/data/inviteMember/userId").asString()).isEqualTo("role-invitee");
+
+        var provision = graphQl(ownerToken, """
+                mutation {
+                  provisionStationCredential(input: {
+                    stationId: "role-station-a",
+                    password: "fixture-station-password-aa"
+                  }) {
+                    stationId status
+                  }
+                }
+                """);
+        assertThat(provision.has("errors")).as("%s", provision).isFalse();
+        assertThat(provision.at("/data/provisionStationCredential/stationId").asString()).isEqualTo("role-station-a");
+
+        var supportDeniedCredential = graphQl(supportToken, """
+                mutation {
+                  rotateStationCredential(input: {
+                    stationId: "role-station-a",
+                    newPassword: "fixture-station-password-bb"
+                  }) {
+                    stationId
+                  }
+                }
+                """);
+        assertThat(supportDeniedCredential.has("errors")).isTrue();
+
+        var operatorDeniedCredential = graphQl(operatorToken, """
+                mutation {
+                  revokeStationCredential(stationId: "role-station-a")
+                }
+                """);
+        assertThat(operatorDeniedCredential.has("errors")).isTrue();
+
+        var revoke = graphQl(ownerToken, """
+                mutation { revokeStationCredential(stationId: "role-station-a") }
+                """);
+        assertThat(revoke.at("/data/revokeStationCredential").asBoolean()).isTrue();
+
+        var createOrgDenied = graphQl(ownerToken, """
+                mutation {
+                  createOrganization(input: {id: "role-org-forbidden", name: "Forbidden"}) { id }
+                }
+                """);
+        assertThat(createOrgDenied.has("errors")).isTrue();
     }
 
     private JsonNode graphQl(String token, String query) throws Exception {
