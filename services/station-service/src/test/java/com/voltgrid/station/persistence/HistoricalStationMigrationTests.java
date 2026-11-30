@@ -46,7 +46,7 @@ class HistoricalStationMigrationTests {
     @BeforeAll
     static void createMigrationRole() {
         JdbcTemplate admin = administrator();
-        admin.execute("CREATE ROLE station_migrator LOGIN PASSWORD '" + MIGRATION_PASSWORD + "'");
+        admin.execute("CREATE ROLE station_migrator LOGIN PASSWORD '" + MIGRATION_PASSWORD + "' CREATEROLE");
         admin.execute("ALTER SCHEMA public OWNER TO station_migrator");
     }
 
@@ -66,7 +66,7 @@ class HistoricalStationMigrationTests {
     void freshInstallValidates() {
         flyway("latest").migrate();
         flyway("latest").validate();
-        assertThat(flyway("latest").info().current().getVersion().getVersion()).isEqualTo("24");
+        assertThat(flyway("latest").info().current().getVersion().getVersion()).isEqualTo("25");
     }
 
     @Test

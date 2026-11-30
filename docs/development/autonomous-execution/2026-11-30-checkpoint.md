@@ -1,31 +1,22 @@
-# Checkpoint — 2026-11-30
+# Checkpoint — 2026-11-30 / 2026-12-01
 
 ## Main
 
-- **SHA**: `a43b2bde599030156a859d24019312ad00c05bf8`
-- Merged through #109 (durable dispatch follow-up). Preserve #98–#104 and #107–#109.
+- Merged through #110 and #111. Preserve #98–#104 and #107–#111.
+- Resolving/rebasing remaining open PRs #112, #113, #115, #116 onto current main.
 
-## Open delivery
+## Open delivery (rebasing)
 
-| PR | Scope | Status |
-| --- | --- | --- |
-| [#110](https://github.com/Suthankan1/voltgrid/pull/110) | VG-202 denied administrative audit on GraphQL + org-access production paths | Draft / CI in progress at last check |
-| `remediation/vg-208-dispatch-claim-boundary` | VG-208 claim/expiry re-check before send; ambiguous send → `UNCERTAIN` | Local tests green; push next |
+| PR | Scope |
+| --- | --- |
+| [#112](https://github.com/Suthankan1/voltgrid/pull/112) | SEC-04 audit runtime DB role V25 |
+| [#113](https://github.com/Suthankan1/voltgrid/pull/113) | mapStation signed JWT matrix |
+| [#115](https://github.com/Suthankan1/voltgrid/pull/115) | transaction + meter + completeness JWT matrices |
+| [#116](https://github.com/Suthankan1/voltgrid/pull/116) | Station DB-side list bounds |
 
-## Completed in this window
+## Still open
 
-- Wired `AdministrativeAuditService.recordDeniedEvent` into GraphQL and organization-access denial paths (PR #110).
-- Dispatch relay: `verifyBeforeSend` rechecks claim ownership, `REQUESTED` status and expiry; failed/false send is `UNCERTAIN`, not charger rejection.
-
-## Still open (do not close)
-
-- #4, #12–#16 Phase A remaining acceptance (browser/provider, multi-tenant mapping, signed-token inventory, device credential lifecycle, audit immutability/retention).
-- #7 remaining GraphQL bounds, replay-after-restore application scenarios.
-- #10 simulator/hardware + remaining dispatch races (session generation fencing, crash between command/dispatch updates, concurrent relay across processes).
+- #4, #12–#16 Phase A remaining acceptance.
+- #7 remaining GraphQL bounds beyond stations, restore/replay.
+- #10 simulator/hardware and remaining dispatch races.
 - #5/#6/#8/#9 and commercial phases per #64.
-
-## Exact next actions
-
-1. Push and open draft PR for dispatch-claim-boundary; comment on #10.
-2. Confirm #110 final-head CI; leave draft until owner merge.
-3. Resume Phase A from #12/#16 remaining criteria using issue bodies, not a full re-audit.
