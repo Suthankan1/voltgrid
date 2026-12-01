@@ -32,7 +32,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class StationCommandService {
@@ -46,6 +45,7 @@ public class StationCommandService {
     private final StationCommandDispatchRepository dispatchRepository;
     private final CommandDispatchSealer dispatchSealer;
     private final StationCommandDispatchRelay dispatchRelay;
+    private final StationRemoteStartIdAllocator remoteStartIdAllocator;
     private final JsonMapper jsonMapper;
     private final TransactionTemplate transactionTemplate;
 
@@ -57,6 +57,7 @@ public class StationCommandService {
             StationCommandDispatchRepository dispatchRepository,
             CommandDispatchSealer dispatchSealer,
             StationCommandDispatchRelay dispatchRelay,
+            StationRemoteStartIdAllocator remoteStartIdAllocator,
             JsonMapper jsonMapper,
             PlatformTransactionManager transactionManager
     ) {
@@ -66,6 +67,7 @@ public class StationCommandService {
         this.dispatchRepository = dispatchRepository;
         this.dispatchSealer = dispatchSealer;
         this.dispatchRelay = dispatchRelay;
+        this.remoteStartIdAllocator = remoteStartIdAllocator;
         this.jsonMapper = jsonMapper;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
@@ -103,10 +105,18 @@ public class StationCommandService {
         }
 
         DataIntegrityViolationException lastConflict = null;
+        // Allocate from the durable counter, then persist+dispatch via the existing
+        // createStartCommand path (synchronous dispatch when no outer transaction).
         for (int attempt = 0; attempt < 5; attempt++) {
-            int parsedRemoteStartId = suppliedRemoteStartId != null
-                    ? suppliedRemoteStartId
-                    : ThreadLocalRandom.current().nextInt(1, Integer.MAX_VALUE);
+            int parsedRemoteStartId;
+            if (callerSuppliedRemoteStart) {
+                parsedRemoteStartId = suppliedRemoteStartId;
+                transactionTemplate.executeWithoutResult(status ->
+                        remoteStartIdAllocator.ensureAtLeast(stationId, suppliedRemoteStartId));
+            } else {
+                parsedRemoteStartId = transactionTemplate.execute(status ->
+                        remoteStartIdAllocator.allocateNext(stationId));
+            }
             try {
                 return toDomain(createStartCommand(
                         stationId, evseId, idToken, parsedRemoteStartId, storedKey, tokenFingerprint));
@@ -122,7 +132,8 @@ public class StationCommandService {
                 }
                 if (isConstraint(dive, "uq_station_commands_open_remote_start")) {
                     if (callerSuppliedRemoteStart) {
-                        throw new IllegalArgumentException("remoteStartId is already active: " + suppliedRemoteStartId);
+                        throw new IllegalArgumentException(
+                                "remoteStartId is already active: " + suppliedRemoteStartId);
                     }
                     continue;
                 }
