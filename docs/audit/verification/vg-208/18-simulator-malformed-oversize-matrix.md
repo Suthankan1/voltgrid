@@ -13,6 +13,8 @@
 | Schema `FormatViolation` CALLERROR keeps session; Heartbeat still works | `formatViolationCallErrorKeepsSessionOpen` | PASSED |
 | Oversized text (> configured limit) closes session; no commands created | `oversizeTextMessageClosesSessionWithoutCreatingCommands` | PASSED |
 
+CI hardening (post-flake): close wait polls until the client session reports `!isOpen` after `afterConnectionClosed`, and oversize send tolerates `IOException`/`IllegalStateException` when the container closes mid-write under shard load. Assertion remains: session closed, no commands created, accepted close codes only.
+
 ```bash
 cd services/station-service
 ./mvnw -Dtest=OcppWebSocketSimulatorMalformedOversizeIntegrationTests test

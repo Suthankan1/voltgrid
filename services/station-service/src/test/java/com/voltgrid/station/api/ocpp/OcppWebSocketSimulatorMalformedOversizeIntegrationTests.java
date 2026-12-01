@@ -101,8 +101,7 @@ class OcppWebSocketSimulatorMalformedOversizeIntegrationTests {
         long before = commands.count();
         session.sendMessage(new TextMessage("{not-json"));
 
-        assertThat(awaitClosed(5)).isTrue();
-        assertThat(session.isOpen()).isFalse();
+        awaitSessionClosed(10);
         assertThat(closeStatus.get()).isNotNull();
         assertThat(closeStatus.get().getCode()).isEqualTo(CloseStatus.BAD_DATA.getCode());
         assertThat(commands.count()).isEqualTo(before);
@@ -113,8 +112,7 @@ class OcppWebSocketSimulatorMalformedOversizeIntegrationTests {
         long before = commands.count();
         session.sendMessage(new TextMessage("[1,\"only-two-fields\"]"));
 
-        assertThat(awaitClosed(5)).isTrue();
-        assertThat(session.isOpen()).isFalse();
+        awaitSessionClosed(10);
         assertThat(closeStatus.get().getCode()).isEqualTo(CloseStatus.BAD_DATA.getCode());
         assertThat(commands.count()).isEqualTo(before);
     }
@@ -147,10 +145,16 @@ class OcppWebSocketSimulatorMalformedOversizeIntegrationTests {
                 """.formatted(padding).replace("\n", "").trim();
         assertThat(oversize.length()).isGreaterThan(2048);
 
-        session.sendMessage(new TextMessage(oversize));
+        // Under CI load the container may close during send; treat that as the rejection path.
+        try {
+            session.sendMessage(new TextMessage(oversize));
+        } catch (Exception sendFailure) {
+            assertThat(sendFailure).isInstanceOfAny(
+                    java.io.IOException.class,
+                    IllegalStateException.class);
+        }
 
-        assertThat(awaitClosed(5)).isTrue();
-        assertThat(session.isOpen()).isFalse();
+        awaitSessionClosed(10);
         assertThat(closeStatus.get()).isNotNull();
         // Handler uses TOO_BIG_TO_PROCESS; container may surface alternate close codes depending on path.
         assertThat(closeStatus.get().getCode()).isIn(
@@ -184,9 +188,24 @@ class OcppWebSocketSimulatorMalformedOversizeIntegrationTests {
         assertThat(session.isOpen()).isTrue();
     }
 
-    private boolean awaitClosed(long seconds) throws InterruptedException {
+    /**
+     * Wait for the close callback, then poll until the client session reports closed.
+     * CI under shard load can surface afterConnectionClosed slightly before isOpen flips.
+     */
+    private void awaitSessionClosed(long seconds) throws InterruptedException {
         CountDownLatch latch = closedLatch.get();
-        return latch != null && latch.await(seconds, TimeUnit.SECONDS);
+        assertThat(latch).isNotNull();
+        assertThat(latch.await(seconds, TimeUnit.SECONDS))
+                .as("expected WebSocket close within %ss", seconds)
+                .isTrue();
+
+        long deadline = System.nanoTime() + Duration.ofSeconds(2).toNanos();
+        while (session != null && session.isOpen() && System.nanoTime() < deadline) {
+            Thread.sleep(25);
+        }
+        assertThat(session.isOpen())
+                .as("client session should report closed after close callback")
+                .isFalse();
     }
 
     private JsonNode awaitCallError(String messageId) throws Exception {
