@@ -202,6 +202,18 @@ FLT-01 fleet portal gates.
 
     """PAY-06 single refund by id within the active tenant."""
     refundRequest(organizationId: ID!, refundId: ID!): RefundRequest!
+
+    """
+    OPS-05 offline / low-connectivity gates.
+    chargerOfflineCapabilityMode stays DISABLED; no universal offline start or live remote dispatch while offline.
+    """
+    offlineResilienceStatus(organizationId: ID!): OfflineResilienceStatus!
+
+    """
+    OPS-05 disconnect disposition helper.
+    PENDING → uncertain billing posture; known sessions may queue reconciliation candidates (not settlement).
+    """
+    offlineDisconnectDisposition(input: OfflineDisconnectDispositionInput!): OfflineDisconnectDisposition!
 }
 
 type HostPortalStatus {
@@ -1317,4 +1329,44 @@ input RequestRefundInput {
     amountLkr: Float!
     reasonCode: String!
     idempotencyKey: String!
+
+type OfflineResilienceStatus {
+    chargerOfflineCapabilityMode: String!
+    liveHardwareDispatchMode: String!
+    """Always false while ChargerOfflineCapabilityMode is DISABLED."""
+    universalOfflineStartAllowed: Boolean!
+    """Always false while live dispatch / offline capability stay DISABLED."""
+    remoteCommandWhileOfflineAllowed: Boolean!
+    localOfflineAuthorizationAllowed: Boolean!
+}
+
+enum DisconnectBillingPosture {
+    NO_DEFINITIVE_BILLING
+    QUEUE_RECONCILIATION_CANDIDATE
+}
+
+enum OfflineCommandStatus {
+    REQUESTED
+    PENDING
+    ACCEPTED
+    REJECTED
+    TIMED_OUT
+    UNCERTAIN
+    OBSERVED
+}
+
+type OfflineDisconnectDisposition {
+    markPendingCommandUncertain: Boolean!
+    queueReconciliationCandidate: Boolean!
+    allowRemoteCommandDispatch: Boolean!
+    allowUniversalOfflineStart: Boolean!
+    billingPosture: DisconnectBillingPosture!
+    detail: String!
+}
+
+input OfflineDisconnectDispositionInput {
+    organizationId: ID!
+    commandStatus: OfflineCommandStatus!
+    transactionId: ID
+}
 }
