@@ -154,6 +154,18 @@ type StationConnector {
     connectorId: Int!
     status: ConnectorStatus!
     statusUpdatedAt: String!
+    """Connector standard; null means unknown (CORE-03)."""
+    connectorStandard: String
+    """AC or DC; null means unknown (CORE-03)."""
+    powerType: String
+    """Rated current in amps; null means unknown."""
+    ratedCurrentAmps: Float
+    """Rated power in kW; null means unknown."""
+    ratedPowerKw: Float
+    supportedCommandsJson: String
+    capabilitySource: String
+    capabilityVerifiedAt: String
+    capabilityVersion: Int!
 }
 
 type ChargingTransaction {

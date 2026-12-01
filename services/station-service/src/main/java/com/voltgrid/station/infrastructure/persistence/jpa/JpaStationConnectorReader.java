@@ -47,7 +47,15 @@ public class JpaStationConnectorReader
                 entity.getId().getEvseId(),
                 entity.getId().getConnectorId(),
                 entity.getStatus(),
-                entity.getStatusUpdatedAt()
+                entity.getStatusUpdatedAt(),
+                entity.getConnectorStandard(),
+                entity.getPowerType(),
+                entity.getRatedCurrentAmps(),
+                entity.getRatedPowerKw(),
+                entity.getSupportedCommandsJson(),
+                entity.getCapabilitySource(),
+                entity.getCapabilityVerifiedAt(),
+                entity.getCapabilityVersion()
         );
     }
 }
