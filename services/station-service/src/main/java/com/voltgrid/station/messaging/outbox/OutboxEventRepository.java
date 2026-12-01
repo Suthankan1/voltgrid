@@ -18,13 +18,31 @@ public interface OutboxEventRepository
     @Query(
             value =
                     """
-                    SELECT *
-                    FROM outbox_events
-                    WHERE published_at IS NULL
-                      AND retry_count < 5
-                      AND (last_attempted_at IS NULL OR last_attempted_at + (power(2, retry_count - 1) * interval '500 millisecond') <= NOW())
-                    ORDER BY created_at ASC
-                    FOR UPDATE SKIP LOCKED
+                    SELECT e.*
+                    FROM outbox_events e
+                    WHERE e.published_at IS NULL
+                      AND e.retry_count < 5
+                      AND (
+                            e.last_attempted_at IS NULL
+                            OR e.last_attempted_at
+                                + (power(2, e.retry_count - 1) * interval '500 millisecond')
+                                <= NOW()
+                      )
+                      AND NOT EXISTS (
+                            SELECT 1
+                            FROM outbox_events earlier
+                            WHERE earlier.aggregate_id = e.aggregate_id
+                              AND earlier.published_at IS NULL
+                              AND (
+                                    earlier.created_at < e.created_at
+                                    OR (
+                                          earlier.created_at = e.created_at
+                                          AND earlier.id < e.id
+                                    )
+                              )
+                      )
+                    ORDER BY e.created_at ASC, e.id ASC
+                    FOR UPDATE OF e SKIP LOCKED
                     LIMIT 1
                     """,
             nativeQuery = true
