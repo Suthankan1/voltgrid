@@ -226,6 +226,18 @@ FLT-01 fleet portal gates.
 
     """DRV-09 single waitlist entry; omitted when not owned by the caller."""
     waitlistEntry(organizationId: ID!, entryId: ID!): WaitlistEntry
+
+    """
+    ADM-05 settlement export gates.
+    roamingExportMode stays DISABLED — no roaming partner settlement export.
+    """
+    settlementExportStatus(organizationId: ID!): SettlementExportStatus!
+
+    """ADM-05 period snapshot by id (org-scoped)."""
+    settlementPeriodSnapshot(organizationId: ID!, snapshotId: ID!): SettlementPeriodSnapshot
+
+    """ADM-05 CSV export job by id (org-scoped; body included)."""
+    settlementExportJob(organizationId: ID!, exportId: ID!): SettlementExportJob
 }
 
 type HostPortalStatus {
@@ -454,6 +466,22 @@ type Mutation {
 
     """DRV-09 cancel an owned WAITING/NOTIFIED waitlist entry."""
     cancelWaitlistEntry(input: CancelWaitlistEntryInput!): WaitlistEntry!
+
+    """
+    ADM-05 create an OPEN period snapshot from caller-supplied ledger lines.
+    Never invents revenue; missing/blank references increment missingSourceCount.
+    ROAMING_PARTNER stays rejected while roamingExportMode is DISABLED.
+    """
+    createSettlementPeriodSnapshot(input: CreateSettlementPeriodSnapshotInput!): SettlementPeriodSnapshot!
+
+    """ADM-05 close an OPEN snapshot (idempotent when already CLOSED)."""
+    closeSettlementPeriodSnapshot(input: CloseSettlementPeriodSnapshotInput!): SettlementPeriodSnapshot!
+
+    """
+    ADM-05 export a bounded CSV for a snapshot.
+    ROAMING_PARTNER stays rejected while roamingExportMode is DISABLED.
+    """
+    exportSettlementCsv(input: ExportSettlementCsvInput!): SettlementExportJob!
 }
 
 type CommissioningActivationDecision {
@@ -1440,4 +1468,80 @@ input JoinWaitlistInput {
 input CancelWaitlistEntryInput {
     organizationId: ID!
     entryId: ID!
+}
+
+type SettlementExportStatus {
+    roamingExportMode: String!
+    """Always false while RoamingExportMode is DISABLED."""
+    roamingExportEnabled: Boolean!
+    maxExportRows: Int!
+}
+
+enum SettlementScopeType {
+    CPO
+    HOST
+    ROAMING_PARTNER
+}
+
+enum SettlementSnapshotStatus {
+    OPEN
+    CLOSED
+}
+
+type SettlementPeriodSnapshot {
+    id: ID!
+    organizationId: ID!
+    scopeType: SettlementScopeType!
+    scopeId: ID
+    periodStart: String!
+    periodEnd: String!
+    currency: String!
+    grossMinor: Int!
+    refundMinor: Int!
+    feeMinor: Int!
+    netMinor: Int!
+    sourceEntryCount: Int!
+    missingSourceCount: Int!
+    status: SettlementSnapshotStatus!
+    createdAt: String!
+    closedAt: String
+}
+
+type SettlementExportJob {
+    id: ID!
+    organizationId: ID!
+    snapshotId: ID!
+    format: String!
+    status: String!
+    rowCount: Int!
+    contentSha256: String!
+    csvBody: String!
+    createdBy: String!
+    createdAt: String!
+}
+
+input SettlementLedgerSourceLineInput {
+    referenceId: String
+    grossMinor: Int!
+    refundMinor: Int!
+    feeMinor: Int!
+}
+
+input CreateSettlementPeriodSnapshotInput {
+    organizationId: ID!
+    scopeType: SettlementScopeType!
+    scopeId: ID
+    periodStart: String!
+    periodEnd: String!
+    sourceLines: [SettlementLedgerSourceLineInput!]
+}
+
+input CloseSettlementPeriodSnapshotInput {
+    organizationId: ID!
+    snapshotId: ID!
+}
+
+input ExportSettlementCsvInput {
+    organizationId: ID!
+    snapshotId: ID!
 }
