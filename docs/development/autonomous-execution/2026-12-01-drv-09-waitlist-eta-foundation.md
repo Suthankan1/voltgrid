@@ -1,6 +1,6 @@
 # Autonomous execution — DRV-09 waitlist ETA foundation (2026-12-01)
 
-- Base: DRV-07 tip `e524aa5` (stacked; rebase onto main after #168)
+- Base: `edf820644609f91c281b77788b1081d188397bf8` (main after #168 / DRV-07)
 - Branch: `cursor/drv-09-waitlist-eta-foundation`
 - Refs #56
 - Evidence: WaitlistService + WaitlistMigration + driver-web waitlist-policy tests
