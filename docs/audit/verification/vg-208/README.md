@@ -22,3 +22,4 @@ This directory contains verification evidence for Milestone **VG-208: OCPP 2.0.1
 - [16-auth01-token-idempotency-revocation.md](16-auth01-token-idempotency-revocation.md) — Token fingerprint safe backfill + live WS INACTIVE_TOKEN reject.
 - [17-simulator-observed-lifecycle.md](17-simulator-observed-lifecycle.md) — Live WS: Accepted CALLRESULT is not charging; matching TransactionEvent → OBSERVED.
 - [18-simulator-malformed-oversize-matrix.md](18-simulator-malformed-oversize-matrix.md) — Live WS malformed/invalid close; FormatViolation keeps session; oversize reject.
+- [19-scheduled-dispatch-drain-dual-context.md](19-scheduled-dispatch-drain-dual-context.md) — Dual-context StationCommandDispatchScheduler drain (no manual recoverNext).
