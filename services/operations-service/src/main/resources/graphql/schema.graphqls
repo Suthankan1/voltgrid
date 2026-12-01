@@ -7,6 +7,39 @@ type Query {
         status: StationOperationalStatus
         organizationId: String
     ): StationStatusConnection!
+
+    """
+    OPS-02 partner/OCPI ticket bridge gate.
+    partnerIntegrationMode stays DISABLED in this foundation.
+    """
+    operationalTicketPartnerMode(organizationId: String): OperationalTicketPartnerMode!
+
+    """OPS-02 tenant-scoped ticket triage list (newest updated first)."""
+    operationalTickets(organizationId: String): [OperationalTicket!]!
+
+    """OPS-02 ticket by id within the active tenant."""
+    operationalTicket(ticketId: ID!, organizationId: String): OperationalTicket!
+}
+
+type Mutation {
+    """
+    OPS-02 complaint/operator intake.
+    Offline-only fault inference and observability auto-intake remain rejected.
+    PartnerIntegrationMode stays DISABLED.
+    """
+    intakeOperationalTicket(input: IntakeOperationalTicketInput!): OperationalTicket!
+
+    """OPS-02 OPEN→ASSIGNED with optimistic expectedVersion."""
+    assignOperationalTicket(input: TransitionOperationalTicketInput!): OperationalTicket!
+
+    """OPS-02 →RESOLVED with optimistic expectedVersion."""
+    resolveOperationalTicket(input: TransitionOperationalTicketInput!): OperationalTicket!
+
+    """OPS-02 →CLOSED with optimistic expectedVersion."""
+    closeOperationalTicket(input: TransitionOperationalTicketInput!): OperationalTicket!
+
+    """OPS-02 reopen to OPEN with optimistic expectedVersion."""
+    reopenOperationalTicket(input: TransitionOperationalTicketInput!): OperationalTicket!
 }
 
 enum StationOperationalStatus {
@@ -21,4 +54,74 @@ type StationStatus {
     lastEventId: ID!
     statusChangedAt: String!
     updatedAt: String!
+}
+
+type OperationalTicketPartnerMode {
+    partnerIntegrationMode: String!
+    partnerBridgeEnabled: Boolean!
+    observabilityAutoIntakeEnabled: Boolean!
+}
+
+enum OperationalTicketSource {
+    CUSTOMER_COMPLAINT
+    OPERATOR_REPORT
+    OBSERVABILITY_ALERT
+}
+
+enum OperationalTicketSeverity {
+    LOW
+    MEDIUM
+    HIGH
+    CRITICAL
+}
+
+enum OperationalTicketStatus {
+    OPEN
+    ASSIGNED
+    RESOLVED
+    CLOSED
+}
+
+type OperationalTicket {
+    id: ID!
+    organizationId: ID!
+    referenceCode: String!
+    source: OperationalTicketSource!
+    severity: OperationalTicketSeverity!
+    status: OperationalTicketStatus!
+    stationId: ID
+    transactionId: ID
+    connectorKey: String
+    subject: String!
+    details: String
+    ownerSubjectId: String!
+    assigneeSubjectId: String
+    version: Int!
+    createdAt: String!
+    updatedAt: String!
+    resolvedAt: String
+    closedAt: String
+    partnerIntegrationMode: String!
+}
+
+input IntakeOperationalTicketInput {
+    organizationId: String
+    source: OperationalTicketSource!
+    severity: OperationalTicketSeverity!
+    stationId: ID
+    transactionId: ID
+    connectorKey: String
+    subject: String!
+    details: String
+    idempotencyKey: String!
+    """Must remain false — offline-only fault inference is rejected."""
+    inferFaultFromOfflineOnly: Boolean = false
+}
+
+input TransitionOperationalTicketInput {
+    organizationId: String
+    ticketId: ID!
+    assigneeSubjectId: String
+    note: String
+    expectedVersion: Int!
 }
