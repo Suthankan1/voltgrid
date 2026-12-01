@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { test } from "node:test";
+import vm from "node:vm";
+
+const require = createRequire(import.meta.url);
+const ts = require("typescript");
+
+const srcDir = path.resolve(new URL("../src", import.meta.url).pathname);
+const cache = new Map();
+
+function resolveTs(absBaseWithoutExt) {
+  for (const ext of [".ts", ".tsx"]) {
+    const candidate = `${absBaseWithoutExt}${ext}`;
+    if (statSync(candidate, { throwIfNoEntry: false })) return candidate;
+  }
+  throw new Error(`Unable to resolve ${absBaseWithoutExt}`);
+}
+
+function loadModule(relPath) {
+  const absPath = path.resolve(srcDir, relPath);
+  if (cache.has(absPath)) return cache.get(absPath);
+  const source = readFileSync(absPath, "utf8");
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      esModuleInterop: true,
+    },
+  });
+  const mod = { exports: {} };
+  cache.set(absPath, mod.exports);
+  const localRequire = (id) => {
+    if (id.startsWith("./") || id.startsWith("../")) {
+      const target = path.resolve(path.dirname(absPath), id);
+      return loadModule(path.relative(srcDir, resolveTs(target)));
+    }
+    return require(id);
+  };
+  const fn = vm.runInThisContext(`(function(exports, require, module) {\n${outputText}\n})`);
+  fn(mod.exports, localRequire, mod);
+  cache.set(absPath, mod.exports);
+  return mod.exports;
+}
+
+const policy = loadModule("lib/driver-command-policy.ts");
+const gates = loadModule("lib/driver-feature-gates.ts");
+
+test("live remote command submission stays blocked", () => {
+  assert.equal(gates.isFeatureEnabled("liveRemoteStartStop"), false);
+  assert.equal(policy.currentLiveHardwareDispatchMode(), "DISABLED");
+  assert.equal(policy.maySubmitLiveRemoteCommand(), false);
+});
+
+test("denied dispositions map to charging message keys", () => {
+  assert.equal(
+    policy.mapDeniedDispositionMessageKey("DENIED_LIVE_HARDWARE_DISABLED"),
+    "charging.liveHardwareDisabled"
+  );
+  assert.equal(
+    policy.mapDeniedDispositionMessageKey("DENIED_UNSUPPORTED_CAPABILITY"),
+    "charging.startDenied"
+  );
+  assert.equal(
+    policy.mapDeniedDispositionMessageKey("DENIED_FOREIGN_OR_MISSING_SESSION"),
+    "charging.foreignSession"
+  );
+});
