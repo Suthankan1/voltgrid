@@ -30,7 +30,13 @@ class HistoricalStationMigrationTests {
     private static final String SNAPSHOT = """
             SELECT jsonb_build_array(
               (SELECT jsonb_agg(to_jsonb(s) - 'organization_id' - 'site_id' - 'connection_generation' - 'status_sequence_number' ORDER BY id) FROM charging_stations s),
-              (SELECT jsonb_agg(to_jsonb(c) ORDER BY station_id) FROM station_connectors c),
+              (SELECT jsonb_agg(
+                 to_jsonb(c)
+                 - 'connector_standard' - 'power_type' - 'rated_current_amps' - 'rated_power_kw'
+                 - 'supported_commands_json' - 'capability_source' - 'capability_verified_at'
+                 - 'capability_version'
+                 ORDER BY station_id
+               ) FROM station_connectors c),
               (SELECT jsonb_agg(to_jsonb(t) ORDER BY station_id) FROM charging_transactions t),
               (SELECT jsonb_agg(to_jsonb(m) ORDER BY id) FROM transaction_meter_samples m),
               (SELECT jsonb_agg(to_jsonb(r) ORDER BY station_id) FROM transaction_event_receipts r),

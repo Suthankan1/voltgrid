@@ -40,6 +40,28 @@ public class StationConnectorStatusService {
             }
         }
 
+        if (existing.isPresent()) {
+            var prior = existing.get();
+            connectorWriter.save(
+                    new StationConnector(
+                            stationId,
+                            evseId,
+                            connectorId,
+                            status,
+                            statusUpdatedAt,
+                            prior.connectorStandard(),
+                            prior.powerType(),
+                            prior.ratedCurrentAmps(),
+                            prior.ratedPowerKw(),
+                            prior.supportedCommandsJson(),
+                            prior.capabilitySource(),
+                            prior.capabilityVerifiedAt(),
+                            prior.capabilityVersion()
+                    )
+            );
+            return;
+        }
+
         connectorWriter.save(
                 new StationConnector(
                         stationId,
