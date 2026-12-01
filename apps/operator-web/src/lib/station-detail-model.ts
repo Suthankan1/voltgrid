@@ -1,3 +1,8 @@
+import {
+  evaluateRemoteStop,
+  listStartEligibleConnectors,
+  type RemoteCommandDecision,
+} from "./remote-command-policy";
 import { buildSessionHref, buildStationHref, sanitizeStationsReturnPath } from "./routes";
 import type {
   ChargingTransaction,
@@ -15,7 +20,8 @@ export type StationDetailSection =
   | "overview"
   | "connectors"
   | "sessions"
-  | "connection";
+  | "connection"
+  | "operations";
 
 export interface ConnectorStatusCounts {
   total: number;
@@ -52,6 +58,26 @@ export interface StationAttentionSummary {
   detail: string;
 }
 
+export interface RemoteStartOption {
+  evseId: number;
+  connectorId: number;
+  compositeLabel: string;
+  decision: RemoteCommandDecision;
+}
+
+export interface RemoteStopOption {
+  transactionId: string;
+  compositeEndpoint: string;
+  href: string;
+}
+
+export interface RemoteOperationsPresentation {
+  startOptions: RemoteStartOption[];
+  stopOptions: RemoteStopOption[];
+  stopDecision: RemoteCommandDecision;
+  organizationId: string | null;
+}
+
 export interface StationDetailPresentationModel {
   station: Station;
   isOffline: boolean;
@@ -75,6 +101,7 @@ export interface StationDetailPresentationModel {
   overviewSessions: SessionPresentationItem[];
   hasMoreSessions: boolean;
   attention: StationAttentionSummary;
+  remoteOperations: RemoteOperationsPresentation;
 }
 
 const VALID_SECTIONS = new Set<StationDetailSection>([
@@ -82,6 +109,7 @@ const VALID_SECTIONS = new Set<StationDetailSection>([
   "connectors",
   "sessions",
   "connection",
+  "operations",
 ]);
 
 /**
@@ -406,6 +434,42 @@ export function buildStationDetailModel(
     };
   }
 
+  const connectorViews =
+    connectors.state === "live" ? connectors.items : ([] as StationConnector[]);
+  const startOptions = listStartEligibleConnectors({
+    stationOnline: !isOffline,
+    connectors: connectorViews,
+  }).map(entry => ({
+    evseId: entry.evseId,
+    connectorId: entry.connectorId,
+    compositeLabel: formatConnectorCompositeId(entry.evseId, entry.connectorId),
+    decision: entry.decision,
+  }));
+
+  const activeSessions = allSessions.filter(
+    session => session.transaction.status === "ACTIVE",
+  );
+  const stopDecision = evaluateRemoteStop({
+    stationOnline: !isOffline,
+    connectors: connectorViews,
+    hasActiveSession: activeSessions.length > 0,
+  });
+  const stopOptions: RemoteStopOption[] = activeSessions.map(session => ({
+    transactionId: session.transaction.transactionId,
+    compositeEndpoint: session.compositeEndpoint,
+    href: session.href,
+  }));
+
+  const remoteOperations: RemoteOperationsPresentation = {
+    startOptions,
+    stopOptions,
+    stopDecision,
+    organizationId:
+      typeof station.organizationId === "string" && station.organizationId.trim() !== ""
+        ? station.organizationId
+        : null,
+  };
+
   return {
     station,
     isOffline,
@@ -431,5 +495,6 @@ export function buildStationDetailModel(
     overviewSessions: allSessions.slice(0, sessionPreviewLimit),
     hasMoreSessions: allSessions.length > sessionPreviewLimit,
     attention,
+    remoteOperations,
   };
 }

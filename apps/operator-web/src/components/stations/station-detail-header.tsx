@@ -18,6 +18,7 @@ const SECTION_LINKS: Array<{
   { id: "overview", label: "Overview" },
   { id: "connectors", label: "Connectors" },
   { id: "sessions", label: "Sessions" },
+  { id: "operations", label: "Remote operations" },
   { id: "connection", label: "Connection details" },
 ];
 

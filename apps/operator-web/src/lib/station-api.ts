@@ -1,4 +1,4 @@
-import { getAuthHeaders } from "./auth";
+import { getAuthHeaders, getMutationAuthHeaders } from "./auth";
 
 export type StationStatus = "ONLINE" | "OFFLINE";
 
@@ -6,6 +6,7 @@ export type Station = {
   id: string;
   name: string;
   status: StationStatus;
+  organizationId?: string | null;
 };
 
 type StationsQueryResponse = {
@@ -104,11 +105,41 @@ export type ConnectorStatus =
   | "UNAVAILABLE"
   | "FAULTED";
 
+export type StatusFreshness = "FRESH" | "STALE" | "UNKNOWN";
+
 export type StationConnector = {
   evseId: number;
   connectorId: number;
   status: ConnectorStatus;
   statusUpdatedAt: string;
+  supportedCommandsJson?: string | null;
+  definitivelyAvailable?: boolean | null;
+  statusFreshness?: StatusFreshness | string | null;
+};
+
+export type StationCommandStatus =
+  | "REQUESTED"
+  | "PENDING"
+  | "ACCEPTED"
+  | "REJECTED"
+  | "TIMED_OUT"
+  | "UNCERTAIN"
+  | "OBSERVED"
+  | "FAILED";
+
+export type StationCommand = {
+  id: string;
+  stationId: string;
+  action: string;
+  status: StationCommandStatus | string;
+  idempotencyKey?: string | null;
+  transactionId?: string | null;
+  evseId?: number | null;
+  remoteStartId?: number | null;
+  requestedAt?: string | null;
+  expiresAt?: string | null;
+  respondedAt?: string | null;
+  observedAt?: string | null;
 };
 
 export type TransactionStatus = "ACTIVE" | "ENDED";
@@ -183,6 +214,7 @@ const STATION_DETAIL_QUERY = `
       id
       name
       status
+      organizationId
     }
 
     stationConnectors(stationId: $id) {
@@ -190,6 +222,9 @@ const STATION_DETAIL_QUERY = `
       connectorId
       status
       statusUpdatedAt
+      supportedCommandsJson
+      definitivelyAvailable
+      statusFreshness
     }
 
     stationTransactions(stationId: $id) {
@@ -1261,4 +1296,138 @@ function validMeterSample(value: unknown): boolean {
   const data = record(value);
   return fields(value, ["sampledAt", "value"], ["sequenceNumber", "unitMultiplier"]) &&
     ["measurand", "context", "phase", "location", "unit"].every(key => data[key] === null || typeof data[key] === "string");
+}
+
+function validStationCommand(value: unknown): boolean {
+  const data = record(value);
+  return fields(value, ["id", "stationId", "action"]) && typeof data.status === "string";
+}
+
+async function executeStationMutation<T>(
+  query: string,
+  variables: Record<string, unknown>,
+): Promise<T> {
+  const endpoint = process.env.STATION_GRAPHQL_URL;
+  if (!endpoint) {
+    throw new Error("Station API is not configured.");
+  }
+  const authHeaders = await getMutationAuthHeaders();
+  if (!authHeaders) {
+    throw new Error("Operator action denied");
+  }
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...authHeaders,
+    },
+    body: JSON.stringify({ query, variables }),
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(6000),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Station API returned HTTP ${response.status}`);
+  }
+
+  const payload = (await response.json()) as {
+    data?: T;
+    errors?: Array<{ message?: string }>;
+  };
+
+  if (payload.errors?.length) {
+    throw new Error(payload.errors[0]?.message || "Station command was denied.");
+  }
+  if (!payload.data) {
+    throw new Error("Station command response was empty.");
+  }
+  return payload.data;
+}
+
+export async function requestStartTransactionAction(input: {
+  stationId: string;
+  organizationId?: string | null;
+  evseId: number;
+  idToken: string;
+  remoteStartId?: string | null;
+  idempotencyKey?: string | null;
+}): Promise<StationCommand> {
+  const data = await executeStationMutation<{ requestStartTransaction: StationCommand }>(
+    `
+    mutation OperatorRequestStart($input: RequestStartTransactionInput!) {
+      requestStartTransaction(input: $input) {
+        id
+        stationId
+        action
+        status
+        idempotencyKey
+        transactionId
+        evseId
+        remoteStartId
+        requestedAt
+        expiresAt
+        respondedAt
+        observedAt
+      }
+    }
+  `,
+    {
+      input: {
+        stationId: input.stationId,
+        organizationId: input.organizationId ?? undefined,
+        evseId: input.evseId,
+        idToken: input.idToken,
+        remoteStartId: input.remoteStartId ?? undefined,
+        idempotencyKey: input.idempotencyKey ?? undefined,
+      },
+    },
+  );
+
+  if (!validStationCommand(data.requestStartTransaction)) {
+    throw new Error("Station command response was malformed.");
+  }
+  return data.requestStartTransaction;
+}
+
+export async function requestStopTransactionAction(input: {
+  stationId: string;
+  organizationId?: string | null;
+  transactionId: string;
+  idempotencyKey?: string | null;
+}): Promise<StationCommand> {
+  const data = await executeStationMutation<{ requestStopTransaction: StationCommand }>(
+    `
+    mutation OperatorRequestStop($input: RequestStopTransactionInput!) {
+      requestStopTransaction(input: $input) {
+        id
+        stationId
+        action
+        status
+        idempotencyKey
+        transactionId
+        evseId
+        remoteStartId
+        requestedAt
+        expiresAt
+        respondedAt
+        observedAt
+      }
+    }
+  `,
+    {
+      input: {
+        stationId: input.stationId,
+        organizationId: input.organizationId ?? undefined,
+        transactionId: input.transactionId,
+        idempotencyKey: input.idempotencyKey ?? undefined,
+      },
+    },
+  );
+
+  if (!validStationCommand(data.requestStopTransaction)) {
+    throw new Error("Station command response was malformed.");
+  }
+  return data.requestStopTransaction;
 }

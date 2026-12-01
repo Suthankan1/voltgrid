@@ -4,7 +4,10 @@ import { registerHooks } from 'node:module';
 
 const authStub = registerHooks({ resolve(specifier, context, nextResolve) {
   if (specifier === './auth') {
-    return { url: 'data:text/javascript,export const getAuthHeaders = async () => ({})', shortCircuit: true };
+    return {
+      url: 'data:text/javascript,export const getAuthHeaders = async () => ({}); export const getMutationAuthHeaders = async () => ({ Authorization: \"Bearer test\" });',
+      shortCircuit: true,
+    };
   }
   return nextResolve(specifier, context);
 }});

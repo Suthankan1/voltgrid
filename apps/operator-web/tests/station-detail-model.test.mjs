@@ -48,9 +48,14 @@ test("station detail section helpers normalize unsupported sections and preserve
   assert.equal(normalizeStationDetailSection(undefined), "overview");
   assert.equal(normalizeStationDetailSection("bogus"), "overview");
   assert.equal(normalizeStationDetailSection(["sessions", "connectors"]), "sessions");
+  assert.equal(normalizeStationDetailSection("operations"), "operations");
   assert.equal(
     buildStationDetailSectionHref("CP%1", "connectors", "/stations?status=OFFLINE"),
     "/stations/CP%251?section=connectors&returnTo=%2Fstations%3Fstatus%3DOFFLINE",
+  );
+  assert.equal(
+    buildStationDetailSectionHref("CP%1", "operations", "/stations?status=ONLINE"),
+    "/stations/CP%251?section=operations&returnTo=%2Fstations%3Fstatus%3DONLINE",
   );
   assert.equal(
     buildStationDetailSectionHref("CP%1", "overview", "https://evil.example"),
@@ -130,6 +135,71 @@ test("station detail model computes exact connector counts, composite identity, 
   assert.equal(model.activeSessionCount, 1);
   assert.equal(model.attention.kind, "equipment-issues");
   assert.equal(model.allSessions[1]?.durationLabel, "1h 15m");
+
+  // Without verified capability JSON, remote start stays denied for every connector.
+  assert.equal(model.remoteOperations.startOptions.every(option => !option.decision.allowed), true);
+  assert.equal(model.remoteOperations.stopDecision.allowed, false);
+  assert.equal(model.remoteOperations.stopOptions.length, 1);
+});
+
+test("remote operations enable start/stop only with verified capability and fresh availability", () => {
+  const model = buildStationDetailModel({
+    state: "live",
+    station: {
+      id: "CP-OPS",
+      name: "Ops Depot",
+      status: "ONLINE",
+      organizationId: "org_voltgrid_default",
+    },
+    connectors: {
+      state: "live",
+      items: [
+        {
+          evseId: 1,
+          connectorId: 1,
+          status: "AVAILABLE",
+          statusUpdatedAt: "2026-12-01T12:00:00Z",
+          supportedCommandsJson: '["RequestStartTransaction","RequestStopTransaction"]',
+          definitivelyAvailable: true,
+          statusFreshness: "FRESH",
+        },
+        {
+          evseId: 2,
+          connectorId: 1,
+          status: "OCCUPIED",
+          statusUpdatedAt: "2026-12-01T12:00:00Z",
+          supportedCommandsJson: '["RequestStopTransaction"]',
+          definitivelyAvailable: false,
+          statusFreshness: "STALE",
+        },
+      ],
+    },
+    transactions: {
+      state: "live",
+      items: [
+        {
+          stationId: "CP-OPS",
+          transactionId: "TX-LIVE",
+          evseId: 2,
+          connectorId: 1,
+          status: "ACTIVE",
+          startedAt: "2026-12-01T11:00:00Z",
+          endedAt: null,
+          lastSequenceNumber: 4,
+        },
+      ],
+    },
+  });
+
+  assert.equal(model.remoteOperations.organizationId, "org_voltgrid_default");
+  const startable = model.remoteOperations.startOptions.filter(option => option.decision.allowed);
+  assert.equal(startable.length, 1);
+  assert.equal(startable[0].evseId, 1);
+  assert.equal(model.remoteOperations.stopDecision.allowed, true);
+  assert.deepEqual(
+    model.remoteOperations.stopOptions.map(option => option.transactionId),
+    ["TX-LIVE"],
+  );
 });
 
 test("partial failures keep unknown counts as null and distinguish offline caveats and invalid durations", () => {
