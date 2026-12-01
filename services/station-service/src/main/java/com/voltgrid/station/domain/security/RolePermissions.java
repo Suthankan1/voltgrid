@@ -19,6 +19,7 @@ public final class RolePermissions {
                 Permission.SITE_READ, Permission.SITE_MANAGE,
                 Permission.STATION_READ, Permission.STATION_REGISTER, Permission.STATION_MANAGE,
                 Permission.STATION_COMMAND,
+                Permission.DRIVER_COMMAND,
                 Permission.CREDENTIAL_PROVISION, Permission.CREDENTIAL_ROTATE, Permission.CREDENTIAL_REVOKE,
                 Permission.TOKEN_MANAGE,
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
@@ -35,6 +36,7 @@ public final class RolePermissions {
                 Permission.SITE_READ, Permission.SITE_MANAGE,
                 Permission.STATION_READ, Permission.STATION_REGISTER, Permission.STATION_MANAGE,
                 Permission.STATION_COMMAND,
+                Permission.DRIVER_COMMAND,
                 Permission.CREDENTIAL_PROVISION, Permission.CREDENTIAL_ROTATE, Permission.CREDENTIAL_REVOKE,
                 Permission.TOKEN_MANAGE,
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
@@ -49,6 +51,7 @@ public final class RolePermissions {
                 Permission.ORG_READ,
                 Permission.SITE_READ,
                 Permission.STATION_READ,
+                Permission.DRIVER_COMMAND,
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
                 Permission.TARIFF_READ,
                 Permission.RECEIPT_READ
@@ -59,6 +62,7 @@ public final class RolePermissions {
                 Permission.SITE_READ,
                 Permission.STATION_READ, Permission.STATION_MANAGE,
                 Permission.STATION_COMMAND,
+                Permission.DRIVER_COMMAND,
                 Permission.METER_READ, Permission.INTEGRITY_READ
         ));
 
@@ -66,6 +70,7 @@ public final class RolePermissions {
                 Permission.ORG_READ,
                 Permission.SITE_READ,
                 Permission.STATION_READ,
+                Permission.DRIVER_COMMAND,
                 Permission.SESSION_READ,
                 Permission.TARIFF_READ,
                 Permission.RECEIPT_READ,
@@ -76,6 +81,7 @@ public final class RolePermissions {
                 Permission.ORG_READ,
                 Permission.SITE_READ,
                 Permission.STATION_READ,
+                Permission.DRIVER_COMMAND,
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
                 Permission.TARIFF_READ, Permission.TARIFF_MANAGE,
                 Permission.RECEIPT_READ, Permission.RECEIPT_ISSUE,

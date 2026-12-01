@@ -87,6 +87,17 @@ type Mutation {
     requestStopTransaction(input: RequestStopTransactionInput!): StationCommand!
 
     """
+    DRV-04 driver-path start evaluation. Ownership subject comes from the authenticated caller.
+    LiveHardwareDispatchMode remains DISABLED — never enqueues OCPP outbox / WebSocket CALL.
+    """
+    driverRequestStartTransaction(input: DriverRequestStartInput!): DriverCommandDecision!
+    """
+    DRV-04 driver-path stop evaluation. Requires owned session transaction id.
+    LiveHardwareDispatchMode remains DISABLED — never enqueues OCPP outbox / WebSocket CALL.
+    """
+    driverRequestStopTransaction(input: DriverRequestStopInput!): DriverCommandDecision!
+
+    """
     Platform-admin replay of a single quarantined outbox event (VG-204).
     Clears retry/backoff state so the scheduled relay may claim the row again.
     Appends an administrative audit event on success; denied attempts are audited too.
@@ -292,6 +303,33 @@ input RequestStopTransactionInput {
     organizationId: ID
     transactionId: ID!
     idempotencyKey: String
+}
+
+input DriverRequestStartInput {
+    stationId: ID!
+    organizationId: ID
+    evseId: Int!
+    idempotencyKey: String!
+}
+
+input DriverRequestStopInput {
+    stationId: ID!
+    organizationId: ID
+    ownedSessionTransactionId: ID!
+    idempotencyKey: String!
+}
+
+"""DRV-04 fail-closed decision; dispatched=false while live hardware DISABLED."""
+type DriverCommandDecision {
+    disposition: String!
+    dispatchMode: String!
+    action: String!
+    stationId: ID
+    evseId: Int
+    idempotencyKey: String
+    commandId: ID
+    detail: String
+    dispatched: Boolean!
 }
 
 type StationCommand {

@@ -6,6 +6,7 @@ import com.voltgrid.station.application.PageBounds;
 import com.voltgrid.station.application.StationConnectorQueryService;
 import com.voltgrid.station.application.StationQueryService;
 import com.voltgrid.station.application.StationRegistrationService;
+import com.voltgrid.station.application.command.DriverRemoteCommandService;
 import com.voltgrid.station.application.command.RemoteStationCommandService;
 import com.voltgrid.station.application.freshness.ConnectorStatusFreshnessEvaluator;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
@@ -56,6 +57,7 @@ public class StationGraphQlController {
     private final RemoteStationCommandService remoteStationCommandService;
     private final OutboxQuarantineReplayService outboxQuarantineReplayService;
     private final AuthorizationClient authorizationClient;
+    private final DriverRemoteCommandService driverRemoteCommandService;
 
     public StationGraphQlController(
             StationQueryService stationQueryService,
@@ -71,7 +73,8 @@ public class StationGraphQlController {
             Clock clock,
             RemoteStationCommandService remoteStationCommandService,
             OutboxQuarantineReplayService outboxQuarantineReplayService,
-            @Autowired(required = false) AuthorizationClient authorizationClient
+            @Autowired(required = false) AuthorizationClient authorizationClient,
+            DriverRemoteCommandService driverRemoteCommandService
     ) {
         this.stationQueryService = stationQueryService;
         this.stationRegistrationService = stationRegistrationService;
@@ -87,6 +90,7 @@ public class StationGraphQlController {
         this.remoteStationCommandService = remoteStationCommandService;
         this.outboxQuarantineReplayService = outboxQuarantineReplayService;
         this.authorizationClient = authorizationClient;
+        this.driverRemoteCommandService = driverRemoteCommandService;
     }
 
     @QueryMapping
@@ -748,6 +752,95 @@ public class StationGraphQlController {
                 ))
         );
         return StationCommandView.from(command);
+    }
+
+    // --- DRV-04 driver remote command product surface (fail-closed) ---
+
+    @MutationMapping
+    public DriverCommandDecisionView driverRequestStartTransaction(
+            @Argument @Valid DriverRequestStartInput input
+    ) {
+        var station = requireStationForCommand(input.stationId(), input.organizationId());
+        tenantAuthorizationService.assertAuthorized(station.organizationId(), Permission.DRIVER_COMMAND);
+        String driverSubjectId = requireAuthenticatedDriverSubject();
+
+        var decision = driverRemoteCommandService.requestStart(
+                station.id(),
+                input.evseId(),
+                driverSubjectId,
+                input.idempotencyKey()
+        );
+
+        auditService.recordEvent(
+                "DRIVER_COMMAND_START_EVALUATED",
+                driverSubjectId,
+                "USER",
+                station.organizationId(),
+                "DRIVER_COMMAND",
+                station.id(),
+                "DRIVER_REQUEST_START",
+                decision.dispatched() ? "SUCCESS" : "DENIED",
+                null,
+                AdministrativeAuditService.metadata(Map.of(
+                        "stationId", station.id(),
+                        "evseId", String.valueOf(input.evseId()),
+                        "disposition", decision.disposition().name(),
+                        "dispatchMode", decision.dispatchMode().name(),
+                        "dispatched", String.valueOf(decision.dispatched())
+                ))
+        );
+        return DriverCommandDecisionView.from(decision);
+    }
+
+    @MutationMapping
+    public DriverCommandDecisionView driverRequestStopTransaction(
+            @Argument @Valid DriverRequestStopInput input
+    ) {
+        var station = requireStationForCommand(input.stationId(), input.organizationId());
+        tenantAuthorizationService.assertAuthorized(station.organizationId(), Permission.DRIVER_COMMAND);
+        String driverSubjectId = requireAuthenticatedDriverSubject();
+
+        var decision = driverRemoteCommandService.requestStop(
+                station.id(),
+                input.ownedSessionTransactionId(),
+                driverSubjectId,
+                input.idempotencyKey()
+        );
+
+        auditService.recordEvent(
+                "DRIVER_COMMAND_STOP_EVALUATED",
+                driverSubjectId,
+                "USER",
+                station.organizationId(),
+                "DRIVER_COMMAND",
+                station.id(),
+                "DRIVER_REQUEST_STOP",
+                decision.dispatched() ? "SUCCESS" : "DENIED",
+                null,
+                AdministrativeAuditService.metadata(Map.of(
+                        "stationId", station.id(),
+                        "ownedSessionTransactionId", input.ownedSessionTransactionId(),
+                        "disposition", decision.disposition().name(),
+                        "dispatchMode", decision.dispatchMode().name(),
+                        "dispatched", String.valueOf(decision.dispatched())
+                ))
+        );
+        return DriverCommandDecisionView.from(decision);
+    }
+
+    private String requireAuthenticatedDriverSubject() {
+        var user = SecurityContext.get();
+        if (user == null || user.userId() == null || user.userId().isBlank()) {
+            throw new TenantAccessDeniedException(
+                    "Authenticated driver subject required",
+                    "DRIVER_COMMAND_DENIED",
+                    null,
+                    "DRIVER_COMMAND",
+                    null,
+                    "COMMAND"
+            );
+        }
+        return user.userId();
     }
 
     private ChargingStation requireStationForCommand(String stationId, String organizationId) {

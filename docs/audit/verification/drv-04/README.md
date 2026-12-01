@@ -5,3 +5,4 @@ Verification evidence for **DRV-04: Driver remote start/stop** ([Issue #31](http
 ## Reports
 
 - [01-remote-start-stop-foundation.md](01-remote-start-stop-foundation.md) — Gated driver command evaluation; live hardware dispatch DISABLED.
+- [02-driver-command-graphql-surface.md](02-driver-command-graphql-surface.md) — Station GraphQL driver-path mutations + driver-web fail-closed decision interpretation.

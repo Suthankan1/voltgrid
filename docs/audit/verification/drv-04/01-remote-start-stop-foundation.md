@@ -26,5 +26,5 @@ node --test tests/driver-command-policy.test.mjs
 ## Not claimed
 
 - Live hardware or simulator-backed driver start/stop in product path
-- Driver GraphQL mutations / OIDC driver role wiring
+- Dedicated DRIVER OIDC role (GraphQL surface uses DRIVER_COMMAND on existing tenant roles — see [02-driver-command-graphql-surface.md](02-driver-command-graphql-surface.md))
 - Closure of #31
