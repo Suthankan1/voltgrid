@@ -34,6 +34,18 @@ type Query {
     Messaging stays DISABLED; SLA timers stay off while counsel verification is UNVERIFIED.
     """
     complaintSupportStatus(organizationId: String): ComplaintSupportStatus!
+
+    """
+    OPS-04 public uptime claim gate.
+    publicUptimeClaimMode stays DISABLED — zero denominator never becomes 100%.
+    """
+    slaAnalyticsStatus(organizationId: String): SlaAnalyticsStatus!
+
+    """OPS-04 observation window by id within the active tenant."""
+    slaObservationWindow(windowId: ID!, organizationId: String): SlaObservationWindow
+
+    """OPS-04 metric snapshots for the active tenant (oldest computed first)."""
+    slaMetrics(organizationId: String): [SlaMetricSnapshot!]!
 }
 
 type Mutation {
@@ -71,6 +83,18 @@ type Mutation {
     Attachments are metadata-only — no blob upload in this surface.
     """
     intakeComplaint(input: IntakeComplaintInput!): ComplaintIntakeResult!
+
+    """OPS-04 open an observation window (tenant/site/EVSE)."""
+    openSlaObservationWindow(input: OpenSlaObservationWindowInput!): SlaObservationWindow!
+
+    """
+    OPS-04 compute a ratio metric (successful-start / availability / stale-rate).
+    Zero denominator stays insufficient; public claims stay DISABLED.
+    """
+    computeSlaRatioMetric(input: ComputeSlaRatioMetricInput!): SlaMetricSnapshot!
+
+    """OPS-04 compute MTTR seconds for a window (zero outages → insufficient)."""
+    computeSlaMttr(input: ComputeSlaMttrInput!): SlaMetricSnapshot!
 }
 
 enum StationOperationalStatus {
@@ -279,4 +303,78 @@ input IntakeComplaintInput {
     locale: String
     interruptedCharging: Boolean = false
     attachments: [ComplaintAttachmentInput!]
+}
+
+
+type SlaAnalyticsStatus {
+    publicUptimeClaimMode: String!
+    publicUptimeClaimAllowed: Boolean!
+    """Always false while PublicUptimeClaimMode is DISABLED."""
+    zeroDenominatorCountsAsPerfect: Boolean!
+}
+
+enum SlaScopeType {
+    TENANT
+    SITE
+    EVSE
+}
+
+enum SlaMetricType {
+    SUCCESSFUL_START_RATIO
+    AVAILABILITY
+    STALE_RATE
+    MTTR_SECONDS
+}
+
+type SlaObservationWindow {
+    id: ID!
+    organizationId: ID!
+    scopeType: SlaScopeType!
+    scopeId: ID
+    windowStart: String!
+    windowEnd: String!
+    timezone: String!
+    createdAt: String!
+}
+
+type SlaMetricSnapshot {
+    id: ID!
+    organizationId: ID!
+    windowId: ID!
+    metricType: SlaMetricType!
+    numerator: Float!
+    denominator: Float!
+    ratioBps: Int
+    sampleSize: Int!
+    insufficientData: Boolean!
+    provenance: String!
+    computedAt: String!
+    """Always false while public uptime claims stay DISABLED."""
+    publicUptimeClaimAllowed: Boolean!
+}
+
+input OpenSlaObservationWindowInput {
+    organizationId: String
+    scopeType: SlaScopeType!
+    scopeId: ID
+    windowStart: String!
+    windowEnd: String!
+    timezone: String!
+}
+
+input ComputeSlaRatioMetricInput {
+    organizationId: String
+    windowId: ID!
+    metricType: SlaMetricType!
+    numerator: Float!
+    denominator: Float!
+    provenance: String!
+}
+
+input ComputeSlaMttrInput {
+    organizationId: String
+    windowId: ID!
+    totalRepairSeconds: Float!
+    outageCount: Float!
+    provenance: String!
 }
