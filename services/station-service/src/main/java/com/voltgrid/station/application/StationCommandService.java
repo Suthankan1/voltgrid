@@ -369,9 +369,14 @@ public class StationCommandService {
         if (remoteStartId != null && entity.getRemoteStartId() != null && !remoteStartId.equals(entity.getRemoteStartId())) {
             throw new ConflictingCommandException("Conflicting remoteStartId for idempotency key " + idempotencyKey);
         }
-        if (tokenFingerprint != null && entity.getTokenFingerprint() != null
-                && !dispatchSealer.sameFingerprint(tokenFingerprint, entity.getTokenFingerprint())) {
-            throw new ConflictingCommandException("Conflicting idToken for idempotency key " + idempotencyKey);
+        if (tokenFingerprint != null) {
+            if (entity.getTokenFingerprint() == null || entity.getTokenFingerprint().isBlank()) {
+                // Safe backfill for legacy rows that predate token_fingerprint persistence.
+                entity.setTokenFingerprint(tokenFingerprint);
+                repository.saveAndFlush(entity);
+            } else if (!dispatchSealer.sameFingerprint(tokenFingerprint, entity.getTokenFingerprint())) {
+                throw new ConflictingCommandException("Conflicting idToken for idempotency key " + idempotencyKey);
+            }
         }
         if (transactionId != null && entity.getTransactionId() != null && !transactionId.equals(entity.getTransactionId())) {
             throw new ConflictingCommandException("Conflicting transactionId for idempotency key " + idempotencyKey);
