@@ -1,7 +1,6 @@
 package com.voltgrid.station.application.accessibility;
 
 import com.voltgrid.station.domain.accessibility.SiteAccessibilitySurvey;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,7 +9,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test / local-fixture store only. Production uses {@code JpaAccessibilitySurveyStore}.
+ */
 public class InMemoryAccessibilitySurveyStore implements AccessibilitySurveyStore {
 
     private final Map<String, SiteAccessibilitySurvey> byId = new ConcurrentHashMap<>();
