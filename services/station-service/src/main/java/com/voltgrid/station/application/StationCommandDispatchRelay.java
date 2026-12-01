@@ -8,6 +8,7 @@ import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandJpaRepo
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -46,6 +47,7 @@ public class StationCommandDispatchRelay {
     private final TransactionTemplate claimTransaction;
     private final TransactionTemplate resultTransaction;
     private final AuthorizationClient authorizationClient;
+    private final boolean requireAuthorizationForRemoteStart;
     private volatile OcppCommandSender commandSender;
 
     public StationCommandDispatchRelay(
@@ -54,13 +56,15 @@ public class StationCommandDispatchRelay {
             CommandDispatchSealer sealer,
             JsonMapper jsonMapper,
             PlatformTransactionManager transactionManager,
-            @Autowired(required = false) AuthorizationClient authorizationClient
+            @Autowired(required = false) AuthorizationClient authorizationClient,
+            @Value("${voltgrid.authorization.required-for-remote-start:true}") boolean requireAuthorizationForRemoteStart
     ) {
         this.dispatchRepository = dispatchRepository;
         this.commandRepository = commandRepository;
         this.sealer = sealer;
         this.jsonMapper = jsonMapper;
         this.authorizationClient = authorizationClient;
+        this.requireAuthorizationForRemoteStart = requireAuthorizationForRemoteStart;
         this.claimTransaction = new TransactionTemplate(transactionManager);
         this.resultTransaction = new TransactionTemplate(transactionManager);
         this.resultTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -219,7 +223,18 @@ public class StationCommandDispatchRelay {
     }
 
     private AuthDecision authorize(Claimed claimed) {
-        if (!"RequestStartTransaction".equals(claimed.action()) || authorizationClient == null) {
+        if (!"RequestStartTransaction".equals(claimed.action())) {
+            return new AuthDecision(AuthorizationGate.ALLOWED, null);
+        }
+        // Secure configuration must not fail open when the AuthorizationClient bean is absent.
+        if (authorizationClient == null) {
+            if (requireAuthorizationForRemoteStart) {
+                log.warn(
+                        "RequestStartTransaction {} rejected: AuthorizationClient missing while required-for-remote-start",
+                        claimed.commandId()
+                );
+                return new AuthDecision(AuthorizationGate.REJECTED, "AUTHORIZATION_CLIENT_MISSING");
+            }
             return new AuthDecision(AuthorizationGate.ALLOWED, null);
         }
         String token = idToken(claimed.wire());

@@ -24,8 +24,8 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 |---|---|---|
 | VG-201 core hardening | production-engineering complete (historical) | Do not reopen #3; residual disposition in `docs/audit/verification/vg-201/` |
 | VG-204 outbox / multi-instance | **production-engineering complete** | Ordering + scheduled multi-instance + backoff/quarantine/replay (#185–#187) and DLT-unavailable + tenant receipt integrity (#188) on main. |
-| VG-205 GraphQL/data bounds | partial | Page-size reject/indexes/selective `@Version` merged (#189). Restore/replay boot + retention safety (dry-run-first, off by default) in flight; production purge still owner/counsel gated. Next after merge: VG-208 OCPP. |
-| VG-208 OCPP | partial | Core gaps remain; durable command dispatch foundation present |
+| VG-205 GraphQL/data bounds | partial | Page bounds/indexes/`@Version` (#189) + restore/replay boot + retention safety (#190) on main. Production purge still owner/counsel gated. |
+| VG-208 OCPP | partial | Simulator/timeout matrices present; missing AuthorizationClient fail-closed for remote start in flight. Hardware still external. |
 | VG-202 security/sessions | partial | OIDC/RBAC/device auth gaps remain; never reopen #4 |
 | VG-203 TLS / network | partial | Never reopen #5 |
 | VG-206 supply chain | partial | Never reopen #8 |
@@ -69,3 +69,4 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | 2026-12-01 ~15:03 | `6e9f90c21ca42cb728b745011b90b58d3a6dc74e` | #187 merged (verified); VOL-72 ops DLT-unavailable + tenant receipt integrity |
 | 2026-12-01 ~15:20 | `a3cd55a` / tip before #189 | #188 merged; VG-205 page limits/indexes/optimistic lock PR |
 | 2026-12-01 ~15:50 | `1e02cb97f531f2e4b7f50b5aefbceb7b151bcebf` | #189 merged (verified); starting restore/replay boot + retention safety |
+| 2026-12-01 ~15:55 | `6d2bdcafc1b6ccc38aba0cd2d8f34c5435ab3804` | #190 merged; starting VG-208 missing AuthorizationClient fail-closed |
