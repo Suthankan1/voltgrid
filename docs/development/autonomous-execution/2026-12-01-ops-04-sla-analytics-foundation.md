@@ -1,6 +1,6 @@
 # Autonomous execution — OPS-04 SLA analytics foundation (2026-12-01)
 
-- Base: DRV-11 tip `1ecef78` (stacked; rebase onto main after #165)
+- Base: `da9f761eb0f276feb12dfebf1a11fe22d6b8f202` (main after #165 / DRV-11)
 - Branch: `cursor/ops-04-sla-analytics-foundation`
 - Refs #53
 - Evidence: SlaAnalyticsService + SlaAnalyticsMigration + operator-web sla-analytics-policy tests
