@@ -296,6 +296,146 @@ class ProjectingStationStatusChangedHandlerIntegrationTests {
     }
 
     @Test
+    void shouldRejectCrossTenantUpdateWithoutCommittingReceipt() {
+        var ownedEventId =
+                UUID.randomUUID();
+
+        handler.handle(
+                new StationStatusChangedEvent(
+                        ownedEventId,
+                        "STATION-TENANT-001",
+                        "org-alpha",
+                        "OFFLINE",
+                        "ONLINE",
+                        Instant.parse(
+                                "2026-12-01T08:00:00Z"
+                        ),
+                        1L
+                )
+        );
+
+        var foreignEventId =
+                UUID.randomUUID();
+
+        assertThatThrownBy(
+                () -> handler.handle(
+                        new StationStatusChangedEvent(
+                                foreignEventId,
+                                "STATION-TENANT-001",
+                                "org-beta",
+                                "ONLINE",
+                                "UNAVAILABLE",
+                                Instant.parse(
+                                        "2026-12-01T08:05:00Z"
+                                ),
+                                2L
+                        )
+                )
+        ).isInstanceOf(
+                IllegalArgumentException.class
+        ).hasMessageContaining(
+                "cross-tenant"
+        );
+
+        assertThat(
+                receiptRepository.existsById(
+                        foreignEventId
+                )
+        ).isFalse();
+
+        assertThat(
+                receiptRepository.count()
+        ).isEqualTo(
+                1
+        );
+
+        var projection =
+                repository
+                        .findById(
+                                "STATION-TENANT-001"
+                        )
+                        .orElseThrow();
+
+        assertThat(
+                projection.getOrganizationId()
+        ).isEqualTo(
+                "org-alpha"
+        );
+
+        assertThat(
+                projection.getCurrentStatus()
+        ).isEqualTo(
+                "ONLINE"
+        );
+
+        assertThat(
+                projection.getLastEventId()
+        ).isEqualTo(
+                ownedEventId
+        );
+
+        assertThat(
+                projection.getSequenceNumber()
+        ).isEqualTo(
+                1L
+        );
+
+        var replayEventId =
+                UUID.randomUUID();
+
+        handler.handle(
+                new StationStatusChangedEvent(
+                        replayEventId,
+                        "STATION-TENANT-001",
+                        "org-alpha",
+                        "ONLINE",
+                        "UNAVAILABLE",
+                        Instant.parse(
+                                "2026-12-01T08:10:00Z"
+                        ),
+                        2L
+                )
+        );
+
+        var afterReplay =
+                repository
+                        .findById(
+                                "STATION-TENANT-001"
+                        )
+                        .orElseThrow();
+
+        assertThat(
+                afterReplay.getOrganizationId()
+        ).isEqualTo(
+                "org-alpha"
+        );
+
+        assertThat(
+                afterReplay.getCurrentStatus()
+        ).isEqualTo(
+                "UNAVAILABLE"
+        );
+
+        assertThat(
+                afterReplay.getLastEventId()
+        ).isEqualTo(
+                replayEventId
+        );
+
+        assertThat(
+                receiptRepository.existsById(
+                        replayEventId
+                )
+        ).isTrue();
+
+        assertThat(
+                receiptRepository.count()
+        ).isEqualTo(
+                2
+        );
+    }
+
+    @Test
     void shouldRollbackReceiptWhenProjectionPersistenceFails() {
         var initialEventId =
                 UUID.randomUUID();

@@ -14,8 +14,8 @@ Dated 2026-12-01 (Asia/Colombo). Consolidates local evidence for VG-204 acceptan
 | Natural scheduler backoff under broker pause | `OutboxScheduledBackoffIntegrationTests` + `10-…` | VERIFIED |
 | Quarantine persistence + authorized single-event replay | `OutboxQuarantineReplayIntegrationTests` + GraphQL `requeueQuarantinedOutboxEvent` | VERIFIED |
 | Malformed → DLT, processing continues | `StationStatusDeadLetterRecoveryE2EIntegrationTests` | VERIFIED |
-| DLT unavailable / DLT publish failure | No dedicated fixture yet | OPEN — next operations-service PR |
-| Tenant-preserving projection replay | Handler binds `organizationId`; no dedicated cross-tenant replay IT | OPEN — next operations-service PR |
+| DLT unavailable / DLT publish failure | `StationStatusDeadLetterUnavailableE2EIntegrationTests` + `11-…` — fail-closed until DLT publish succeeds | VERIFIED |
+| Tenant-preserving projection replay | Cross-tenant throws → DLT without receipt; same-tenant replay applies (`ProjectingStationStatusChangedHandlerIntegrationTests`, `StationStatusTenantReceiptIntegrityE2EIntegrationTests`, `11-…`) | VERIFIED |
 | Dual-context connection fencing | `DualContextStationConnectionFencingIntegrationTests` + `05-…` (#124) | VERIFIED |
 | Membership revoke/downgrade across instances | `DualContextMembershipRevocationIntegrationTests` + `06-…` | VERIFIED |
 | Shared multi-replica BFF sessions | In-process session store (ADR/VG-202) | DESIGN-BLOCKED |
