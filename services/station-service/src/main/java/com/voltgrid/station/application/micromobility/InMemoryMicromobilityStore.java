@@ -2,7 +2,6 @@ package com.voltgrid.station.application.micromobility;
 
 import com.voltgrid.station.domain.micromobility.MicromobilityEvseCapability;
 import com.voltgrid.station.domain.micromobility.MicromobilityVehicleProfile;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,7 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/** Unit-test double; production uses {@code JpaMicromobilityStore}. */
 public class InMemoryMicromobilityStore implements MicromobilityStore {
 
     private final Map<String, MicromobilityVehicleProfile> profiles = new ConcurrentHashMap<>();
