@@ -115,6 +115,19 @@ type Query {
     Fail-closed while financeViewMode is DISABLED (reconciled release not authorized).
     """
     hostFinanceView(organizationId: ID!, siteId: ID!): HostFinanceView!
+
+    """
+    HOST-02 commissioning activation gate for a site.
+    Does not claim physical installation or wire CommercialActivationGate.
+    """
+    commissioningActivation(organizationId: ID!, siteId: ID!): CommissioningActivationDecision!
+
+    """HOST-02 version history for a commissioning case key (immutable prior versions)."""
+    commissioningCaseHistory(
+        organizationId: ID!
+        siteId: ID!
+        caseKey: String!
+    ): [CommissioningCase!]!
 }
 
 type HostPortalStatus {
@@ -273,6 +286,110 @@ type Mutation {
     Appends an administrative audit event on success; denied attempts are audited too.
     """
     requeueQuarantinedOutboxEvent(eventId: ID!): Boolean!
+
+    """HOST-02 open a new draft commissioning case version (prior versions stay immutable)."""
+    openCommissioningDraft(input: OpenCommissioningDraftInput!): CommissioningCase!
+
+    """HOST-02 attach evidence reference to a DRAFT case (technician only)."""
+    attachCommissioningEvidence(input: AttachCommissioningEvidenceInput!): CommissioningEvidence!
+
+    """HOST-02 submit DRAFT → SUBMITTED when required evidence is present."""
+    submitCommissioningCase(input: SubmitCommissioningCaseInput!): CommissioningCase!
+
+    """HOST-02 approve SUBMITTED case; reviewer must differ from technician."""
+    approveCommissioningCase(input: ApproveCommissioningCaseInput!): CommissioningCase!
+
+    """HOST-02 reject SUBMITTED case; opens path for a new draft version."""
+    rejectCommissioningCase(input: RejectCommissioningCaseInput!): CommissioningCase!
+}
+
+type CommissioningActivationDecision {
+    allowed: Boolean!
+    reasonCode: String!
+    detail: String
+    """Always false — CommercialActivationGate stays unwired in this surface."""
+    commercialActivationWired: Boolean!
+}
+
+enum CommissioningCaseStatus {
+    DRAFT
+    SUBMITTED
+    APPROVED
+    REJECTED
+    EXPIRED
+}
+
+enum CommissioningEvidenceType {
+    SITE_SURVEY
+    ELECTRICAL_APPROVAL
+    HARDWARE_CAPABILITY
+    METER_CALIBRATION
+    INSTALLATION_PHOTO
+    ACCEPTANCE_SIGN_OFF
+}
+
+type CommissioningEvidence {
+    id: ID!
+    caseId: ID!
+    evidenceType: CommissioningEvidenceType!
+    referenceUri: String!
+    contentSha256: String
+    recordedBy: String!
+    recordedAt: String!
+}
+
+type CommissioningCase {
+    id: ID!
+    organizationId: ID!
+    siteId: ID!
+    caseKey: String!
+    version: Int!
+    status: CommissioningCaseStatus!
+    capacityKw: Float
+    checklistVersion: String!
+    technicianUserId: String!
+    reviewerUserId: String
+    rejectionReason: String
+    submittedAt: String
+    reviewedAt: String
+    expiresAt: String
+    createdAt: String!
+    updatedAt: String!
+    evidence: [CommissioningEvidence!]!
+    commercialActivationWired: Boolean!
+}
+
+input OpenCommissioningDraftInput {
+    organizationId: ID!
+    siteId: ID!
+    caseKey: String!
+    capacityKw: Float
+    technicianUserId: String
+}
+
+input AttachCommissioningEvidenceInput {
+    organizationId: ID!
+    caseId: ID!
+    evidenceType: CommissioningEvidenceType!
+    referenceUri: String!
+    contentSha256: String
+}
+
+input SubmitCommissioningCaseInput {
+    organizationId: ID!
+    caseId: ID!
+}
+
+input ApproveCommissioningCaseInput {
+    organizationId: ID!
+    caseId: ID!
+    expiresAt: String
+}
+
+input RejectCommissioningCaseInput {
+    organizationId: ID!
+    caseId: ID!
+    reason: String!
 }
 
 type ChargingStation {

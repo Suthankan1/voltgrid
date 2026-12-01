@@ -4,8 +4,10 @@ import com.voltgrid.station.api.security.SecurityContext;
 import com.voltgrid.station.application.InvalidPageSizeException;
 import com.voltgrid.station.application.StationAlreadyExistsException;
 import com.voltgrid.station.application.command.UnsupportedStationCommandException;
+import com.voltgrid.station.application.host.CommissioningAccessDeniedException;
 import com.voltgrid.station.application.host.HostFinanceDisabledException;
 import com.voltgrid.station.application.host.HostSiteAccessDeniedException;
+import com.voltgrid.station.application.host.InvalidCommissioningTransitionException;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.application.security.TenantAccessDeniedException;
 import com.voltgrid.station.domain.security.AuthenticatedUser;
@@ -77,6 +79,30 @@ public class StationGraphQlExceptionHandler {
         return errorBuilder
                 .errorType(ErrorType.BAD_REQUEST)
                 .message(message)
+                .build();
+    }
+
+    @GraphQlExceptionHandler
+    public GraphQLError handleInvalidCommissioningTransition(
+            GraphqlErrorBuilder<?> errorBuilder,
+            InvalidCommissioningTransitionException exception
+    ) {
+        return errorBuilder
+                .errorType(ErrorType.BAD_REQUEST)
+                .message(exception.getMessage())
+                .extensions(Map.of("code", "INVALID_COMMISSIONING_TRANSITION"))
+                .build();
+    }
+
+    @GraphQlExceptionHandler
+    public GraphQLError handleCommissioningAccessDenied(
+            GraphqlErrorBuilder<?> errorBuilder,
+            CommissioningAccessDeniedException exception
+    ) {
+        return errorBuilder
+                .errorType(ErrorType.FORBIDDEN)
+                .message(exception.getMessage())
+                .extensions(Map.of("code", "COMMISSIONING_ACCESS_DENIED"))
                 .build();
     }
 
