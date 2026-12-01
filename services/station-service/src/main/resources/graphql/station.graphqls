@@ -267,8 +267,11 @@ FLT-01 fleet portal gates.
     complianceAuthorityRecord(organizationId: ID!, recordId: ID!): ComplianceAuthorityRecord
     evaluateCommercialActivation(organizationId: ID!): CommercialActivationEvaluation!
     connectorStatusFreshnessPolicy(organizationId: ID!): ConnectorStatusFreshnessPolicy!
-}
-type HostPortalStatus {
+    reimbursementStatus(organizationId: ID!): ReimbursementStatus!
+    fleetReimbursementPolicy(organizationId: ID!, fleetId: ID!, chargingType: ReimbursementChargingType!): FleetReimbursementPolicy
+    fleetReimbursementClaims(organizationId: ID!, fleetId: ID!): [FleetReimbursementClaim!]!
+    fleetReimbursementClaim(organizationId: ID!, claimId: ID!): FleetReimbursementClaim
+}type HostPortalStatus {
     pilotMode: String!
     financeViewMode: String!
     uptimeClaimAllowed: Boolean!
@@ -525,8 +528,13 @@ type Mutation {
     applyLicensedGatewaySandboxCallback(input: ApplyLicensedGatewaySandboxCallbackInput!): LicensedGatewayPaymentIntent!
     planSmartChargingSchedule(input: PlanSmartChargingScheduleInput!): SmartChargingSchedule!
     overrideSmartChargingSchedule(input: OverrideSmartChargingScheduleInput!): SmartChargingSchedule!
+    publishReimbursementPolicy(input: PublishReimbursementPolicyInput!): FleetReimbursementPolicy!
+    submitReimbursementClaim(input: SubmitReimbursementClaimInput!): FleetReimbursementClaim!
+    reviewReimbursementClaim(input: ReviewReimbursementClaimInput!): FleetReimbursementClaim!
+    approveReimbursementClaim(input: ApproveReimbursementClaimInput!): FleetReimbursementClaim!
+    rejectReimbursementClaim(input: ReviewReimbursementClaimInput!): FleetReimbursementClaim!
+    exportReimbursementClaim(input: ExportReimbursementClaimInput!): FleetReimbursementClaim!
 }
-
 type CommissioningActivationDecision {
     allowed: Boolean!
     reasonCode: String!
@@ -1894,4 +1902,102 @@ type ConnectorStatusFreshnessPolicy {
     commercialActivationWired: Boolean!
     """STALE/UNKNOWN must never be treated as free capacity."""
     staleCountsAsAvailable: Boolean!
+}
+
+type ReimbursementStatus {
+    payoutMode: String!
+    """Always false while ReimbursementPayoutMode is DISABLED."""
+    payoutEnabled: Boolean!
+    """Accounting export is allowed; bank/payroll is not."""
+    accountingExportAllowed: Boolean!
+}
+
+enum ReimbursementChargingType {
+    HOME
+    PUBLIC
+    DEPOT
+}
+
+enum ReimbursementClaimStatus {
+    SUBMITTED
+    REVIEWED
+    APPROVED
+    REJECTED
+    ADJUSTED
+    EXPORTED
+}
+
+type FleetReimbursementPolicy {
+    id: ID!
+    organizationId: ID!
+    fleetId: ID!
+    version: Int!
+    chargingType: ReimbursementChargingType!
+    currency: String!
+    rateMinorPerKwh: Int!
+    status: String!
+    effectiveFrom: String!
+    effectiveTo: String
+    createdAt: String!
+}
+
+type FleetReimbursementClaim {
+    id: ID!
+    organizationId: ID!
+    fleetId: ID!
+    policyId: ID!
+    driverSubjectId: String!
+    vehicleId: ID
+    chargingType: ReimbursementChargingType!
+    evidenceRef: String!
+    sessionRef: String
+    energyWh: Int!
+    claimedMinor: Int!
+    approvedMinor: Int
+    currency: String!
+    status: ReimbursementClaimStatus!
+    reviewNote: String
+    policySnapshot: String!
+    """Always false while payoutMode is DISABLED."""
+    payoutApplied: Boolean!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input PublishReimbursementPolicyInput {
+    organizationId: ID!
+    fleetId: ID!
+    chargingType: ReimbursementChargingType!
+    currency: String!
+    rateMinorPerKwh: Int!
+    effectiveFrom: String!
+}
+
+input SubmitReimbursementClaimInput {
+    organizationId: ID!
+    fleetId: ID!
+    driverSubjectId: String!
+    vehicleId: ID
+    chargingType: ReimbursementChargingType!
+    evidenceRef: String!
+    sessionRef: String
+    energyWh: Int!
+}
+
+input ReviewReimbursementClaimInput {
+    organizationId: ID!
+    claimId: ID!
+    note: String
+}
+
+input ApproveReimbursementClaimInput {
+    organizationId: ID!
+    claimId: ID!
+    approvedMinor: Int
+    note: String
+}
+
+input ExportReimbursementClaimInput {
+    organizationId: ID!
+    claimId: ID!
 }
