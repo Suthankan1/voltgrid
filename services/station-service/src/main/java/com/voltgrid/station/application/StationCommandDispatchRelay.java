@@ -261,18 +261,23 @@ public class StationCommandDispatchRelay {
     }
 
     private void complete(Claimed claimed, CommandStatus status, String responsePayload) {
-        resultTransaction.executeWithoutResult(transaction -> commandRepository.updateDispatchResult(
-                claimed.commandId(), CommandStatus.REQUESTED, status, responsePayload));
-        claimTransaction.executeWithoutResult(transaction -> dispatchRepository.lockByCommandId(claimed.commandId())
-                .filter(row -> claimed.owner().equals(row.getClaimOwner()))
-                .ifPresent(row -> abandon(row, null)));
+        // Command status and dispatch abandon must commit together. A crash between the
+        // previous two transactions left PENDING/REJECTED/UNCERTAIN commands with a still-
+        // claimable unpublished row until the lease expired.
+        resultTransaction.executeWithoutResult(transaction -> {
+            commandRepository.updateDispatchResult(
+                    claimed.commandId(), CommandStatus.REQUESTED, status, responsePayload);
+            dispatchRepository.lockByCommandId(claimed.commandId())
+                    .filter(row -> claimed.owner().equals(row.getClaimOwner()))
+                    .ifPresent(row -> abandon(row, null));
+        });
     }
 
     private void recordRetry(Claimed claimed, String errorCode) {
-        boolean exhausted = Boolean.TRUE.equals(claimTransaction.execute(transaction -> {
+        resultTransaction.executeWithoutResult(transaction -> {
             StationCommandDispatchEntity row = dispatchRepository.lockByCommandId(claimed.commandId()).orElse(null);
             if (row == null || !claimed.owner().equals(row.getClaimOwner()) || row.getPublishedAt() != null) {
-                return false;
+                return;
             }
             row.setClaimOwner(null);
             row.setClaimedAt(null);
@@ -281,17 +286,13 @@ public class StationCommandDispatchRelay {
             dispatchRepository.saveAndFlush(row);
             if (row.getAttempts() >= MAX_ATTEMPTS) {
                 abandon(row, errorCode);
-                return true;
+                commandRepository.updateDispatchResult(
+                        claimed.commandId(),
+                        CommandStatus.REQUESTED,
+                        CommandStatus.UNCERTAIN,
+                        "{\"status\":\"Uncertain\",\"reason\":\"Dispatch attempts exhausted\"}");
             }
-            return false;
-        }));
-        if (exhausted) {
-            resultTransaction.executeWithoutResult(transaction -> commandRepository.updateDispatchResult(
-                    claimed.commandId(),
-                    CommandStatus.REQUESTED,
-                    CommandStatus.UNCERTAIN,
-                    "{\"status\":\"Uncertain\",\"reason\":\"Dispatch attempts exhausted\"}"));
-        }
+        });
     }
 
     public void abandonUnpublished(UUID commandId, String errorCode) {
