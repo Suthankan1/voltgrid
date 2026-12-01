@@ -1,10 +1,18 @@
 package com.voltgrid.station.application.host;
 
+import com.voltgrid.station.domain.StationStatus;
 import com.voltgrid.station.domain.host.HostFinanceViewMode;
 import com.voltgrid.station.domain.host.HostPortalPilotMode;
 import com.voltgrid.station.domain.host.HostSiteOperationalSnapshot;
 import com.voltgrid.station.domain.host.HostSiteOperationalSnapshot.ObservationFreshness;
 import com.voltgrid.station.domain.host.SiteHostAssignment;
+import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationEntity;
+import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.SiteEntity;
+import com.voltgrid.station.infrastructure.persistence.jpa.SiteJpaRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -18,8 +26,9 @@ import java.util.function.Function;
 /**
  * HOST-01 read-only host portal pilot.
  * Finance views stay DISABLED; no invented revenue or uptime percentages.
- * Wired explicitly (not a Spring stereotype) until catalog/observation ports are production-backed.
+ * Catalog/observation ports are backed by Site + ChargingStation persistence.
  */
+@Service
 public class HostPortalQueryService {
 
     public static final HostFinanceViewMode FINANCE_VIEW_MODE = HostFinanceViewMode.DISABLED;
@@ -30,6 +39,25 @@ public class HostPortalQueryService {
     private final Function<String, SiteCatalogEntry> siteCatalog;
     private final Function<String, List<StationObservation>> stationObservations;
     private final Clock clock;
+
+    @Autowired
+    public HostPortalQueryService(
+            SiteHostAssignmentService assignments,
+            SiteJpaRepository siteRepository,
+            ChargingStationJpaRepository stationRepository,
+            Clock clock
+    ) {
+        this(
+                assignments,
+                siteId -> siteRepository.findById(siteId)
+                        .map(HostPortalQueryService::toCatalogEntry)
+                        .orElse(null),
+                siteId -> stationRepository.findBySiteIdOrderByIdAsc(siteId).stream()
+                        .map(HostPortalQueryService::toObservation)
+                        .toList(),
+                clock
+        );
+    }
 
     public HostPortalQueryService(
             SiteHostAssignmentService assignments,
@@ -56,6 +84,7 @@ public class HostPortalQueryService {
         return PILOT_MODE;
     }
 
+    @Transactional(readOnly = true)
     public List<HostSiteOperationalSnapshot> listOwnedSites(String organizationId, String userId) {
         requireNonBlank(organizationId, "organizationId");
         requireNonBlank(userId, "userId");
@@ -67,6 +96,7 @@ public class HostPortalQueryService {
         return snapshots;
     }
 
+    @Transactional(readOnly = true)
     public HostSiteOperationalSnapshot getOwnedSite(String organizationId, String siteId, String userId) {
         requireNonBlank(organizationId, "organizationId");
         requireNonBlank(siteId, "siteId");
@@ -84,6 +114,7 @@ public class HostPortalQueryService {
     /**
      * Finance/revenue/settlement remain gated until a separate authorized release.
      */
+    @Transactional(readOnly = true)
     public Map<String, Object> getFinanceView(String organizationId, String siteId, String userId) {
         // Still enforce assignment so unauthorized hosts cannot probe the gate.
         getOwnedSite(organizationId, siteId, userId);
@@ -159,6 +190,18 @@ public class HostPortalQueryService {
                 freshness == ObservationFreshness.FRESH
                         ? "Operational read-only pilot"
                         : "Observation window incomplete or stale; uptime not claimed"
+        );
+    }
+
+    private static SiteCatalogEntry toCatalogEntry(SiteEntity site) {
+        return new SiteCatalogEntry(site.getId(), site.getOrganizationId(), site.getName());
+    }
+
+    private static StationObservation toObservation(ChargingStationEntity station) {
+        return new StationObservation(
+                station.getId(),
+                station.getStatus() == StationStatus.ONLINE,
+                station.getLastSeenAt()
         );
     }
 
