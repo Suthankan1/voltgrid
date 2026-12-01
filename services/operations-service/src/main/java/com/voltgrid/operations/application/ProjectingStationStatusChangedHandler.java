@@ -104,7 +104,11 @@ public class ProjectingStationStatusChangedHandler
             log.error("Rejected cross-tenant status update event: station={} existingOrg={} eventOrg={}",
                     event.stationId(), projection.getOrganizationId(), targetOrg);
             incrementMetric("rejected");
-            return;
+            // Non-retryable: rolls back the receipt insert in this transaction and routes to DLT.
+            throw new IllegalArgumentException(
+                    "Rejected cross-tenant status update for station "
+                            + event.stationId()
+            );
         }
 
         if (projection.apply(

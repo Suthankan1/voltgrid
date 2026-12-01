@@ -17,7 +17,7 @@ Evidence for VOL-71 residual under closed milestone [#6](https://github.com/Suth
 | Scheduler-driven failure/retry/backoff | production-engineering complete (this slice) |
 | Quarantine persistence (in-table dead-letter) | production-engineering complete (this slice) |
 | Operator single-event replay control plane | production-engineering complete (this slice) |
-| Consumer Kafka DLT unavailable + tenant receipt integrity | **next PR** (operations-service) |
+| Consumer Kafka DLT unavailable + tenant receipt integrity | closed in `11-dlt-unavailable-and-tenant-receipt-integrity.md` |
 
 ## Commands
 
