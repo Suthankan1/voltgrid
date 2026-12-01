@@ -2,7 +2,6 @@ package com.voltgrid.station.application.load;
 
 import com.voltgrid.station.domain.load.SiteImportLimit;
 import com.voltgrid.station.domain.load.StaticLoadAllocation;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -11,7 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/** Unit-test double; production uses {@code JpaLoadManagementStore}. */
 public class InMemoryLoadManagementStore implements LoadManagementStore {
 
     private final Map<String, SiteImportLimit> limits = new ConcurrentHashMap<>();
