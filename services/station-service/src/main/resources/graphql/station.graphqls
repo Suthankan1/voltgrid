@@ -256,6 +256,9 @@ FLT-01 fleet portal gates.
     accessibilitySurveyStatus(organizationId: ID!): AccessibilitySurveyStatus!
     siteAccessibilitySurvey(organizationId: ID!, siteId: ID!): SiteAccessibilitySurvey
     verifiedWheelchairAccessibleSites(organizationId: ID!, includeStale: Boolean = false): [SiteAccessibilitySurvey!]!
+    licensedGatewayStatus(organizationId: ID!): LicensedGatewayStatus!
+    licensedGatewayIntent(organizationId: ID!, intentId: ID!): LicensedGatewayPaymentIntent
+    licensedGatewayIntentByKey(organizationId: ID!, idempotencyKey: String!): LicensedGatewayPaymentIntent
 }
 
 type HostPortalStatus {
@@ -510,6 +513,9 @@ type Mutation {
     creditSandboxWallet(input: CreditSandboxWalletInput!): WalletAccount!
     holdSandboxWallet(input: HoldSandboxWalletInput!): WalletAccount!
     recordAccessibilitySurvey(input: RecordAccessibilitySurveyInput!): SiteAccessibilitySurvey!
+    createSandboxLicensedGatewayIntent(input: CreateSandboxLicensedGatewayIntentInput!): LicensedGatewayPaymentIntent!
+    markLicensedGatewayIntentPending(input: LicensedGatewayIntentIdInput!): LicensedGatewayPaymentIntent!
+    applyLicensedGatewaySandboxCallback(input: ApplyLicensedGatewaySandboxCallbackInput!): LicensedGatewayPaymentIntent!
 }
 
 type CommissioningActivationDecision {
@@ -1714,4 +1720,72 @@ input RecordAccessibilitySurveyInput {
     lighting: AccessibilityAttributeValue!
     assistanceAvailable: AccessibilityAttributeValue!
     notes: String
+}
+
+type LicensedGatewayStatus {
+    liveMode: String!
+    """Always false while GatewayLiveMode is DISABLED."""
+    liveCaptureAllowed: Boolean!
+    sandboxIntentsAllowed: Boolean!
+    """Always false — PAN/CVV must never be accepted on this surface."""
+    panCvvAccepted: Boolean!
+    compliantPaymentOptions: [GatewayPaymentOption!]!
+}
+
+enum GatewayPaymentOption {
+    HOSTED_CARD_CHECKOUT
+    BANK_ACCOUNT_REDIRECT
+}
+
+enum GatewayIntentStatus {
+    CREATED_SANDBOX
+    PENDING_SANDBOX
+    SUCCEEDED_SANDBOX
+    DECLINED_SANDBOX
+    CANCELED_SANDBOX
+    EXPIRED
+    UNCERTAIN_SANDBOX
+}
+
+type LicensedGatewayPaymentIntent {
+    id: ID!
+    organizationId: ID!
+    idempotencyKey: String!
+    sessionOrOrderId: String!
+    paymentOption: GatewayPaymentOption!
+    amountLkr: String!
+    currencyCode: String!
+    expiresAt: String!
+    status: GatewayIntentStatus!
+    providerReference: String
+    """Always false in this foundation."""
+    liveCaptureAuthorized: Boolean!
+    disclosureNote: String!
+    version: Int!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input CreateSandboxLicensedGatewayIntentInput {
+    organizationId: ID!
+    idempotencyKey: String!
+    sessionOrOrderId: String!
+    paymentOption: GatewayPaymentOption!
+    amountLkr: String!
+    """Optional TTL seconds; defaults to 1800 (max 7200)."""
+    ttlSeconds: Int
+}
+
+input LicensedGatewayIntentIdInput {
+    organizationId: ID!
+    intentId: ID!
+}
+
+input ApplyLicensedGatewaySandboxCallbackInput {
+    organizationId: ID!
+    intentId: ID!
+    outcome: String!
+    reportedAmountLkr: String!
+    reportedCurrency: String!
+    signatureHex: String!
 }
