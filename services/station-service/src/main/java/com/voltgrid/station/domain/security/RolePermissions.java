@@ -22,6 +22,7 @@ public final class RolePermissions {
                 Permission.CREDENTIAL_PROVISION, Permission.CREDENTIAL_ROTATE, Permission.CREDENTIAL_REVOKE,
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
                 Permission.TARIFF_READ, Permission.TARIFF_MANAGE,
+                Permission.RECEIPT_READ, Permission.RECEIPT_ISSUE,
                 Permission.AUDIT_READ
         ));
 
@@ -34,6 +35,7 @@ public final class RolePermissions {
                 Permission.CREDENTIAL_PROVISION, Permission.CREDENTIAL_ROTATE, Permission.CREDENTIAL_REVOKE,
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
                 Permission.TARIFF_READ, Permission.TARIFF_MANAGE,
+                Permission.RECEIPT_READ, Permission.RECEIPT_ISSUE,
                 Permission.AUDIT_READ
         ));
 
@@ -42,7 +44,8 @@ public final class RolePermissions {
                 Permission.SITE_READ,
                 Permission.STATION_READ,
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
-                Permission.TARIFF_READ
+                Permission.TARIFF_READ,
+                Permission.RECEIPT_READ
         ));
 
         PERMISSIONS_BY_ROLE.put(Role.TECHNICIAN, EnumSet.of(
@@ -58,7 +61,8 @@ public final class RolePermissions {
                 Permission.SITE_READ,
                 Permission.STATION_READ,
                 Permission.SESSION_READ,
-                Permission.TARIFF_READ
+                Permission.TARIFF_READ,
+                Permission.RECEIPT_READ
         ));
 
         PERMISSIONS_BY_ROLE.put(Role.FINANCE, EnumSet.of(
@@ -66,7 +70,8 @@ public final class RolePermissions {
                 Permission.SITE_READ,
                 Permission.STATION_READ,
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
-                Permission.TARIFF_READ, Permission.TARIFF_MANAGE
+                Permission.TARIFF_READ, Permission.TARIFF_MANAGE,
+                Permission.RECEIPT_READ, Permission.RECEIPT_ISSUE
         ));
     }
 
