@@ -1,7 +1,9 @@
 package com.voltgrid.operations.api.graphql;
 
+import com.voltgrid.operations.api.security.BearerTokenContext;
 import com.voltgrid.operations.api.security.SecurityContext;
 import com.voltgrid.operations.application.StationStatusQueryService;
+import com.voltgrid.operations.application.security.DeniedAuditClient;
 import org.springframework.data.domain.ScrollPosition;
 import org.springframework.data.domain.Window;
 import org.springframework.graphql.data.method.annotation.Argument;
@@ -16,14 +18,17 @@ import org.springframework.web.server.ResponseStatusException;
 public class StationStatusGraphQlController {
 
     private final StationStatusQueryService queryService;
+    private final DeniedAuditClient deniedAuditClient;
 
     @Value("${voltgrid.security.require-auth:true}")
     private boolean requireAuth = true;
 
     public StationStatusGraphQlController(
-            StationStatusQueryService queryService
+            StationStatusQueryService queryService,
+            DeniedAuditClient deniedAuditClient
     ) {
         this.queryService = queryService;
+        this.deniedAuditClient = deniedAuditClient;
     }
 
     @QueryMapping
@@ -77,6 +82,12 @@ public class StationStatusGraphQlController {
             return requestedOrganizationId;
         }
         if (requestedOrganizationId != null && !requestedOrganizationId.equals(user.activeOrganizationId())) {
+            deniedAuditClient.recordTenantDenial(
+                    BearerTokenContext.get(),
+                    requestedOrganizationId,
+                    "QUERY_STATION_STATUS",
+                    "Requested organization does not match active tenant context"
+            );
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN, "Organization access denied");
         }

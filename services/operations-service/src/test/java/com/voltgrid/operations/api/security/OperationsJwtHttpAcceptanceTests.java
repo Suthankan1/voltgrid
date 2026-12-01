@@ -84,6 +84,7 @@ class OperationsJwtHttpAcceptanceTests {
     private static final AtomicInteger alternateKeyRequests = new AtomicInteger();
     private static final AtomicInteger downstreamRequests = new AtomicInteger();
     private static final AtomicInteger stationAccessStatus = new AtomicInteger(204);
+    private static final AtomicInteger deniedAuditRequests = new AtomicInteger();
     private static final AtomicReference<CountDownLatch> delayedStationAccess = new AtomicReference<>();
     private static final BlockingQueue<Boolean> clearedContexts = new LinkedBlockingQueue<>();
     private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -126,6 +127,17 @@ class OperationsJwtHttpAcceptanceTests {
                     }
                 }
                 exchange.sendResponseHeaders(member ? stationAccessStatus.get() : 403, -1);
+            }
+        });
+        issuerServer.createContext("/api/operator/denied-audit", exchange -> {
+            try (exchange) {
+                deniedAuditRequests.incrementAndGet();
+                String header = exchange.getRequestHeaders().getFirst("Authorization");
+                int status = "POST".equals(exchange.getRequestMethod())
+                        && header != null && header.startsWith("Bearer ")
+                        ? 202
+                        : 401;
+                exchange.sendResponseHeaders(status, -1);
             }
         });
         issuerServer.start();
@@ -245,6 +257,24 @@ class OperationsJwtHttpAcceptanceTests {
         assertThat(body.at("/data/foreign").isNull()).isTrue();
         assertThat(body.at("/data/page/edges").size()).isEqualTo(1);
         assertThat(body.at("/data/page/edges/0/node/stationId").asString()).isEqualTo(RESOURCE);
+    }
+
+    @Test
+    void foreignOrganizationArgumentIsDeniedAndForwardedToStationDeniedAudit() throws Exception {
+        String token = signed(claims().build());
+        int deniedBefore = deniedAuditRequests.get();
+        var response = request("Bearer " + token, JSON.writeValueAsString(Map.of("query", """
+                {
+                  stationStatus(stationId: "jwt-http-foreign", organizationId: "jwt-http-other-org") {
+                    stationId
+                  }
+                }
+                """)));
+        assertThat(response.statusCode()).isIn(200, 403);
+        var body = JSON.readTree(response.body());
+        assertThat(body.has("errors") || response.statusCode() == 403).isTrue();
+        assertThat(body.at("/data/stationStatus").isNull() || body.at("/data").isNull()).isTrue();
+        assertThat(deniedAuditRequests.get()).isEqualTo(deniedBefore + 1);
     }
 
     private void assertMembershipDenied(String token) throws Exception {
