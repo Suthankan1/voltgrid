@@ -30,5 +30,5 @@
 ## Not claimed
 
 - Retention / legal-hold / purge of `administrative_audit_events` (#18 / counsel).
-- Ops dual-process membership revoke (Station dual-context covered by #125).
+- Ops dual-process membership revoke — see [15-operations-dual-context-membership-revoke.md](15-operations-dual-context-membership-revoke.md).
 - Closure of #14/#16.
