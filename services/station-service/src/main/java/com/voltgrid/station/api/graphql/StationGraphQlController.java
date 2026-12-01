@@ -4,6 +4,7 @@ import com.voltgrid.station.api.security.SecurityContext;
 import com.voltgrid.station.application.StationConnectorQueryService;
 import com.voltgrid.station.application.StationQueryService;
 import com.voltgrid.station.application.StationRegistrationService;
+import com.voltgrid.station.application.freshness.ConnectorStatusFreshnessEvaluator;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.application.security.StationCredentialService;
 import com.voltgrid.station.application.security.TenantAuthorizationService;
@@ -28,6 +29,7 @@ import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.stereotype.Controller;
 
+import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -44,6 +46,8 @@ public class StationGraphQlController {
     private final OrganizationMembershipJpaRepository membershipRepository;
     private final StationCredentialService credentialService;
     private final AdministrativeAuditService auditService;
+    private final ConnectorStatusFreshnessEvaluator connectorStatusFreshnessEvaluator;
+    private final Clock clock;
 
     public StationGraphQlController(
             StationQueryService stationQueryService,
@@ -54,7 +58,9 @@ public class StationGraphQlController {
             SiteJpaRepository siteRepository,
             OrganizationMembershipJpaRepository membershipRepository,
             StationCredentialService credentialService,
-            AdministrativeAuditService auditService
+            AdministrativeAuditService auditService,
+            ConnectorStatusFreshnessEvaluator connectorStatusFreshnessEvaluator,
+            Clock clock
     ) {
         this.stationQueryService = stationQueryService;
         this.stationRegistrationService = stationRegistrationService;
@@ -65,6 +71,8 @@ public class StationGraphQlController {
         this.membershipRepository = membershipRepository;
         this.credentialService = credentialService;
         this.auditService = auditService;
+        this.connectorStatusFreshnessEvaluator = connectorStatusFreshnessEvaluator;
+        this.clock = clock;
     }
 
     private static final int MAX_UNPAGINATED_LIMIT = 500;
@@ -183,9 +191,14 @@ public class StationGraphQlController {
         if (station(stationId, null) == null) {
             return List.of();
         }
+        var now = clock.instant();
         return connectorQueryService.findByStationId(stationId)
                 .stream()
-                .map(StationConnectorView::from)
+                .map(connector -> StationConnectorView.from(
+                        connector,
+                        connectorStatusFreshnessEvaluator,
+                        now
+                ))
                 .toList();
     }
 

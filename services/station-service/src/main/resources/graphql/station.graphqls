@@ -153,6 +153,7 @@ type StationConnector {
     evseId: Int!
     connectorId: Int!
     status: ConnectorStatus!
+    """Authoritative charger-observed time for this connector status (CORE-04)."""
     statusUpdatedAt: String!
     """Connector standard; null means unknown (CORE-03)."""
     connectorStandard: String
@@ -166,6 +167,10 @@ type StationConnector {
     capabilitySource: String
     capabilityVerifiedAt: String
     capabilityVersion: Int!
+    """Freshness of the observed connector status relative to policy thresholds (CORE-04)."""
+    statusFreshness: StatusFreshness!
+    """True only when status is AVAILABLE and freshness is FRESH — never advertise stale as available."""
+    definitivelyAvailable: Boolean!
 }
 
 type ChargingTransaction {
@@ -264,6 +269,13 @@ enum ConnectorStatus {
     RESERVED
     UNAVAILABLE
     FAULTED
+}
+
+"""Observed-state freshness trust (CORE-04). STALE/UNKNOWN are never definitive availability."""
+enum StatusFreshness {
+    FRESH
+    STALE
+    UNKNOWN
 }
 
 enum TransactionStatus {

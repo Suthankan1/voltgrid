@@ -4,6 +4,7 @@ import com.voltgrid.station.application.StationAlreadyExistsException;
 import com.voltgrid.station.application.StationConnectorQueryService;
 import com.voltgrid.station.application.StationQueryService;
 import com.voltgrid.station.application.StationRegistrationService;
+import com.voltgrid.station.application.freshness.ConnectorStatusFreshnessEvaluator;
 import com.voltgrid.station.api.security.SecurityContext;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.application.security.StationCredentialService;
@@ -22,11 +23,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -40,8 +45,20 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @GraphQlTest(StationGraphQlController.class)
-@Import(StationGraphQlExceptionHandler.class)
+@Import({
+        StationGraphQlExceptionHandler.class,
+        ConnectorStatusFreshnessEvaluator.class,
+        StationGraphQlControllerTests.FixedClockConfiguration.class
+})
 class StationGraphQlControllerTests {
+
+    @TestConfiguration
+    static class FixedClockConfiguration {
+        @Bean
+        Clock clock() {
+            return Clock.fixed(Instant.parse("2026-09-08T15:05:00Z"), ZoneOffset.UTC);
+        }
+    }
 
     @Autowired
     private GraphQlTester graphQlTester;
@@ -270,6 +287,8 @@ class StationGraphQlControllerTests {
                         connectorId
                         status
                         statusUpdatedAt
+                        statusFreshness
+                        definitivelyAvailable
                     }
                 }
                 """)
@@ -279,10 +298,47 @@ class StationGraphQlControllerTests {
         response.path("stationConnectors[0].connectorId").entity(Integer.class).isEqualTo(1);
         response.path("stationConnectors[0].status").entity(String.class).isEqualTo("AVAILABLE");
         response.path("stationConnectors[0].statusUpdatedAt").entity(String.class).isEqualTo("2026-09-08T15:00:00Z");
+        response.path("stationConnectors[0].statusFreshness").entity(String.class).isEqualTo("FRESH");
+        response.path("stationConnectors[0].definitivelyAvailable").entity(Boolean.class).isEqualTo(true);
 
         response.path("stationConnectors[1].evseId").entity(Integer.class).isEqualTo(1);
         response.path("stationConnectors[1].connectorId").entity(Integer.class).isEqualTo(2);
         response.path("stationConnectors[1].status").entity(String.class).isEqualTo("OCCUPIED");
         response.path("stationConnectors[1].statusUpdatedAt").entity(String.class).isEqualTo("2026-09-08T15:00:00Z");
+        response.path("stationConnectors[1].statusFreshness").entity(String.class).isEqualTo("FRESH");
+        response.path("stationConnectors[1].definitivelyAvailable").entity(Boolean.class).isEqualTo(false);
+    }
+
+    @Test
+    void shouldNotAdvertiseStaleConnectorAsDefinitivelyAvailable() {
+        var staleTimestamp = Instant.parse("2026-09-08T14:50:00Z");
+
+        when(stationQueryService.findByIdAndOrganizationId("STATION-001", "org_voltgrid_default"))
+                .thenReturn(Optional.of(new ChargingStation("STATION-001", "Colombo Central", StationStatus.ONLINE)));
+        when(connectorQueryService.findByStationId("STATION-001"))
+                .thenReturn(List.of(
+                        new StationConnector(
+                                "STATION-001",
+                                1,
+                                1,
+                                ConnectorStatus.AVAILABLE,
+                                staleTimestamp
+                        )
+                ));
+
+        var response = graphQlTester.document("""
+                query {
+                    stationConnectors(stationId: "STATION-001") {
+                        status
+                        statusFreshness
+                        definitivelyAvailable
+                    }
+                }
+                """)
+                .execute();
+
+        response.path("stationConnectors[0].status").entity(String.class).isEqualTo("AVAILABLE");
+        response.path("stationConnectors[0].statusFreshness").entity(String.class).isEqualTo("STALE");
+        response.path("stationConnectors[0].definitivelyAvailable").entity(Boolean.class).isEqualTo(false);
     }
 }

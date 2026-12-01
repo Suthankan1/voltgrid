@@ -75,7 +75,9 @@ class MultiTenantStationGraphQlTests {
                 siteRepository,
                 membershipRepository,
                 credentialService,
-                auditService
+                auditService,
+                new com.voltgrid.station.application.freshness.ConnectorStatusFreshnessEvaluator(600, 120),
+                java.time.Clock.systemUTC()
         );
     }
 
