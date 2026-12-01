@@ -23,7 +23,7 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | Track | Status | Notes / next engineering slice |
 |---|---|---|
 | VG-201 core hardening | production-engineering complete (historical) | Do not reopen #3; residual disposition in `docs/audit/verification/vg-201/` |
-| VG-204 outbox / multi-instance | **partial** | Backoff/quarantine, Kafka keying, connection fencing, multi-instance ownership evidence exist. **BUG-006 same-aggregate SKIP LOCKED claim inversion still open** |
+| VG-204 outbox / multi-instance | **partial** | BUG-006 head-of-aggregate claim merged (`7e7d35f`). Ownership + scheduled dual-context evidence in flight. Remaining: failure/retry/DLT/quarantine completeness, operator replay, consumer receipt integrity |
 | VG-205 GraphQL/data bounds | partial | Pagination/depth/`@Version` remain |
 | VG-208 OCPP | partial | Core gaps remain; durable command dispatch foundation present |
 | VG-202 security/sessions | partial | OIDC/RBAC/device auth gaps remain; never reopen #4 |
@@ -64,3 +64,4 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 |---|---|---|
 | 2026-12-01 ~14:47 | `b1ce742dbfc57578c96e181431a52cb641a6b6af` | Inventory authored; starting VG-204 same-aggregate outbox ordering PR |
 | 2026-12-01 | `b1ce742dbfc57578c96e181431a52cb641a6b6af` | Implemented BUG-006 head-of-aggregate claim + ADR 0017 + regression tests on branch `fix/vg-204-same-aggregate-outbox-ordering` |
+| 2026-12-01 ~14:55 | `7e7d35f09518afb0e0179f09c54bc196a3cef537` | #185 merged; starting independently scheduled multi-instance relay evidence (VOL-70) |

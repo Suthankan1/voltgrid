@@ -17,3 +17,4 @@ This directory contains verification evidence for **[VG-204][P0] Distributed rel
 6. [06-multi-instance-membership-revocation.md](./06-multi-instance-membership-revocation.md): Revoke/downgrade on one Station context denies the same bearer on a peer context.
 7. [07-fault-injection-matrix.md](./07-fault-injection-matrix.md): Consolidated fault-injection matrix including live Kafka pause/recover; cites acknowledgement-recovery and residual open cells.
 8. [08-same-aggregate-outbox-claim-ordering.md](./08-same-aggregate-outbox-claim-ordering.md): BUG-006 residual — head-of-aggregate claim under `SKIP LOCKED` so E2 cannot leapfrog locked/unpublished E1 while E3 on another aggregate remains eligible.
+9. [09-scheduled-multi-instance-relay.md](./09-scheduled-multi-instance-relay.md): Dual Spring contexts with real `OutboxRelayScheduler`s — same-aggregate order under concurrent polls; surviving scheduler drains after peer death.
