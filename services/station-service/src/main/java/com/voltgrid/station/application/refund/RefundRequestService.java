@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -152,6 +153,44 @@ public class RefundRequestService {
                 ))
         );
         return toDomain(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public ProviderPayoutStatus providerPayoutStatus() {
+        return ProviderPayoutStatus.DISABLED;
+    }
+
+    @Transactional(readOnly = true)
+    public List<RefundRequest> listForReceipt(String organizationId, String receiptId) {
+        authorization.assertAuthorized(organizationId, Permission.REFUND_MANAGE);
+        return refunds.findByOrganizationIdAndReceiptId(organizationId, receiptId).stream()
+                .map(RefundRequestService::toDomain)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public RefundRequest requireRefund(String organizationId, String refundId) {
+        authorization.assertAuthorized(organizationId, Permission.REFUND_MANAGE);
+        RefundRequestEntity entity = refunds.findById(refundId)
+                .orElseThrow(() -> TenantAccessDeniedException.of(
+                        "Refund not found",
+                        "ACCESS_DENIED",
+                        organizationId,
+                        "REFUND",
+                        refundId,
+                        Permission.REFUND_MANAGE.name()
+                ));
+        if (!entity.getOrganizationId().equals(organizationId)) {
+            throw TenantAccessDeniedException.of(
+                    "Refund not in active organization",
+                    "ACCESS_DENIED",
+                    organizationId,
+                    "REFUND",
+                    refundId,
+                    Permission.REFUND_MANAGE.name()
+            );
+        }
+        return toDomain(entity);
     }
 
     private static RefundRequest toDomain(RefundRequestEntity entity) {

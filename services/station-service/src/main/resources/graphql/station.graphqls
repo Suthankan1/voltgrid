@@ -145,7 +145,7 @@ type Query {
     evaluateEvseCompatibility(input: EvaluateEvseCompatibilityInput!): EvseCompatibilityResult!
 
     """
-    FLT-01 fleet portal gates.
+FLT-01 fleet portal gates.
     financeViewMode stays DISABLED; readinessClaimAllowed stays false without fresh telemetry.
     """
     fleetPortalStatus(organizationId: ID!): FleetPortalStatus!
@@ -190,6 +190,18 @@ type Query {
 
     """DRV-08 single reservation; omitted/denied when not owned by the caller."""
     driverReservation(organizationId: ID!, reservationId: ID!): Reservation!
+
+    """
+    PAY-06 provider payout gate.
+    providerPayoutStatus stays DISABLED — local refunds never move real funds.
+    """
+    refundProviderStatus(organizationId: ID!): RefundProviderStatus!
+
+    """PAY-06 refund requests for a receipt within the active tenant."""
+    refundRequests(organizationId: ID!, receiptId: ID!): [RefundRequest!]!
+
+    """PAY-06 single refund by id within the active tenant."""
+    refundRequest(organizationId: ID!, refundId: ID!): RefundRequest!
 }
 
 type HostPortalStatus {
@@ -403,6 +415,12 @@ type Mutation {
 
     """DRV-08 cancel an owned active hold / uncertain reservation."""
     cancelReservation(input: CancelReservationInput!): Reservation!
+
+    """
+    PAY-06 request a local refund against an ISSUED receipt.
+    Provider payout stays DISABLED; APPROVED_LOCAL is not a funds transfer.
+    """
+    requestRefund(input: RequestRefundInput!): RefundRequest!
 }
 
 type CommissioningActivationDecision {
@@ -1261,5 +1279,42 @@ input CancelReservationInput {
     organizationId: ID!
     reservationId: ID!
     reason: String
+}
 
+type RefundProviderStatus {
+    providerPayoutStatus: String!
+    providerPayoutEnabled: Boolean!
+}
+
+enum RefundStatus {
+    REQUESTED
+    APPROVED_LOCAL
+    REJECTED
+    NEEDS_REVIEW
+}
+
+type RefundRequest {
+    id: ID!
+    organizationId: ID!
+    receiptId: ID!
+    stationId: ID!
+    transactionId: ID!
+    amountLkr: Float!
+    currency: String!
+    status: RefundStatus!
+    reasonCode: String!
+    providerPayoutStatus: String!
+    ledgerGroupId: String
+    createdAt: String!
+    createdBy: String!
+    """Always false while provider payout DISABLED."""
+    fundsTransferred: Boolean!
+}
+
+input RequestRefundInput {
+    organizationId: ID!
+    receiptId: ID!
+    amountLkr: Float!
+    reasonCode: String!
+    idempotencyKey: String!
 }
