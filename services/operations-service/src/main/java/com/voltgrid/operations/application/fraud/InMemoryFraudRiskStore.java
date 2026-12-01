@@ -3,7 +3,6 @@ package com.voltgrid.operations.application.fraud;
 import com.voltgrid.operations.domain.fraud.FraudReviewStatus;
 import com.voltgrid.operations.domain.fraud.FraudRiskFlag;
 import com.voltgrid.operations.domain.fraud.FraudRiskRule;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -12,7 +11,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test / local-fixture store only. Production uses {@code JpaFraudRiskStore}.
+ */
 public class InMemoryFraudRiskStore implements FraudRiskStore {
 
     private final Map<String, FraudRiskRule> rules = new ConcurrentHashMap<>();
