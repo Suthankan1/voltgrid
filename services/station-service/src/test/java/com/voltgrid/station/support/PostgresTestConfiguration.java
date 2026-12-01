@@ -6,8 +6,14 @@ import org.springframework.context.annotation.Bean;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
+<<<<<<< Updated upstream
  * Shared Postgres for station ITs. Reuse is enabled via {@code testcontainers.properties}
  * so successive Spring contexts avoid container churn on CI.
+=======
+ * Per-context Postgres for station ITs.
+ * Container reuse is intentionally off: shared DB polluted GraphQL pagination assertions
+ * and exhausted Postgres max_connections across cached Spring contexts.
+>>>>>>> Stashed changes
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class PostgresTestConfiguration {
