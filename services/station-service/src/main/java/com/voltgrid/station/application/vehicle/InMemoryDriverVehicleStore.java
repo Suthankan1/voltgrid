@@ -2,7 +2,6 @@ package com.voltgrid.station.application.vehicle;
 
 import com.voltgrid.station.domain.vehicle.DriverVehicle;
 import com.voltgrid.station.domain.vehicle.DriverVehicleStatus;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -11,7 +10,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test / local-fixture store only. Production uses {@code JpaDriverVehicleStore}.
+ */
 public class InMemoryDriverVehicleStore implements DriverVehicleStore {
 
     private final Map<String, DriverVehicle> byId = new ConcurrentHashMap<>();
