@@ -2,7 +2,6 @@ package com.voltgrid.station.application.waitlist;
 
 import com.voltgrid.station.domain.waitlist.WaitlistEntry;
 import com.voltgrid.station.domain.waitlist.WaitlistStatus;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -11,7 +10,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test / local-fixture store only. Production uses {@code JpaWaitlistStore}.
+ */
 public class InMemoryWaitlistStore implements WaitlistStore {
 
     private final Map<String, WaitlistEntry> byId = new ConcurrentHashMap<>();
