@@ -25,13 +25,13 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | VG-201 core hardening | production-engineering complete (historical) | Do not reopen #3; residual disposition in `docs/audit/verification/vg-201/` |
 | VG-204 outbox / multi-instance | **production-engineering complete** | Ordering + scheduled multi-instance + backoff/quarantine/replay (#185–#187) and DLT-unavailable + tenant receipt integrity (#188) on main. |
 | VG-205 GraphQL/data bounds | partial | Page bounds/indexes/`@Version` (#189) + restore/replay boot + retention safety (#190) on main. Production purge still owner/counsel gated. |
-| VG-208 OCPP | partial | Simulator/timeout matrices present; missing AuthorizationClient fail-closed for remote start in flight. Hardware still external. |
+| VG-208 OCPP | partial | Software slices #191–#201 + re-lands #205/#208/#209 on main (fail-closed, live WS matrices, dual-context drain). Hardware still external. |
 | VG-202 security/sessions | partial | OIDC/RBAC/device auth gaps remain; never reopen #4 |
 | VG-203 TLS / network | partial | Never reopen #5 |
 | VG-206 supply chain | partial | Never reopen #8 |
 | VG-207 ops/observability | partial | Never reopen #9 |
 | DB roles / Terraform | foundation / plan-only | No live apply |
-| Accidental in-memory production stores | partial | Replace with PostgreSQL where business workflows still use memory |
+| Accidental in-memory production stores | partial | OPS-02 tickets now PostgreSQL (`JpaOperationalTicketStore`); other foundation InMemory* stores remain for gated commercial features |
 | Phase B–F product capabilities | foundation → partial | Prefer real integration over foundation-only claims; keep activation gates DISABLED |
 | Frontend real journeys | partial | Driver/operator real flows still incomplete vs catalogue |
 | Load / resilience / VG-209 gates | externally blocked | Pen-test, 5k-station load, G1–G8 owner/a11y/usability |
@@ -70,3 +70,4 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | 2026-12-01 ~15:20 | `a3cd55a` / tip before #189 | #188 merged; VG-205 page limits/indexes/optimistic lock PR |
 | 2026-12-01 ~15:50 | `1e02cb97f531f2e4b7f50b5aefbceb7b151bcebf` | #189 merged (verified); starting restore/replay boot + retention safety |
 | 2026-12-01 ~15:55 | `6d2bdcafc1b6ccc38aba0cd2d8f34c5435ab3804` | #190 merged; starting VG-208 missing AuthorizationClient fail-closed |
+| 2026-12-01 ~18:50 | `23d3e66` (post #201/#205/#208/#209) | VG-208 software slices complete on main; starting OPS-02 PostgreSQL ticket store (Priority Two in-memory residual) |
