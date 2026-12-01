@@ -44,10 +44,10 @@ type Query {
     ): TransactionCompleteness!
 
     # Multi-Tenant & Administrative Queries
-    organizations: [Organization!]!
+    organizations(page: Int, size: Int): [Organization!]!
     organization(id: ID!): Organization
-    sites(organizationId: ID!): [Site!]!
-    organizationMembers(organizationId: ID!): [OrganizationMembership!]!
+    sites(organizationId: ID!, page: Int, size: Int): [Site!]!
+    organizationMembers(organizationId: ID!, page: Int, size: Int): [OrganizationMembership!]!
     administrativeAuditEvents(
         organizationId: ID!
         page: Int
