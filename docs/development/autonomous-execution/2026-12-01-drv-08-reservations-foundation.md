@@ -1,6 +1,6 @@
 # Autonomous execution — DRV-08 reservations foundation (2026-12-01)
 
-- Base: ADM-05 tip `e77ba6e` (stacked; rebase onto main after #162)
+- Base: `9f91631111120b03254540606a1aaaf3d124bde6` (main after #162 / ADM-05)
 - Branch: `cursor/drv-08-reservations-foundation`
 - Refs #52
 - Evidence: ReservationService + ReservationMigration + driver-web reservation-policy tests
