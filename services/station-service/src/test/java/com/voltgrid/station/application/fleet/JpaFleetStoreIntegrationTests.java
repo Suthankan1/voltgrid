@@ -1,7 +1,11 @@
 package com.voltgrid.station.application.fleet;
 
 import com.voltgrid.station.domain.fleet.FleetFinanceViewMode;
+import com.voltgrid.station.infrastructure.persistence.jpa.FleetAllowanceLedgerJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.FleetAllowanceRuleJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.FleetJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.FleetReimbursementClaimJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.FleetReimbursementPolicyJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.FleetVehicleAssignmentJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.JpaFleetStore;
 import com.voltgrid.station.support.PostgresTestConfiguration;
@@ -42,8 +46,25 @@ class JpaFleetStoreIntegrationTests {
     @Autowired
     private FleetVehicleAssignmentJpaRepository assignmentRepository;
 
+    @Autowired
+    private FleetReimbursementClaimJpaRepository reimbursementClaimRepository;
+
+    @Autowired
+    private FleetReimbursementPolicyJpaRepository reimbursementPolicyRepository;
+
+    @Autowired
+    private FleetAllowanceLedgerJpaRepository allowanceLedgerRepository;
+
+    @Autowired
+    private FleetAllowanceRuleJpaRepository allowanceRuleRepository;
+
     @BeforeEach
     void clean() {
+        // Shared SpringBootTest context keeps one Postgres; clear FLT-02/03 children first.
+        reimbursementClaimRepository.deleteAll();
+        reimbursementPolicyRepository.deleteAll();
+        allowanceLedgerRepository.deleteAll();
+        allowanceRuleRepository.deleteAll();
         assignmentRepository.deleteAll();
         fleetRepository.deleteAll();
     }
