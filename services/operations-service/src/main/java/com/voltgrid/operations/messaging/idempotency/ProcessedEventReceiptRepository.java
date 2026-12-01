@@ -37,6 +37,9 @@ public interface ProcessedEventReceiptRepository
             @Param("processedAt") Instant processedAt
     );
 
+    @Query("SELECT COUNT(r) FROM ProcessedEventReceiptEntity r WHERE r.processedAt < :cutoff")
+    long countByProcessedAtBefore(@Param("cutoff") Instant cutoff);
+
     @Modifying
     @Query("DELETE FROM ProcessedEventReceiptEntity r WHERE r.processedAt < :cutoff")
     int deleteByProcessedAtBefore(@Param("cutoff") Instant cutoff);

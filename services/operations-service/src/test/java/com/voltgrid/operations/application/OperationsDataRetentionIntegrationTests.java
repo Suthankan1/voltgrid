@@ -60,4 +60,31 @@ class OperationsDataRetentionIntegrationTests {
         assertThat(repository.existsById(oldReceipt.getEventId())).isFalse();
         assertThat(repository.existsById(recentReceipt.getEventId())).isTrue();
     }
+
+    @Test
+    void dryRunCountsCandidatesWithoutDeleting() {
+        var now = Instant.now();
+        var cutoff = now.minus(Duration.ofDays(90));
+
+        var oldReceipt = new ProcessedEventReceiptEntity(
+                UUID.randomUUID(),
+                "StationStatusChanged",
+                cutoff.minus(Duration.ofDays(5))
+        );
+        repository.save(oldReceipt);
+
+        var recentReceipt = new ProcessedEventReceiptEntity(
+                UUID.randomUUID(),
+                "StationStatusChanged",
+                now.minus(Duration.ofDays(10))
+        );
+        repository.save(recentReceipt);
+
+        long candidates = retentionService.dryRunProcessedReceipts(cutoff);
+
+        assertThat(candidates).isEqualTo(1);
+        assertThat(repository.existsById(oldReceipt.getEventId())).isTrue();
+        assertThat(repository.existsById(recentReceipt.getEventId())).isTrue();
+        assertThat(repository.count()).isEqualTo(2);
+    }
 }

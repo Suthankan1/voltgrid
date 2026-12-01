@@ -20,6 +20,30 @@ public class StationDataRetentionService {
         this.outboxEventRepository = outboxEventRepository;
     }
 
+    /**
+     * Count published outbox rows that would be purged, without deleting.
+     * ADM-02 requires dry-run before any destructive retention activation for personal data;
+     * this path covers the existing operational outbox window only.
+     */
+    @Transactional(readOnly = true)
+    public long dryRunPublishedOutboxEvents(Duration retentionWindow) {
+        if (retentionWindow == null || retentionWindow.isNegative()) {
+            throw new IllegalArgumentException("retentionWindow must be positive");
+        }
+        Instant cutoff = Instant.now().minus(retentionWindow);
+        return dryRunPublishedOutboxEvents(cutoff);
+    }
+
+    @Transactional(readOnly = true)
+    public long dryRunPublishedOutboxEvents(Instant cutoff) {
+        if (cutoff == null) {
+            throw new IllegalArgumentException("cutoff must not be null");
+        }
+        long candidates = outboxEventRepository.countByPublishedAtBefore(cutoff);
+        log.info("Dry-run retention would purge {} published outbox events older than {}", candidates, cutoff);
+        return candidates;
+    }
+
     @Transactional
     public int purgePublishedOutboxEvents(Duration retentionWindow) {
         if (retentionWindow == null || retentionWindow.isNegative()) {
