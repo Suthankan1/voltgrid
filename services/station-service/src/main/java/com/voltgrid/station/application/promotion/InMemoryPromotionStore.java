@@ -1,7 +1,6 @@
 package com.voltgrid.station.application.promotion;
 
 import com.voltgrid.station.domain.promotion.PromotionRule;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,7 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/** Unit-test double; production uses {@code JpaPromotionStore}. */
 public class InMemoryPromotionStore implements PromotionStore {
 
     private final Map<String, PromotionRule> byId = new ConcurrentHashMap<>();
