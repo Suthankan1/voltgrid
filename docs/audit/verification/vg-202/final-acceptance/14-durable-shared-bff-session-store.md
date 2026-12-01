@@ -18,6 +18,7 @@
 ```bash
 cd apps/operator-web
 pnpm test
+# tests 291, pass 291, fail 0
 ```
 
 Includes `tests/auth-store-shared.test.mjs` (directory save + two-process share) and existing opaque-handle cases.
