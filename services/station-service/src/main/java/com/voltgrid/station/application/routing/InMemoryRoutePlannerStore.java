@@ -1,13 +1,14 @@
 package com.voltgrid.station.application.routing;
 
 import com.voltgrid.station.domain.routing.RoutePlanRequest;
-import org.springframework.stereotype.Component;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test / local-fixture store only. Production uses {@code JpaRoutePlannerStore}.
+ */
 public class InMemoryRoutePlannerStore implements RoutePlannerStore {
 
     private final Map<String, RoutePlanRequest> byId = new ConcurrentHashMap<>();
