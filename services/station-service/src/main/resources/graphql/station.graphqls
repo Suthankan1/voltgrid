@@ -250,6 +250,9 @@ FLT-01 fleet portal gates.
 
     """PAY-07 single promotion rule (org-scoped)."""
     promotionRule(organizationId: ID!, ruleId: ID!): PromotionRule
+    walletStatus(organizationId: ID!): WalletStatus!
+    walletAccount(organizationId: ID!, accountId: ID!): WalletAccount
+    walletAccountByOwner(organizationId: ID!, ownerSubjectId: String!): WalletAccount
 }
 
 type HostPortalStatus {
@@ -500,6 +503,9 @@ type Mutation {
     Live session application stays DISABLED.
     """
     publishSandboxPromotion(input: PublishSandboxPromotionInput!): PromotionRule!
+    openSandboxWallet(input: OpenSandboxWalletInput!): WalletAccount!
+    creditSandboxWallet(input: CreditSandboxWalletInput!): WalletAccount!
+    holdSandboxWallet(input: HoldSandboxWalletInput!): WalletAccount!
 }
 
 type CommissioningActivationDecision {
@@ -1610,4 +1616,50 @@ input CloseSettlementPeriodSnapshotInput {
 input ExportSettlementCsvInput {
     organizationId: ID!
     snapshotId: ID!
+}
+
+type WalletStatus {
+    liveMode: String!
+    """Always false while WalletLiveMode is DISABLED."""
+    liveMoneyMovementAllowed: Boolean!
+    sandboxLedgerAllowed: Boolean!
+}
+
+enum WalletAccountStatus {
+    ACTIVE_SANDBOX
+    FROZEN
+    CLOSED
+}
+
+type WalletAccount {
+    id: ID!
+    organizationId: ID!
+    ownerSubjectId: String!
+    availableBalanceLkr: String!
+    heldBalanceLkr: String!
+    status: WalletAccountStatus!
+    """Always false in this foundation."""
+    liveMoneyMovementAuthorized: Boolean!
+    note: String!
+    version: Int!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input OpenSandboxWalletInput {
+    organizationId: ID!
+    ownerSubjectId: String!
+}
+
+input CreditSandboxWalletInput {
+    organizationId: ID!
+    accountId: ID!
+    amountLkr: String!
+    idempotencyKey: String!
+}
+
+input HoldSandboxWalletInput {
+    organizationId: ID!
+    accountId: ID!
+    amountLkr: String!
 }
