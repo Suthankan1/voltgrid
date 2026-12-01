@@ -95,7 +95,6 @@ jobs:
           VOLTGRID_SECURITY_REQUIRE_AUTH: "false"
           VOLTGRID_OCPP_AUTH_REQUIRED: "false"
           AUTHORIZATION_GRPC_TLS_ENABLED: "false"
-          TESTCONTAINERS_REUSE_ENABLE: "true"
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ matrix.shards }}
         run: |
