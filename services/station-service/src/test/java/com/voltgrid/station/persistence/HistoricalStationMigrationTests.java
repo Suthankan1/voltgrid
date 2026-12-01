@@ -64,9 +64,11 @@ class HistoricalStationMigrationTests {
 
     @Test
     void freshInstallValidates() {
-        flyway("latest").migrate();
-        flyway("latest").validate();
-        assertThat(flyway("latest").info().current().getVersion().getVersion()).isEqualTo("26");
+        var flyway = flyway("latest");
+        flyway.migrate();
+        flyway.validate();
+        assertThat(flyway.info().pending()).isEmpty();
+        assertThat(flyway.info().current()).isNotNull();
     }
 
     @Test
