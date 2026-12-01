@@ -23,8 +23,8 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | Track | Status | Notes / next engineering slice |
 |---|---|---|
 | VG-201 core hardening | production-engineering complete (historical) | Do not reopen #3; residual disposition in `docs/audit/verification/vg-201/` |
-| VG-204 outbox / multi-instance | **partial** | Ordering + scheduled multi-instance + backoff/quarantine/replay merged through #187 (`6e9f90c`). Consumer DLT-unavailable + tenant receipt integrity in flight (VOL-72). Next after merge: VG-205 → VG-208 → … |
-| VG-205 GraphQL/data bounds | partial | List DB bounds + GraphQL workload present; page-size reject/indexes/`@Version` in flight (VOL-73). Remaining: restore+replay boot, retention safety coordination |
+| VG-204 outbox / multi-instance | **production-engineering complete** | Ordering + scheduled multi-instance + backoff/quarantine/replay (#185–#187) and DLT-unavailable + tenant receipt integrity (#188) on main. |
+| VG-205 GraphQL/data bounds | partial | Page-size reject/indexes/selective `@Version` merged (#189). Restore/replay boot + retention safety (dry-run-first, off by default) in flight; production purge still owner/counsel gated. Next after merge: VG-208 OCPP. |
 | VG-208 OCPP | partial | Core gaps remain; durable command dispatch foundation present |
 | VG-202 security/sessions | partial | OIDC/RBAC/device auth gaps remain; never reopen #4 |
 | VG-203 TLS / network | partial | Never reopen #5 |
@@ -67,3 +67,5 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | 2026-12-01 ~14:55 | `7e7d35f09518afb0e0179f09c54bc196a3cef537` | #185 merged; starting independently scheduled multi-instance relay evidence (VOL-70) |
 | 2026-12-01 ~14:59 | `8d1a0411885cff3fdb55bf0ddb8f36341a568cf3` | #186 merged; VOL-71 station-side backoff/quarantine/authorized replay PR |
 | 2026-12-01 ~15:03 | `6e9f90c21ca42cb728b745011b90b58d3a6dc74e` | #187 merged (verified); VOL-72 ops DLT-unavailable + tenant receipt integrity |
+| 2026-12-01 ~15:20 | `a3cd55a` / tip before #189 | #188 merged; VG-205 page limits/indexes/optimistic lock PR |
+| 2026-12-01 ~15:50 | `1e02cb97f531f2e4b7f50b5aefbceb7b151bcebf` | #189 merged (verified); starting restore/replay boot + retention safety |

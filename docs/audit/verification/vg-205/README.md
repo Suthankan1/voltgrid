@@ -12,3 +12,4 @@ This directory contains verification evidence for Milestone **VG-205: Bounded Da
 - [07-membership-site-organization-list-bounds.md](07-membership-site-organization-list-bounds.md) — Membership, site, and organization list DB-side bounds.
 - [08-station-graphql-workload.md](08-station-graphql-workload.md) — Station GraphQL alias/complexity workload limits (Ops parity).
 - [09-page-limits-indexes-optimistic-lock.md](09-page-limits-indexes-optimistic-lock.md) — Explicit INVALID_PAGE_SIZE, composite list indexes, selective `@Version`.
+- [10-restore-replay-boot-and-retention-safety.md](10-restore-replay-boot-and-retention-safety.md) — Application restore/replay boot drill; retention schedulers off-by-default with dry-run-first.
