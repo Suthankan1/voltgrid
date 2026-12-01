@@ -6,6 +6,7 @@ import { StationConnectorsSection } from "@/components/stations/station-connecto
 import { StationDetailHeader } from "@/components/stations/station-detail-header";
 import { StationDetailRetryState } from "@/components/stations/station-detail-retry-state";
 import { StationOverviewSection } from "@/components/stations/station-overview-section";
+import { StationRemoteCommandsSection } from "@/components/stations/station-remote-commands-section";
 import { StationSessionsSection } from "@/components/stations/station-sessions-section";
 import { decodePathIdentifier } from "@/lib/path-identifier";
 import { sanitizeStationsReturnPath } from "@/lib/routes";
@@ -95,6 +96,8 @@ export default async function StationPage({
         <StationConnectorsSection model={model} />
       ) : model.activeSection === "sessions" ? (
         <StationSessionsSection model={model} />
+      ) : model.activeSection === "operations" ? (
+        <StationRemoteCommandsSection model={model} />
       ) : model.activeSection === "connection" ? (
         <StationConnectionSection model={model} />
       ) : (

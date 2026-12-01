@@ -21,6 +21,7 @@ cd services/station-service
 
 ## Not claimed
 
-- Operator UI remote command controls
 - Unlock/reset/ChangeAvailability/firmware
 - Closure of #23
+
+Operator UI remote command controls: see [02-operator-remote-command-ui.md](02-operator-remote-command-ui.md).

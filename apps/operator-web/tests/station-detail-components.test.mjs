@@ -28,6 +28,12 @@ function loadModule(relPath) {
   const mod = { exports: {} };
   cache.set(absPath, mod.exports);
   const localRequire = id => {
+    if (id === "@/lib/remote-command-actions" || id === "./remote-command-actions") {
+      return {
+        submitRemoteStart: async () => {},
+        submitRemoteStop: async () => {},
+      };
+    }
     if (id.startsWith("./")) {
       const target = path.resolve(path.dirname(absPath), id);
       const file = statSync(`${target}.tsx`, { throwIfNoEntry: false }) ? `${target}.tsx` : `${target}.ts`;
@@ -40,6 +46,9 @@ function loadModule(relPath) {
     }
     if (id === "next/navigation") {
       return { useRouter: () => ({ refresh() {} }) };
+    }
+    if (id === "next/cache") {
+      return { revalidatePath() {} };
     }
     return require(id);
   };
@@ -55,6 +64,7 @@ const { StationConnectorsSection } = loadModule("components/stations/station-con
 const { StationOverviewSection } = loadModule("components/stations/station-overview-section.tsx");
 const { StationSessionsSection } = loadModule("components/stations/station-sessions-section.tsx");
 const { StationConnectionSection } = loadModule("components/stations/station-connection-section.tsx");
+const { StationRemoteCommandsSection } = loadModule("components/stations/station-remote-commands-section.tsx");
 const { StationDetailLoading } = loadModule("components/stations/station-detail-loading.tsx");
 
 test("StationDetailHeader renders back return link, protocol badge, active section, and offline guidance", () => {
@@ -75,6 +85,72 @@ test("StationDetailHeader renders back return link, protocol badge, active secti
   assert.match(html, />OCPP 2\.0\.1</);
   assert.match(html, /Station is currently reported offline/);
   assert.match(html, /aria-current="page"[^>]*href="\/stations\/CP%251\?section=connectors&amp;returnTo=%2Fstations%3Fstatus%3DOFFLINE"/);
+  assert.match(html, />Remote operations</);
+});
+
+test("StationRemoteCommandsSection withholds start without capability and enables gated start/stop when verified", () => {
+  const denied = buildStationDetailModel({
+    state: "live",
+    station: { id: "CP-1", name: "Colombo Central", status: "ONLINE" },
+    connectors: {
+      state: "live",
+      items: [
+        { evseId: 1, connectorId: 1, status: "AVAILABLE", statusUpdatedAt: "2026-12-01T12:00:00Z" },
+      ],
+    },
+    transactions: { state: "live", items: [] },
+  });
+  const deniedHtml = renderToStaticMarkup(
+    React.createElement(StationRemoteCommandsSection, { model: denied }),
+  );
+  assert.match(deniedHtml, /No start-capable connectors/);
+  assert.match(deniedHtml, /Remote stop unavailable/);
+  assert.doesNotMatch(deniedHtml, /Request remote start/);
+
+  const allowed = buildStationDetailModel({
+    state: "live",
+    station: {
+      id: "CP-2",
+      name: "Ops Depot",
+      status: "ONLINE",
+      organizationId: "org_voltgrid_default",
+    },
+    connectors: {
+      state: "live",
+      items: [
+        {
+          evseId: 1,
+          connectorId: 1,
+          status: "AVAILABLE",
+          statusUpdatedAt: "2026-12-01T12:00:00Z",
+          supportedCommandsJson: '["RequestStartTransaction","RequestStopTransaction"]',
+          definitivelyAvailable: true,
+          statusFreshness: "FRESH",
+        },
+      ],
+    },
+    transactions: {
+      state: "live",
+      items: [
+        {
+          stationId: "CP-2",
+          transactionId: "TX-9",
+          evseId: 1,
+          connectorId: 1,
+          status: "ACTIVE",
+          startedAt: "2026-12-01T11:00:00Z",
+          endedAt: null,
+          lastSequenceNumber: 2,
+        },
+      ],
+    },
+  });
+  const allowedHtml = renderToStaticMarkup(
+    React.createElement(StationRemoteCommandsSection, { model: allowed }),
+  );
+  assert.match(allowedHtml, /Request remote start/);
+  assert.match(allowedHtml, /Request remote stop/);
+  assert.match(allowedHtml, /TX-9/);
 });
 
 test("StationConnectorsSection renders composite EVSE cards, offline last-reported note, empty, and error states", () => {
