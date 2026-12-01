@@ -20,3 +20,4 @@ This directory contains verification evidence for Milestone **VG-208: OCPP 2.0.1
 - [14-stop-ownership-before-dispatch.md](14-stop-ownership-before-dispatch.md) — RequestStop refused unless station owns ACTIVE tx or Accepted/Observed remote-start.
 - [15-remote-start-id-allocator.md](15-remote-start-id-allocator.md) — Per-station DB counter for remoteStartId (no ThreadLocalRandom).
 - [16-auth01-token-idempotency-revocation.md](16-auth01-token-idempotency-revocation.md) — Token fingerprint safe backfill + live WS INACTIVE_TOKEN reject.
+- [17-simulator-observed-lifecycle.md](17-simulator-observed-lifecycle.md) — Live WS: Accepted CALLRESULT is not charging; matching TransactionEvent → OBSERVED.
