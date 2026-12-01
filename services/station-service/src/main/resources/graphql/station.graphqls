@@ -5,7 +5,7 @@ type Query {
 
     transactions(organizationId: ID, page: Int, size: Int): [ChargingTransaction!]!
 
-    networkTransactions(organizationId: ID): [NetworkTransaction!]!
+    networkTransactions(organizationId: ID, page: Int, size: Int): [NetworkTransaction!]!
 
     networkTransactionPage(
         page: Int!

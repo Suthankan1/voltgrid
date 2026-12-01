@@ -1,6 +1,7 @@
 package com.voltgrid.station.api.graphql;
 
 import com.voltgrid.station.api.security.SecurityContext;
+import com.voltgrid.station.application.InvalidPageSizeException;
 import com.voltgrid.station.application.StationAlreadyExistsException;
 import com.voltgrid.station.application.command.UnsupportedStationCommandException;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
@@ -14,6 +15,7 @@ import org.springframework.graphql.data.method.annotation.GraphQlExceptionHandle
 import org.springframework.graphql.execution.ErrorType;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @ControllerAdvice
@@ -23,6 +25,18 @@ public class StationGraphQlExceptionHandler {
 
     public StationGraphQlExceptionHandler(ObjectProvider<AdministrativeAuditService> auditService) {
         this.auditService = auditService;
+    }
+
+    @GraphQlExceptionHandler
+    public GraphQLError handleInvalidPageSize(
+            GraphqlErrorBuilder<?> errorBuilder,
+            InvalidPageSizeException exception
+    ) {
+        return errorBuilder
+                .errorType(ErrorType.BAD_REQUEST)
+                .message(exception.getMessage())
+                .extensions(Map.of("code", "INVALID_PAGE_SIZE"))
+                .build();
     }
 
     @GraphQlExceptionHandler

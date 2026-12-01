@@ -24,11 +24,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
+import com.voltgrid.station.application.InvalidPageSizeException;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest(
         properties = {
@@ -115,6 +118,20 @@ class GraphQlBoundedDataAccessIntegrationTests {
         var stations = stationController.stations("org_voltgrid_default", null, null);
         assertThat(stations.size()).isLessThanOrEqualTo(500);
         assertThat(stations.size()).isGreaterThanOrEqualTo(25);
+    }
+
+    @Test
+    void shouldRejectExplicitPageSizeAboveMaximum() {
+        assertThatThrownBy(() -> stationController.stations("org_voltgrid_default", 0, 101))
+                .isInstanceOf(InvalidPageSizeException.class)
+                .hasMessageContaining("between 1 and 100");
+
+        assertThatThrownBy(() -> transactionController.transactions("org_voltgrid_default", 0, 0))
+                .isInstanceOf(InvalidPageSizeException.class);
+
+        assertThatThrownBy(() -> transactionController.networkTransactionPage(
+                0, 101, null, null, null, "org_voltgrid_default"
+        )).isInstanceOf(InvalidPageSizeException.class);
     }
 
     @Test

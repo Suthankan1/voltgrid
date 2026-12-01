@@ -20,6 +20,7 @@ import com.voltgrid.station.domain.StationStatus;
 import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationMembershipJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.SiteJpaRepository;
+import com.voltgrid.station.messaging.outbox.OutboxQuarantineReplayService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -93,6 +94,9 @@ class StationGraphQlControllerTests {
 
     @MockitoBean
     private RemoteStationCommandService remoteStationCommandService;
+
+    @MockitoBean
+    private OutboxQuarantineReplayService outboxQuarantineReplayService;
 
     @BeforeEach
     void setUp() {

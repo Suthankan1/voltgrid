@@ -1,5 +1,6 @@
 package com.voltgrid.station.application.security;
 
+import com.voltgrid.station.application.InvalidPageSizeException;
 import com.voltgrid.station.infrastructure.persistence.jpa.AdministrativeAuditEventEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.AdministrativeAuditEventJpaRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,6 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -113,12 +115,15 @@ class AdministrativeAuditServiceTests {
     }
 
     @Test
-    void shouldBoundPageSizeToMaximum100AndNegativePageTo0() {
+    void shouldRejectOversizedPageAndClampNegativePageTo0() {
         var captor = ArgumentCaptor.forClass(PageRequest.class);
         when(auditRepository.findByOrganizationIdOrderByCreatedAtDesc(eq("org-ceylon"), captor.capture()))
                 .thenReturn(new PageImpl<>(List.of()));
 
-        auditService.findEvents("org-ceylon", -5, 500);
+        assertThatThrownBy(() -> auditService.findEvents("org-ceylon", -5, 500))
+                .isInstanceOf(InvalidPageSizeException.class);
+
+        auditService.findEvents("org-ceylon", -5, 100);
 
         var pageRequest = captor.getValue();
         assertThat(pageRequest.getPageNumber()).isEqualTo(0);

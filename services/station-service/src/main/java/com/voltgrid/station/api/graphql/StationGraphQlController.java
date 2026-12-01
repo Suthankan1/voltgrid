@@ -1,6 +1,7 @@
 package com.voltgrid.station.api.graphql;
 
 import com.voltgrid.station.api.security.SecurityContext;
+import com.voltgrid.station.application.PageBounds;
 import com.voltgrid.station.application.StationConnectorQueryService;
 import com.voltgrid.station.application.StationQueryService;
 import com.voltgrid.station.application.StationRegistrationService;
@@ -83,9 +84,6 @@ public class StationGraphQlController {
         this.outboxQuarantineReplayService = outboxQuarantineReplayService;
     }
 
-    private static final int MAX_UNPAGINATED_LIMIT = 500;
-    private static final int MAX_PAGE_SIZE = 100;
-
     @QueryMapping
     public List<ChargingStation> stations(
             @Argument String organizationId,
@@ -95,13 +93,12 @@ public class StationGraphQlController {
         String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(organizationId);
         tenantAuthorizationService.assertAuthorized(org, Permission.STATION_READ);
 
-        if (page != null && size != null) {
-            int boundedPage = Math.max(0, page);
-            int boundedSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
-            return stationQueryService.findByOrganizationId(org, boundedPage, boundedSize);
-        }
-
-        return stationQueryService.findByOrganizationId(org, 0, MAX_UNPAGINATED_LIMIT);
+        var pageable = PageBounds.resolve(page, size);
+        return stationQueryService.findByOrganizationId(
+                org,
+                pageable.getPageNumber(),
+                pageable.getPageSize()
+        );
     }
 
     public List<ChargingStation> stations(String organizationId) {
@@ -218,13 +215,16 @@ public class StationGraphQlController {
         if (user == null) {
             throw new TenantAccessDeniedException("Authentication required");
         }
-        Pageable pageable = boundedPageable(page, size);
+        Pageable pageable = PageBounds.resolve(page, size);
         if (user.roles().contains(Role.PLATFORM_ADMIN.name())) {
             return organizationRepository.findAllByOrderByIdAsc(pageable);
         }
         // Cap the membership probe used to resolve organization IDs, then page ACTIVE orgs.
         var membershipOrgIds = membershipRepository
-                .findByUserIdOrderByIdAsc(user.userId(), PageRequest.of(0, MAX_UNPAGINATED_LIMIT))
+                .findByUserIdOrderByIdAsc(
+                        user.userId(),
+                        PageRequest.of(0, PageBounds.MAX_UNPAGINATED_LIMIT)
+                )
                 .stream()
                 .filter(membership -> "ACTIVE".equals(membership.getStatus()))
                 .map(OrganizationMembershipEntity::getOrganizationId)
@@ -253,7 +253,10 @@ public class StationGraphQlController {
             @Argument Integer size
     ) {
         tenantAuthorizationService.assertAuthorized(organizationId, Permission.SITE_READ);
-        return siteRepository.findByOrganizationIdOrderByIdAsc(organizationId, boundedPageable(page, size));
+        return siteRepository.findByOrganizationIdOrderByIdAsc(
+                organizationId,
+                PageBounds.resolve(page, size)
+        );
     }
 
     public List<SiteEntity> sites(String organizationId) {
@@ -269,21 +272,12 @@ public class StationGraphQlController {
         tenantAuthorizationService.assertAuthorized(organizationId, Permission.MEMBER_READ);
         return membershipRepository.findByOrganizationIdOrderByIdAsc(
                 organizationId,
-                boundedPageable(page, size)
+                PageBounds.resolve(page, size)
         );
     }
 
     public List<OrganizationMembershipEntity> organizationMembers(String organizationId) {
         return organizationMembers(organizationId, null, null);
-    }
-
-    private static Pageable boundedPageable(Integer page, Integer size) {
-        if (page != null && size != null) {
-            int boundedPage = Math.max(0, page);
-            int boundedSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
-            return PageRequest.of(boundedPage, boundedSize);
-        }
-        return PageRequest.of(0, MAX_UNPAGINATED_LIMIT);
     }
 
     @MutationMapping
@@ -671,8 +665,8 @@ public class StationGraphQlController {
         String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(organizationId);
         tenantAuthorizationService.assertAuthorized(org, Permission.AUDIT_READ);
 
-        int p = page != null ? page : 0;
-        int s = size != null ? size : 20;
+        int p = page != null ? PageBounds.requirePage(page) : 0;
+        int s = size != null ? PageBounds.requirePageSize(size) : PageBounds.DEFAULT_PAGE_SIZE;
         var paged = auditService.findEvents(org, p, s);
 
         return new AuditEventPageView(

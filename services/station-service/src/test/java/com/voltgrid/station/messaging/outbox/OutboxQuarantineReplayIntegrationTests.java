@@ -48,7 +48,8 @@ class OutboxQuarantineReplayIntegrationTests {
     void clean() {
         SecurityContext.clear();
         outboxEventRepository.deleteAll();
-        jdbcTemplate.update("DELETE FROM administrative_audit_events");
+        // administrative_audit_events is append-only (V17 trigger); do not DELETE/TRUNCATE.
+        // Assertions scope by resource_id of the fixture event.
     }
 
     @AfterEach
@@ -115,7 +116,7 @@ class OutboxQuarantineReplayIntegrationTests {
                 "platform-admin-01",
                 "admin@voltgrid.test",
                 Set.of(Role.PLATFORM_ADMIN.name()),
-                "org-platform"
+                "org_voltgrid_default"
         ));
 
         assertThat(replayService.requeueQuarantinedEvent(eventId)).isTrue();
@@ -166,7 +167,7 @@ class OutboxQuarantineReplayIntegrationTests {
                 "operator-01",
                 "operator@voltgrid.test",
                 Set.of(Role.OPERATOR.name()),
-                "org-a"
+                "org_voltgrid_default"
         ));
 
         assertThatThrownBy(() -> replayService.requeueQuarantinedEvent(eventId))
