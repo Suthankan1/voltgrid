@@ -31,3 +31,55 @@ export function historySupportReference(input: {
   }
   return `${input.stationId}:${input.transactionId}`;
 }
+
+export type DriverHistoryPageLike = {
+  exportMode?: string | null;
+  content?: Array<{
+    receipt?: {
+      missingReceipt?: boolean;
+      paymentStatus?: string | null;
+      paidInvoiceClaim?: boolean;
+    } | null;
+  }> | null;
+};
+
+/**
+ * Fail-closed interpreter for DRV-06 GraphQL history pages.
+ * Suspicious ENABLED export or paid-invoice claims stay locked while gates are off.
+ */
+export function interpretDriverHistoryPage(page: DriverHistoryPageLike | null | undefined): {
+  mayExport: boolean;
+  mayClaimAnyPaidInvoice: boolean;
+  detail: string;
+} {
+  if (!page) {
+    return {
+      mayExport: false,
+      mayClaimAnyPaidInvoice: false,
+      detail: "history page missing",
+    };
+  }
+
+  const exportMode = (page.exportMode ?? "").toUpperCase();
+  const suspiciousExport =
+    exportMode.includes("ENABLED") ||
+    exportMode.includes("ALLOWED") ||
+    (exportMode !== "" && exportMode !== DriverHistoryExportMode.DISABLED);
+
+  let paidClaim = false;
+  for (const item of page.content ?? []) {
+    const receipt = item?.receipt;
+    if (!receipt) continue;
+    if (receipt.paidInvoiceClaim === true || mayClaimPaidInvoice(receipt.paymentStatus)) {
+      paidClaim = true;
+    }
+  }
+
+  return {
+    mayExport: false,
+    mayClaimAnyPaidInvoice: false,
+    detail: suspiciousExport || paidClaim
+      ? "refusing suspicious export/paid-invoice claims while gates stay DISABLED"
+      : "history export DISABLED; ownership-scoped read only",
+  };
+}

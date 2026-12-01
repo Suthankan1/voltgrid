@@ -41,7 +41,9 @@ public class GraphQlSecurityConfiguration {
             "organizationMembers",
             "sites",
             "organizations",
-            "administrativeAuditEvents"
+            "administrativeAuditEvents",
+            "driverChargingHistory",
+            "discoverSites"
     );
 
     @Bean

@@ -6,10 +6,13 @@ import com.voltgrid.station.application.PageBounds;
 import com.voltgrid.station.application.StationQueryService;
 import com.voltgrid.station.application.StationTransactionQueryService;
 import com.voltgrid.station.application.TransactionCompletenessService;
+import com.voltgrid.station.application.TransactionPageFilter;
+import com.voltgrid.station.application.history.DriverChargingHistoryCatalogService;
+import com.voltgrid.station.application.history.DriverChargingHistoryPageFilter;
+import com.voltgrid.station.application.history.DriverChargingHistoryQueryService;
 import com.voltgrid.station.application.security.TenantAccessDeniedException;
 import com.voltgrid.station.application.security.TenantAuthorizationService;
 import com.voltgrid.station.application.session.DriverLiveSessionProjectionService;
-import com.voltgrid.station.application.TransactionPageFilter;
 import com.voltgrid.station.domain.TransactionDataStatus;
 import com.voltgrid.station.domain.security.Permission;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +34,8 @@ public class StationTransactionGraphQlController {
     private final TenantAuthorizationService tenantAuthorizationService;
     private final DriverLiveSessionProjectionService liveSessionProjectionService;
     private final Clock clock;
+    private final DriverChargingHistoryCatalogService historyCatalogService;
+    private final DriverChargingHistoryQueryService historyQueryService;
 
     @Autowired
     public StationTransactionGraphQlController(
@@ -40,7 +45,9 @@ public class StationTransactionGraphQlController {
             @org.springframework.lang.Nullable StationQueryService stationQueryService,
             @org.springframework.lang.Nullable TenantAuthorizationService tenantAuthorizationService,
             @org.springframework.lang.Nullable DriverLiveSessionProjectionService liveSessionProjectionService,
-            @org.springframework.lang.Nullable Clock clock
+            @org.springframework.lang.Nullable Clock clock,
+            @org.springframework.lang.Nullable DriverChargingHistoryCatalogService historyCatalogService,
+            @org.springframework.lang.Nullable DriverChargingHistoryQueryService historyQueryService
     ) {
         this.queryService = queryService;
         this.completenessService = completenessService;
@@ -49,6 +56,10 @@ public class StationTransactionGraphQlController {
         this.tenantAuthorizationService = tenantAuthorizationService;
         this.liveSessionProjectionService = liveSessionProjectionService;
         this.clock = clock == null ? Clock.systemUTC() : clock;
+        this.historyCatalogService = historyCatalogService;
+        this.historyQueryService = historyQueryService == null
+                ? new DriverChargingHistoryQueryService()
+                : historyQueryService;
     }
 
     public StationTransactionGraphQlController(
@@ -56,7 +67,7 @@ public class StationTransactionGraphQlController {
             TransactionCompletenessService completenessService,
             NetworkTransactionQueryService networkTransactionQueryService
     ) {
-        this(queryService, completenessService, networkTransactionQueryService, null, null, null, null);
+        this(queryService, completenessService, networkTransactionQueryService, null, null, null, null, null, null);
     }
 
     public StationTransactionGraphQlController(
@@ -72,6 +83,8 @@ public class StationTransactionGraphQlController {
                 networkTransactionQueryService,
                 stationQueryService,
                 tenantAuthorizationService,
+                null,
+                null,
                 null,
                 null
         );
@@ -334,6 +347,7 @@ public class StationTransactionGraphQlController {
         );
     }
 
+
     // --- DRV-05 live session product surface ---
 
     @QueryMapping
@@ -378,5 +392,48 @@ public class StationTransactionGraphQlController {
                 null
         );
         return LiveSessionView.from(snapshot);
+    }
+
+    // --- DRV-06 charging history product surface ---
+
+    @QueryMapping
+    public DriverChargingHistoryPageView driverChargingHistory(
+            @Argument String organizationId,
+            @Argument String stationId,
+            @Argument String transactionId,
+            @Argument Integer page,
+            @Argument Integer size
+    ) {
+        if (historyCatalogService == null) {
+            throw new IllegalStateException("DriverChargingHistoryCatalogService unavailable");
+        }
+
+        String org = organizationId;
+        if (tenantAuthorizationService != null && organizationId != null && !organizationId.isBlank()) {
+            org = tenantAuthorizationService.resolveAuthorizedOrganizationId(organizationId);
+            tenantAuthorizationService.assertAuthorized(org, Permission.SESSION_READ);
+        }
+
+        var user = SecurityContext.get();
+        String driverSubjectId = user == null ? "" : user.userId();
+        int boundedPage = page == null ? 0 : page;
+        int boundedSize = size == null ? PageBounds.DEFAULT_PAGE_SIZE : size;
+
+        var candidates = historyCatalogService.listCandidates(driverSubjectId, org);
+        var result = historyQueryService.list(
+                candidates,
+                new DriverChargingHistoryPageFilter(driverSubjectId, org, stationId, transactionId),
+                boundedPage,
+                boundedSize
+        );
+        return new DriverChargingHistoryPageView(
+                result.content().stream().map(DriverChargingHistoryItemView::from).toList(),
+                result.page(),
+                result.size(),
+                result.totalElements(),
+                result.totalPages(),
+                result.hasNext(),
+                historyQueryService.exportMode().name()
+        );
     }
 }

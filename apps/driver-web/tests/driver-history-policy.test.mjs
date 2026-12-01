@@ -73,3 +73,20 @@ test("support reference prefers receipt number else station:tx", () => {
     "S1:T1"
   );
 });
+
+test("interpretDriverHistoryPage stays fail-closed for export and paid claims", () => {
+  const honest = policy.interpretDriverHistoryPage({
+    exportMode: "DISABLED",
+    content: [{ receipt: { missingReceipt: true, paymentStatus: null, paidInvoiceClaim: false } }],
+  });
+  assert.equal(honest.mayExport, false);
+  assert.equal(honest.mayClaimAnyPaidInvoice, false);
+
+  const suspicious = policy.interpretDriverHistoryPage({
+    exportMode: "ENABLED",
+    content: [{ receipt: { missingReceipt: false, paymentStatus: "SETTLED", paidInvoiceClaim: true } }],
+  });
+  assert.equal(suspicious.mayExport, false);
+  assert.equal(suspicious.mayClaimAnyPaidInvoice, false);
+  assert.match(suspicious.detail, /suspicious/i);
+});
