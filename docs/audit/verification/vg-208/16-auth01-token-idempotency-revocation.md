@@ -20,6 +20,7 @@ cd services/station-service
 | Null fingerprint backfill then conflict | PASSED |
 | Same key+token single command | PASSED |
 | Live WS INACTIVE_TOKEN before CALL | PASSED |
+| Live WS revoke-on-retry after recoverable failed send (no CALL) | PASSED |
 | Existing revoke-before-retry / unknown-token fixtures | PASSED (recovery suite) |
 
 ## Not claimed

@@ -4,11 +4,14 @@ import com.voltgrid.station.application.AuthorizationClient;
 import com.voltgrid.station.application.AuthorizationOutcome;
 import com.voltgrid.station.application.AuthorizationReasonCode;
 import com.voltgrid.station.application.AuthorizationResult;
+import com.voltgrid.station.application.OcppCommandSender;
+import com.voltgrid.station.application.StationCommandDispatchRelay;
 import com.voltgrid.station.application.StationCommandService;
 import com.voltgrid.station.domain.CommandStatus;
 import com.voltgrid.station.domain.StationStatus;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchRepository;
 import com.voltgrid.station.support.PostgresTestConfiguration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,13 +34,15 @@ import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 /**
- * Live WS AUTH-01 revocation cell: INACTIVE_TOKEN rejects before RequestStart CALL.
+ * Live WS AUTH-01 revocation: first-shot INACTIVE_TOKEN, and revoke-on-retry
+ * after a recoverable failed send (dossier 08 companion to #192).
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "voltgrid.security.require-auth=false",
@@ -59,6 +64,15 @@ class OcppWebSocketSimulatorAuth01RevocationIntegrationTests {
 
     @Autowired
     private StationCommandService commandService;
+
+    @Autowired
+    private StationCommandDispatchRelay dispatchRelay;
+
+    @Autowired
+    private StationCommandDispatchRepository dispatchRepository;
+
+    @Autowired
+    private OcppWebSocketHandler webSocketHandler;
 
     @Autowired
     private ChargingStationJpaRepository stations;
@@ -85,6 +99,8 @@ class OcppWebSocketSimulatorAuth01RevocationIntegrationTests {
             }
         }, headers, URI.create("ws://127.0.0.1:" + port + "/ocpp/" + STATION_ID)).get(10, TimeUnit.SECONDS);
         assertThat(session.isOpen()).isTrue();
+        commandService.setCommandSender(webSocketHandler);
+        dispatchRelay.setCommandSender(webSocketHandler);
     }
 
     @AfterEach
@@ -105,6 +121,54 @@ class OcppWebSocketSimulatorAuth01RevocationIntegrationTests {
         assertThat(command.status()).isEqualTo(CommandStatus.REJECTED);
         assertThat(command.responsePayload()).contains("INACTIVE_TOKEN");
         assertThat(command.payload()).doesNotContain("RFID-REVOKED-LIVE");
+
+        String stray = inbound.poll(500, TimeUnit.MILLISECONDS);
+        if (stray != null) {
+            assertThat(JSON.readTree(stray).get(2).asString()).isNotEqualTo("RequestStartTransaction");
+        }
+        assertThat(session.isOpen()).isTrue();
+    }
+
+    @Test
+    void revokedTokenOnRetryDoesNotSendLiveWebSocketCall() throws Exception {
+        AtomicInteger decisions = new AtomicInteger();
+        when(authorizationClient.authorize(anyString(), anyString())).thenAnswer(invocation -> {
+            if (decisions.incrementAndGet() == 1) {
+                return new AuthorizationResult(AuthorizationOutcome.ACCEPTED, AuthorizationReasonCode.ALLOWED);
+            }
+            return new AuthorizationResult(AuthorizationOutcome.REJECTED, AuthorizationReasonCode.INACTIVE_TOKEN);
+        });
+
+        OcppCommandSender throwing = new OcppCommandSender() {
+            @Override
+            public boolean sendCall(String stationId, String messageId, String action, String payloadJson) {
+                throw new IllegalStateException("connection dropped before the call was written");
+            }
+
+            @Override
+            public boolean isStationConnected(String stationId) {
+                return false;
+            }
+        };
+        commandService.setCommandSender(throwing);
+        dispatchRelay.setCommandSender(throwing);
+
+        var command = commandService.requestStartTransaction(
+                STATION_ID, 1, "RFID-REVOKE-RETRY", "52002", "auth01-retry-" + UUID.randomUUID());
+        assertThat(command.status()).isEqualTo(CommandStatus.REQUESTED);
+        assertThat(dispatchRepository.findById(command.id()).orElseThrow().getPublishedAt()).isNull();
+
+        inbound.clear();
+        commandService.setCommandSender(webSocketHandler);
+        dispatchRelay.setCommandSender(webSocketHandler);
+
+        assertThat(dispatchRelay.recoverNext()).isTrue();
+
+        var rejected = commandService.getCommand(command.id()).orElseThrow();
+        assertThat(rejected.status()).isEqualTo(CommandStatus.REJECTED);
+        assertThat(rejected.responsePayload()).contains("INACTIVE_TOKEN");
+        assertThat(rejected.responsePayload()).doesNotContain("RFID-REVOKE-RETRY");
+        assertThat(dispatchRepository.findById(command.id()).orElseThrow().getSealedPayload()).isEmpty();
 
         String stray = inbound.poll(500, TimeUnit.MILLISECONDS);
         if (stray != null) {
