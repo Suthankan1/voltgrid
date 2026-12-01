@@ -1,7 +1,6 @@
 package com.voltgrid.authorization.application.pnc;
 
 import com.voltgrid.authorization.domain.pnc.PlugAndChargeCertificateRecord;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,7 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/** Unit-test double; production uses {@code JpaPlugAndChargeStore}. */
 public class InMemoryPlugAndChargeStore implements PlugAndChargeStore {
 
     private final Map<String, PlugAndChargeCertificateRecord> byId = new ConcurrentHashMap<>();
