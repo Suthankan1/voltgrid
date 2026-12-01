@@ -92,13 +92,39 @@ resource "aws_vpc_security_group_ingress_rule" "station_from_alb" {
   ip_protocol                  = "tcp"
 }
 
-resource "aws_vpc_security_group_egress_rule" "station_all" {
+resource "aws_vpc_security_group_egress_rule" "station_to_station_db" {
   security_group_id = aws_security_group.station.id
 
-  description = "Allow outbound traffic from Station Service."
+  description = "Allow Station Service PostgreSQL traffic to its database."
+
+  referenced_security_group_id = aws_security_group.station_db.id
+  from_port                    = 5432
+  to_port                      = 5432
+  ip_protocol                  = "tcp"
+}
+
+resource "aws_vpc_security_group_egress_rule" "station_to_authorization" {
+  security_group_id = aws_security_group.station.id
+
+  description = "Allow Station Service gRPC calls to Authorization Service."
+
+  referenced_security_group_id = aws_security_group.authorization.id
+  from_port                    = 9090
+  to_port                      = 9090
+  ip_protocol                  = "tcp"
+}
+
+# JWKS and other public TLS endpoints are not VPC-local yet; revisit with IdP prefix lists.
+#trivy:ignore:AVD-AWS-0104
+resource "aws_vpc_security_group_egress_rule" "station_https" {
+  security_group_id = aws_security_group.station.id
+
+  description = "Allow Station Service HTTPS for JWKS and upstream TLS endpoints."
 
   cidr_ipv4   = "0.0.0.0/0"
-  ip_protocol = "-1"
+  from_port   = 443
+  to_port     = 443
+  ip_protocol = "tcp"
 }
 
 
@@ -117,13 +143,15 @@ resource "aws_vpc_security_group_ingress_rule" "authorization_from_station" {
   ip_protocol                  = "tcp"
 }
 
-resource "aws_vpc_security_group_egress_rule" "authorization_all" {
+resource "aws_vpc_security_group_egress_rule" "authorization_to_authorization_db" {
   security_group_id = aws_security_group.authorization.id
 
-  description = "Allow outbound traffic from Authorization Service."
+  description = "Allow Authorization Service PostgreSQL traffic to its database."
 
-  cidr_ipv4   = "0.0.0.0/0"
-  ip_protocol = "-1"
+  referenced_security_group_id = aws_security_group.authorization_db.id
+  from_port                    = 5432
+  to_port                      = 5432
+  ip_protocol                  = "tcp"
 }
 
 
@@ -142,11 +170,37 @@ resource "aws_vpc_security_group_ingress_rule" "operations_from_alb" {
   ip_protocol                  = "tcp"
 }
 
-resource "aws_vpc_security_group_egress_rule" "operations_all" {
+resource "aws_vpc_security_group_egress_rule" "operations_to_operations_db" {
   security_group_id = aws_security_group.operations.id
 
-  description = "Allow outbound traffic from Operations Service."
+  description = "Allow Operations Service PostgreSQL traffic to its database."
+
+  referenced_security_group_id = aws_security_group.operations_db.id
+  from_port                    = 5432
+  to_port                      = 5432
+  ip_protocol                  = "tcp"
+}
+
+resource "aws_vpc_security_group_egress_rule" "operations_to_station" {
+  security_group_id = aws_security_group.operations.id
+
+  description = "Allow Operations Service calls to Station operator APIs."
+
+  referenced_security_group_id = aws_security_group.station.id
+  from_port                    = 8080
+  to_port                      = 8080
+  ip_protocol                  = "tcp"
+}
+
+# JWKS and other public TLS endpoints are not VPC-local yet; revisit with IdP prefix lists.
+#trivy:ignore:AVD-AWS-0104
+resource "aws_vpc_security_group_egress_rule" "operations_https" {
+  security_group_id = aws_security_group.operations.id
+
+  description = "Allow Operations Service HTTPS for JWKS and upstream TLS endpoints."
 
   cidr_ipv4   = "0.0.0.0/0"
-  ip_protocol = "-1"
+  from_port   = 443
+  to_port     = 443
+  ip_protocol = "tcp"
 }
