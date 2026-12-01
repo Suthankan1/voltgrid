@@ -85,6 +85,9 @@ type Query {
         page: Int
         size: Int
     ): DriverChargingHistoryPage!
+
+    """PAY-01 immutable tariff versions for an organization (LKR)."""
+    tariffVersions(organizationId: ID!): [TariffVersion!]!
 }
 
 type LiveSession {
@@ -143,6 +146,7 @@ type DriverChargingHistoryPage {
     hasNext: Boolean!
     exportMode: String!
 }
+
 type Mutation {
     registerStation(
         input: RegisterStationInput!
@@ -165,6 +169,12 @@ type Mutation {
     assignAuthorizationToken(input: AssignAuthorizationTokenInput!): AuthorizationToken!
     """AUTH-01 revoke issued token within owning organization."""
     revokeAuthorizationToken(input: RevokeAuthorizationTokenInput!): Boolean!
+
+    """
+    PAY-01 create an immutable pre-session tariff quote snapshot.
+    paymentCaptureEnabled remains false; CommercialActivationGate stays unwired.
+    """
+    createTariffQuote(input: CreateTariffQuoteInput!): TariffQuote!
 
     """Capability-gated remote start (OPS-01). Denied when supported_commands_json is unknown/missing."""
     requestStartTransaction(input: RequestStartTransactionInput!): StationCommand!
@@ -562,4 +572,66 @@ enum TransactionDataStatus {
     COMPLETE
     INCOMPLETE
     UNKNOWN
+}
+
+input CreateTariffQuoteInput {
+    organizationId: ID!
+    siteId: ID
+    stationId: ID
+    evseId: Int
+    energyKwh: Float
+    durationMinutes: Float
+    idleMinutes: Float
+}
+
+type TariffComponent {
+    type: String!
+    unitPriceLkr: Float!
+    taxBps: Int
+}
+
+type TariffVersion {
+    id: ID!
+    organizationId: ID!
+    siteId: ID
+    stationId: ID
+    evseId: Int
+    scope: String!
+    version: Int!
+    currency: String!
+    timezone: String!
+    roundingPolicy: String!
+    effectiveFrom: String!
+    effectiveTo: String
+    status: String!
+    components: [TariffComponent!]!
+}
+
+type TariffBillLineItem {
+    code: String!
+    componentType: String!
+    quantity: Float!
+    unitPriceLkr: Float!
+    amountLkr: Float!
+}
+
+type TariffQuote {
+    id: ID!
+    organizationId: ID!
+    siteId: ID
+    stationId: ID
+    evseId: Int
+    tariffVersionId: ID!
+    quotedAt: String!
+    timezone: String!
+    currency: String!
+    roundingPolicy: String!
+    billOutcome: String!
+    reviewReason: String
+    subtotalLkr: Float!
+    taxTotalLkr: Float!
+    totalLkr: Float!
+    lineItems: [TariffBillLineItem!]!
+    """Always false in this surface — licensed payment capture stays DISABLED."""
+    paymentCaptureEnabled: Boolean!
 }
