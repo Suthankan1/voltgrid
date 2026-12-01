@@ -11,14 +11,15 @@
 | Unpaginated compatibility | Omitted `page`/`size` still capped at 500 via DB-side page. |
 | `networkTransactions` | Additive optional `page`/`size`; single DB page when provided. |
 | Covering indexes | Flyway `V58__vg205_list_indexes_and_row_versions.sql` for org/id ordered lists + transactions started ordering. |
-| Selective `@Version` | `charging_stations.row_version`, `organization_memberships.row_version` with JPA `@Version`. |
+| Selective `@Version` | `organization_memberships.row_version` only. Stations keep generation/sequence fencing — `JpaStationWriter` rebuilds detached rows and cannot carry JPA versions safely. |
 
 ## Tests
 
 ```bash
 cd services/station-service
-./mvnw -Dtest=GraphQlBoundedDataAccessIntegrationTests,AdministrativeAuditServiceTests,ChargingStationOptimisticLockIntegrationTests,Vg205ListIndexAndRowVersionMigrationTests,StationGraphQlWorkloadIntegrationTests test
+./mvnw -Dtest=GraphQlBoundedDataAccessIntegrationTests,AdministrativeAuditServiceTests,OrganizationMembershipOptimisticLockIntegrationTests,Vg205ListIndexAndRowVersionMigrationTests,StationGraphQlWorkloadIntegrationTests,StationCommandLifecycleIntegrationTests test
 ```
+
 
 ## Not claimed
 

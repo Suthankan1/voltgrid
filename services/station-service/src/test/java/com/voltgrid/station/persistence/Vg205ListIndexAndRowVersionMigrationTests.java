@@ -63,7 +63,7 @@ class Vg205ListIndexAndRowVersionMigrationTests {
                     "idx_charging_transactions_started"
             );
 
-            assertThat(columnExists(connection, "charging_stations", "row_version")).isTrue();
+            assertThat(columnExists(connection, "charging_stations", "row_version")).isFalse();
             assertThat(columnExists(connection, "organization_memberships", "row_version")).isTrue();
 
             try (ResultSet version = connection.createStatement().executeQuery(

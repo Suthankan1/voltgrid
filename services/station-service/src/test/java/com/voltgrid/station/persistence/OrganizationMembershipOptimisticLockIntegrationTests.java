@@ -1,8 +1,7 @@
 package com.voltgrid.station.persistence;
 
-import com.voltgrid.station.domain.StationStatus;
-import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationEntity;
-import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationMembershipEntity;
+import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationMembershipJpaRepository;
 import com.voltgrid.station.support.PostgresTestConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,49 +21,52 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         }
 )
 @Import(PostgresTestConfiguration.class)
-class ChargingStationOptimisticLockIntegrationTests {
+class OrganizationMembershipOptimisticLockIntegrationTests {
 
     @Autowired
-    private ChargingStationJpaRepository repository;
+    private OrganizationMembershipJpaRepository repository;
 
     @Autowired
     private TransactionTemplate transactionTemplate;
 
     @BeforeEach
     void seed() {
-        repository.deleteAll();
-        repository.save(new ChargingStationEntity(
-                "STATION-LOCK-001",
-                "Lock Station",
-                StationStatus.ONLINE,
-                null,
+        repository.findAll().stream()
+                .filter(m -> "mem-lock-001".equals(m.getId()))
+                .forEach(repository::delete);
+        repository.flush();
+        repository.save(new OrganizationMembershipEntity(
+                "mem-lock-001",
                 "org_voltgrid_default",
-                null
+                "user-lock-001",
+                "user-lock-001@example.com",
+                "ORG_OPERATOR",
+                "ACTIVE"
         ));
     }
 
     @Test
-    void concurrentStaleWriteIsRejected() {
-        ChargingStationEntity first = repository.findById("STATION-LOCK-001").orElseThrow();
-        ChargingStationEntity second = repository.findById("STATION-LOCK-001").orElseThrow();
+    void concurrentStaleMembershipWriteIsRejected() {
+        OrganizationMembershipEntity first = repository.findById("mem-lock-001").orElseThrow();
+        OrganizationMembershipEntity second = repository.findById("mem-lock-001").orElseThrow();
 
         assertThat(first.getRowVersion()).isEqualTo(second.getRowVersion());
 
         transactionTemplate.executeWithoutResult(status -> {
-            ChargingStationEntity loaded = repository.findById("STATION-LOCK-001").orElseThrow();
-            loaded.setStatus(StationStatus.OFFLINE);
+            OrganizationMembershipEntity loaded = repository.findById("mem-lock-001").orElseThrow();
+            loaded.setRole("ORG_ADMIN");
             repository.saveAndFlush(loaded);
         });
 
-        second.setLastSeenAt(java.time.Instant.parse("2026-12-01T00:00:00Z"));
+        second.setStatus("REVOKED");
 
         assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status ->
                 repository.saveAndFlush(second)
         )).isInstanceOf(ObjectOptimisticLockingFailureException.class);
 
-        ChargingStationEntity reloaded = repository.findById("STATION-LOCK-001").orElseThrow();
-        assertThat(reloaded.getStatus()).isEqualTo(StationStatus.OFFLINE);
-        assertThat(reloaded.getLastSeenAt()).isNull();
+        OrganizationMembershipEntity reloaded = repository.findById("mem-lock-001").orElseThrow();
+        assertThat(reloaded.getRole()).isEqualTo("ORG_ADMIN");
+        assertThat(reloaded.getStatus()).isEqualTo("ACTIVE");
         assertThat(reloaded.getRowVersion()).isGreaterThan(0L);
     }
 }

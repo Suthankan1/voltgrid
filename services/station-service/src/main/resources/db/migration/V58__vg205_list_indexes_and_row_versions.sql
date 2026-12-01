@@ -15,8 +15,8 @@ CREATE INDEX IF NOT EXISTS idx_org_memberships_user_id
 CREATE INDEX IF NOT EXISTS idx_charging_transactions_started
     ON charging_transactions (started_at DESC, station_id, transaction_id);
 
-ALTER TABLE charging_stations
-    ADD COLUMN IF NOT EXISTS row_version BIGINT NOT NULL DEFAULT 0;
-
+-- Selective optimistic locking: memberships only.
+-- charging_stations concurrency remains generation/sequence fencing; JpaStationWriter
+-- rebuilds detached rows and cannot safely carry a JPA @Version today.
 ALTER TABLE organization_memberships
     ADD COLUMN IF NOT EXISTS row_version BIGINT NOT NULL DEFAULT 0;
