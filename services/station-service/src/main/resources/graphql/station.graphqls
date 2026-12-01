@@ -214,6 +214,18 @@ FLT-01 fleet portal gates.
     PENDING → uncertain billing posture; known sessions may queue reconciliation candidates (not settlement).
     """
     offlineDisconnectDisposition(input: OfflineDisconnectDispositionInput!): OfflineDisconnectDisposition!
+
+    """
+    DRV-09 waitlist gate.
+    guaranteedStartTimeMode stays DISABLED — ETA is always uncertain; never a hard start promise.
+    """
+    waitlistStatus(organizationId: ID!): WaitlistStatusGate!
+
+    """DRV-09 active waitlist for a station EVSE (positions only; ownership-scoped reads use waitlistEntry)."""
+    stationWaitlist(organizationId: ID!, stationId: ID!, evseId: Int!): [WaitlistEntry!]!
+
+    """DRV-09 single waitlist entry; omitted when not owned by the caller."""
+    waitlistEntry(organizationId: ID!, entryId: ID!): WaitlistEntry
 }
 
 type HostPortalStatus {
@@ -433,6 +445,15 @@ type Mutation {
     Provider payout stays DISABLED; APPROVED_LOCAL is not a funds transfer.
     """
     requestRefund(input: RequestRefundInput!): RefundRequest!
+
+    """
+    DRV-09 join waitlist for an EVSE.
+    Distinct from reservations; guaranteed start stays DISABLED; ETA labeled uncertain.
+    """
+    joinWaitlist(input: JoinWaitlistInput!): WaitlistEntry!
+
+    """DRV-09 cancel an owned WAITING/NOTIFIED waitlist entry."""
+    cancelWaitlistEntry(input: CancelWaitlistEntryInput!): WaitlistEntry!
 }
 
 type CommissioningActivationDecision {
@@ -1329,6 +1350,7 @@ input RequestRefundInput {
     amountLkr: Float!
     reasonCode: String!
     idempotencyKey: String!
+}
 
 type OfflineResilienceStatus {
     chargerOfflineCapabilityMode: String!
@@ -1369,4 +1391,53 @@ input OfflineDisconnectDispositionInput {
     commandStatus: OfflineCommandStatus!
     transactionId: ID
 }
+
+type WaitlistStatusGate {
+    guaranteedStartTimeMode: String!
+    """Always false while GuaranteedStartTimeMode is DISABLED."""
+    guaranteedStartEnabled: Boolean!
+    minEtaSamples: Int!
+    """ETA values are advisory only and always carry etaUncertain=true in this surface."""
+    etaAlwaysUncertain: Boolean!
+}
+
+enum WaitlistStatus {
+    WAITING
+    NOTIFIED
+    CANCELED
+    EXPIRED
+    NO_SHOW
+    FULFILLED
+}
+
+type WaitlistEntry {
+    id: ID!
+    organizationId: ID!
+    driverSubjectId: String!
+    stationId: ID!
+    evseId: Int!
+    position: Int!
+    status: WaitlistStatus!
+    expiresAt: String!
+    etaSeconds: Int
+    etaSampleSize: Int!
+    """Always true while guaranteed start is DISABLED."""
+    etaUncertain: Boolean!
+    """Always false while GuaranteedStartTimeMode is DISABLED."""
+    guaranteedStartClaimed: Boolean!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input JoinWaitlistInput {
+    organizationId: ID!
+    stationId: ID!
+    evseId: Int!
+    historicalSessionSamples: Int!
+    medianSessionSeconds: Int
+}
+
+input CancelWaitlistEntryInput {
+    organizationId: ID!
+    entryId: ID!
 }
