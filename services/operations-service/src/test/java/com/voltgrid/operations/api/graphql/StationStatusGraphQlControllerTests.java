@@ -1,6 +1,7 @@
 package com.voltgrid.operations.api.graphql;
 
 import com.voltgrid.operations.application.StationStatusQueryService;
+import com.voltgrid.operations.application.security.DeniedAuditClient;
 import com.voltgrid.operations.api.security.SecurityContext;
 import com.voltgrid.operations.domain.security.AuthenticatedUser;
 import org.junit.jupiter.api.AfterEach;
@@ -23,6 +24,9 @@ class StationStatusGraphQlControllerTests {
 
     @MockitoBean
     private StationStatusQueryService queryService;
+
+    @MockitoBean
+    private DeniedAuditClient deniedAuditClient;
 
     @AfterEach
     void clearOperator() {
