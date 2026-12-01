@@ -262,6 +262,10 @@ FLT-01 fleet portal gates.
     smartChargingStatus(organizationId: ID!): SmartChargingStatus!
     smartChargingSchedule(organizationId: ID!, scheduleId: ID!): SmartChargingSchedule
     smartChargingSchedulesBySite(organizationId: ID!, siteId: ID!): [SmartChargingSchedule!]!
+    complianceRegistryStatus(organizationId: ID!): ComplianceRegistryStatus!
+    complianceAuthorityRecords(organizationId: ID!): [ComplianceAuthorityRecord!]!
+    complianceAuthorityRecord(organizationId: ID!, recordId: ID!): ComplianceAuthorityRecord
+    evaluateCommercialActivation(organizationId: ID!): CommercialActivationEvaluation!
 }
 
 type HostPortalStatus {
@@ -1847,4 +1851,38 @@ input OverrideSmartChargingScheduleInput {
     organizationId: ID!
     scheduleId: ID!
     newAmps: Int!
+}
+
+type ComplianceRegistryStatus {
+    counselVerificationMode: String!
+    """Always false until owner/counsel marks legal sources verified."""
+    counselVerifiedSourcesPresent: Boolean!
+    """Always false while counsel sources stay unverified by default."""
+    commercialActivationAllowedByDefault: Boolean!
+    registryReadsAllowed: Boolean!
+}
+
+type ComplianceAuthorityRecord {
+    id: ID!
+    organizationId: ID!
+    siteId: ID
+    stationId: ID
+    authorityType: String!
+    issuer: String!
+    evidenceReference: String!
+    legalSourceId: String!
+    legalSourceCounselVerified: Boolean!
+    effectiveFrom: String!
+    expiresAt: String
+    reviewStatus: String!
+    reviewerId: String
+    version: Int!
+    supersedesId: ID
+    createdAt: String!
+}
+
+type CommercialActivationEvaluation {
+    allowed: Boolean!
+    reasonCode: String!
+    detail: String
 }
