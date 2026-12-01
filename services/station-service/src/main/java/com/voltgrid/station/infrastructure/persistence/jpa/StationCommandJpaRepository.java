@@ -41,9 +41,6 @@ public interface StationCommandJpaRepository extends JpaRepository<StationComman
     List<StationCommandEntity> findFirst2ByStationIdAndActionAndTransactionIdOrderById(
             String stationId, String action, String transactionId);
 
-    List<StationCommandEntity> findByStationIdAndActionAndTransactionIdAndStatusIn(
-            String stationId, String action, String transactionId, List<CommandStatus> statuses);
-
     @Modifying
     @Query("""
             update StationCommandEntity command

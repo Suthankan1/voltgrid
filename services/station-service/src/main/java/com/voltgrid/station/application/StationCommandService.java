@@ -3,10 +3,7 @@ package com.voltgrid.station.application;
 import com.voltgrid.station.application.security.TenantAccessDeniedException;
 import com.voltgrid.station.domain.CommandStatus;
 import com.voltgrid.station.domain.StationCommand;
-import com.voltgrid.station.domain.TransactionStatus;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationJpaRepository;
-import com.voltgrid.station.infrastructure.persistence.jpa.ChargingTransactionEntity;
-import com.voltgrid.station.infrastructure.persistence.jpa.ChargingTransactionJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandEntity;
@@ -42,7 +39,6 @@ public class StationCommandService {
 
     private final StationCommandJpaRepository repository;
     private final ChargingStationJpaRepository chargingStationRepository;
-    private final ChargingTransactionJpaRepository chargingTransactionRepository;
     private final StationCommandDispatchRepository dispatchRepository;
     private final CommandDispatchSealer dispatchSealer;
     private final StationCommandDispatchRelay dispatchRelay;
@@ -53,7 +49,6 @@ public class StationCommandService {
     public StationCommandService(
             StationCommandJpaRepository repository,
             @Autowired(required = false) ChargingStationJpaRepository chargingStationRepository,
-            @Autowired(required = false) ChargingTransactionJpaRepository chargingTransactionRepository,
             StationCommandDispatchRepository dispatchRepository,
             CommandDispatchSealer dispatchSealer,
             StationCommandDispatchRelay dispatchRelay,
@@ -62,7 +57,6 @@ public class StationCommandService {
     ) {
         this.repository = repository;
         this.chargingStationRepository = chargingStationRepository;
-        this.chargingTransactionRepository = chargingTransactionRepository;
         this.dispatchRepository = dispatchRepository;
         this.dispatchSealer = dispatchSealer;
         this.dispatchRelay = dispatchRelay;
@@ -219,32 +213,6 @@ public class StationCommandService {
     }
 
     private StationCommandEntity createStopCommand(String stationId, String transactionId, String idempotencyKey) {
-        StopCommandPrepared prepared;
-        if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            prepared = prepareStopCommand(stationId, transactionId, idempotencyKey);
-            StationCommandEntity saved = repository.saveAndFlush(prepared.entity());
-            dispatchRepository.saveAndFlush(prepared.dispatch());
-            UUID commandId = saved.getId();
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    dispatchRelay.dispatch(commandId);
-                }
-            });
-            return saved;
-        }
-        StationCommandEntity committed = transactionTemplate.execute(status -> {
-            StopCommandPrepared built = prepareStopCommand(stationId, transactionId, idempotencyKey);
-            StationCommandEntity saved = repository.saveAndFlush(built.entity());
-            dispatchRepository.saveAndFlush(built.dispatch());
-            return saved;
-        });
-        return dispatchRelay.dispatch(committed.getId());
-    }
-
-    private StopCommandPrepared prepareStopCommand(String stationId, String transactionId, String idempotencyKey) {
-        StopOwnership ownership = requireStopOwnership(stationId, transactionId);
-
         UUID commandId = UUID.randomUUID();
         String messageId = UUID.randomUUID().toString();
         Instant now = Instant.now();
@@ -265,9 +233,6 @@ public class StationCommandService {
         );
         entity.setTransactionId(transactionId);
         entity.setOrganizationId(organizationId(stationId));
-        if (ownership.evseId() != null) {
-            entity.setEvseId(ownership.evseId());
-        }
         var dispatch = new StationCommandDispatchEntity(
                 commandId,
                 stationId,
@@ -276,44 +241,8 @@ public class StationCommandService {
                 dispatchSealer.seal(payloadJson),
                 now
         );
-        return new StopCommandPrepared(entity, dispatch);
+        return persistAndDispatch(entity, dispatch);
     }
-
-    private record StopCommandPrepared(StationCommandEntity entity, StationCommandDispatchEntity dispatch) {}
-
-    /**
-     * Refuse RequestStopTransaction before any wire dispatch unless this station owns an
-     * ACTIVE charging transaction, or an Accepted/Observed remote-start that already
-     * recorded the same OCPP transaction id (Accepted-before-Started path).
-     */
-    private StopOwnership requireStopOwnership(String stationId, String transactionId) {
-        if (chargingTransactionRepository != null) {
-            Optional<ChargingTransactionEntity> existing =
-                    chargingTransactionRepository.findByIdForUpdate(stationId, transactionId);
-            if (existing.isPresent()) {
-                ChargingTransactionEntity transaction = existing.get();
-                if (transaction.getStatus() != TransactionStatus.ACTIVE) {
-                    throw new IllegalArgumentException(
-                            "Transaction is not active for stop: " + transactionId);
-                }
-                return new StopOwnership(transaction.getEvseId());
-            }
-        }
-
-        List<StationCommandEntity> owningStarts = repository.findByStationIdAndActionAndTransactionIdAndStatusIn(
-                stationId,
-                "RequestStartTransaction",
-                transactionId,
-                List.of(CommandStatus.ACCEPTED, CommandStatus.OBSERVED));
-        if (!owningStarts.isEmpty()) {
-            return new StopOwnership(owningStarts.getFirst().getEvseId());
-        }
-
-        throw new IllegalArgumentException(
-                "Unknown or unowned transaction for stop on station " + stationId + ": " + transactionId);
-    }
-
-    private record StopOwnership(Integer evseId) {}
 
     private StationCommandEntity persistAndDispatch(
             StationCommandEntity entity,
