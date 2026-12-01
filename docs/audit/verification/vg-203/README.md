@@ -13,3 +13,4 @@ This directory contains verification evidence for **[VG-203][P0] Transport encry
    - Certificate and secret lifecycle / rotation runbook.
 
 - [03-ocpp-proxy-trust.md](03-ocpp-proxy-trust.md) — Native request and explicit proxy peer checks for OCPP transport.
+- [04-kafka-tls-wire.md](04-kafka-tls-wire.md) — Local Kafka SSL listener wire matrix (trusted / plaintext / untrusted CA).
