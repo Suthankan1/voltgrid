@@ -28,6 +28,12 @@ type Query {
 
     """OPS-03 outbox rows for the active tenant (redacted payloads only)."""
     notificationOutbox(organizationId: String): [NotificationOutboxEntry!]!
+
+    """
+    ADM-03 complaint/support gate status.
+    Messaging stays DISABLED; SLA timers stay off while counsel verification is UNVERIFIED.
+    """
+    complaintSupportStatus(organizationId: String): ComplaintSupportStatus!
 }
 
 type Mutation {
@@ -58,6 +64,13 @@ type Mutation {
     Paid providers stay DISABLED; successful local path returns SENT_LOCAL (not provider delivery).
     """
     dispatchNotification(input: DispatchNotificationInput!): NotificationOutboxEntry!
+
+    """
+    ADM-03 customer complaint intake (CUSTOMER_COMPLAINT ticket).
+    Paid messaging and counsel-approved SLA calendars stay DISABLED.
+    Attachments are metadata-only — no blob upload in this surface.
+    """
+    intakeComplaint(input: IntakeComplaintInput!): ComplaintIntakeResult!
 }
 
 enum StationOperationalStatus {
@@ -222,4 +235,48 @@ input DispatchNotificationInput {
     templateKey: String
     """Optional payload as key=value entries; sensitive keys are redacted server-side."""
     payloadEntries: [String!]
+}
+
+enum ComplaintCategory {
+    SESSION
+    BILLING
+    HARDWARE
+    OTHER
+}
+
+type ComplaintSupportStatus {
+    partnerIntegrationMode: String!
+    messagingMode: String!
+    messagingEnabled: Boolean!
+    slaPolicyMode: String!
+    slaVerificationStatus: String!
+    slaTimersEnabled: Boolean!
+}
+
+type ComplaintIntakeResult {
+    ticketId: ID!
+    referenceCode: String!
+    status: OperationalTicketStatus!
+    slaTimersEnabled: Boolean!
+    messagingEnabled: Boolean!
+}
+
+input ComplaintAttachmentInput {
+    fileName: String!
+    contentType: String!
+    sizeBytes: Int!
+}
+
+input IntakeComplaintInput {
+    organizationId: String
+    idempotencyKey: String!
+    category: ComplaintCategory!
+    subject: String!
+    details: String
+    stationId: ID
+    transactionId: ID
+    receiptReference: String
+    locale: String
+    interruptedCharging: Boolean = false
+    attachments: [ComplaintAttachmentInput!]
 }
