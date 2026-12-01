@@ -21,6 +21,8 @@ import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationMembershi
 import com.voltgrid.station.infrastructure.persistence.jpa.SiteEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.SiteJpaRepository;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
@@ -190,21 +192,31 @@ public class StationGraphQlController {
     // --- Multi-Tenant Organization & Site Management ---
 
     @QueryMapping
-    public List<OrganizationEntity> organizations() {
+    public List<OrganizationEntity> organizations(@Argument Integer page, @Argument Integer size) {
         var user = SecurityContext.get();
         if (user == null) {
             throw new TenantAccessDeniedException("Authentication required");
         }
+        Pageable pageable = boundedPageable(page, size);
         if (user.roles().contains(Role.PLATFORM_ADMIN.name())) {
-            return organizationRepository.findAll();
+            return organizationRepository.findAllByOrderByIdAsc(pageable);
         }
-        var memberships = membershipRepository.findByUserId(user.userId()).stream()
+        // Cap the membership probe used to resolve organization IDs, then page ACTIVE orgs.
+        var membershipOrgIds = membershipRepository
+                .findByUserIdOrderByIdAsc(user.userId(), PageRequest.of(0, MAX_UNPAGINATED_LIMIT))
+                .stream()
                 .filter(membership -> "ACTIVE".equals(membership.getStatus()))
                 .map(OrganizationMembershipEntity::getOrganizationId)
+                .distinct()
                 .toList();
-        return organizationRepository.findAllById(memberships).stream()
-                .filter(organization -> "ACTIVE".equals(organization.getStatus()))
-                .toList();
+        if (membershipOrgIds.isEmpty()) {
+            return List.of();
+        }
+        return organizationRepository.findByIdInAndStatusOrderByIdAsc(membershipOrgIds, "ACTIVE", pageable);
+    }
+
+    public List<OrganizationEntity> organizations() {
+        return organizations(null, null);
     }
 
     @QueryMapping
@@ -214,15 +226,43 @@ public class StationGraphQlController {
     }
 
     @QueryMapping
-    public List<SiteEntity> sites(@Argument String organizationId) {
+    public List<SiteEntity> sites(
+            @Argument String organizationId,
+            @Argument Integer page,
+            @Argument Integer size
+    ) {
         tenantAuthorizationService.assertAuthorized(organizationId, Permission.SITE_READ);
-        return siteRepository.findByOrganizationId(organizationId);
+        return siteRepository.findByOrganizationIdOrderByIdAsc(organizationId, boundedPageable(page, size));
+    }
+
+    public List<SiteEntity> sites(String organizationId) {
+        return sites(organizationId, null, null);
     }
 
     @QueryMapping
-    public List<OrganizationMembershipEntity> organizationMembers(@Argument String organizationId) {
+    public List<OrganizationMembershipEntity> organizationMembers(
+            @Argument String organizationId,
+            @Argument Integer page,
+            @Argument Integer size
+    ) {
         tenantAuthorizationService.assertAuthorized(organizationId, Permission.MEMBER_READ);
-        return membershipRepository.findByOrganizationId(organizationId);
+        return membershipRepository.findByOrganizationIdOrderByIdAsc(
+                organizationId,
+                boundedPageable(page, size)
+        );
+    }
+
+    public List<OrganizationMembershipEntity> organizationMembers(String organizationId) {
+        return organizationMembers(organizationId, null, null);
+    }
+
+    private static Pageable boundedPageable(Integer page, Integer size) {
+        if (page != null && size != null) {
+            int boundedPage = Math.max(0, page);
+            int boundedSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
+            return PageRequest.of(boundedPage, boundedSize);
+        }
+        return PageRequest.of(0, MAX_UNPAGINATED_LIMIT);
     }
 
     @MutationMapping

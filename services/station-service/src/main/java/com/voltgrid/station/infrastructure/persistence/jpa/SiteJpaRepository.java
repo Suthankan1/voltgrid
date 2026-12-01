@@ -1,5 +1,6 @@
 package com.voltgrid.station.infrastructure.persistence.jpa;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -18,4 +19,6 @@ public interface SiteJpaRepository
     int insertSite(String id, String organizationId, String name);
 
     List<SiteEntity> findByOrganizationId(String organizationId);
+
+    List<SiteEntity> findByOrganizationIdOrderByIdAsc(String organizationId, Pageable pageable);
 }
