@@ -1,0 +1,66 @@
+# Production-readiness execution plan
+
+Dated 2026-12-01 (Asia/Colombo). Continuous engineering plan for master tracking issue [#64](https://github.com/Suthankan1/voltgrid/issues/64).
+
+Base inventory taken from `main` at `b1ce742dbfc57578c96e181431a52cb641a6b6af` (audit reference SHA; always re-verify tip before each PR).
+
+This plan does **not** claim commercial production readiness, VG-209 closure, or waiver of human/security/external gates. Live partner/OCPI/payments/`CommercialActivationGate`/hardware dispatch remain **DISABLED**.
+
+## Classification key
+
+| Label | Meaning |
+|---|---|
+| not implemented | No durable implementation found |
+| foundation | Schema/API stubs or gated DISABLED code only |
+| partial | Real path exists; known gaps remain |
+| functional | Works for intended non-prod / sandbox path |
+| production-engineering complete | Engineering acceptance criteria met in-repo |
+| externally blocked | Waiting on owner/partner/pen-test/load/usability |
+| independently accepted | External acceptance evidence attached |
+
+## Current inventory (high level)
+
+| Track | Status | Notes / next engineering slice |
+|---|---|---|
+| VG-201 core hardening | production-engineering complete (historical) | Do not reopen #3; residual disposition in `docs/audit/verification/vg-201/` |
+| VG-204 outbox / multi-instance | **partial** | Backoff/quarantine, Kafka keying, connection fencing, multi-instance ownership evidence exist. **BUG-006 same-aggregate SKIP LOCKED claim inversion still open** |
+| VG-205 GraphQL/data bounds | partial | Pagination/depth/`@Version` remain |
+| VG-208 OCPP | partial | Core gaps remain; durable command dispatch foundation present |
+| VG-202 security/sessions | partial | OIDC/RBAC/device auth gaps remain; never reopen #4 |
+| VG-203 TLS / network | partial | Never reopen #5 |
+| VG-206 supply chain | partial | Never reopen #8 |
+| VG-207 ops/observability | partial | Never reopen #9 |
+| DB roles / Terraform | foundation / plan-only | No live apply |
+| Accidental in-memory production stores | partial | Replace with PostgreSQL where business workflows still use memory |
+| Phase B–F product capabilities | foundation → partial | Prefer real integration over foundation-only claims; keep activation gates DISABLED |
+| Frontend real journeys | partial | Driver/operator real flows still incomplete vs catalogue |
+| Load / resilience / VG-209 gates | externally blocked | Pen-test, 5k-station load, G1–G8 owner/a11y/usability |
+
+## Closed-issue policy
+
+- Never reopen #4–#10 or #12–#16.
+- Use `Refs #N` only (never `Closes`/`Fixes`) for those closed milestones.
+- Keep [#64](https://github.com/Suthankan1/voltgrid/issues/64) open until genuine programme completion.
+- Issue [#6](https://github.com/Suthankan1/voltgrid/issues/6) (VG-204) is **CLOSED** — cite with `Refs #6` / `Refs #64` only.
+
+## Execution order (this programme)
+
+1. **FIRST PR (in progress):** VG-204 same-aggregate outbox ordering (BUG-006)
+   - Failing regression: concurrent claim of E1/E2 same aggregate while E3 other aggregate remains eligible
+   - Smallest correct DB-backed head-of-aggregate claim (`NOT EXISTS` earlier unpublished sibling + `FOR UPDATE SKIP LOCKED`)
+   - ADR; index for claim path; verification note under `docs/audit/verification/vg-204/`
+2. VG-204 remainder: scheduler/multi-instance residual, failure/retry/DLT/quarantine completeness, replay/observability gaps vs acceptance on #6 body
+3. VG-205 → VG-208 OCPP → VG-202 → VG-203 → VG-206 → VG-207
+4. DB roles/Terraform plan-only; replace in-memory stores; Phase B–F real integration; frontend journeys; load/resilience; release readiness evidence
+
+## Safety rails
+
+- No live production deploy, destructive Terraform apply, real payments/refunds/payouts, physical charger outside authorized test, V2G/solar dispatch, live Plug&Charge, or fabricated counsel/pen-test evidence.
+- Auto-merge only when CI green and these safety rules hold.
+
+## Progress log
+
+| When (Asia/Colombo) | Main SHA before | Action |
+|---|---|---|
+| 2026-12-01 ~14:47 | `b1ce742dbfc57578c96e181431a52cb641a6b6af` | Inventory authored; starting VG-204 same-aggregate outbox ordering PR |
+| 2026-12-01 | `b1ce742dbfc57578c96e181431a52cb641a6b6af` | Implemented BUG-006 head-of-aggregate claim + ADR 0017 + regression tests on branch `fix/vg-204-same-aggregate-outbox-ordering` |

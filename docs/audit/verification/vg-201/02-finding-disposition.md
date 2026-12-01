@@ -208,7 +208,7 @@ Each finding is assigned one evidence-based status:
 | SEC-005 | Public Subnet Placement in Terraform | VG-203 | **Unresolved** | Private subnet relocation in VG-203 ([#5](https://github.com/Suthankan1/voltgrid/issues/5)) |
 | BUG-004 | Outbox Relay Poison-Pill Vulnerability | VG-204 | **Partially resolved** | Retry columns added in V14; dead-letter queue required in VG-204 ([#6](https://github.com/Suthankan1/voltgrid/issues/6)) |
 | BUG-005 | Unbounded GraphQL Queries | VG-205 | **Unresolved** | Pagination & depth limits required in VG-205 ([#7](https://github.com/Suthankan1/voltgrid/issues/7)) |
-| BUG-006 | Multi-Instance Outbox Claim Inversion | VG-204 | **Unresolved** | Station-keyed partitioning required in VG-204 ([#6](https://github.com/Suthankan1/voltgrid/issues/6)) |
+| BUG-006 | Multi-Instance Outbox Claim Inversion | VG-204 | **Resolved (engineering)** | Head-of-aggregate claim under `SKIP LOCKED` + ADR 0017; evidence in `docs/audit/verification/vg-204/08-same-aggregate-outbox-claim-ordering.md` (`Refs #6`, keep #64 open) |
 | DATA-002 | Transaction Integrity View Series Explosion | VG-205 | **Partially resolved** | View capped at 10k in V14; pagination required in VG-205 ([#7](https://github.com/Suthankan1/voltgrid/issues/7)) |
 | DATA-004 | Absence of Optimistic Locking Across JPA Entities | VG-205 | **Unresolved** | `@Version` fields required in VG-205 ([#7](https://github.com/Suthankan1/voltgrid/issues/7)) |
 | INF-001 | Actuator Ingress Exposure | VG-203 | **Unresolved** | Network restriction in VG-203 ([#5](https://github.com/Suthankan1/voltgrid/issues/5)) |

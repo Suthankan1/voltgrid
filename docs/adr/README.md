@@ -27,3 +27,4 @@ An ADR documents an important architectural decision, including:
 - [0014: DevSecOps, Supply-Chain Hardening, and Immutable Build Governance](0014-devsecops-and-supply-chain-security.md)
 - [0015: Observability, SRE Baseline, Metrics Cardinality, and Alerting Topology](0015-observability-sre-and-recovery-readiness.md)
 - [0016: OCPP 2.0.1 Standalone MeterValues Ingestion and Outbound Command Lifecycle](0016-ocpp-meter-values-and-command-lifecycle.md)
+- [0017: Same-Aggregate Outbox Claim Ordering Under SKIP LOCKED](0017-same-aggregate-outbox-claim-ordering.md)
