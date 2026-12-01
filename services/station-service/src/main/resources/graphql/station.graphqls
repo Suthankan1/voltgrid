@@ -1261,3 +1261,5 @@ input CancelReservationInput {
     organizationId: ID!
     reservationId: ID!
     reason: String
+
+}
