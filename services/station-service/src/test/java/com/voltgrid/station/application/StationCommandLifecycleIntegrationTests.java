@@ -620,14 +620,6 @@ class StationCommandLifecycleIntegrationTests {
                 .hasMessageContaining("Conflicting remoteStartId");
 
         String stopKey = "idemp-stop-conflict-" + UUID.randomUUID();
-        messageProcessor.process(stationId, """
-                [2, "msg-tx-stop-conflict", "TransactionEvent", {
-                    "eventType": "Started", "timestamp": "2026-11-27T17:40:00Z",
-                    "triggerReason": "Authorized", "seqNo": 0,
-                    "transactionInfo": {"transactionId": "tx-999"},
-                    "evse": {"id": 1, "connectorId": 1}
-                }]
-                """);
         commandService.requestStopTransaction(stationId, "tx-999", stopKey);
 
         // Conflicting transactionId
@@ -722,14 +714,6 @@ class StationCommandLifecycleIntegrationTests {
 
         var start = commandService.requestStartTransaction(
                 "STATION-CMD-01", 1, "TAG-SYNTHETIC", "19001", UUID.randomUUID().toString());
-        messageProcessor.process("STATION-CMD-01", """
-                [2, "msg-tx-immediate", "TransactionEvent", {
-                    "eventType": "Started", "timestamp": "2026-11-27T17:40:00Z",
-                    "triggerReason": "Authorized", "seqNo": 0,
-                    "transactionInfo": {"transactionId": "tx-immediate-response"},
-                    "evse": {"id": 1, "connectorId": 1}
-                }]
-                """);
         var stop = commandService.requestStopTransaction(
                 "STATION-CMD-01", "tx-immediate-response", UUID.randomUUID().toString());
 
@@ -742,14 +726,6 @@ class StationCommandLifecycleIntegrationTests {
         var transaction = new TransactionTemplate(transactionManager);
         var start = transaction.execute(status -> commandService.requestStartTransaction(
                 "STATION-CMD-01", 1, "TAG-SYNTHETIC", "19002", UUID.randomUUID().toString()));
-        messageProcessor.process("STATION-CMD-01", """
-                [2, "msg-tx-outer", "TransactionEvent", {
-                    "eventType": "Started", "timestamp": "2026-11-27T17:40:00Z",
-                    "triggerReason": "Authorized", "seqNo": 0,
-                    "transactionInfo": {"transactionId": "tx-outer-commit"},
-                    "evse": {"id": 1, "connectorId": 1}
-                }]
-                """);
         var stop = transaction.execute(status -> commandService.requestStopTransaction(
                 "STATION-CMD-01", "tx-outer-commit", UUID.randomUUID().toString()));
 
