@@ -128,6 +128,21 @@ type Query {
         siteId: ID!
         caseKey: String!
     ): [CommissioningCase!]!
+
+    """
+    DRV-03 vehicle catalogue gate.
+    catalogueMode stays UNVERIFIED_ONLY — verified promotion not authorized.
+    """
+    vehicleCatalogueStatus(organizationId: ID!): VehicleCatalogueStatus!
+
+    """DRV-03 active vehicles owned by the authenticated driver (soft-deleted omitted)."""
+    driverVehicles(organizationId: ID!): [DriverVehicle!]!
+
+    """
+    DRV-03 compatibility probe. Missing vehicle/EVSE metadata yields UNKNOWN
+    (never invents charge curve, arrival range, or guaranteed speed).
+    """
+    evaluateEvseCompatibility(input: EvaluateEvseCompatibilityInput!): EvseCompatibilityResult!
 }
 
 type HostPortalStatus {
@@ -301,6 +316,15 @@ type Mutation {
 
     """HOST-02 reject SUBMITTED case; opens path for a new draft version."""
     rejectCommissioningCase(input: RejectCommissioningCaseInput!): CommissioningCase!
+
+    """DRV-03 create a USER_DECLARED vehicle profile for the authenticated driver."""
+    createDriverVehicle(input: CreateDriverVehicleInput!): DriverVehicle!
+
+    """DRV-03 mark an owned active vehicle as default."""
+    setDefaultDriverVehicle(input: DriverVehicleIdInput!): DriverVehicle!
+
+    """DRV-03 soft-delete owned vehicle (history preserved; not hard-deleted)."""
+    softDeleteDriverVehicle(input: DriverVehicleIdInput!): DriverVehicle!
 }
 
 type CommissioningActivationDecision {
@@ -390,6 +414,63 @@ input RejectCommissioningCaseInput {
     organizationId: ID!
     caseId: ID!
     reason: String!
+}
+
+type VehicleCatalogueStatus {
+    catalogueMode: String!
+    verifiedCataloguePromotionEnabled: Boolean!
+    chargeCurveClaimAllowed: Boolean!
+    arrivalRangeClaimAllowed: Boolean!
+}
+
+type DriverVehicle {
+    id: ID!
+    organizationId: ID!
+    driverSubjectId: String!
+    displayName: String!
+    connectorStandard: String
+    powerType: String
+    catalogueEntryId: ID
+    attributeSource: String!
+    isDefault: Boolean!
+    status: String!
+    createdAt: String!
+    updatedAt: String!
+}
+
+enum CompatibilityDecision {
+    COMPATIBLE
+    INCOMPATIBLE
+    UNKNOWN
+}
+
+type EvseCompatibilityResult {
+    decision: CompatibilityDecision!
+    chargeCurveClaimAllowed: Boolean!
+    arrivalRangeClaimAllowed: Boolean!
+    detail: String
+}
+
+input CreateDriverVehicleInput {
+    organizationId: ID!
+    displayName: String!
+    connectorStandard: String
+    powerType: String
+    makeDefault: Boolean = false
+}
+
+input DriverVehicleIdInput {
+    organizationId: ID!
+    vehicleId: ID!
+}
+
+input EvaluateEvseCompatibilityInput {
+    organizationId: ID!
+    vehicleId: ID!
+    """Null/blank remains unknown — never invents a connector standard."""
+    evseConnectorStandard: String
+    """Null remains unknown — never invents AC/DC."""
+    evsePowerType: String
 }
 
 type ChargingStation {
