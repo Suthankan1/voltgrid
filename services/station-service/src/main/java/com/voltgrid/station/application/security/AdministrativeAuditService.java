@@ -99,8 +99,8 @@ public class AdministrativeAuditService {
     }
 
     public Page<AdministrativeAuditEventEntity> findEvents(String organizationId, int page, int size) {
-        int boundedSize = Math.min(Math.max(1, size), 100);
-        int boundedPage = Math.max(0, page);
+        int boundedSize = com.voltgrid.station.application.PageBounds.requirePageSize(size);
+        int boundedPage = com.voltgrid.station.application.PageBounds.requirePage(page);
         return auditRepository.findByOrganizationIdOrderByCreatedAtDesc(
                 organizationId,
                 PageRequest.of(boundedPage, boundedSize)

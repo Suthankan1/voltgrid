@@ -24,7 +24,7 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 |---|---|---|
 | VG-201 core hardening | production-engineering complete (historical) | Do not reopen #3; residual disposition in `docs/audit/verification/vg-201/` |
 | VG-204 outbox / multi-instance | **partial** | Ordering + scheduled multi-instance + backoff/quarantine/replay merged through #187 (`6e9f90c`). Consumer DLT-unavailable + tenant receipt integrity in flight (VOL-72). Next after merge: VG-205 → VG-208 → … |
-| VG-205 GraphQL/data bounds | partial | Pagination/depth/`@Version` remain |
+| VG-205 GraphQL/data bounds | partial | List DB bounds + GraphQL workload present; page-size reject/indexes/`@Version` in flight (VOL-73). Remaining: restore+replay boot, retention safety coordination |
 | VG-208 OCPP | partial | Core gaps remain; durable command dispatch foundation present |
 | VG-202 security/sessions | partial | OIDC/RBAC/device auth gaps remain; never reopen #4 |
 | VG-203 TLS / network | partial | Never reopen #5 |

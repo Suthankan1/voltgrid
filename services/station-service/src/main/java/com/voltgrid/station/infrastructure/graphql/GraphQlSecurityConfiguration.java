@@ -1,5 +1,6 @@
 package com.voltgrid.station.infrastructure.graphql;
 
+import com.voltgrid.station.application.PageBounds;
 import graphql.ExecutionResult;
 import graphql.analysis.FieldComplexityEnvironment;
 import graphql.analysis.MaxQueryComplexityInstrumentation;
@@ -28,8 +29,8 @@ public class GraphQlSecurityConfiguration {
     public static final int MAX_QUERY_DEPTH = 15;
     public static final int MAX_ALIASES = 20;
     public static final int MAX_QUERY_COMPLEXITY = 1_500;
-    public static final int MAX_PAGE_SIZE = 100;
-    public static final int MAX_UNPAGINATED_LIMIT = 500;
+    public static final int MAX_PAGE_SIZE = PageBounds.MAX_PAGE_SIZE;
+    public static final int MAX_UNPAGINATED_LIMIT = PageBounds.MAX_UNPAGINATED_LIMIT;
 
     private static final Set<String> PAGED_LIST_FIELDS = Set.of(
             "stations",

@@ -1,6 +1,7 @@
 package com.voltgrid.station.api.graphql;
 
 import com.voltgrid.station.application.NetworkTransactionQueryService;
+import com.voltgrid.station.application.PageBounds;
 import com.voltgrid.station.application.StationQueryService;
 import com.voltgrid.station.application.StationTransactionQueryService;
 import com.voltgrid.station.application.TransactionCompletenessService;
@@ -49,9 +50,6 @@ public class StationTransactionGraphQlController {
         this(queryService, completenessService, networkTransactionQueryService, null, null);
     }
 
-    private static final int MAX_UNPAGINATED_LIMIT = 500;
-    private static final int MAX_PAGE_SIZE = 100;
-
     @QueryMapping
     public List<ChargingTransactionView> transactions(
             @Argument String organizationId,
@@ -64,10 +62,8 @@ public class StationTransactionGraphQlController {
             tenantAuthorizationService.assertAuthorized(org, Permission.SESSION_READ);
         }
 
-        int boundedPage = page != null ? Math.max(0, page) : 0;
-        int boundedSize = size != null
-                ? Math.min(Math.max(1, size), MAX_PAGE_SIZE)
-                : MAX_UNPAGINATED_LIMIT;
+        int boundedPage = PageBounds.resolvePageOrZero(page);
+        int boundedSize = PageBounds.resolveSizeOrUnpaginated(size);
 
         return queryService.findPage(
                         boundedPage,
@@ -85,7 +81,11 @@ public class StationTransactionGraphQlController {
     }
 
     @QueryMapping
-    public List<NetworkTransactionView> networkTransactions(@Argument String organizationId) {
+    public List<NetworkTransactionView> networkTransactions(
+            @Argument String organizationId,
+            @Argument Integer page,
+            @Argument Integer size
+    ) {
         String org = organizationId;
         if (tenantAuthorizationService != null) {
             org = tenantAuthorizationService.resolveAuthorizedOrganizationId(organizationId);
@@ -93,15 +93,31 @@ public class StationTransactionGraphQlController {
             tenantAuthorizationService.assertAuthorized(org, Permission.INTEGRITY_READ);
         }
 
-        // Cap the non-paged network list with a DB-side page (NetworkTransactionQueryService max size is 100).
-        int remaining = MAX_UNPAGINATED_LIMIT;
-        int page = 0;
+        if (page != null || size != null) {
+            int boundedPage = PageBounds.resolvePageOrZero(page);
+            int boundedSize = size != null
+                    ? PageBounds.requirePageSize(size)
+                    : PageBounds.DEFAULT_PAGE_SIZE;
+            return networkTransactionQueryService.findPage(
+                            boundedPage,
+                            boundedSize,
+                            new TransactionPageFilter(null, null, null, org)
+                    )
+                    .content()
+                    .stream()
+                    .map(NetworkTransactionView::from)
+                    .toList();
+        }
+
+        // Compatibility path: omitted pagination still caps at MAX_UNPAGINATED_LIMIT via DB pages.
+        int remaining = PageBounds.MAX_UNPAGINATED_LIMIT;
+        int currentPage = 0;
         var combined = new java.util.ArrayList<NetworkTransactionView>();
         while (remaining > 0) {
-            int size = Math.min(remaining, MAX_PAGE_SIZE);
+            int chunk = Math.min(remaining, PageBounds.MAX_PAGE_SIZE);
             var result = networkTransactionQueryService.findPage(
-                    page,
-                    size,
+                    currentPage,
+                    chunk,
                     new TransactionPageFilter(null, null, null, org)
             );
             combined.addAll(result.content().stream().map(NetworkTransactionView::from).toList());
@@ -109,13 +125,17 @@ public class StationTransactionGraphQlController {
                 break;
             }
             remaining -= result.content().size();
-            page++;
+            currentPage++;
         }
         return List.copyOf(combined);
     }
 
     public List<NetworkTransactionView> networkTransactions() {
-        return networkTransactions(null);
+        return networkTransactions(null, null, null);
+    }
+
+    public List<NetworkTransactionView> networkTransactions(String organizationId) {
+        return networkTransactions(organizationId, null, null);
     }
 
     @QueryMapping
@@ -134,8 +154,8 @@ public class StationTransactionGraphQlController {
             tenantAuthorizationService.assertAuthorized(org, Permission.INTEGRITY_READ);
         }
 
-        int boundedSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
-        int boundedPage = Math.max(0, page);
+        int boundedSize = PageBounds.requirePageSize(size);
+        int boundedPage = PageBounds.requirePage(page);
 
         if (stationId != null && !stationId.isBlank() && stationQueryService != null && org != null && !org.isBlank()) {
             var stationOpt = stationQueryService.findByIdAndOrganizationId(stationId, org);
@@ -171,10 +191,8 @@ public class StationTransactionGraphQlController {
             tenantAuthorizationService.assertAuthorized(org, Permission.SESSION_READ);
         }
 
-        int boundedPage = page != null ? Math.max(0, page) : 0;
-        int boundedSize = size != null
-                ? Math.min(Math.max(1, size), MAX_PAGE_SIZE)
-                : MAX_UNPAGINATED_LIMIT;
+        int boundedPage = PageBounds.resolvePageOrZero(page);
+        int boundedSize = PageBounds.resolveSizeOrUnpaginated(size);
 
         return queryService.findPage(
                         boundedPage,
@@ -241,10 +259,8 @@ public class StationTransactionGraphQlController {
             }
         }
 
-        int boundedPage = page != null ? Math.max(0, page) : 0;
-        int boundedSize = size != null
-                ? Math.min(Math.max(1, size), MAX_PAGE_SIZE)
-                : MAX_UNPAGINATED_LIMIT;
+        int boundedPage = PageBounds.resolvePageOrZero(page);
+        int boundedSize = PageBounds.resolveSizeOrUnpaginated(size);
         var pageable = PageRequest.of(boundedPage, boundedSize);
 
         var list = (org != null && !org.isBlank())

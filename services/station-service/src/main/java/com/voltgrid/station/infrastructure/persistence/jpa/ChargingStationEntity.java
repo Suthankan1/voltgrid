@@ -7,6 +7,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.Instant;
 
@@ -39,6 +40,10 @@ public class ChargingStationEntity {
 
     @Column(name = "status_sequence_number", nullable = false)
     private long statusSequenceNumber = 0L;
+
+    @Version
+    @Column(name = "row_version", nullable = false)
+    private long rowVersion = 0L;
 
     protected ChargingStationEntity() {
     }
@@ -145,5 +150,9 @@ public class ChargingStationEntity {
 
     public void setStatusSequenceNumber(long statusSequenceNumber) {
         this.statusSequenceNumber = statusSequenceNumber;
+    }
+
+    public long getRowVersion() {
+        return rowVersion;
     }
 }
