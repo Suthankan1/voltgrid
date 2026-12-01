@@ -10,3 +10,4 @@ This directory contains verification evidence for Milestone **VG-205: Bounded Da
 - [05-station-database-side-list-bounds.md](05-station-database-side-list-bounds.md) — Station list DB-side bounds (#116).
 - [06-transaction-database-side-list-bounds.md](06-transaction-database-side-list-bounds.md) — Transaction/meter DB-side bounds (#120).
 - [07-membership-site-organization-list-bounds.md](07-membership-site-organization-list-bounds.md) — Membership, site, and organization list DB-side bounds.
+- [08-station-graphql-workload.md](08-station-graphql-workload.md) — Station GraphQL alias/complexity workload limits (Ops parity).
