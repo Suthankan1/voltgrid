@@ -1,0 +1,25 @@
+{
+  "name": "VoltGrid Driver",
+  "short_name": "VoltGrid",
+  "description": "VoltGrid driver shell for charger discovery and session status. Live charging and payments stay gated.",
+  "start_url": "/discover",
+  "display": "standalone",
+  "background_color": "#0f1419",
+  "theme_color": "#0f1419",
+  "lang": "en",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/driver-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/driver-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
