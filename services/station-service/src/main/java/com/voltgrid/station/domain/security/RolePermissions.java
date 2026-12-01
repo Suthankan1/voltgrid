@@ -23,6 +23,8 @@ public final class RolePermissions {
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
                 Permission.TARIFF_READ, Permission.TARIFF_MANAGE,
                 Permission.RECEIPT_READ, Permission.RECEIPT_ISSUE,
+                Permission.LEDGER_READ, Permission.LEDGER_WRITE,
+                Permission.REFUND_MANAGE, Permission.RECONCILE_MANAGE,
                 Permission.AUDIT_READ
         ));
 
@@ -36,6 +38,8 @@ public final class RolePermissions {
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
                 Permission.TARIFF_READ, Permission.TARIFF_MANAGE,
                 Permission.RECEIPT_READ, Permission.RECEIPT_ISSUE,
+                Permission.LEDGER_READ, Permission.LEDGER_WRITE,
+                Permission.REFUND_MANAGE, Permission.RECONCILE_MANAGE,
                 Permission.AUDIT_READ
         ));
 
@@ -62,7 +66,8 @@ public final class RolePermissions {
                 Permission.STATION_READ,
                 Permission.SESSION_READ,
                 Permission.TARIFF_READ,
-                Permission.RECEIPT_READ
+                Permission.RECEIPT_READ,
+                Permission.LEDGER_READ
         ));
 
         PERMISSIONS_BY_ROLE.put(Role.FINANCE, EnumSet.of(
@@ -71,7 +76,9 @@ public final class RolePermissions {
                 Permission.STATION_READ,
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
                 Permission.TARIFF_READ, Permission.TARIFF_MANAGE,
-                Permission.RECEIPT_READ, Permission.RECEIPT_ISSUE
+                Permission.RECEIPT_READ, Permission.RECEIPT_ISSUE,
+                Permission.LEDGER_READ, Permission.LEDGER_WRITE,
+                Permission.REFUND_MANAGE, Permission.RECONCILE_MANAGE
         ));
     }
 
