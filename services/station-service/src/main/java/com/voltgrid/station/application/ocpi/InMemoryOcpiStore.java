@@ -1,7 +1,6 @@
 package com.voltgrid.station.application.ocpi;
 
 import com.voltgrid.station.domain.ocpi.OcpiCredentialHandshake;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,7 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/** Unit-test double; production uses {@code JpaOcpiStore}. */
 public class InMemoryOcpiStore implements OcpiStore {
 
     private final Map<String, OcpiCredentialHandshake> byId = new ConcurrentHashMap<>();
