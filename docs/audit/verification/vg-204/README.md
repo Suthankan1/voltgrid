@@ -14,3 +14,5 @@ This directory contains verification evidence for **[VG-204][P0] Distributed rel
 3. [03-station-disconnect-fence.md](./03-station-disconnect-fence.md): Station disconnect fencing follow-up evidence.
 4. [04-multi-instance-relay-ownership.md](./04-multi-instance-relay-ownership.md): Two independent Station Service Spring contexts share PostgreSQL/Kafka; `SKIP LOCKED` exclusive claim, concurrent publish, peer recovery after ack+rollback, and lock release on shutdown.
 5. [05-dual-context-connection-fencing.md](./05-dual-context-connection-fencing.md): Dual Spring-context connection-generation fencing — stale disconnect, stale frame, concurrent registration, and superseded `sendCall` refusal.
+6. [06-multi-instance-membership-revocation.md](./06-multi-instance-membership-revocation.md): Revoke/downgrade on one Station context denies the same bearer on a peer context.
+7. [07-fault-injection-matrix.md](./07-fault-injection-matrix.md): Consolidated fault-injection matrix including live Kafka pause/recover; cites acknowledgement-recovery and residual open cells.
