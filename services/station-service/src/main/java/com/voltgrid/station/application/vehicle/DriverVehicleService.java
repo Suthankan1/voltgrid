@@ -131,6 +131,10 @@ public class DriverVehicleService {
         return store.listActiveByDriver(organizationId, driverSubjectId);
     }
 
+    public DriverVehicle getOwnedActive(String vehicleId, String organizationId, String driverSubjectId) {
+        return requireOwnedActive(vehicleId, organizationId, driverSubjectId);
+    }
+
     private DriverVehicle requireOwnedActive(String vehicleId, String organizationId, String driverSubjectId) {
         requireNonBlank(vehicleId, "vehicleId");
         requireNonBlank(organizationId, "organizationId");

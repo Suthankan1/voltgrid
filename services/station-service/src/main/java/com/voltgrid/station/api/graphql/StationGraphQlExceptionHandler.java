@@ -9,6 +9,7 @@ import com.voltgrid.station.application.host.HostFinanceDisabledException;
 import com.voltgrid.station.application.host.HostSiteAccessDeniedException;
 import com.voltgrid.station.application.host.InvalidCommissioningTransitionException;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
+import com.voltgrid.station.application.vehicle.VehicleAccessDeniedException;
 import com.voltgrid.station.application.security.TenantAccessDeniedException;
 import com.voltgrid.station.domain.security.AuthenticatedUser;
 import graphql.GraphQLError;
@@ -134,6 +135,18 @@ public class StationGraphQlExceptionHandler {
                         "organizationId", exception.organizationId() != null ? exception.organizationId() : "",
                         "siteId", exception.siteId() != null ? exception.siteId() : ""
                 ))
+                .build();
+    }
+
+    @GraphQlExceptionHandler
+    public GraphQLError handleVehicleAccessDenied(
+            GraphqlErrorBuilder<?> errorBuilder,
+            VehicleAccessDeniedException exception
+    ) {
+        return errorBuilder
+                .errorType(ErrorType.FORBIDDEN)
+                .message(exception.getMessage())
+                .extensions(Map.of("code", "VEHICLE_ACCESS_DENIED"))
                 .build();
     }
 
