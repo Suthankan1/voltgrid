@@ -19,6 +19,8 @@ public interface ChargingStationJpaRepository
 
     List<ChargingStationEntity> findByOrganizationIdOrderByIdAsc(String organizationId, Pageable pageable);
 
+    List<ChargingStationEntity> findBySiteIdOrderByIdAsc(String siteId);
+
     Optional<ChargingStationEntity> findByIdAndOrganizationId(String id, String organizationId);
 
     @Modifying

@@ -94,6 +94,59 @@ type Query {
     UNSETTLED must never be labeled a paid invoice; paymentCaptureEnabled stays false.
     """
     sessionReceipt(organizationId: ID!, receiptId: ID!): SessionReceipt!
+
+    """
+    HOST-01 read-only host portal gates.
+    financeViewMode stays DISABLED; uptimeClaimAllowed stays false.
+    """
+    hostPortalStatus(organizationId: ID!): HostPortalStatus!
+
+    """
+    HOST-01 assigned sites only for the authenticated host user.
+    Missing/stale observations never invent uptime percentages.
+    """
+    hostOwnedSites(organizationId: ID!): [HostSiteOperationalSnapshot!]!
+
+    """HOST-01 single assigned site; denied when not explicitly assigned."""
+    hostOwnedSite(organizationId: ID!, siteId: ID!): HostSiteOperationalSnapshot!
+
+    """
+    HOST-01 finance/revenue/settlement gate.
+    Fail-closed while financeViewMode is DISABLED (reconciled release not authorized).
+    """
+    hostFinanceView(organizationId: ID!, siteId: ID!): HostFinanceView!
+}
+
+type HostPortalStatus {
+    pilotMode: String!
+    financeViewMode: String!
+    uptimeClaimAllowed: Boolean!
+    financeViewsEnabled: Boolean!
+}
+
+enum HostObservationFreshness {
+    FRESH
+    STALE
+    MISSING
+}
+
+type HostSiteOperationalSnapshot {
+    organizationId: ID!
+    siteId: ID!
+    siteName: String!
+    stationCount: Int!
+    onlineStationCount: Int!
+    freshness: HostObservationFreshness!
+    observedAt: String
+    note: String
+    """Always false in this pilot — never invent uptime percentages."""
+    uptimeClaimAllowed: Boolean!
+}
+
+"""Returned only if finance views are enabled; currently always fail-closed DISABLED."""
+type HostFinanceView {
+    mode: String!
+    enabled: Boolean!
 }
 
 type LiveSession {
