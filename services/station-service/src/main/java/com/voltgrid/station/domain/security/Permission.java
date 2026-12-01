@@ -22,6 +22,10 @@ public enum Permission {
     TARIFF_READ("tariff:read"),
     /** PAY-01 publish new tariff versions (immutable; no in-place rewrite). */
     TARIFF_MANAGE("tariff:manage"),
+    /** PAY-05 read session receipts (not a paid-invoice claim by itself). */
+    RECEIPT_READ("receipt:read"),
+    /** PAY-05 issue immutable session receipts; payment capture stays separate. */
+    RECEIPT_ISSUE("receipt:issue"),
     AUDIT_READ("audit:read");
 
     private final String value;
