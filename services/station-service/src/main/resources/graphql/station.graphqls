@@ -238,6 +238,18 @@ FLT-01 fleet portal gates.
 
     """ADM-05 CSV export job by id (org-scoped; body included)."""
     settlementExportJob(organizationId: ID!, exportId: ID!): SettlementExportJob
+
+    """
+    PAY-07 promotion application gate.
+    applicationMode stays DISABLED — sandbox publish/disclosure only; no live bill mutation.
+    """
+    promotionStatus(organizationId: ID!): PromotionStatus!
+
+    """PAY-07 sandbox promotion rules for the organization."""
+    promotionRules(organizationId: ID!): [PromotionRule!]!
+
+    """PAY-07 single promotion rule (org-scoped)."""
+    promotionRule(organizationId: ID!, ruleId: ID!): PromotionRule
 }
 
 type HostPortalStatus {
@@ -482,6 +494,12 @@ type Mutation {
     ROAMING_PARTNER stays rejected while roamingExportMode is DISABLED.
     """
     exportSettlementCsv(input: ExportSettlementCsvInput!): SettlementExportJob!
+
+    """
+    PAY-07 publish a sandbox promotion rule with mandatory driver disclosure.
+    Live session application stays DISABLED.
+    """
+    publishSandboxPromotion(input: PublishSandboxPromotionInput!): PromotionRule!
 }
 
 type CommissioningActivationDecision {
@@ -1468,6 +1486,54 @@ input JoinWaitlistInput {
 input CancelWaitlistEntryInput {
     organizationId: ID!
     entryId: ID!
+}
+
+type PromotionStatus {
+    applicationMode: String!
+    """Always false while PromotionApplicationMode is DISABLED."""
+    liveApplicationAllowed: Boolean!
+    sandboxPublishAllowed: Boolean!
+    """Always false — historic bills are immutable in this surface."""
+    historicBillMutationAllowed: Boolean!
+}
+
+enum PromotionKind {
+    OFF_PEAK
+    IDLE_FEE_WAIVER
+    PERCENT_DISCOUNT
+}
+
+enum PromotionRuleStatus {
+    PUBLISHED_SANDBOX
+    RETIRED
+}
+
+type PromotionRule {
+    id: ID!
+    organizationId: ID!
+    siteId: ID
+    kind: PromotionKind!
+    disclosureText: String!
+    percentOff: String
+    effectiveFrom: String!
+    effectiveTo: String
+    status: PromotionRuleStatus!
+    """Always false in this foundation."""
+    liveApplicationAuthorized: Boolean!
+    note: String!
+    version: Int!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input PublishSandboxPromotionInput {
+    organizationId: ID!
+    siteId: ID
+    kind: PromotionKind!
+    disclosureText: String!
+    percentOff: String
+    effectiveFrom: String!
+    effectiveTo: String
 }
 
 type SettlementExportStatus {
