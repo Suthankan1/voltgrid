@@ -3,7 +3,6 @@ package com.voltgrid.operations.application.sla;
 import com.voltgrid.operations.domain.sla.SlaMetricSnapshot;
 import com.voltgrid.operations.domain.sla.SlaMetricType;
 import com.voltgrid.operations.domain.sla.SlaObservationWindow;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -12,7 +11,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test / local-fixture store only. Production uses {@code JpaSlaAnalyticsStore}.
+ */
 public class InMemorySlaAnalyticsStore implements SlaAnalyticsStore {
 
     private final Map<String, SlaObservationWindow> windows = new ConcurrentHashMap<>();
