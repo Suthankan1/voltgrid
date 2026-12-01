@@ -3,7 +3,6 @@ package com.voltgrid.station.application.fleet;
 import com.voltgrid.station.domain.fleet.Fleet;
 import com.voltgrid.station.domain.fleet.FleetStatus;
 import com.voltgrid.station.domain.fleet.FleetVehicleAssignment;
-import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -13,7 +12,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test / local-fixture store only. Production uses {@code JpaFleetStore}.
+ */
 public class InMemoryFleetStore implements FleetStore {
 
     private final Map<String, Fleet> fleets = new ConcurrentHashMap<>();
