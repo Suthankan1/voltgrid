@@ -20,6 +20,28 @@ public class OperationsDataRetentionService {
         this.receiptRepository = receiptRepository;
     }
 
+    /**
+     * Count processed receipts that would be purged, without deleting (ADM-02 dry-run).
+     */
+    @Transactional(readOnly = true)
+    public long dryRunProcessedReceipts(Duration retentionWindow) {
+        if (retentionWindow == null || retentionWindow.isNegative()) {
+            throw new IllegalArgumentException("retentionWindow must be positive");
+        }
+        Instant cutoff = Instant.now().minus(retentionWindow);
+        return dryRunProcessedReceipts(cutoff);
+    }
+
+    @Transactional(readOnly = true)
+    public long dryRunProcessedReceipts(Instant cutoff) {
+        if (cutoff == null) {
+            throw new IllegalArgumentException("cutoff must not be null");
+        }
+        long candidates = receiptRepository.countByProcessedAtBefore(cutoff);
+        log.info("Dry-run retention would purge {} processed event receipts older than {}", candidates, cutoff);
+        return candidates;
+    }
+
     @Transactional
     public int purgeProcessedReceipts(Duration retentionWindow) {
         if (retentionWindow == null || retentionWindow.isNegative()) {

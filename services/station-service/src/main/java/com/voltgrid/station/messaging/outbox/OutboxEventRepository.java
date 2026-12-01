@@ -51,6 +51,13 @@ public interface OutboxEventRepository
     )
     int resetQuarantinedEvents();
 
+    @Query("""
+            SELECT COUNT(e) FROM OutboxEventEntity e
+            WHERE e.publishedAt IS NOT NULL
+              AND e.publishedAt < :cutoff
+            """)
+    long countByPublishedAtBefore(@Param("cutoff") Instant cutoff);
+
     @Modifying
     @Query("""
             DELETE FROM OutboxEventEntity e

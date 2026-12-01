@@ -85,4 +85,41 @@ class StationDataRetentionIntegrationTests {
         assertThat(repository.existsById(recentPublishedEvent.getId())).isTrue();
         assertThat(repository.existsById(oldUnpublishedEvent.getId())).isTrue();
     }
+
+    @Test
+    void dryRunCountsCandidatesWithoutDeleting() {
+        var now = Instant.now();
+        var oldCutoff = now.minus(Duration.ofDays(30));
+
+        var oldPublishedEvent = new OutboxEventEntity(
+                UUID.randomUUID(),
+                "Station",
+                "STATION-001",
+                "StationStatusChanged",
+                "{}",
+                oldCutoff.minus(Duration.ofDays(15)),
+                oldCutoff.minus(Duration.ofDays(15))
+        );
+        oldPublishedEvent.markPublished(oldCutoff.minus(Duration.ofDays(15)));
+        repository.save(oldPublishedEvent);
+
+        var recentPublishedEvent = new OutboxEventEntity(
+                UUID.randomUUID(),
+                "Station",
+                "STATION-001",
+                "StationStatusChanged",
+                "{}",
+                now.minus(Duration.ofDays(10)),
+                now.minus(Duration.ofDays(10))
+        );
+        recentPublishedEvent.markPublished(now.minus(Duration.ofDays(10)));
+        repository.save(recentPublishedEvent);
+
+        long candidates = retentionService.dryRunPublishedOutboxEvents(oldCutoff);
+
+        assertThat(candidates).isEqualTo(1);
+        assertThat(repository.existsById(oldPublishedEvent.getId())).isTrue();
+        assertThat(repository.existsById(recentPublishedEvent.getId())).isTrue();
+        assertThat(repository.count()).isEqualTo(2);
+    }
 }
