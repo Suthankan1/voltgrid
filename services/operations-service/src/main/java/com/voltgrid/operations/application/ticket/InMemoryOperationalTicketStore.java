@@ -2,7 +2,6 @@ package com.voltgrid.operations.application.ticket;
 
 import com.voltgrid.operations.domain.ticket.OperationalTicket;
 import com.voltgrid.operations.domain.ticket.OperationalTicketTransition;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -12,9 +11,9 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Foundation store for OPS-02 unit/local tests. JPA persistence can replace this port later.
+ * In-process OPS-02 store for unit tests only. Production wiring uses
+ * {@link com.voltgrid.operations.infrastructure.persistence.ticket.JpaOperationalTicketStore}.
  */
-@Component
 public class InMemoryOperationalTicketStore implements OperationalTicketStore {
 
     private final Map<String, OperationalTicket> byId = new ConcurrentHashMap<>();
