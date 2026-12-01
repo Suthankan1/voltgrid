@@ -16,3 +16,4 @@ This directory contains verification evidence for Milestone **VG-208: OCPP 2.0.1
 - [10-simulator-auth-out-of-order-matrix.md](10-simulator-auth-out-of-order-matrix.md) — Live WS: AuthorizationClient reject before CALL; late Accepted after Rejected ignored; OOO Ended TransactionEvent.
 - [11-simulator-meter-rfc3339-matrix.md](11-simulator-meter-rfc3339-matrix.md) — Live WS MeterValues RFC3339 offset + unit normalization + duplicate idempotency.
 - [12-dispatch-crash-window-dual-context.md](12-dispatch-crash-window-dual-context.md) — Atomic command+dispatch complete; dual-context orphan cleanup without resend.
+- [13-multiprocess-dispatch-ownership.md](13-multiprocess-dispatch-ownership.md) — Dual-context concurrent recoverNext sends once; active claim blocks peer.
