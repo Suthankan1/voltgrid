@@ -56,6 +56,12 @@ class StationTransactionGraphQlControllerTests {
     @MockitoBean
     private java.time.Clock clock;
 
+    @MockitoBean
+    private com.voltgrid.station.application.history.DriverChargingHistoryCatalogService historyCatalogService;
+
+    @MockitoBean
+    private com.voltgrid.station.application.history.DriverChargingHistoryQueryService historyQueryService;
+
     @Test
     void shouldQueryStationTransactions() {
         when(

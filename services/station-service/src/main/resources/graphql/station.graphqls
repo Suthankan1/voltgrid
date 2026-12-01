@@ -69,10 +69,23 @@ type Query {
     ): LiveSession
 
     """
+<<<<<<< HEAD
     DRV-02 viewport-bounded list discovery. Licensed map tiles stay DISABLED (mapProviderMode).
     STALE/UNKNOWN availability is never treated as definitive free capacity.
     """
     discoverSites(input: DiscoverSitesInput!): DiscoveredSitePage!
+=======
+    DRV-06 ownership-scoped charging history. Export stays DISABLED.
+    Foreign/unowned sessions are omitted (no existence leak).
+    """
+    driverChargingHistory(
+        organizationId: ID
+        stationId: ID
+        transactionId: ID
+        page: Int
+        size: Int
+    ): DriverChargingHistoryPage!
+>>>>>>> 1d5f532 (feat(drv-06): GraphQL driverChargingHistory with ownership catalog)
 }
 
 type LiveSession {
@@ -97,6 +110,40 @@ type LiveSession {
     detail: String
 }
 
+type DriverChargingHistoryReceipt {
+    missingReceipt: Boolean!
+    receiptId: ID
+    receiptNumber: String
+    lifecycleStatus: String
+    paymentStatus: String
+    totalLkr: Float
+    paidInvoiceClaim: Boolean!
+}
+
+type DriverChargingHistoryItem {
+    organizationId: ID!
+    stationId: ID!
+    transactionId: ID!
+    evseId: Int!
+    lifecycleStatus: String!
+    completenessStatus: String!
+    startedAt: String
+    endedAt: String
+    linkedAt: String!
+    receipt: DriverChargingHistoryReceipt!
+    supportReference: String!
+    exportAllowed: Boolean!
+}
+
+type DriverChargingHistoryPage {
+    content: [DriverChargingHistoryItem!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+    hasNext: Boolean!
+    exportMode: String!
+}
 type Mutation {
     registerStation(
         input: RegisterStationInput!
