@@ -1,7 +1,6 @@
 package com.voltgrid.operations.application.notification;
 
 import com.voltgrid.operations.domain.notification.NotificationOutboxEntry;
-import org.springframework.stereotype.Component;
 
 import java.util.Comparator;
 import java.util.List;
@@ -9,7 +8,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test store only. Production wiring uses
+ * {@link com.voltgrid.operations.infrastructure.persistence.notification.JpaNotificationOutboxStore}.
+ */
 public class InMemoryNotificationOutboxStore implements NotificationOutboxStore {
 
     private final Map<String, NotificationOutboxEntry> byId = new ConcurrentHashMap<>();

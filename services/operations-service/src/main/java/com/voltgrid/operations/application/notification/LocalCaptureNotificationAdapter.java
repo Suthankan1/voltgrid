@@ -27,4 +27,9 @@ public class LocalCaptureNotificationAdapter implements NotificationDeliveryAdap
     public synchronized List<NotificationOutboxEntry> captured() {
         return List.copyOf(captured);
     }
+
+    /** Test helper — clears sandbox captures between cases. */
+    public synchronized void clearCaptured() {
+        captured.clear();
+    }
 }

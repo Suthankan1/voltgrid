@@ -31,7 +31,7 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | VG-206 supply chain | partial | Never reopen #8 |
 | VG-207 ops/observability | partial | Never reopen #9 |
 | DB roles / Terraform | foundation / plan-only | No live apply |
-| Accidental in-memory production stores | partial | OPS-02 tickets now PostgreSQL (`JpaOperationalTicketStore`); other foundation InMemory* stores remain for gated commercial features |
+| Accidental in-memory production stores | partial | OPS-02 tickets + OPS-03 notification preference/outbox now PostgreSQL; other gated InMemory* foundations remain |
 | Phase B–F product capabilities | foundation → partial | Prefer real integration over foundation-only claims; keep activation gates DISABLED |
 | Frontend real journeys | partial | Driver/operator real flows still incomplete vs catalogue |
 | Load / resilience / VG-209 gates | externally blocked | Pen-test, 5k-station load, G1–G8 owner/a11y/usability |

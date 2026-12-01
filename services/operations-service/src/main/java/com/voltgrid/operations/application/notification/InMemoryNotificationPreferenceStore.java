@@ -3,13 +3,15 @@ package com.voltgrid.operations.application.notification;
 import com.voltgrid.operations.domain.notification.NotificationChannel;
 import com.voltgrid.operations.domain.notification.NotificationEventType;
 import com.voltgrid.operations.domain.notification.NotificationPreference;
-import org.springframework.stereotype.Component;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test store only. Production wiring uses
+ * {@link com.voltgrid.operations.infrastructure.persistence.notification.JpaNotificationPreferenceStore}.
+ */
 public class InMemoryNotificationPreferenceStore implements NotificationPreferenceStore {
 
     private final Map<String, NotificationPreference> byKey = new ConcurrentHashMap<>();
