@@ -7,6 +7,7 @@ import com.voltgrid.station.infrastructure.lifecycle.ApplicationShutdownState;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.SubProtocolCapable;
@@ -25,6 +26,7 @@ public class OcppWebSocketHandler
 
     public static final String SUBPROTOCOL = "ocpp2.0.1";
     public static final String CONNECTION_GENERATION_ATTRIBUTE = "voltgrid.ocpp.connection-generation";
+    public static final int DEFAULT_MAX_TEXT_MESSAGE_BYTES = 65_536;
 
     private final OcppMessageProcessor messageProcessor;
     private final StationConnectivityService connectivityService;
@@ -35,10 +37,22 @@ public class OcppWebSocketHandler
             new ConcurrentHashMap<>();
     private MeterRegistry meterRegistry;
     private com.voltgrid.station.application.StationCommandService commandService;
+    private int maxTextMessageBytes = DEFAULT_MAX_TEXT_MESSAGE_BYTES;
 
     @Autowired(required = false)
     public void setCommandService(com.voltgrid.station.application.StationCommandService commandService) {
         this.commandService = commandService;
+    }
+
+    @Autowired
+    public void setMaxTextMessageBytes(
+            @Value("${voltgrid.ocpp.max-text-message-bytes:" + DEFAULT_MAX_TEXT_MESSAGE_BYTES + "}")
+            int maxTextMessageBytes
+    ) {
+        if (maxTextMessageBytes <= 0) {
+            throw new IllegalArgumentException("voltgrid.ocpp.max-text-message-bytes must be positive");
+        }
+        this.maxTextMessageBytes = maxTextMessageBytes;
     }
 
     @Autowired(required = false)
@@ -155,6 +169,15 @@ public class OcppWebSocketHandler
         var credentialId = (String) session.getAttributes().get(OcppHandshakeInterceptor.CREDENTIAL_ID_ATTRIBUTE);
         if (credentialId != null && (credentialService == null || !credentialService.isCredentialActive(stationId, credentialId))) {
             session.close(CloseStatus.POLICY_VIOLATION.withReason("Station credential is no longer active"));
+            return;
+        }
+
+        // Reject oversized frames before JSON parse so a single station cannot force large allocations.
+        if (message.getPayloadLength() > maxTextMessageBytes) {
+            if (meterRegistry != null) {
+                meterRegistry.counter("voltgrid.ocpp.messages.received", "status", "oversize").increment();
+            }
+            session.close(CloseStatus.TOO_BIG_TO_PROCESS.withReason("OCPP text message exceeds limit"));
             return;
         }
 

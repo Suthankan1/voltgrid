@@ -21,3 +21,4 @@ This directory contains verification evidence for Milestone **VG-208: OCPP 2.0.1
 - [15-remote-start-id-allocator.md](15-remote-start-id-allocator.md) — Per-station DB counter for remoteStartId (no ThreadLocalRandom).
 - [16-auth01-token-idempotency-revocation.md](16-auth01-token-idempotency-revocation.md) — Token fingerprint safe backfill + live WS INACTIVE_TOKEN reject.
 - [17-simulator-observed-lifecycle.md](17-simulator-observed-lifecycle.md) — Live WS: Accepted CALLRESULT is not charging; matching TransactionEvent → OBSERVED.
+- [18-simulator-malformed-oversize-matrix.md](18-simulator-malformed-oversize-matrix.md) — Live WS malformed/invalid close; FormatViolation keeps session; oversize reject.
