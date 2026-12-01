@@ -161,6 +161,11 @@ type Mutation {
 
     createOrganization(input: CreateOrganizationInput!): Organization!
     createSite(input: CreateSiteInput!): Site!
+    """
+    CORE-02 update site geospatial metadata. Unknown remains unknown (both lat/lng null).
+    Optimistic concurrency via expectedMetadataVersion; no fabricated coordinates.
+    """
+    updateSiteGeospatial(input: UpdateSiteGeospatialInput!): Site!
     inviteMember(input: InviteMemberInput!): OrganizationMembership!
     updateMemberRole(organizationId: ID!, userId: String!, role: String!): OrganizationMembership!
     revokeMember(organizationId: ID!, userId: String!): Boolean!
@@ -535,6 +540,19 @@ input CreateSiteInput {
     id: ID!
     organizationId: ID!
     name: String!
+}
+
+input UpdateSiteGeospatialInput {
+    siteId: ID!
+    organizationId: ID!
+    latitude: Float
+    longitude: Float
+    coordinateSource: String
+    timezone: String
+    entranceInstructions: String
+    amenitiesJson: String
+    accessibilityStatus: String
+    expectedMetadataVersion: Int!
 }
 
 input InviteMemberInput {

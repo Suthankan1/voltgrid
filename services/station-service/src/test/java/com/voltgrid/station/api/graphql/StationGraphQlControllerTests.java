@@ -107,6 +107,9 @@ class StationGraphQlControllerTests {
     @MockitoBean
     private com.voltgrid.station.application.discovery.StationDiscoveryQueryService discoveryQueryService;
 
+    @MockitoBean
+    private com.voltgrid.station.application.site.SiteGeospatialValidator siteGeospatialValidator;
+
     @BeforeEach
     void setUp() {
         when(tenantAuthorizationService.resolveAuthorizedOrganizationId(any()))

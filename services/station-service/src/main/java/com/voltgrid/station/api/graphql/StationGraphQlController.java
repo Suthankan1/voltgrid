@@ -16,6 +16,8 @@ import com.voltgrid.station.application.freshness.ConnectorStatusFreshnessEvalua
 import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.application.security.StationCredentialService;
 import com.voltgrid.station.application.security.TenantAuthorizationService;
+import com.voltgrid.station.application.site.SiteGeospatialValidator;
+import com.voltgrid.station.domain.site.SiteGeospatialCoordinates;
 import com.voltgrid.station.messaging.outbox.OutboxQuarantineReplayService;
 import com.voltgrid.station.domain.ChargingStation;
 import com.voltgrid.station.domain.security.Permission;
@@ -40,6 +42,7 @@ import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.stereotype.Controller;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -64,6 +67,7 @@ public class StationGraphQlController {
     private final DriverRemoteCommandService driverRemoteCommandService;
     private final StationDiscoveryCatalogService discoveryCatalogService;
     private final StationDiscoveryQueryService discoveryQueryService;
+    private final SiteGeospatialValidator siteGeospatialValidator;
 
     public StationGraphQlController(
             StationQueryService stationQueryService,
@@ -82,7 +86,8 @@ public class StationGraphQlController {
             @Autowired(required = false) AuthorizationClient authorizationClient,
             DriverRemoteCommandService driverRemoteCommandService,
             StationDiscoveryCatalogService discoveryCatalogService,
-            StationDiscoveryQueryService discoveryQueryService
+            StationDiscoveryQueryService discoveryQueryService,
+            SiteGeospatialValidator siteGeospatialValidator
     ) {
         this.stationQueryService = stationQueryService;
         this.stationRegistrationService = stationRegistrationService;
@@ -101,6 +106,7 @@ public class StationGraphQlController {
         this.driverRemoteCommandService = driverRemoteCommandService;
         this.discoveryCatalogService = discoveryCatalogService;
         this.discoveryQueryService = discoveryQueryService;
+        this.siteGeospatialValidator = siteGeospatialValidator;
     }
 
     @QueryMapping
@@ -364,6 +370,80 @@ public class StationGraphQlController {
         );
 
         return site;
+    }
+
+    /**
+     * CORE-02 host/operator geospatial update. Unknown stays unknown (both lat/lng null).
+     * Never invents coordinates; optimistic concurrency via expectedMetadataVersion.
+     */
+    @MutationMapping
+    @Transactional
+    public SiteEntity updateSiteGeospatial(@Argument @Valid UpdateSiteGeospatialInput input) {
+        String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(input.organizationId());
+        tenantAuthorizationService.assertAuthorized(org, Permission.SITE_MANAGE);
+
+        var site = siteRepository.findById(input.siteId())
+                .orElseThrow(() -> new IllegalArgumentException("Site not found: " + input.siteId()));
+        if (!org.equals(site.getOrganizationId())) {
+            throw new TenantAccessDeniedException("Site not found or access denied: " + input.siteId());
+        }
+        if (site.getMetadataVersion() != input.expectedMetadataVersion()) {
+            throw new IllegalArgumentException(
+                    "Site metadata version mismatch: expected "
+                            + input.expectedMetadataVersion()
+                            + " but was "
+                            + site.getMetadataVersion()
+            );
+        }
+
+        java.math.BigDecimal latitude = input.latitude() == null ? null : java.math.BigDecimal.valueOf(input.latitude());
+        java.math.BigDecimal longitude = input.longitude() == null ? null : java.math.BigDecimal.valueOf(input.longitude());
+        siteGeospatialValidator.validate(new SiteGeospatialCoordinates(latitude, longitude));
+
+        String accessibility = blankToNull(input.accessibilityStatus());
+        if (accessibility == null) {
+            accessibility = site.getAccessibilityStatus() == null ? "UNKNOWN" : site.getAccessibilityStatus();
+        }
+        Instant verifiedAt = (latitude != null && longitude != null) ? clock.instant() : null;
+        String coordinateSource = blankToNull(input.coordinateSource());
+        if (latitude == null && longitude == null) {
+            coordinateSource = null;
+            verifiedAt = null;
+        } else if (coordinateSource == null) {
+            coordinateSource = "MANUAL";
+        }
+
+        site.replaceGeospatialMetadata(
+                latitude,
+                longitude,
+                coordinateSource,
+                verifiedAt,
+                blankToNull(input.timezone()),
+                blankToNull(input.entranceInstructions()),
+                blankToNull(input.amenitiesJson()),
+                accessibility,
+                site.getMetadataVersion() + 1
+        );
+        siteRepository.save(site);
+
+        var user = SecurityContext.get();
+        auditService.recordEvent(
+                "SITE_GEOSPATIAL_UPDATED",
+                user != null ? user.userId() : "SYSTEM",
+                "USER",
+                org,
+                "SITE",
+                site.getId(),
+                "UPDATE",
+                "SUCCESS",
+                null,
+                null
+        );
+        return site;
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     @MutationMapping
@@ -636,10 +716,6 @@ public class StationGraphQlController {
                 result.hasNext(),
                 mapMode
         );
-    }
-
-    private static String blankToNull(String value) {
-        return value == null || value.isBlank() ? null : value.trim();
     }
 
     @MutationMapping
