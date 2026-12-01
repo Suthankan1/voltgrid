@@ -19,6 +19,15 @@ type Query {
 
     """OPS-02 ticket by id within the active tenant."""
     operationalTicket(ticketId: ID!, organizationId: String): OperationalTicket!
+
+    """
+    OPS-03 paid messaging gate.
+    paidProviderMode stays DISABLED; SENT_LOCAL is sandbox capture only.
+    """
+    notificationProviderStatus(organizationId: String): NotificationProviderStatus!
+
+    """OPS-03 outbox rows for the active tenant (redacted payloads only)."""
+    notificationOutbox(organizationId: String): [NotificationOutboxEntry!]!
 }
 
 type Mutation {
@@ -40,6 +49,15 @@ type Mutation {
 
     """OPS-02 reopen to OPEN with optimistic expectedVersion."""
     reopenOperationalTicket(input: TransitionOperationalTicketInput!): OperationalTicket!
+
+    """OPS-03 upsert opt-in preference (required before dispatch)."""
+    upsertNotificationPreference(input: UpsertNotificationPreferenceInput!): NotificationPreference!
+
+    """
+    OPS-03 enqueue/dispatch notification.
+    Paid providers stay DISABLED; successful local path returns SENT_LOCAL (not provider delivery).
+    """
+    dispatchNotification(input: DispatchNotificationInput!): NotificationOutboxEntry!
 }
 
 enum StationOperationalStatus {
@@ -124,4 +142,84 @@ input TransitionOperationalTicketInput {
     assigneeSubjectId: String
     note: String
     expectedVersion: Int!
+}
+
+type NotificationProviderStatus {
+    paidProviderMode: String!
+    paidProviderEnabled: Boolean!
+    remoteDeliveryClaimAllowed: Boolean!
+}
+
+enum NotificationChannel {
+    EMAIL
+    SMS
+    PUSH
+    IN_APP
+}
+
+enum NotificationEventType {
+    CHARGING_COMPLETED
+    STATION_OUTAGE
+    RESERVATION_UPDATE
+    SUPPORT_UPDATE
+    RECOVERY_UPDATE
+}
+
+enum NotificationDeliveryStatus {
+    QUEUED
+    SENT_LOCAL
+    FAILED
+    SKIPPED_OPT_OUT
+    QUARANTINED
+}
+
+type NotificationPreference {
+    id: ID!
+    organizationId: ID!
+    recipientSubjectId: String!
+    channel: NotificationChannel!
+    eventType: NotificationEventType!
+    optedIn: Boolean!
+    locale: String!
+    updatedAt: String!
+}
+
+type NotificationOutboxEntry {
+    id: ID!
+    organizationId: ID!
+    recipientSubjectId: String!
+    channel: NotificationChannel!
+    eventType: NotificationEventType!
+    locale: String!
+    templateKey: String!
+    payloadRedacted: String!
+    status: NotificationDeliveryStatus!
+    attemptCount: Int!
+    lastError: String
+    createdAt: String!
+    updatedAt: String!
+    """Always false while paid providers DISABLED — SENT_LOCAL is not remote delivery."""
+    remoteDeliveryClaimed: Boolean!
+    paidProviderMode: String!
+}
+
+input UpsertNotificationPreferenceInput {
+    organizationId: String
+    recipientSubjectId: String!
+    channel: NotificationChannel!
+    eventType: NotificationEventType!
+    optedIn: Boolean!
+    locale: String = "en"
+}
+
+input DispatchNotificationInput {
+    organizationId: String
+    recipientSubjectId: String!
+    channel: NotificationChannel!
+    eventType: NotificationEventType!
+    eventId: String!
+    locale: String
+    templateKey: String
+    """Optional payload as key=value entries; sensitive keys are redacted server-side."""
+    payloadEntries: [String!]
 }
