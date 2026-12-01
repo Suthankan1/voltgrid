@@ -101,6 +101,12 @@ class StationGraphQlControllerTests {
     @MockitoBean
     private com.voltgrid.station.application.command.DriverRemoteCommandService driverRemoteCommandService;
 
+    @MockitoBean
+    private com.voltgrid.station.application.discovery.StationDiscoveryCatalogService discoveryCatalogService;
+
+    @MockitoBean
+    private com.voltgrid.station.application.discovery.StationDiscoveryQueryService discoveryQueryService;
+
     @BeforeEach
     void setUp() {
         when(tenantAuthorizationService.resolveAuthorizedOrganizationId(any()))
