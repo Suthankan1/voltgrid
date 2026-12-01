@@ -22,3 +22,4 @@
 - [Audit runtime database role](10-audit-runtime-database-role.md)
 - [Restricted runtime database login](11-restricted-runtime-database-login.md)
 - [Remaining Station signed JWT role matrix](12-remaining-station-jwt-role-matrix.md)
+- [Operations dual-context membership revoke](15-operations-dual-context-membership-revoke.md)
