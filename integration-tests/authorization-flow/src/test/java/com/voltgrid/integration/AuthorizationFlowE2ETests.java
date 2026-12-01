@@ -294,6 +294,7 @@ class AuthorizationFlowE2ETests {
                     token_fingerprint,
                     status,
                     expires_at,
+                    organization_id,
                     created_at,
                     updated_at
                 )
@@ -302,6 +303,7 @@ class AuthorizationFlowE2ETests {
                     ?,
                     ?,
                     ?,
+                    'org_unscoped_legacy',
                     CURRENT_TIMESTAMP,
                     CURRENT_TIMESTAMP
                 )

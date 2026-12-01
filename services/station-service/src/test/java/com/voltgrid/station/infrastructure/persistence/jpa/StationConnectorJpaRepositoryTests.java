@@ -21,6 +21,9 @@ class StationConnectorJpaRepositoryTests {
     private ChargingStationJpaRepository stationRepository;
 
     @Autowired
+    private StationEvseJpaRepository evseRepository;
+
+    @Autowired
     private StationConnectorJpaRepository connectorRepository;
 
     @Test
@@ -41,6 +44,8 @@ class StationConnectorJpaRepositoryTests {
 
         var updatedAt =
                 Instant.parse("2026-09-08T05:00:00Z");
+
+        evseRepository.saveAndFlush(new StationEvseEntity(new StationEvseId("TEST-STATION-CONNECTOR", 1)));
 
         connectorRepository.saveAndFlush(
                 new StationConnectorEntity(

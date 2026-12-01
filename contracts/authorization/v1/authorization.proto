@@ -8,16 +8,63 @@ option java_outer_classname = "AuthorizationProto";
 
 service AuthorizationService {
   rpc Authorize(AuthorizeRequest) returns (AuthorizeResponse);
+  rpc IssueToken(IssueTokenRequest) returns (IssueTokenResponse);
+  rpc AssignToken(AssignTokenRequest) returns (AssignTokenResponse);
+  rpc RevokeToken(RevokeTokenRequest) returns (RevokeTokenResponse);
 }
 
 message AuthorizeRequest {
   string station_id = 1;
   string id_token = 2;
+  // Optional owning organization for tenant isolation (AUTH-01).
+  string organization_id = 3;
 }
 
 message AuthorizeResponse {
   AuthorizationDecision decision = 1;
   AuthorizationReason reason = 2;
+}
+
+message IssueTokenRequest {
+  string organization_id = 1;
+  string id_token = 2;
+  string actor_id = 3;
+  string display_label = 4;
+  // RFC3339 instant; empty means no expiry.
+  string expires_at = 5;
+}
+
+message IssueTokenResponse {
+  string token_id = 1;
+  string organization_id = 2;
+  string token_suffix = 3;
+  string key_version = 4;
+}
+
+message AssignTokenRequest {
+  string token_id = 1;
+  string organization_id = 2;
+  string actor_id = 3;
+  string assigned_user_id = 4;
+  string assigned_vehicle_id = 5;
+}
+
+message AssignTokenResponse {
+  string token_id = 1;
+  string organization_id = 2;
+  string assigned_user_id = 3;
+  string assigned_vehicle_id = 4;
+}
+
+message RevokeTokenRequest {
+  string token_id = 1;
+  string organization_id = 2;
+  string actor_id = 3;
+}
+
+message RevokeTokenResponse {
+  string token_id = 1;
+  bool revoked = 2;
 }
 
 enum AuthorizationDecision {

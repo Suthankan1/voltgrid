@@ -45,9 +45,11 @@ class AuthorizationGrpcTlsIntegrationTests {
         untrustedCert = new SelfSignedCertificate("localhost");
 
         var decisionService = mock(AuthorizationDecisionService.class);
-        when(decisionService.authorize(anyString(), anyString())).thenReturn(TokenAuthorizationDecision.ALLOWED);
+        when(decisionService.authorize(anyString(), anyString(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(TokenAuthorizationDecision.ALLOWED);
 
-        var grpcService = new GrpcAuthorizationService(decisionService);
+        var lifecycleService = mock(com.voltgrid.authorization.application.token.AuthorizationTokenLifecycleService.class);
+        var grpcService = new GrpcAuthorizationService(decisionService, lifecycleService);
         var authInterceptor = new ServiceAuthenticationInterceptor(true, SERVICE_KEY);
 
         SslContext serverSslContext = GrpcSslContexts.forServer(serverCert.certificate(), serverCert.privateKey()).build();

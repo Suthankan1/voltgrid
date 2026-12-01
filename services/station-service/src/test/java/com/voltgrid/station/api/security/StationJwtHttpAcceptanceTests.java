@@ -12,6 +12,9 @@ import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationMembershi
 import com.voltgrid.station.infrastructure.persistence.jpa.StationConnectorEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationConnectorId;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationConnectorJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationEvseEntity;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationEvseId;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationEvseJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.TransactionMeterSampleJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.TransactionMeterSampleEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingTransactionJpaRepository;
@@ -568,6 +571,7 @@ class StationJwtHttpAcceptanceTests {
             @Autowired OrganizationJpaRepository organizations,
             @Autowired OrganizationMembershipJpaRepository memberships,
             @Autowired ChargingStationJpaRepository stations,
+            @Autowired StationEvseJpaRepository evses,
             @Autowired StationConnectorJpaRepository connectors,
             @Autowired ChargingTransactionJpaRepository transactions
     ) throws Exception {
@@ -592,6 +596,8 @@ class StationJwtHttpAcceptanceTests {
                 "role-m-tech", orgA, technician, "tech@role.test", "TECHNICIAN", "ACTIVE"));
         stations.save(new ChargingStationEntity("role-station-a", "Role Station A", StationStatus.ONLINE, null, orgA, null));
         stations.save(new ChargingStationEntity("role-station-b", "Role Station B", StationStatus.ONLINE, null, orgB, null));
+        evses.save(new StationEvseEntity(new StationEvseId("role-station-a", 1)));
+        evses.save(new StationEvseEntity(new StationEvseId("role-station-b", 1)));
         connectors.save(new StationConnectorEntity(
                 new StationConnectorId("role-station-a", 1, 1),
                 ConnectorStatus.AVAILABLE,
