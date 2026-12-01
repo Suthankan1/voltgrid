@@ -36,7 +36,7 @@ function loadTs(relPath) {
   return mod.exports;
 }
 
-const { createAuthStore } = loadTs("auth-store.ts");
+const { createAuthStore, createMemoryAuthStore } = loadTs("auth-store.ts");
 const { ADMIN_NAV_ITEMS, resolveRouteMeta } = loadTs("routes.ts");
 
 test("opaque session handles resolve only while their record is active", () => {
@@ -63,12 +63,12 @@ test("expired records are rejected and their storage can be reclaimed", () => {
 });
 
 test("session capacity preserves active records and a fresh process store has no prior handles", () => {
-  const sessions = createAuthStore(1);
+  const sessions = createMemoryAuthStore(1);
   const record = { expiresAt: Date.now() + 60_000 };
   const id = sessions.create(record);
   assert.throws(() => sessions.create({ ...record }), /Authentication store is full/);
   assert.equal(sessions.get(id), record);
-  assert.equal(createAuthStore(1).get(id), undefined);
+  assert.equal(createMemoryAuthStore(1).get(id), undefined);
 });
 
 test("ADMIN_NAV_ITEMS defines all four administrative areas", () => {

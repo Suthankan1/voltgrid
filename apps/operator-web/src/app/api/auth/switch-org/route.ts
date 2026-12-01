@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { organizationAccess, PRIVATE_HEADERS, resolveActiveSession, sameOrigin, SESSION_COOKIE_NAME, sessions } from "@/lib/auth";
+import {
+  organizationAccess,
+  PRIVATE_HEADERS,
+  resolveActiveSession,
+  sameAuthUser,
+  sameOrigin,
+  SESSION_COOKIE_NAME,
+  sessionRefreshInFlight,
+  sessions,
+} from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return new NextResponse(null, { status: 403, headers: PRIVATE_HEADERS });
@@ -17,14 +26,26 @@ export async function POST(request: NextRequest) {
   try {
     const access = await organizationAccess(token, body.organizationId, true);
     if (!access) return new NextResponse(null, { status: 403, headers: PRIVATE_HEADERS });
-    if (sessions.get(id) !== session || session.tokenExpiresAt <= Date.now()) {
+    const current = sessions.get(id);
+    if (!current || current.token !== session.token || current.tokenExpiresAt <= Date.now()) {
       return new NextResponse(null, { status: 401, headers: PRIVATE_HEADERS });
     }
-    if (session.refreshing || session.token !== token || session.user !== previousUser) {
+    if (
+      sessionRefreshInFlight(id)
+      || current.token !== token
+      || !sameAuthUser(current.user, previousUser)
+    ) {
       return new NextResponse(null, { status: 409, headers: PRIVATE_HEADERS });
     }
 
-    session.user = { ...session.user, activeOrganizationId: access.organizationId, roles: [access.role] };
+    current.user = {
+      ...current.user,
+      activeOrganizationId: access.organizationId,
+      roles: [access.role],
+    };
+    if (!sessions.save(id, current)) {
+      return new NextResponse(null, { status: 401, headers: PRIVATE_HEADERS });
+    }
     return NextResponse.json({ activeOrganizationId: access.organizationId }, { headers: PRIVATE_HEADERS });
   } catch {
     return new NextResponse(null, { status: 503, headers: PRIVATE_HEADERS });

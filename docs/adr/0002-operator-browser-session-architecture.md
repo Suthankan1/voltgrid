@@ -56,8 +56,12 @@ Implement a **Backend-For-Frontend (BFF) session architecture** in Next.js:
 ## Current implementation
 
 The operator cookie contains an opaque session handle. Access and refresh tokens
-live in a bounded in-process store. The handle lifetime is eight hours, and a
-process restart clears all sessions. Logout invalidates the application handle
-before attempting refresh-token revocation. Keycloak can retain its own SSO
-session. A deployment with multiple operator processes depends on the shared
-session design tracked under VG-204.
+live in a bounded server-side store keyed by that handle. The handle lifetime is
+eight hours. Logout invalidates the application handle before attempting
+refresh-token revocation. Keycloak can retain its own SSO session.
+
+Default local/dev uses an in-process memory store. Set `VOLTGRID_AUTH_STORE_DIR`
+to a shared directory so login transactions and sessions persist across process
+restarts and multiple operator replicas (atomic JSON files per handle). Refresh
+coordination remains process-local; durable state uses value comparison rather
+than object identity. Partner/payment/commercial activation gates are unchanged.
