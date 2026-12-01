@@ -2,6 +2,8 @@
 # Application Load Balancer
 # ---------------------------------------------------------------------------
 
+# Public edge ALB is required for operator HTTPS and OCPP WSS in this environment.
+#trivy:ignore:AVD-AWS-0053
 resource "aws_lb" "main" {
   name = "${local.name_prefix}-alb"
 
