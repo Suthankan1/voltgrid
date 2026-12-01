@@ -65,7 +65,10 @@ class OutboxScheduledBackoffIntegrationTests {
                         "--voltgrid.kafka.outbox.relay-enabled=true",
                         "--voltgrid.kafka.outbox.poll-delay-ms=50",
                         "--voltgrid.kafka.outbox.max-events-per-poll=5",
-                        "--voltgrid.kafka.outbox.publish-timeout=2s",
+                        "--voltgrid.kafka.outbox.publish-timeout=1s",
+                        "--spring.kafka.producer.properties.max.block.ms=1000",
+                        "--spring.kafka.producer.properties.request.timeout.ms=1000",
+                        "--spring.kafka.producer.properties.delivery.timeout.ms=2000",
                         "--voltgrid.station.command-dispatch.recovery-enabled=false",
                         "--voltgrid.station.command-timeout.enabled=false",
                         "--voltgrid.security.require-auth=false",
@@ -95,22 +98,25 @@ class OutboxScheduledBackoffIntegrationTests {
     void scheduledRelayRecordsFailureAndHonorsBackoffWhileBrokerPaused() throws Exception {
         UUID eventId = UUID.fromString("00000000-0000-4000-8000-000000000211");
         OutboxEventRepository repository = context.getBean(OutboxEventRepository.class);
-        repository.saveAndFlush(new OutboxEventEntity(
-                eventId,
-                "ChargingStation",
-                "STATION-SCHED-BACKOFF",
-                "StationStatusChanged",
-                """
-                {"eventId":"%s","stationId":"STATION-SCHED-BACKOFF","previousStatus":"OFFLINE","currentStatus":"ONLINE"}
-                """.formatted(eventId),
-                Instant.parse("2026-12-01T13:30:00Z"),
-                Instant.parse("2026-12-01T13:30:00Z")
-        ));
 
+        // Pause before inserting so the scheduler cannot win a race and publish successfully.
         KAFKA.getDockerClient().pauseContainerCmd(KAFKA.getContainerId()).exec();
         try {
+            repository.saveAndFlush(new OutboxEventEntity(
+                    eventId,
+                    "ChargingStation",
+                    "STATION-SCHED-BACKOFF",
+                    "StationStatusChanged",
+                    """
+                    {"eventId":"%s","stationId":"STATION-SCHED-BACKOFF","previousStatus":"OFFLINE","currentStatus":"ONLINE"}
+                    """.formatted(eventId),
+                    Instant.parse("2026-12-01T13:30:00Z"),
+                    Instant.parse("2026-12-01T13:30:00Z")
+            ));
+
+            // Producer may block on max.block.ms before Future.get(publish-timeout); keep headroom.
             awaitCondition(
-                    Duration.ofSeconds(15),
+                    Duration.ofSeconds(60),
                     () -> {
                         OutboxEventEntity event = repository.findById(eventId).orElseThrow();
                         return event.getPublishedAt() == null
@@ -145,7 +151,7 @@ class OutboxScheduledBackoffIntegrationTests {
                 """, eventId);
 
         awaitCondition(
-                Duration.ofSeconds(15),
+                Duration.ofSeconds(45),
                 () -> repository.findById(eventId).orElseThrow().getPublishedAt() != null,
                 "scheduled relay did not publish after broker recovery and backoff clear"
         );
