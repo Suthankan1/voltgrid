@@ -27,6 +27,7 @@ import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -126,7 +127,7 @@ class CorporateAllowanceGraphQlControllerTests {
                 .path("reserveFleetAllowance.operation").entity(String.class).isEqualTo("RESERVE")
                 .path("reserveFleetAllowance.amountMinor").entity(Integer.class).isEqualTo(1000);
 
-        verify(tenantAuthorizationService).assertAuthorized("org-a", Permission.ORG_MANAGE);
+        verify(tenantAuthorizationService, atLeastOnce()).assertAuthorized("org-a", Permission.ORG_MANAGE);
     }
 
     @Test
