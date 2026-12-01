@@ -178,6 +178,18 @@ type Query {
 
     """FLT-02 append-only ledger for a rule (idempotent operation_ref history)."""
     fleetAllowanceLedger(organizationId: ID!, ruleId: ID!): [FleetAllowanceLedgerEntry!]!
+
+    """
+    DRV-08 reservation gate status.
+    chargerConfirmedMode stays DISABLED — local booking is never a charger guarantee.
+    """
+    reservationGateStatus(organizationId: ID!): ReservationGateStatus!
+
+    """DRV-08 ownership-scoped reservations for the authenticated driver."""
+    driverReservations(organizationId: ID!): [Reservation!]!
+
+    """DRV-08 single reservation; omitted/denied when not owned by the caller."""
+    driverReservation(organizationId: ID!, reservationId: ID!): Reservation!
 }
 
 type HostPortalStatus {
@@ -381,6 +393,16 @@ type Mutation {
 
     """FLT-02 release a prior reserve (idempotent operationRef)."""
     releaseFleetAllowance(input: MutateFleetAllowanceInput!): FleetAllowanceLedgerEntry!
+
+    """
+    DRV-08 request a local reservation hold.
+    Never claims charger-confirmed booking while chargerConfirmedMode is DISABLED.
+    Payment capture remains DISABLED; fee disclosure is informational only.
+    """
+    requestReservation(input: RequestReservationInput!): Reservation!
+
+    """DRV-08 cancel an owned active hold / uncertain reservation."""
+    cancelReservation(input: CancelReservationInput!): Reservation!
 }
 
 type CommissioningActivationDecision {
@@ -1185,3 +1207,57 @@ input MutateFleetAllowanceInput {
     operationRef: String!
     sessionRef: String
 }
+
+type ReservationGateStatus {
+    chargerConfirmedMode: String!
+    chargerConfirmedEnabled: Boolean!
+    """Always false in this foundation — payment capture stays DISABLED."""
+    paymentCaptureEnabled: Boolean!
+    defaultFeeDisclosure: String!
+}
+
+enum ReservationStatus {
+    REQUESTED
+    PENDING
+    CONFIRMED
+    REJECTED
+    CANCELED
+    EXPIRED
+    NO_SHOW
+    UNCERTAIN
+}
+
+type Reservation {
+    id: ID!
+    organizationId: ID!
+    driverSubjectId: String!
+    stationId: ID!
+    evseId: Int!
+    status: ReservationStatus!
+    windowStart: String!
+    windowEnd: String!
+    expiresAt: String!
+    feeDisclosure: String!
+    cancellationReason: String
+    capabilityOk: Boolean!
+    """Always false while chargerConfirmedMode is DISABLED."""
+    chargerConfirmed: Boolean!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input RequestReservationInput {
+    organizationId: ID!
+    stationId: ID!
+    evseId: Int!
+    windowStart: String!
+    windowEnd: String!
+    idempotencyKey: String!
+    """Caller-asserted EVSE capability; false yields REJECTED, never invents support."""
+    capabilityOk: Boolean!
+}
+
+input CancelReservationInput {
+    organizationId: ID!
+    reservationId: ID!
+    reason: String

@@ -74,6 +74,16 @@ public class JpaReservationStore implements ReservationStore {
                 .toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<Reservation> listByDriver(String organizationId, String driverSubjectId) {
+        return repository.findByOrganizationIdAndDriverSubjectIdOrderByWindowStartDesc(
+                        organizationId, driverSubjectId)
+                .stream()
+                .map(JpaReservationStore::toDomain)
+                .toList();
+    }
+
     private static Reservation toDomain(ReservationEntity entity) {
         return new Reservation(
                 entity.getId(),

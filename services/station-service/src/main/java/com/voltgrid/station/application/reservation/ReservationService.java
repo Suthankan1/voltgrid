@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -38,6 +39,21 @@ public class ReservationService {
 
     public ChargerConfirmedReservationMode chargerConfirmedMode() {
         return CHARGER_CONFIRMED_MODE;
+    }
+
+    public Optional<Reservation> findOwned(String organizationId, String reservationId, String driverSubjectId) {
+        requireNonBlank(organizationId, "organizationId");
+        requireNonBlank(reservationId, "reservationId");
+        requireNonBlank(driverSubjectId, "driverSubjectId");
+        return store.findById(reservationId.trim())
+                .filter(r -> r.organizationId().equals(organizationId.trim())
+                        && r.driverSubjectId().equals(driverSubjectId.trim()));
+    }
+
+    public List<Reservation> listOwned(String organizationId, String driverSubjectId) {
+        requireNonBlank(organizationId, "organizationId");
+        requireNonBlank(driverSubjectId, "driverSubjectId");
+        return store.listByDriver(organizationId.trim(), driverSubjectId.trim());
     }
 
     public Reservation request(
