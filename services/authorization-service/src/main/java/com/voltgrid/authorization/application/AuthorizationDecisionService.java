@@ -42,9 +42,18 @@ public class AuthorizationDecisionService {
             String stationId,
             String rawToken
     ) {
+        return authorize(stationId, rawToken, null);
+    }
+
+    @Transactional
+    public TokenAuthorizationDecision authorize(
+            String stationId,
+            String rawToken,
+            String organizationId
+    ) {
         Timer.Sample sample = meterRegistry != null ? Timer.start(meterRegistry) : null;
         try {
-            var decision = doAuthorize(stationId, rawToken);
+            var decision = doAuthorize(stationId, rawToken, organizationId);
             if (meterRegistry != null) {
                 meterRegistry.counter(
                         "voltgrid.authorization.decisions",
@@ -61,7 +70,8 @@ public class AuthorizationDecisionService {
 
     private TokenAuthorizationDecision doAuthorize(
             String stationId,
-            String rawToken
+            String rawToken,
+            String organizationId
     ) {
         if (rawToken == null || rawToken.isBlank()) {
             return TokenAuthorizationDecision.UNKNOWN_TOKEN;
@@ -71,7 +81,7 @@ public class AuthorizationDecisionService {
             var activeFingerprint = fingerprintService.fingerprint(rawToken);
             var activeMatch = tokenRepository.findByTokenFingerprint(activeFingerprint);
             if (activeMatch.isPresent()) {
-                return evaluate(activeMatch.get());
+                return evaluate(activeMatch.get(), organizationId);
             }
 
             // Transparent legacy key migration: check configured legacy keys
@@ -87,7 +97,7 @@ public class AuthorizationDecisionService {
                         token.setKeyVersion(fingerprintService.getActiveKeyVersion());
                         token.setUpdatedAt(Instant.now());
                         tokenRepository.save(token);
-                        return evaluate(token);
+                        return evaluate(token, organizationId);
                     }
                 }
             }
@@ -103,8 +113,17 @@ public class AuthorizationDecisionService {
     }
 
     private TokenAuthorizationDecision evaluate(
-            AuthorizationTokenEntity token
+            AuthorizationTokenEntity token,
+            String organizationId
     ) {
+        if (organizationId != null && !organizationId.isBlank()) {
+            String tokenOrg = token.getOrganizationId();
+            if (AuthorizationTokenEntity.UNSCOPED_LEGACY_ORGANIZATION.equals(tokenOrg)
+                    || !organizationId.equals(tokenOrg)) {
+                return TokenAuthorizationDecision.FOREIGN_ORGANIZATION;
+            }
+        }
+
         if (token.getStatus() == AuthorizationTokenStatus.BLOCKED) {
             return TokenAuthorizationDecision.BLOCKED_TOKEN;
         }

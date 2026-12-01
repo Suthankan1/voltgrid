@@ -15,6 +15,8 @@ import java.util.UUID;
 @Table(name = "authorization_tokens")
 public class AuthorizationTokenEntity {
 
+    public static final String UNSCOPED_LEGACY_ORGANIZATION = "org_unscoped_legacy";
+
     @Id
     private UUID id;
 
@@ -45,6 +47,28 @@ public class AuthorizationTokenEntity {
     private String keyVersion = "v1";
 
     @Column(
+            name = "organization_id",
+            nullable = false,
+            length = 64
+    )
+    private String organizationId = UNSCOPED_LEGACY_ORGANIZATION;
+
+    @Column(name = "assigned_user_id", length = 128)
+    private String assignedUserId;
+
+    @Column(name = "assigned_vehicle_id", length = 128)
+    private String assignedVehicleId;
+
+    @Column(name = "display_label", length = 128)
+    private String displayLabel;
+
+    @Column(name = "token_suffix", length = 8)
+    private String tokenSuffix;
+
+    @Column(name = "revoked_at")
+    private Instant revokedAt;
+
+    @Column(
             name = "created_at",
             nullable = false
     )
@@ -67,7 +91,8 @@ public class AuthorizationTokenEntity {
             Instant createdAt,
             Instant updatedAt
     ) {
-        this(id, tokenFingerprint, status, expiresAt, "v1", createdAt, updatedAt);
+        this(id, tokenFingerprint, status, expiresAt, "v1", UNSCOPED_LEGACY_ORGANIZATION,
+                null, null, null, null, null, createdAt, updatedAt);
     }
 
     public AuthorizationTokenEntity(
@@ -79,11 +104,38 @@ public class AuthorizationTokenEntity {
             Instant createdAt,
             Instant updatedAt
     ) {
+        this(id, tokenFingerprint, status, expiresAt, keyVersion, UNSCOPED_LEGACY_ORGANIZATION,
+                null, null, null, null, null, createdAt, updatedAt);
+    }
+
+    public AuthorizationTokenEntity(
+            UUID id,
+            String tokenFingerprint,
+            AuthorizationTokenStatus status,
+            Instant expiresAt,
+            String keyVersion,
+            String organizationId,
+            String assignedUserId,
+            String assignedVehicleId,
+            String displayLabel,
+            String tokenSuffix,
+            Instant revokedAt,
+            Instant createdAt,
+            Instant updatedAt
+    ) {
         this.id = id;
         this.tokenFingerprint = tokenFingerprint;
         this.status = status;
         this.expiresAt = expiresAt;
         this.keyVersion = (keyVersion != null && !keyVersion.isBlank()) ? keyVersion : "v1";
+        this.organizationId = (organizationId != null && !organizationId.isBlank())
+                ? organizationId
+                : UNSCOPED_LEGACY_ORGANIZATION;
+        this.assignedUserId = assignedUserId;
+        this.assignedVehicleId = assignedVehicleId;
+        this.displayLabel = displayLabel;
+        this.tokenSuffix = tokenSuffix;
+        this.revokedAt = revokedAt;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -104,6 +156,10 @@ public class AuthorizationTokenEntity {
         return status;
     }
 
+    public void setStatus(AuthorizationTokenStatus status) {
+        this.status = status;
+    }
+
     public Instant getExpiresAt() {
         return expiresAt;
     }
@@ -114,6 +170,42 @@ public class AuthorizationTokenEntity {
 
     public void setKeyVersion(String keyVersion) {
         this.keyVersion = keyVersion;
+    }
+
+    public String getOrganizationId() {
+        return organizationId;
+    }
+
+    public String getAssignedUserId() {
+        return assignedUserId;
+    }
+
+    public void setAssignedUserId(String assignedUserId) {
+        this.assignedUserId = assignedUserId;
+    }
+
+    public String getAssignedVehicleId() {
+        return assignedVehicleId;
+    }
+
+    public void setAssignedVehicleId(String assignedVehicleId) {
+        this.assignedVehicleId = assignedVehicleId;
+    }
+
+    public String getDisplayLabel() {
+        return displayLabel;
+    }
+
+    public String getTokenSuffix() {
+        return tokenSuffix;
+    }
+
+    public Instant getRevokedAt() {
+        return revokedAt;
+    }
+
+    public void setRevokedAt(Instant revokedAt) {
+        this.revokedAt = revokedAt;
     }
 
     public Instant getCreatedAt() {

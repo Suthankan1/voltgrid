@@ -2,6 +2,7 @@ package com.voltgrid.authorization.api.grpc;
 
 import com.voltgrid.authorization.application.AuthorizationBackendUnavailableException;
 import com.voltgrid.authorization.application.AuthorizationDecisionService;
+import com.voltgrid.authorization.application.token.AuthorizationTokenLifecycleService;
 import com.voltgrid.contracts.authorization.v1.AuthorizeRequest;
 import com.voltgrid.contracts.authorization.v1.AuthorizeResponse;
 import io.grpc.Status;
@@ -25,6 +26,9 @@ class GrpcAuthorizationServiceTests {
     private AuthorizationDecisionService authorizationDecisionService;
 
     @Mock
+    private AuthorizationTokenLifecycleService lifecycleService;
+
+    @Mock
     private StreamObserver<AuthorizeResponse> responseObserver;
 
     private GrpcAuthorizationService grpcService;
@@ -33,7 +37,8 @@ class GrpcAuthorizationServiceTests {
     void setUp() {
         grpcService =
                 new GrpcAuthorizationService(
-                        authorizationDecisionService
+                        authorizationDecisionService,
+                        lifecycleService
                 );
     }
 
@@ -52,7 +57,8 @@ class GrpcAuthorizationServiceTests {
         when(
                 authorizationDecisionService.authorize(
                         "STATION-001",
-                        "RFID-123"
+                        "RFID-123",
+                        null
                 )
         ).thenThrow(
                 new AuthorizationBackendUnavailableException(
