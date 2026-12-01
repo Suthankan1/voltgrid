@@ -1,13 +1,12 @@
 package com.voltgrid.station.application.lankaqr;
 
 import com.voltgrid.station.domain.lankaqr.LankaQrPaymentIntent;
-import org.springframework.stereotype.Component;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/** Unit-test double; production uses {@code JpaLankaQrStore}. */
 public class InMemoryLankaQrStore implements LankaQrStore {
 
     private final Map<String, LankaQrPaymentIntent> byId = new ConcurrentHashMap<>();
