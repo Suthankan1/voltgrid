@@ -69,6 +69,22 @@ public interface OutboxEventRepository
     )
     int resetQuarantinedEvents();
 
+    @Modifying
+    @Query(
+            value =
+                    """
+                    UPDATE outbox_events
+                    SET retry_count = 0,
+                        last_error = NULL,
+                        last_attempted_at = NULL
+                    WHERE id = :eventId
+                      AND published_at IS NULL
+                      AND retry_count >= 5
+                    """,
+            nativeQuery = true
+    )
+    int resetQuarantinedEvent(@Param("eventId") UUID eventId);
+
     @Query("""
             SELECT COUNT(e) FROM OutboxEventEntity e
             WHERE e.publishedAt IS NOT NULL

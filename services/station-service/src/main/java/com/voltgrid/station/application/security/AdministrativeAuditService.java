@@ -22,7 +22,8 @@ public class AdministrativeAuditService {
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final Set<String> METADATA_FIELDS = Set.of(
             "stationId", "userId", "role", "newRole", "previousOrganizationId", "siteId", "action", "reason",
-            "tariffVersionId", "quoteId", "receiptId", "refundId", "providerEventId"
+            "tariffVersionId", "quoteId", "receiptId", "refundId", "providerEventId",
+            "outboxEventId", "aggregateId"
     );
 
     private final AdministrativeAuditEventJpaRepository auditRepository;
