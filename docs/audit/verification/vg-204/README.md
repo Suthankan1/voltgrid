@@ -11,3 +11,5 @@ This directory contains verification evidence for **[VG-204][P0] Distributed rel
    - Multi-instance station connection generation fencing preventing split-brain stale disconnects.
    - Outbox relay exponential backoff, poison event quarantine, and operator replay runbooks.
    - Durable consumer idempotency and atomic projection transactions.
+3. [03-station-disconnect-fence.md](./03-station-disconnect-fence.md): Station disconnect fencing follow-up evidence.
+4. [04-multi-instance-relay-ownership.md](./04-multi-instance-relay-ownership.md): Two independent Station Service Spring contexts share PostgreSQL/Kafka; `SKIP LOCKED` exclusive claim, concurrent publish, peer recovery after ack+rollback, and lock release on shutdown.
