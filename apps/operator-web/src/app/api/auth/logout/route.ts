@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookieOptions, PRIVATE_HEADERS, sameOrigin, SESSION_COOKIE_NAME, sessions } from "@/lib/auth";
+import {
+  awaitSessionRefresh,
+  cookieOptions,
+  PRIVATE_HEADERS,
+  sameOrigin,
+  SESSION_COOKIE_NAME,
+  sessions,
+} from "@/lib/auth";
 import { appOrigin, getProvider, oidc } from "@/lib/oidc";
 
 export async function POST(request: NextRequest) {
@@ -11,7 +18,8 @@ export async function POST(request: NextRequest) {
 
   if (session) {
     try {
-      await session.refreshing?.catch(() => undefined);
+      // Wait for an in-flight refresh so revocation targets any rotated refresh token.
+      if (id) await awaitSessionRefresh(id);
       if (session.refreshToken) {
         const { client } = await getProvider();
         if (client.serverMetadata().revocation_endpoint) {

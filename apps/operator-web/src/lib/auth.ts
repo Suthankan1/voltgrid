@@ -1,4 +1,5 @@
 import { cache } from "react";
+import path from "node:path";
 import { createAuthStore } from "./auth-store";
 import { appOrigin, getProvider, oidc } from "./oidc";
 
@@ -23,21 +24,69 @@ type Session = {
   user: AuthUser;
   token: string;
   refreshToken?: string;
-  refreshing?: Promise<void>;
 };
+
+const refreshLocks = new Map<string, Promise<void>>();
+
+function authStoreDirectory(kind: "logins" | "sessions") {
+  const root = process.env.VOLTGRID_AUTH_STORE_DIR?.trim();
+  return root ? path.join(root, kind) : undefined;
+}
 
 const stores = globalThis as typeof globalThis & {
   voltgridLogins?: ReturnType<typeof createAuthStore<Login>>;
   voltgridSessions?: ReturnType<typeof createAuthStore<Session>>;
+  voltgridAuthStoreRoot?: string;
 };
 
-export const logins = stores.voltgridLogins ??= createAuthStore<Login>(1000);
-export const sessions = stores.voltgridSessions ??= createAuthStore<Session>(10000);
+function bindStores() {
+  const root = process.env.VOLTGRID_AUTH_STORE_DIR?.trim() ?? "";
+  if (stores.voltgridAuthStoreRoot === root && stores.voltgridLogins && stores.voltgridSessions) {
+    return;
+  }
+  stores.voltgridAuthStoreRoot = root;
+  stores.voltgridLogins = createAuthStore<Login>(1000, { directory: authStoreDirectory("logins") });
+  stores.voltgridSessions = createAuthStore<Session>(10000, { directory: authStoreDirectory("sessions") });
+}
+
+bindStores();
+
+export const logins = {
+  create: (record: Login) => (bindStores(), stores.voltgridLogins!.create(record)),
+  get: (id: string) => (bindStores(), stores.voltgridLogins!.get(id)),
+  save: (id: string, record: Login) => (bindStores(), stores.voltgridLogins!.save(id, record)),
+  delete: (id: string) => (bindStores(), stores.voltgridLogins!.delete(id)),
+};
+
+export const sessions = {
+  create: (record: Session) => (bindStores(), stores.voltgridSessions!.create(record)),
+  get: (id: string) => (bindStores(), stores.voltgridSessions!.get(id)),
+  save: (id: string, record: Session) => (bindStores(), stores.voltgridSessions!.save(id, record)),
+  delete: (id: string) => (bindStores(), stores.voltgridSessions!.delete(id)),
+};
+
 export const SESSION_COOKIE_NAME = "voltgrid_session";
 export const LOGIN_COOKIE_NAME = "voltgrid_oidc";
 export const SESSION_MAX_AGE = 8 * 60 * 60;
 export const LOGIN_MAX_AGE = 5 * 60;
 export const PRIVATE_HEADERS = { "Cache-Control": "private, no-store" };
+
+export function sameAuthUser(left: AuthUser, right: AuthUser) {
+  return left.userId === right.userId
+    && left.email === right.email
+    && left.name === right.name
+    && left.activeOrganizationId === right.activeOrganizationId
+    && left.roles.length === right.roles.length
+    && left.roles.every((role, index) => role === right.roles[index]);
+}
+
+export function sameSessionSnapshot(left: Session, right: Session) {
+  return left.token === right.token
+    && left.refreshToken === right.refreshToken
+    && left.tokenExpiresAt === right.tokenExpiresAt
+    && left.expiresAt === right.expiresAt
+    && sameAuthUser(left.user, right.user);
+}
 
 export function cookieOptions(maxAge: number) {
   return {
@@ -109,11 +158,14 @@ export async function verifiedSession(
 
 async function refresh(id: string, session: Session) {
   if (!session.refreshToken) throw new Error("OIDC session requires sign-in");
+  const startedWith = session.token;
+  const startedExpires = session.expiresAt;
   const { client } = await getProvider();
   const tokens = await oidc.refreshTokenGrant(client, session.refreshToken);
   // Logout may hold a detached record while waiting to revoke the rotated grant.
   session.refreshToken = tokens.refresh_token ?? session.refreshToken;
-  if (sessions.get(id) !== session) return;
+  const current = sessions.get(id);
+  if (!current || current.token !== startedWith || current.expiresAt !== startedExpires) return;
   const updated = await verifiedSession(
     session.user.userId,
     tokens.access_token,
@@ -121,7 +173,18 @@ async function refresh(id: string, session: Session) {
     session.expiresAt,
     session.user.activeOrganizationId,
   );
-  if (sessions.get(id) === session) Object.assign(session, updated);
+  const latest = sessions.get(id);
+  if (!latest || latest.token !== startedWith || latest.expiresAt !== startedExpires) return;
+  Object.assign(session, updated);
+  sessions.save(id, session);
+}
+
+export function sessionRefreshInFlight(id: string) {
+  return refreshLocks.has(id);
+}
+
+export function awaitSessionRefresh(id: string) {
+  return refreshLocks.get(id)?.catch(() => undefined);
 }
 
 export async function resolveSession(id: string | undefined): Promise<AuthSession> {
@@ -129,19 +192,25 @@ export async function resolveSession(id: string | undefined): Promise<AuthSessio
   if (id && session) {
     try {
       if (session.tokenExpiresAt <= Date.now() + 15_000) {
-        session.refreshing ??= refresh(id, session).finally(() => {
-          session.refreshing = undefined;
-        });
-        await session.refreshing;
+        let lock = refreshLocks.get(id);
+        if (!lock) {
+          lock = refresh(id, session).finally(() => {
+            if (refreshLocks.get(id) === lock) refreshLocks.delete(id);
+          });
+          refreshLocks.set(id, lock);
+        }
+        await lock;
       }
-      if (sessions.get(id) === session) {
-        if (session.tokenExpiresAt > Date.now()) {
-          return { user: session.user, token: session.token, isAuthenticated: true };
+      const current = sessions.get(id);
+      if (current && current.expiresAt === session.expiresAt) {
+        if (current.tokenExpiresAt > Date.now()) {
+          return { user: current.user, token: current.token, isAuthenticated: true };
         }
         sessions.delete(id);
       }
     } catch {
-      if (sessions.get(id) === session) sessions.delete(id);
+      const current = sessions.get(id);
+      if (current && current.token === session.token) sessions.delete(id);
     }
   }
   return { user: null, token: null, isAuthenticated: false };
@@ -159,7 +228,12 @@ export async function resolveActiveSession(id: string | undefined): Promise<Auth
     return anonymous;
   }
   const current = sessions.get(id);
-  if (!current || current.user !== user || current.token !== token || current.tokenExpiresAt <= Date.now()) {
+  if (
+    !current
+    || current.token !== token
+    || !sameAuthUser(current.user, user)
+    || current.tokenExpiresAt <= Date.now()
+  ) {
     return anonymous;
   }
   if (!access) {
@@ -185,7 +259,12 @@ export async function authorizeMutation(id: string | undefined, origin: string |
     return null;
   }
   const current = sessions.get(id);
-  if (!current || current.token !== token || current.user !== user || current.tokenExpiresAt <= Date.now()) {
+  if (
+    !current
+    || current.token !== token
+    || !sameAuthUser(current.user, user)
+    || current.tokenExpiresAt <= Date.now()
+  ) {
     return null;
   }
   return { Authorization: `Bearer ${token}`, "X-Tenant-Id": organizationId };
