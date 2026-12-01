@@ -1,0 +1,7 @@
+# DRV-02 Verification
+
+Verification evidence for **DRV-02: Map/discovery/filtering** ([Issue #29](https://github.com/Suthankan1/voltgrid/issues/29)).
+
+## Reports
+
+- [01-discovery-api-foundation.md](01-discovery-api-foundation.md) — List/discovery query with viewport + filters; licensed map provider DISABLED; no fabricated coordinates.
