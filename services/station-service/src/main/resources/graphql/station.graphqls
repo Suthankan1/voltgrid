@@ -163,6 +163,21 @@ type Query {
 
     """Fail-closed fleet finance gate while financeViewMode is DISABLED."""
     fleetFinanceView(organizationId: ID!, fleetId: ID!): FleetFinanceView!
+
+    """
+    FLT-02 corporate allowance settlement gate.
+    settlementMode stays DISABLED — no provider payout.
+    """
+    corporateAllowanceStatus(organizationId: ID!): CorporateAllowanceStatus!
+
+    """FLT-02 active allowance rules for a fleet."""
+    fleetAllowanceRules(organizationId: ID!, fleetId: ID!): [FleetAllowanceRule!]!
+
+    """FLT-02 available budget remaining for a rule (budget − reserves − net consume)."""
+    fleetAllowanceAvailable(organizationId: ID!, ruleId: ID!): FleetAllowanceAvailable!
+
+    """FLT-02 append-only ledger for a rule (idempotent operation_ref history)."""
+    fleetAllowanceLedger(organizationId: ID!, ruleId: ID!): [FleetAllowanceLedgerEntry!]!
 }
 
 type HostPortalStatus {
@@ -351,6 +366,21 @@ type Mutation {
 
     """FLT-01 assign vehicle to fleet; prior effective periods are closed (history immutable)."""
     assignFleetVehicle(input: AssignFleetVehicleInput!): FleetVehicleAssignment!
+
+    """
+    FLT-02 create/supersede an ACTIVE allowance rule version.
+    Provider settlement stays DISABLED.
+    """
+    createFleetAllowanceRule(input: CreateFleetAllowanceRuleInput!): FleetAllowanceRule!
+
+    """FLT-02 reserve budget against a rule (idempotent operationRef; no overspend)."""
+    reserveFleetAllowance(input: MutateFleetAllowanceInput!): FleetAllowanceLedgerEntry!
+
+    """FLT-02 consume reserved/available budget (idempotent operationRef)."""
+    consumeFleetAllowance(input: MutateFleetAllowanceInput!): FleetAllowanceLedgerEntry!
+
+    """FLT-02 release a prior reserve (idempotent operationRef)."""
+    releaseFleetAllowance(input: MutateFleetAllowanceInput!): FleetAllowanceLedgerEntry!
 }
 
 type CommissioningActivationDecision {
@@ -1078,4 +1108,80 @@ type SessionReceipt {
     createdBy: String!
     paidInvoiceClaim: Boolean!
     paymentCaptureEnabled: Boolean!
+}
+
+type CorporateAllowanceStatus {
+    settlementMode: String!
+    settlementEnabled: Boolean!
+}
+
+enum AllowanceScopeType {
+    FLEET
+    DRIVER
+    VEHICLE
+}
+
+enum AllowanceRuleStatus {
+    ACTIVE
+    SUPERSEDED
+}
+
+enum AllowanceLedgerOperation {
+    RESERVE
+    CONSUME
+    RELEASE
+    REFUND
+}
+
+type FleetAllowanceRule {
+    id: ID!
+    organizationId: ID!
+    fleetId: ID!
+    version: Int!
+    currency: String!
+    periodTimezone: String!
+    periodStart: String!
+    periodEnd: String!
+    budgetMinor: Int!
+    scopeType: AllowanceScopeType!
+    scopeId: ID
+    status: AllowanceRuleStatus!
+    createdAt: String!
+}
+
+type FleetAllowanceAvailable {
+    ruleId: ID!
+    availableMinor: Int!
+    settlementMode: String!
+}
+
+type FleetAllowanceLedgerEntry {
+    id: ID!
+    organizationId: ID!
+    fleetId: ID!
+    ruleId: ID!
+    operation: AllowanceLedgerOperation!
+    amountMinor: Int!
+    operationRef: String!
+    sessionRef: String
+    actorId: String!
+    createdAt: String!
+}
+
+input CreateFleetAllowanceRuleInput {
+    organizationId: ID!
+    fleetId: ID!
+    budgetMinor: Int!
+    periodStart: String!
+    periodEnd: String!
+    scopeType: AllowanceScopeType!
+    scopeId: ID
+}
+
+input MutateFleetAllowanceInput {
+    organizationId: ID!
+    ruleId: ID!
+    amountMinor: Int!
+    operationRef: String!
+    sessionRef: String
 }

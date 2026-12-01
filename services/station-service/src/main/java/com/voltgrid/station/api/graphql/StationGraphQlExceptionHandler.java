@@ -6,6 +6,7 @@ import com.voltgrid.station.application.StationAlreadyExistsException;
 import com.voltgrid.station.application.command.UnsupportedStationCommandException;
 import com.voltgrid.station.application.fleet.FleetAccessDeniedException;
 import com.voltgrid.station.application.fleet.FleetFinanceDisabledException;
+import com.voltgrid.station.application.fleet.InsufficientAllowanceException;
 import com.voltgrid.station.application.host.CommissioningAccessDeniedException;
 import com.voltgrid.station.application.host.HostFinanceDisabledException;
 import com.voltgrid.station.application.host.HostSiteAccessDeniedException;
@@ -133,6 +134,18 @@ public class StationGraphQlExceptionHandler {
                 .errorType(ErrorType.FORBIDDEN)
                 .message(exception.getMessage())
                 .extensions(Map.of("code", "FLEET_ACCESS_DENIED"))
+                .build();
+    }
+
+    @GraphQlExceptionHandler
+    public GraphQLError handleInsufficientAllowance(
+            GraphqlErrorBuilder<?> errorBuilder,
+            InsufficientAllowanceException exception
+    ) {
+        return errorBuilder
+                .errorType(ErrorType.BAD_REQUEST)
+                .message(exception.getMessage())
+                .extensions(Map.of("code", "INSUFFICIENT_ALLOWANCE"))
                 .build();
     }
 
