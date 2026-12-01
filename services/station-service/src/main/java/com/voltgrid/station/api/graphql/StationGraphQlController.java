@@ -9,6 +9,7 @@ import com.voltgrid.station.application.freshness.ConnectorStatusFreshnessEvalua
 import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.application.security.StationCredentialService;
 import com.voltgrid.station.application.security.TenantAuthorizationService;
+import com.voltgrid.station.messaging.outbox.OutboxQuarantineReplayService;
 import com.voltgrid.station.domain.ChargingStation;
 import com.voltgrid.station.domain.security.Permission;
 import com.voltgrid.station.domain.security.Role;
@@ -50,6 +51,7 @@ public class StationGraphQlController {
     private final ConnectorStatusFreshnessEvaluator connectorStatusFreshnessEvaluator;
     private final Clock clock;
     private final RemoteStationCommandService remoteStationCommandService;
+    private final OutboxQuarantineReplayService outboxQuarantineReplayService;
 
     public StationGraphQlController(
             StationQueryService stationQueryService,
@@ -63,7 +65,8 @@ public class StationGraphQlController {
             AdministrativeAuditService auditService,
             ConnectorStatusFreshnessEvaluator connectorStatusFreshnessEvaluator,
             Clock clock,
-            RemoteStationCommandService remoteStationCommandService
+            RemoteStationCommandService remoteStationCommandService,
+            OutboxQuarantineReplayService outboxQuarantineReplayService
     ) {
         this.stationQueryService = stationQueryService;
         this.stationRegistrationService = stationRegistrationService;
@@ -77,6 +80,7 @@ public class StationGraphQlController {
         this.connectorStatusFreshnessEvaluator = connectorStatusFreshnessEvaluator;
         this.clock = clock;
         this.remoteStationCommandService = remoteStationCommandService;
+        this.outboxQuarantineReplayService = outboxQuarantineReplayService;
     }
 
     private static final int MAX_UNPAGINATED_LIMIT = 500;
@@ -566,6 +570,11 @@ public class StationGraphQlController {
                 user != null ? user.userId() : "SYSTEM",
                 station.organizationId()
         );
+    }
+
+    @MutationMapping
+    public boolean requeueQuarantinedOutboxEvent(@Argument String eventId) {
+        return outboxQuarantineReplayService.requeueQuarantinedEvent(UUID.fromString(eventId));
     }
 
     // --- Capability-gated remote operations (OPS-01) ---

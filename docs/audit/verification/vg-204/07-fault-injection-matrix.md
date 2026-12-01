@@ -11,13 +11,15 @@ Dated 2026-12-01 (Asia/Colombo). Consolidates local evidence for VG-204 acceptan
 | Duplicates / idempotent consume | `StationStatusProjectionE2EIntegrationTests`, receipt handlers | VERIFIED |
 | Reorder / equal timestamps / legacy | `StationStatusCausalOrderingIntegrationTests` + `02-…` | VERIFIED |
 | Poison quarantine + requeue | `OutboxBackoffAndQuarantineIntegrationTests` | VERIFIED |
+| Natural scheduler backoff under broker pause | `OutboxScheduledBackoffIntegrationTests` + `10-…` | VERIFIED |
+| Quarantine persistence + authorized single-event replay | `OutboxQuarantineReplayIntegrationTests` + GraphQL `requeueQuarantinedOutboxEvent` | VERIFIED |
 | Malformed → DLT, processing continues | `StationStatusDeadLetterRecoveryE2EIntegrationTests` | VERIFIED |
-| DLT unavailable / DLT publish failure | No dedicated fixture yet | OPEN |
-| Tenant-preserving projection replay | Handler binds `organizationId`; no dedicated cross-tenant replay IT | OPEN |
+| DLT unavailable / DLT publish failure | No dedicated fixture yet | OPEN — next operations-service PR |
+| Tenant-preserving projection replay | Handler binds `organizationId`; no dedicated cross-tenant replay IT | OPEN — next operations-service PR |
 | Dual-context connection fencing | `DualContextStationConnectionFencingIntegrationTests` + `05-…` (#124) | VERIFIED |
 | Membership revoke/downgrade across instances | `DualContextMembershipRevocationIntegrationTests` + `06-…` | VERIFIED |
 | Shared multi-replica BFF sessions | In-process session store (ADR/VG-202) | DESIGN-BLOCKED |
-| Operator quarantine runbook control plane | SQL/`requeueQuarantinedEvents()` notes in `02-…`; no HTTP actuator surface | OPEN (policy) |
+| Operator quarantine runbook control plane | GraphQL `requeueQuarantinedOutboxEvent` + audit (`10-…`) | VERIFIED |
 
 ## Broker outage command
 

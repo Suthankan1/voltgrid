@@ -75,6 +75,13 @@ type Mutation {
     requestStartTransaction(input: RequestStartTransactionInput!): StationCommand!
     """Capability-gated remote stop (OPS-01). Denied when supported_commands_json is unknown/missing."""
     requestStopTransaction(input: RequestStopTransactionInput!): StationCommand!
+
+    """
+    Platform-admin replay of a single quarantined outbox event (VG-204).
+    Clears retry/backoff state so the scheduled relay may claim the row again.
+    Appends an administrative audit event on success; denied attempts are audited too.
+    """
+    requeueQuarantinedOutboxEvent(eventId: ID!): Boolean!
 }
 
 type ChargingStation {

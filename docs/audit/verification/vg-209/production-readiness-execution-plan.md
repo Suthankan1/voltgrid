@@ -23,7 +23,7 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | Track | Status | Notes / next engineering slice |
 |---|---|---|
 | VG-201 core hardening | production-engineering complete (historical) | Do not reopen #3; residual disposition in `docs/audit/verification/vg-201/` |
-| VG-204 outbox / multi-instance | **partial** | BUG-006 head-of-aggregate claim merged (`7e7d35f`). Ownership + scheduled dual-context evidence in flight. Remaining: failure/retry/DLT/quarantine completeness, operator replay, consumer receipt integrity |
+| VG-204 outbox / multi-instance | **partial** | Ordering + scheduled multi-instance merged (`7e7d35f`, `8d1a041`). Station-side backoff/quarantine/replay in flight (VOL-71). Remaining: ops DLT-unavailable + tenant receipt integrity |
 | VG-205 GraphQL/data bounds | partial | Pagination/depth/`@Version` remain |
 | VG-208 OCPP | partial | Core gaps remain; durable command dispatch foundation present |
 | VG-202 security/sessions | partial | OIDC/RBAC/device auth gaps remain; never reopen #4 |
@@ -65,3 +65,4 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | 2026-12-01 ~14:47 | `b1ce742dbfc57578c96e181431a52cb641a6b6af` | Inventory authored; starting VG-204 same-aggregate outbox ordering PR |
 | 2026-12-01 | `b1ce742dbfc57578c96e181431a52cb641a6b6af` | Implemented BUG-006 head-of-aggregate claim + ADR 0017 + regression tests on branch `fix/vg-204-same-aggregate-outbox-ordering` |
 | 2026-12-01 ~14:55 | `7e7d35f09518afb0e0179f09c54bc196a3cef537` | #185 merged; starting independently scheduled multi-instance relay evidence (VOL-70) |
+| 2026-12-01 ~14:59 | `8d1a0411885cff3fdb55bf0ddb8f36341a568cf3` | #186 merged; VOL-71 station-side backoff/quarantine/authorized replay PR |
