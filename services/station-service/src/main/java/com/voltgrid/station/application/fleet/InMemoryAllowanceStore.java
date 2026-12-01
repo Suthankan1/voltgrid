@@ -3,7 +3,6 @@ package com.voltgrid.station.application.fleet;
 import com.voltgrid.station.domain.fleet.AllowanceRuleStatus;
 import com.voltgrid.station.domain.fleet.FleetAllowanceLedgerEntry;
 import com.voltgrid.station.domain.fleet.FleetAllowanceRule;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -12,7 +11,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test / local-fixture store only. Production uses {@code JpaAllowanceStore}.
+ */
 public class InMemoryAllowanceStore implements AllowanceStore {
 
     private final Map<String, FleetAllowanceRule> rules = new ConcurrentHashMap<>();
