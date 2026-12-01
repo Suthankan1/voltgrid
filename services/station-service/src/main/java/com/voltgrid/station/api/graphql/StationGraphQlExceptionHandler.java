@@ -7,6 +7,7 @@ import com.voltgrid.station.application.command.UnsupportedStationCommandExcepti
 import com.voltgrid.station.application.fleet.FleetAccessDeniedException;
 import com.voltgrid.station.application.fleet.FleetFinanceDisabledException;
 import com.voltgrid.station.application.fleet.InsufficientAllowanceException;
+import com.voltgrid.station.application.waitlist.DuplicateWaitlistException;
 import com.voltgrid.station.application.host.CommissioningAccessDeniedException;
 import com.voltgrid.station.application.host.HostFinanceDisabledException;
 import com.voltgrid.station.application.host.HostSiteAccessDeniedException;
@@ -146,6 +147,18 @@ public class StationGraphQlExceptionHandler {
                 .errorType(ErrorType.BAD_REQUEST)
                 .message(exception.getMessage())
                 .extensions(Map.of("code", "INSUFFICIENT_ALLOWANCE"))
+                .build();
+    }
+
+    @GraphQlExceptionHandler
+    public GraphQLError handleDuplicateWaitlist(
+            GraphqlErrorBuilder<?> errorBuilder,
+            DuplicateWaitlistException exception
+    ) {
+        return errorBuilder
+                .errorType(ErrorType.BAD_REQUEST)
+                .message(exception.getMessage())
+                .extensions(Map.of("code", "DUPLICATE_WAITLIST"))
                 .build();
     }
 
