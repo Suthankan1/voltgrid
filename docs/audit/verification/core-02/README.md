@@ -5,3 +5,4 @@ Verification evidence for **CORE-02: Geospatial site metadata** ([Issue #19](htt
 ## Reports
 
 - [01-site-geospatial-foundation.md](01-site-geospatial-foundation.md) — Optional nullable geospatial columns, pair/range checks, unknown-default accessibility, validator; no fabricated seed coordinates.
+- [02-site-geospatial-graphql-update.md](02-site-geospatial-graphql-update.md) — `updateSiteGeospatial` mutation with optimistic versioning; unknown stays unknown.

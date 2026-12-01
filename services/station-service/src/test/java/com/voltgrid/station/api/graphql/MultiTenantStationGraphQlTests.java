@@ -83,7 +83,8 @@ class MultiTenantStationGraphQlTests {
                 org.mockito.Mockito.mock(com.voltgrid.station.application.AuthorizationClient.class),
                 org.mockito.Mockito.mock(com.voltgrid.station.application.command.DriverRemoteCommandService.class),
                 org.mockito.Mockito.mock(com.voltgrid.station.application.discovery.StationDiscoveryCatalogService.class),
-                new com.voltgrid.station.application.discovery.StationDiscoveryQueryService()
+                new com.voltgrid.station.application.discovery.StationDiscoveryQueryService(),
+                new com.voltgrid.station.application.site.SiteGeospatialValidator()
         );
     }
 
