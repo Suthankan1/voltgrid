@@ -259,6 +259,9 @@ FLT-01 fleet portal gates.
     licensedGatewayStatus(organizationId: ID!): LicensedGatewayStatus!
     licensedGatewayIntent(organizationId: ID!, intentId: ID!): LicensedGatewayPaymentIntent
     licensedGatewayIntentByKey(organizationId: ID!, idempotencyKey: String!): LicensedGatewayPaymentIntent
+    smartChargingStatus(organizationId: ID!): SmartChargingStatus!
+    smartChargingSchedule(organizationId: ID!, scheduleId: ID!): SmartChargingSchedule
+    smartChargingSchedulesBySite(organizationId: ID!, siteId: ID!): [SmartChargingSchedule!]!
 }
 
 type HostPortalStatus {
@@ -516,6 +519,8 @@ type Mutation {
     createSandboxLicensedGatewayIntent(input: CreateSandboxLicensedGatewayIntentInput!): LicensedGatewayPaymentIntent!
     markLicensedGatewayIntentPending(input: LicensedGatewayIntentIdInput!): LicensedGatewayPaymentIntent!
     applyLicensedGatewaySandboxCallback(input: ApplyLicensedGatewaySandboxCallbackInput!): LicensedGatewayPaymentIntent!
+    planSmartChargingSchedule(input: PlanSmartChargingScheduleInput!): SmartChargingSchedule!
+    overrideSmartChargingSchedule(input: OverrideSmartChargingScheduleInput!): SmartChargingSchedule!
 }
 
 type CommissioningActivationDecision {
@@ -1788,4 +1793,58 @@ input ApplyLicensedGatewaySandboxCallbackInput {
     reportedAmountLkr: String!
     reportedCurrency: String!
     signatureHex: String!
+}
+
+type SmartChargingStatus {
+    dispatchMode: String!
+    """Always false while SmartChargingDispatchMode is DISABLED."""
+    liveProfileDispatchAllowed: Boolean!
+    schedulePlanningAllowed: Boolean!
+    """Always false — readiness is never guaranteed in this foundation."""
+    readinessGuaranteeAllowed: Boolean!
+}
+
+enum SmartChargingScheduleStatus {
+    FEASIBLE
+    INFEASIBLE
+    SUPERSEDED
+}
+
+type SmartChargingSchedule {
+    id: ID!
+    organizationId: ID!
+    siteId: ID!
+    stationId: ID!
+    evseId: Int!
+    vehicleId: String
+    departureAt: String!
+    energyNeedWh: Int!
+    siteLimitAmps: Int!
+    plannedAmps: Int!
+    status: SmartChargingScheduleStatus!
+    feasibilityNote: String!
+    """Always false in this foundation."""
+    readinessGuaranteed: Boolean!
+    version: Int!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input PlanSmartChargingScheduleInput {
+    organizationId: ID!
+    siteId: ID!
+    stationId: ID!
+    evseId: Int!
+    vehicleId: String
+    departureAt: String!
+    energyNeedWh: Int!
+    siteLimitAmps: Int!
+    requestedAmps: Int!
+    socKnown: Boolean
+}
+
+input OverrideSmartChargingScheduleInput {
+    organizationId: ID!
+    scheduleId: ID!
+    newAmps: Int!
 }
