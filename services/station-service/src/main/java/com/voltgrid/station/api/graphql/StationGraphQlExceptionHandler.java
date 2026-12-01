@@ -2,6 +2,7 @@ package com.voltgrid.station.api.graphql;
 
 import com.voltgrid.station.api.security.SecurityContext;
 import com.voltgrid.station.application.StationAlreadyExistsException;
+import com.voltgrid.station.application.command.UnsupportedStationCommandException;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.application.security.TenantAccessDeniedException;
 import com.voltgrid.station.domain.security.AuthenticatedUser;
@@ -28,6 +29,17 @@ public class StationGraphQlExceptionHandler {
     public GraphQLError handleDuplicateStation(
             GraphqlErrorBuilder<?> errorBuilder,
             StationAlreadyExistsException exception
+    ) {
+        return errorBuilder
+                .errorType(ErrorType.BAD_REQUEST)
+                .message(exception.getMessage())
+                .build();
+    }
+
+    @GraphQlExceptionHandler
+    public GraphQLError handleUnsupportedCommand(
+            GraphqlErrorBuilder<?> errorBuilder,
+            UnsupportedStationCommandException exception
     ) {
         return errorBuilder
                 .errorType(ErrorType.BAD_REQUEST)

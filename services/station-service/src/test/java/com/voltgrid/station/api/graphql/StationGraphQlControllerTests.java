@@ -4,6 +4,7 @@ import com.voltgrid.station.application.StationAlreadyExistsException;
 import com.voltgrid.station.application.StationConnectorQueryService;
 import com.voltgrid.station.application.StationQueryService;
 import com.voltgrid.station.application.StationRegistrationService;
+import com.voltgrid.station.application.command.RemoteStationCommandService;
 import com.voltgrid.station.application.freshness.ConnectorStatusFreshnessEvaluator;
 import com.voltgrid.station.api.security.SecurityContext;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
@@ -89,6 +90,9 @@ class StationGraphQlControllerTests {
 
     @MockitoBean
     private AdministrativeAuditService auditService;
+
+    @MockitoBean
+    private RemoteStationCommandService remoteStationCommandService;
 
     @BeforeEach
     void setUp() {
