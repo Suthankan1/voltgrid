@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -131,6 +132,15 @@ public class AuthorizationTokenLifecycleService {
         tokenRepository.save(entity);
         audit(entity, actorId, "REVOKED", null);
         return entity;
+    }
+
+    @Transactional(readOnly = true)
+    public List<AuthorizationTokenEntity> listByOrganization(String organizationId) {
+        requireText(organizationId, "organizationId");
+        if (AuthorizationTokenEntity.UNSCOPED_LEGACY_ORGANIZATION.equals(organizationId)) {
+            throw new IllegalArgumentException("organizationId must be a real tenant, not legacy quarantine");
+        }
+        return tokenRepository.findByOrganizationIdOrderByCreatedAtDesc(organizationId);
     }
 
     private AuthorizationTokenEntity requireOwnedToken(UUID tokenId, String organizationId) {

@@ -114,6 +114,12 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     description: "PBKDF2-salted station passwords, secure provisioning, and credential rotation.",
   },
   {
+    id: "tokens",
+    label: "RFID / Authorization Tokens",
+    href: "/admin/tokens",
+    description: "Issue, assign, and revoke tenant RFID tokens. Suffixes only — raw tokens never stored in the operator UI.",
+  },
+  {
     id: "audit",
     label: "Administrative Audit Trail",
     href: "/admin/audit",
@@ -381,6 +387,8 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
         ? "Members & Roles"
         : sub === "credentials"
         ? "Station Credentials"
+        : sub === "tokens"
+        ? "RFID / Authorization Tokens"
         : sub === "audit"
         ? "Audit Trail"
         : "Administration";

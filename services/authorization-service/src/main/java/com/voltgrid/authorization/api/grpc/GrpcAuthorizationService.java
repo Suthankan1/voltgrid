@@ -11,10 +11,14 @@ import com.voltgrid.contracts.authorization.v1.AuthorizationReason;
 import com.voltgrid.contracts.authorization.v1.AuthorizationServiceGrpc;
 import com.voltgrid.contracts.authorization.v1.AuthorizeRequest;
 import com.voltgrid.contracts.authorization.v1.AuthorizeResponse;
+import com.voltgrid.contracts.authorization.v1.AuthorizationTokenSummary;
 import com.voltgrid.contracts.authorization.v1.IssueTokenRequest;
 import com.voltgrid.contracts.authorization.v1.IssueTokenResponse;
+import com.voltgrid.contracts.authorization.v1.ListTokensRequest;
+import com.voltgrid.contracts.authorization.v1.ListTokensResponse;
 import com.voltgrid.contracts.authorization.v1.RevokeTokenRequest;
 import com.voltgrid.contracts.authorization.v1.RevokeTokenResponse;
+import com.voltgrid.authorization.infrastructure.persistence.AuthorizationTokenEntity;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import org.springframework.stereotype.Service;
@@ -135,6 +139,41 @@ public class GrpcAuthorizationService
                     Status.INVALID_ARGUMENT.withDescription(error.getMessage()).asRuntimeException()
             );
         }
+    }
+
+    @Override
+    public void listTokens(
+            ListTokensRequest request,
+            StreamObserver<ListTokensResponse> responseObserver
+    ) {
+        try {
+            var tokens = lifecycleService.listByOrganization(request.getOrganizationId());
+            ListTokensResponse.Builder builder = ListTokensResponse.newBuilder();
+            for (AuthorizationTokenEntity entity : tokens) {
+                builder.addTokens(toSummary(entity));
+            }
+            responseObserver.onNext(builder.build());
+            responseObserver.onCompleted();
+        } catch (IllegalArgumentException error) {
+            responseObserver.onError(
+                    Status.INVALID_ARGUMENT.withDescription(error.getMessage()).asRuntimeException()
+            );
+        }
+    }
+
+    private static AuthorizationTokenSummary toSummary(AuthorizationTokenEntity entity) {
+        return AuthorizationTokenSummary.newBuilder()
+                .setTokenId(entity.getId().toString())
+                .setOrganizationId(entity.getOrganizationId() == null ? "" : entity.getOrganizationId())
+                .setTokenSuffix(entity.getTokenSuffix() == null ? "" : entity.getTokenSuffix())
+                .setStatus(entity.getStatus() == null ? "" : entity.getStatus().name())
+                .setDisplayLabel(entity.getDisplayLabel() == null ? "" : entity.getDisplayLabel())
+                .setAssignedUserId(entity.getAssignedUserId() == null ? "" : entity.getAssignedUserId())
+                .setAssignedVehicleId(entity.getAssignedVehicleId() == null ? "" : entity.getAssignedVehicleId())
+                .setExpiresAt(entity.getExpiresAt() == null ? "" : entity.getExpiresAt().toString())
+                .setRevokedAt(entity.getRevokedAt() == null ? "" : entity.getRevokedAt().toString())
+                .setCreatedAt(entity.getCreatedAt() == null ? "" : entity.getCreatedAt().toString())
+                .build();
     }
 
     private AuthorizeResponse buildAuthorizationResponse(

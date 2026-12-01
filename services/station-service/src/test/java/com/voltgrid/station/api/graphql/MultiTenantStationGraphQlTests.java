@@ -79,7 +79,8 @@ class MultiTenantStationGraphQlTests {
                 new com.voltgrid.station.application.freshness.ConnectorStatusFreshnessEvaluator(600, 120),
                 java.time.Clock.systemUTC(),
                 org.mockito.Mockito.mock(com.voltgrid.station.application.command.RemoteStationCommandService.class),
-                org.mockito.Mockito.mock(com.voltgrid.station.messaging.outbox.OutboxQuarantineReplayService.class)
+                org.mockito.Mockito.mock(com.voltgrid.station.messaging.outbox.OutboxQuarantineReplayService.class),
+                org.mockito.Mockito.mock(com.voltgrid.station.application.AuthorizationClient.class)
         );
     }
 

@@ -71,11 +71,11 @@ test("session capacity preserves active records and a fresh process store has no
   assert.equal(createMemoryAuthStore(1).get(id), undefined);
 });
 
-test("ADMIN_NAV_ITEMS defines all four administrative areas", () => {
-  assert.equal(ADMIN_NAV_ITEMS.length, 4);
+test("ADMIN_NAV_ITEMS defines administrative areas including AUTH-01 tokens", () => {
+  assert.equal(ADMIN_NAV_ITEMS.length, 5);
 
   const ids = ADMIN_NAV_ITEMS.map(i => i.id);
-  assert.deepEqual(ids, ["organizations", "members", "credentials", "audit"]);
+  assert.deepEqual(ids, ["organizations", "members", "credentials", "tokens", "audit"]);
 
   for (const item of ADMIN_NAV_ITEMS) {
     assert.ok(item.href.startsWith("/admin/"));
@@ -104,6 +104,9 @@ test("resolveRouteMeta correctly resolves admin and login breadcrumbs", () => {
 
   const credsMeta = resolveRouteMeta("/admin/credentials");
   assert.equal(credsMeta.breadcrumbs[2].label, "Station Credentials");
+
+  const tokensMeta = resolveRouteMeta("/admin/tokens");
+  assert.equal(tokensMeta.breadcrumbs[2].label, "RFID / Authorization Tokens");
 
   const auditMeta = resolveRouteMeta("/admin/audit");
   assert.equal(auditMeta.breadcrumbs[2].label, "Audit Trail");

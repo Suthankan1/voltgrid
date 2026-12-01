@@ -53,6 +53,9 @@ type Query {
         page: Int
         size: Int
     ): AuditEventPage!
+
+    """AUTH-01 tenant RFID/token inventory (suffix only; never raw token)."""
+    authorizationTokens(organizationId: ID!): [AuthorizationToken!]!
 }
 
 type Mutation {
@@ -70,6 +73,13 @@ type Mutation {
     provisionStationCredential(input: ProvisionCredentialInput!): StationCredentialPayload!
     rotateStationCredential(input: RotateCredentialInput!): StationCredentialPayload!
     revokeStationCredential(stationId: ID!): Boolean!
+
+    """AUTH-01 issue RFID/token fingerprint for organization (raw value never persisted by Station)."""
+    issueAuthorizationToken(input: IssueAuthorizationTokenInput!): IssuedAuthorizationToken!
+    """AUTH-01 assign issued token to user and/or vehicle within owning organization."""
+    assignAuthorizationToken(input: AssignAuthorizationTokenInput!): AuthorizationToken!
+    """AUTH-01 revoke issued token within owning organization."""
+    revokeAuthorizationToken(input: RevokeAuthorizationTokenInput!): Boolean!
 
     """Capability-gated remote start (OPS-01). Denied when supported_commands_json is unknown/missing."""
     requestStartTransaction(input: RequestStartTransactionInput!): StationCommand!
@@ -227,6 +237,45 @@ type TransactionCompleteness {
     firstSequenceNumber: Int
     lastSequenceNumber: Int!
     missingSequenceNumbers: [Int!]!
+}
+
+input IssueAuthorizationTokenInput {
+    organizationId: ID!
+    idToken: String!
+    displayLabel: String
+    expiresAt: String
+}
+
+input AssignAuthorizationTokenInput {
+    organizationId: ID!
+    tokenId: ID!
+    assignedUserId: String
+    assignedVehicleId: String
+}
+
+input RevokeAuthorizationTokenInput {
+    organizationId: ID!
+    tokenId: ID!
+}
+
+type AuthorizationToken {
+    tokenId: ID!
+    organizationId: ID!
+    tokenSuffix: String!
+    status: String!
+    displayLabel: String
+    assignedUserId: String
+    assignedVehicleId: String
+    expiresAt: String
+    revokedAt: String
+    createdAt: String
+}
+
+type IssuedAuthorizationToken {
+    tokenId: ID!
+    organizationId: ID!
+    tokenSuffix: String!
+    keyVersion: String!
 }
 
 input RequestStartTransactionInput {
