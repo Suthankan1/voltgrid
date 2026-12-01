@@ -94,6 +94,17 @@ type Site {
     name: String!
     status: String!
     createdAt: String!
+    """WGS84 latitude; null means unknown (CORE-02)."""
+    latitude: Float
+    """WGS84 longitude; null means unknown (CORE-02)."""
+    longitude: Float
+    coordinateSource: String
+    coordinatesVerifiedAt: String
+    timezone: String
+    entranceInstructions: String
+    amenitiesJson: String
+    accessibilityStatus: String!
+    metadataVersion: Int!
 }
 
 type OrganizationMembership {

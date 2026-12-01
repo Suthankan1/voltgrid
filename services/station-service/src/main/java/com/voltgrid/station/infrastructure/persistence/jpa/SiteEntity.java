@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
@@ -24,6 +25,33 @@ public class SiteEntity {
     @Column(name = "status", nullable = false)
     private String status = "ACTIVE";
 
+    @Column(name = "latitude")
+    private BigDecimal latitude;
+
+    @Column(name = "longitude")
+    private BigDecimal longitude;
+
+    @Column(name = "coordinate_source")
+    private String coordinateSource;
+
+    @Column(name = "coordinates_verified_at")
+    private Instant coordinatesVerifiedAt;
+
+    @Column(name = "timezone")
+    private String timezone;
+
+    @Column(name = "entrance_instructions")
+    private String entranceInstructions;
+
+    @Column(name = "amenities_json")
+    private String amenitiesJson;
+
+    @Column(name = "accessibility_status", nullable = false)
+    private String accessibilityStatus = "UNKNOWN";
+
+    @Column(name = "metadata_version", nullable = false)
+    private int metadataVersion = 1;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -34,6 +62,8 @@ public class SiteEntity {
         this.organizationId = organizationId;
         this.name = name;
         this.status = status != null ? status : "ACTIVE";
+        this.accessibilityStatus = "UNKNOWN";
+        this.metadataVersion = 1;
         this.createdAt = Instant.now();
     }
 
@@ -43,5 +73,36 @@ public class SiteEntity {
     public void setName(String name) { this.name = name; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public BigDecimal getLatitude() { return latitude; }
+    public BigDecimal getLongitude() { return longitude; }
+    public String getCoordinateSource() { return coordinateSource; }
+    public Instant getCoordinatesVerifiedAt() { return coordinatesVerifiedAt; }
+    public String getTimezone() { return timezone; }
+    public String getEntranceInstructions() { return entranceInstructions; }
+    public String getAmenitiesJson() { return amenitiesJson; }
+    public String getAccessibilityStatus() { return accessibilityStatus; }
+    public int getMetadataVersion() { return metadataVersion; }
     public Instant getCreatedAt() { return createdAt; }
+
+    public void replaceGeospatialMetadata(
+            BigDecimal latitude,
+            BigDecimal longitude,
+            String coordinateSource,
+            Instant coordinatesVerifiedAt,
+            String timezone,
+            String entranceInstructions,
+            String amenitiesJson,
+            String accessibilityStatus,
+            int metadataVersion
+    ) {
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.coordinateSource = coordinateSource;
+        this.coordinatesVerifiedAt = coordinatesVerifiedAt;
+        this.timezone = timezone;
+        this.entranceInstructions = entranceInstructions;
+        this.amenitiesJson = amenitiesJson;
+        this.accessibilityStatus = accessibilityStatus != null ? accessibilityStatus : "UNKNOWN";
+        this.metadataVersion = metadataVersion;
+    }
 }
