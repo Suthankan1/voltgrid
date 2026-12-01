@@ -1,6 +1,6 @@
 # Autonomous execution — DRV-07 route planner foundation (2026-12-01)
 
-- Base: ENR-01 tip `0b8a5b0` (stacked; rebase onto main after #167)
+- Base: `c66b46e8be7a47c23de4e0bde2f8dc17f24ce7c6` (main after #167 / ENR-01)
 - Branch: `cursor/drv-07-route-planner-foundation`
 - Refs #55
 - Evidence: RoutePlannerService + RoutePlannerMigration + driver-web route-planner-policy tests
