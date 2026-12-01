@@ -14,3 +14,4 @@ This directory contains verification evidence for **[VG-203][P0] Transport encry
 
 - [03-ocpp-proxy-trust.md](03-ocpp-proxy-trust.md) — Native request and explicit proxy peer checks for OCPP transport.
 - [04-kafka-tls-wire.md](04-kafka-tls-wire.md) — Local Kafka SSL listener wire matrix (trusted / plaintext / untrusted CA).
+- [05-certificate-expiry-and-rotation.md](05-certificate-expiry-and-rotation.md) — CA-signed expired leaf rejection and dual-trust rotation acceptance.
