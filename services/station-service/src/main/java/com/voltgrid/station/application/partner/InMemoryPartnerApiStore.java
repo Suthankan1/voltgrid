@@ -2,7 +2,6 @@ package com.voltgrid.station.application.partner;
 
 import com.voltgrid.station.domain.partner.PartnerApiClient;
 import com.voltgrid.station.domain.partner.PartnerWebhookSubscription;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -12,7 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/** Unit-test double; production uses {@code JpaPartnerApiStore}. */
 public class InMemoryPartnerApiStore implements PartnerApiStore {
 
     private final Map<String, PartnerApiClient> clients = new ConcurrentHashMap<>();
