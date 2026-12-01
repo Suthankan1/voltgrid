@@ -11,3 +11,4 @@ This directory contains verification evidence for Milestone **VG-208: OCPP 2.0.1
 - [04-durable-command-dispatch.md](04-durable-command-dispatch.md) — Committed RequestStartTransaction and RequestStopTransaction commands survive a crash before WebSocket dispatch. Wire payloads are sealed, raw RFID tokens are not stored, and delivery is at-least-once.
 - [04-transaction-event-correlation.md](04-transaction-event-correlation.md) — Start and stop observation require matching remoteStartId / transactionId and equipment context.
 - [05-timeout-and-reconnect-matrix.md](05-timeout-and-reconnect-matrix.md) — Expired commands become TIMED_OUT (not Rejected), late responses are ignored, and reconnect recovery stops after timeout.
+- [08-simulator-timeout-reconnect-matrix.md](08-simulator-timeout-reconnect-matrix.md) — Live OCPP WebSocket simulator: PENDING timeout → TIMED_OUT (late Accepted ignored); disconnect → UNCERTAIN (late Accepted ignored).
