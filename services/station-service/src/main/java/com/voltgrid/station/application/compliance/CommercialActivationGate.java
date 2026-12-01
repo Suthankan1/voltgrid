@@ -5,6 +5,7 @@ import com.voltgrid.station.domain.compliance.ComplianceAuthorityType;
 import com.voltgrid.station.domain.compliance.ComplianceReviewStatus;
 import com.voltgrid.station.infrastructure.persistence.jpa.ComplianceAuthorityRecordEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.ComplianceAuthorityRecordJpaRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +26,7 @@ public class CommercialActivationGate {
     private final LegalSourceRegistry legalSources;
     private final Clock clock;
 
+    @Autowired
     public CommercialActivationGate(
             ComplianceAuthorityRecordJpaRepository records,
             LegalSourceRegistry legalSources
