@@ -266,8 +266,8 @@ FLT-01 fleet portal gates.
     complianceAuthorityRecords(organizationId: ID!): [ComplianceAuthorityRecord!]!
     complianceAuthorityRecord(organizationId: ID!, recordId: ID!): ComplianceAuthorityRecord
     evaluateCommercialActivation(organizationId: ID!): CommercialActivationEvaluation!
+    connectorStatusFreshnessPolicy(organizationId: ID!): ConnectorStatusFreshnessPolicy!
 }
-
 type HostPortalStatus {
     pilotMode: String!
     financeViewMode: String!
@@ -1885,4 +1885,13 @@ type CommercialActivationEvaluation {
     allowed: Boolean!
     reasonCode: String!
     detail: String
+}
+
+type ConnectorStatusFreshnessPolicy {
+    staleAfterSeconds: Int!
+    maxFutureSkewSeconds: Int!
+    """Always false in this surface — CommercialActivationGate stays unwired."""
+    commercialActivationWired: Boolean!
+    """STALE/UNKNOWN must never be treated as free capacity."""
+    staleCountsAsAvailable: Boolean!
 }
