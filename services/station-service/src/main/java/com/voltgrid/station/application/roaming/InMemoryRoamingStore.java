@@ -1,7 +1,6 @@
 package com.voltgrid.station.application.roaming;
 
 import com.voltgrid.station.domain.roaming.RoamingCdrReconcileRecord;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,7 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/** Unit-test double; production uses {@code JpaRoamingStore}. */
 public class InMemoryRoamingStore implements RoamingStore {
 
     private final Map<String, RoamingCdrReconcileRecord> byId = new ConcurrentHashMap<>();
