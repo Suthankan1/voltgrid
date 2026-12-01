@@ -56,6 +56,39 @@ type Query {
 
     """AUTH-01 tenant RFID/token inventory (suffix only; never raw token)."""
     authorizationTokens(organizationId: ID!): [AuthorizationToken!]!
+
+    """
+    DRV-05 ownership-gated live session projection.
+    transportMode is POLL_ONLY; paymentDisplayMode stays DISABLED.
+    STALE/UNKNOWN measurements are never definitive energy/cost claims.
+    """
+    driverLiveSession(
+        stationId: ID!
+        transactionId: ID!
+        organizationId: ID
+    ): LiveSession
+}
+
+type LiveSession {
+    stationId: ID!
+    transactionId: ID!
+    evseId: Int!
+    lifecycleStatus: String!
+    startedAt: String
+    endedAt: String
+    elapsedSeconds: Int
+    deliveredEnergyStatus: String!
+    deliveredEnergyKwh: Float
+    latestPowerKw: Float
+    socPercent: Float
+    lastSampledAt: String
+    measurementFreshness: String!
+    estimateStatus: String!
+    estimatedCostLkr: Float
+    transportMode: String!
+    paymentDisplayMode: String!
+    unknownFields: [String!]!
+    detail: String
 }
 
 type Mutation {

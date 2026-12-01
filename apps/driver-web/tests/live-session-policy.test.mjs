@@ -63,3 +63,29 @@ test("stale and unknown measurements are not definitive; offline never claims av
   assert.equal(offline.mayCacheOffline("session-status"), true);
   assert.equal(offline.mayCacheOffline("financial"), false);
 });
+
+test("interpretLiveSessionSnapshot stays fail-closed for payment and suspicious modes", () => {
+  const honest = policy.interpretLiveSessionSnapshot({
+    transportMode: "POLL_ONLY",
+    paymentDisplayMode: "DISABLED",
+    measurementFreshness: "FRESH",
+    deliveredEnergyStatus: "KNOWN",
+    estimateStatus: "UNAVAILABLE",
+  });
+  assert.equal(honest.mayPoll, true);
+  assert.equal(honest.mayShowPaymentSuccess, false);
+  assert.equal(honest.mayClaimDefinitiveMeasurement, true);
+  assert.equal(honest.mayShowSettledCost, false);
+
+  const suspicious = policy.interpretLiveSessionSnapshot({
+    transportMode: "STREAMING_ENABLED",
+    paymentDisplayMode: "ENABLED",
+    measurementFreshness: "FRESH",
+    deliveredEnergyStatus: "KNOWN",
+    estimateStatus: "SETTLED",
+  });
+  assert.equal(suspicious.mayPoll, false);
+  assert.equal(suspicious.mayShowPaymentSuccess, false);
+  assert.equal(suspicious.mayShowSettledCost, false);
+  assert.match(suspicious.detail, /suspicious/i);
+});
