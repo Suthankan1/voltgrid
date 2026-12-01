@@ -2,7 +2,6 @@ package com.voltgrid.station.application.host;
 
 import com.voltgrid.station.domain.host.SiteHostAssignment;
 import com.voltgrid.station.domain.host.SiteHostAssignmentStatus;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -11,7 +10,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test / local-fixture store only. Production uses {@code JpaSiteHostAssignmentStore}.
+ */
 public class InMemorySiteHostAssignmentStore implements SiteHostAssignmentStore {
 
     private final Map<String, SiteHostAssignment> byId = new ConcurrentHashMap<>();
