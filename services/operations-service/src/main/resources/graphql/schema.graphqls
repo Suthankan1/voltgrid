@@ -46,6 +46,18 @@ type Query {
 
     """OPS-04 metric snapshots for the active tenant (oldest computed first)."""
     slaMetrics(organizationId: String): [SlaMetricSnapshot!]!
+
+    """
+    OPS-06 automated shutdown gate.
+    automatedShutdownMode stays DISABLED; SHADOW alerts never actuate equipment.
+    """
+    predictiveMaintenanceStatus(organizationId: String): PredictiveMaintenanceStatus!
+
+    """OPS-06 shadow anomaly alerts for the active tenant."""
+    maintenanceAnomalyAlerts(organizationId: String): [MaintenanceAnomalyAlert!]!
+
+    """OPS-06 single anomaly alert by id within the active tenant."""
+    maintenanceAnomalyAlert(alertId: ID!, organizationId: String): MaintenanceAnomalyAlert
 }
 
 type Mutation {
@@ -95,6 +107,18 @@ type Mutation {
 
     """OPS-04 compute MTTR seconds for a window (zero outages → insufficient)."""
     computeSlaMttr(input: ComputeSlaMttrInput!): SlaMetricSnapshot!
+
+    """OPS-06 evaluate stale-telemetry shadow alert (min samples required)."""
+    evaluateStaleTelemetryAnomaly(input: EvaluateStaleTelemetryAnomalyInput!): MaintenanceAnomalyAlert
+
+    """OPS-06 evaluate repeated-fault shadow alert (min samples required)."""
+    evaluateRepeatedFaultAnomaly(input: EvaluateRepeatedFaultAnomalyInput!): MaintenanceAnomalyAlert
+
+    """
+    OPS-06 human review of a shadow alert.
+    Automated shutdown stays DISABLED regardless of review outcome.
+    """
+    reviewMaintenanceAnomalyAlert(input: ReviewMaintenanceAnomalyAlertInput!): MaintenanceAnomalyAlert!
 }
 
 enum StationOperationalStatus {
@@ -377,4 +401,66 @@ input ComputeSlaMttrInput {
     totalRepairSeconds: Float!
     outageCount: Float!
     provenance: String!
+}
+
+type PredictiveMaintenanceStatus {
+    automatedShutdownMode: String!
+    automatedShutdownAllowed: Boolean!
+    """Always SHADOW in this foundation — alerts are advisory only."""
+    alertMode: String!
+}
+
+enum AnomalySeverity {
+    LOW
+    MEDIUM
+    HIGH
+}
+
+enum AnomalyAlertMode {
+    SHADOW
+}
+
+enum AnomalyReviewStatus {
+    PENDING
+    CONFIRMED
+    REJECTED_FP
+    DISMISSED
+}
+
+type MaintenanceAnomalyAlert {
+    id: ID!
+    organizationId: ID!
+    stationId: ID!
+    evseId: Int
+    ruleCode: String!
+    severity: AnomalySeverity!
+    evidence: String!
+    sampleSize: Int!
+    mode: AnomalyAlertMode!
+    reviewStatus: AnomalyReviewStatus!
+    createdAt: String!
+    reviewedAt: String
+    """Always false while AutomatedShutdownMode is DISABLED."""
+    automatedShutdownAllowed: Boolean!
+}
+
+input EvaluateStaleTelemetryAnomalyInput {
+    organizationId: String
+    stationId: ID!
+    evseId: Int
+    consecutiveStaleSamples: Int!
+}
+
+input EvaluateRepeatedFaultAnomalyInput {
+    organizationId: String
+    stationId: ID!
+    evseId: Int
+    faultCode: String!
+    occurrences: Int!
+}
+
+input ReviewMaintenanceAnomalyAlertInput {
+    organizationId: String
+    alertId: ID!
+    reviewStatus: AnomalyReviewStatus!
 }
