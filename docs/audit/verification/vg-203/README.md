@@ -16,3 +16,5 @@ This directory contains verification evidence for **[VG-203][P0] Transport encry
 - [04-kafka-tls-wire.md](04-kafka-tls-wire.md) — Local Kafka SSL listener wire matrix (trusted / plaintext / untrusted CA).
 - [05-certificate-expiry-and-rotation.md](05-certificate-expiry-and-rotation.md) — PostgreSQL CA-signed expired leaf rejection and dual-trust rotation acceptance.
 - [06-kafka-certificate-expiry-and-rotation.md](06-kafka-certificate-expiry-and-rotation.md) — Kafka SSL expired leaf rejection and dual-trust rotation acceptance.
+- [07-grpc-certificate-expiry-and-rotation.md](07-grpc-certificate-expiry-and-rotation.md) — gRPC TLS expired leaf rejection, dual-trust rotation, and no plaintext fallback.
+
