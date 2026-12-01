@@ -166,6 +166,11 @@ type Mutation {
     Optimistic concurrency via expectedMetadataVersion; no fabricated coordinates.
     """
     updateSiteGeospatial(input: UpdateSiteGeospatialInput!): Site!
+    """
+    CORE-03 update connector capability metadata. Null ratings remain unknown.
+    Optimistic concurrency via expectedCapabilityVersion; no invented hardware ratings.
+    """
+    updateConnectorCapability(input: UpdateConnectorCapabilityInput!): StationConnector!
     inviteMember(input: InviteMemberInput!): OrganizationMembership!
     updateMemberRole(organizationId: ID!, userId: String!, role: String!): OrganizationMembership!
     revokeMember(organizationId: ID!, userId: String!): Boolean!
@@ -553,6 +558,20 @@ input UpdateSiteGeospatialInput {
     amenitiesJson: String
     accessibilityStatus: String
     expectedMetadataVersion: Int!
+}
+
+input UpdateConnectorCapabilityInput {
+    organizationId: ID!
+    stationId: ID!
+    evseId: Int!
+    connectorId: Int!
+    connectorStandard: String
+    powerType: String
+    ratedCurrentAmps: Float
+    ratedPowerKw: Float
+    supportedCommandsJson: String
+    capabilitySource: String
+    expectedCapabilityVersion: Int!
 }
 
 input InviteMemberInput {

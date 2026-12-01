@@ -110,6 +110,12 @@ class StationGraphQlControllerTests {
     @MockitoBean
     private com.voltgrid.station.application.site.SiteGeospatialValidator siteGeospatialValidator;
 
+    @MockitoBean
+    private com.voltgrid.station.infrastructure.persistence.jpa.StationConnectorJpaRepository stationConnectorRepository;
+
+    @MockitoBean
+    private com.voltgrid.station.application.evse.ConnectorCapabilityValidator connectorCapabilityValidator;
+
     @BeforeEach
     void setUp() {
         when(tenantAuthorizationService.resolveAuthorizedOrganizationId(any()))

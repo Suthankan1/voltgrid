@@ -10,8 +10,11 @@ import com.voltgrid.station.application.command.DriverRemoteCommandService;
 import com.voltgrid.station.application.command.RemoteStationCommandService;
 import com.voltgrid.station.application.discovery.StationDiscoveryCatalogService;
 import com.voltgrid.station.application.discovery.StationDiscoveryQueryService;
+import com.voltgrid.station.application.evse.ConnectorCapabilityValidator;
 import com.voltgrid.station.domain.discovery.DiscoveryFilters;
 import com.voltgrid.station.domain.discovery.DiscoveryViewport;
+import com.voltgrid.station.domain.evse.ConnectorCapability;
+import com.voltgrid.station.domain.evse.ConnectorPowerType;
 import com.voltgrid.station.application.freshness.ConnectorStatusFreshnessEvaluator;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.application.security.StationCredentialService;
@@ -32,6 +35,9 @@ import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationMembershi
 import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationMembershipJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.SiteEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.SiteJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationConnectorEntity;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationConnectorId;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationConnectorJpaRepository;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -41,6 +47,7 @@ import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.stereotype.Controller;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -68,6 +75,8 @@ public class StationGraphQlController {
     private final StationDiscoveryCatalogService discoveryCatalogService;
     private final StationDiscoveryQueryService discoveryQueryService;
     private final SiteGeospatialValidator siteGeospatialValidator;
+    private final StationConnectorJpaRepository stationConnectorRepository;
+    private final ConnectorCapabilityValidator connectorCapabilityValidator;
 
     public StationGraphQlController(
             StationQueryService stationQueryService,
@@ -87,7 +96,9 @@ public class StationGraphQlController {
             DriverRemoteCommandService driverRemoteCommandService,
             StationDiscoveryCatalogService discoveryCatalogService,
             StationDiscoveryQueryService discoveryQueryService,
-            SiteGeospatialValidator siteGeospatialValidator
+            SiteGeospatialValidator siteGeospatialValidator,
+            StationConnectorJpaRepository stationConnectorRepository,
+            ConnectorCapabilityValidator connectorCapabilityValidator
     ) {
         this.stationQueryService = stationQueryService;
         this.stationRegistrationService = stationRegistrationService;
@@ -107,6 +118,8 @@ public class StationGraphQlController {
         this.discoveryCatalogService = discoveryCatalogService;
         this.discoveryQueryService = discoveryQueryService;
         this.siteGeospatialValidator = siteGeospatialValidator;
+        this.stationConnectorRepository = stationConnectorRepository;
+        this.connectorCapabilityValidator = connectorCapabilityValidator;
     }
 
     @QueryMapping
@@ -440,6 +453,129 @@ public class StationGraphQlController {
                 null
         );
         return site;
+    }
+
+    /**
+     * CORE-03 operator/host connector capability update.
+     * Null ratings stay unknown; optimistic concurrency via expectedCapabilityVersion.
+     * Does not invent supported commands or enable live hardware gates.
+     */
+    @MutationMapping
+    @Transactional
+    public StationConnectorView updateConnectorCapability(@Argument @Valid UpdateConnectorCapabilityInput input) {
+        String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(input.organizationId());
+        tenantAuthorizationService.assertAuthorized(org, Permission.STATION_MANAGE);
+
+        var station = stationQueryService.findById(input.stationId())
+                .orElseThrow(() -> new IllegalArgumentException("Station not found: " + input.stationId()));
+        if (station.organizationId() == null || !org.equals(station.organizationId())) {
+            throw new TenantAccessDeniedException("Station not found or access denied: " + input.stationId());
+        }
+
+        StationConnectorId id = new StationConnectorId(
+                input.stationId(),
+                input.evseId(),
+                input.connectorId()
+        );
+        StationConnectorEntity entity = stationConnectorRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Connector not found: " + input.stationId() + "/" + input.evseId() + "/" + input.connectorId()
+                ));
+        if (entity.getCapabilityVersion() != input.expectedCapabilityVersion()) {
+            throw new IllegalArgumentException(
+                    "Connector capability version mismatch: expected "
+                            + input.expectedCapabilityVersion()
+                            + " but was "
+                            + entity.getCapabilityVersion()
+            );
+        }
+
+        BigDecimal ratedCurrent = input.ratedCurrentAmps() == null
+                ? null
+                : BigDecimal.valueOf(input.ratedCurrentAmps());
+        BigDecimal ratedPower = input.ratedPowerKw() == null
+                ? null
+                : BigDecimal.valueOf(input.ratedPowerKw());
+        String connectorStandard = blankToNull(input.connectorStandard());
+        String powerTypeRaw = blankToNull(input.powerType());
+        ConnectorPowerType powerType = null;
+        if (powerTypeRaw != null) {
+            try {
+                powerType = ConnectorPowerType.valueOf(powerTypeRaw.toUpperCase());
+            } catch (IllegalArgumentException ex) {
+                throw new IllegalArgumentException("Unsupported powerType: " + input.powerType());
+            }
+        }
+        String supportedCommandsJson = blankToNull(input.supportedCommandsJson());
+        connectorCapabilityValidator.validate(new ConnectorCapability(
+                connectorStandard,
+                powerType,
+                ratedCurrent,
+                ratedPower,
+                supportedCommandsJson
+        ));
+
+        String capabilitySource = blankToNull(input.capabilitySource());
+        Instant verifiedAt = null;
+        boolean fullyUnknown = connectorStandard == null
+                && powerType == null
+                && ratedCurrent == null
+                && ratedPower == null
+                && supportedCommandsJson == null;
+        if (fullyUnknown) {
+            capabilitySource = null;
+        } else {
+            if (capabilitySource == null) {
+                capabilitySource = "MANUAL";
+            }
+            verifiedAt = clock.instant();
+        }
+
+        entity.applyCapability(
+                connectorStandard,
+                powerType == null ? null : powerType.name(),
+                ratedCurrent,
+                ratedPower,
+                supportedCommandsJson,
+                capabilitySource,
+                verifiedAt,
+                entity.getCapabilityVersion() + 1
+        );
+        stationConnectorRepository.save(entity);
+
+        var user = SecurityContext.get();
+        auditService.recordEvent(
+                "CONNECTOR_CAPABILITY_UPDATED",
+                user != null ? user.userId() : "SYSTEM",
+                "USER",
+                org,
+                "CONNECTOR",
+                input.stationId() + "/" + input.evseId() + "/" + input.connectorId(),
+                "UPDATE",
+                "SUCCESS",
+                null,
+                null
+        );
+
+        return StationConnectorView.from(
+                new com.voltgrid.station.domain.StationConnector(
+                        entity.getId().getStationId(),
+                        entity.getId().getEvseId(),
+                        entity.getId().getConnectorId(),
+                        entity.getStatus(),
+                        entity.getStatusUpdatedAt(),
+                        entity.getConnectorStandard(),
+                        entity.getPowerType(),
+                        entity.getRatedCurrentAmps(),
+                        entity.getRatedPowerKw(),
+                        entity.getSupportedCommandsJson(),
+                        entity.getCapabilitySource(),
+                        entity.getCapabilityVerifiedAt(),
+                        entity.getCapabilityVersion()
+                ),
+                connectorStatusFreshnessEvaluator,
+                clock.instant()
+        );
     }
 
     private static String blankToNull(String value) {
