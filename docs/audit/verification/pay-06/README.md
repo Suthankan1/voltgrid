@@ -1,0 +1,7 @@
+# PAY-06 Verification
+
+Verification evidence for **PAY-06: Refunds/disputes/reconciliation** ([Issue #25](https://github.com/Suthankan1/voltgrid/issues/25)).
+
+## Reports
+
+- [01-refund-reconciliation-foundation.md](01-refund-reconciliation-foundation.md) — Append-only LKR ledger, local refunds with DISABLED provider payout, webhook inbox + discrepancy queue; no real funds.

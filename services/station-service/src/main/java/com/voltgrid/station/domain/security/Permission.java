@@ -26,6 +26,14 @@ public enum Permission {
     RECEIPT_READ("receipt:read"),
     /** PAY-05 issue immutable session receipts; payment capture stays separate. */
     RECEIPT_ISSUE("receipt:issue"),
+    /** PAY-06 read append-only financial ledger. */
+    LEDGER_READ("ledger:read"),
+    /** PAY-06 append balanced ledger pairs (no history rewrite). */
+    LEDGER_WRITE("ledger:write"),
+    /** PAY-06 local refund requests; provider payout stays disabled. */
+    REFUND_MANAGE("refund:manage"),
+    /** PAY-06 reconciliation discrepancy queue / webhook inbox. */
+    RECONCILE_MANAGE("reconcile:manage"),
     AUDIT_READ("audit:read");
 
     private final String value;
