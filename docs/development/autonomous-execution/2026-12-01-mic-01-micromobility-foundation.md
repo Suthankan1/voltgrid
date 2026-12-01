@@ -1,6 +1,6 @@
 # Autonomous execution — MIC-01 micromobility foundation (2026-12-01)
 
-- Base: ENR-02 tip `8a7455a` (stacked; rebase onto main after #170)
+- Base: `5ca1ef68815c9ed77bc2b9f0fb079a759c4bd3b7` (main after #170 / ENR-02)
 - Branch: `cursor/mic-01-micromobility-foundation`
 - Refs #59
 - Evidence: MicromobilityService + MicromobilityMigration + driver-web micromobility-policy tests
