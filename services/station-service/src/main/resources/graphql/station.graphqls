@@ -88,6 +88,12 @@ type Query {
 
     """PAY-01 immutable tariff versions for an organization (LKR)."""
     tariffVersions(organizationId: ID!): [TariffVersion!]!
+
+    """
+    PAY-05 immutable session receipt by id.
+    UNSETTLED must never be labeled a paid invoice; paymentCaptureEnabled stays false.
+    """
+    sessionReceipt(organizationId: ID!, receiptId: ID!): SessionReceipt!
 }
 
 type LiveSession {
@@ -191,6 +197,12 @@ type Mutation {
     LiveHardwareDispatchMode remains DISABLED — never enqueues OCPP outbox / WebSocket CALL.
     """
     driverRequestStopTransaction(input: DriverRequestStopInput!): DriverCommandDecision!
+
+    """
+    PAY-05 issue immutable session receipt from a frozen tariff quote.
+    Payment capture remains DISABLED; issued receipts start UNSETTLED (not a paid invoice).
+    """
+    issueSessionReceipt(input: IssueSessionReceiptInput!): SessionReceipt!
 
     """
     Platform-admin replay of a single quarantined outbox event (VG-204).
@@ -633,5 +645,53 @@ type TariffQuote {
     totalLkr: Float!
     lineItems: [TariffBillLineItem!]!
     """Always false in this surface — licensed payment capture stays DISABLED."""
+    paymentCaptureEnabled: Boolean!
+}
+
+input IssueSessionReceiptInput {
+    organizationId: ID!
+    stationId: ID!
+    transactionId: ID!
+    quoteId: ID!
+    energyKwh: Float
+    durationMinutes: Float
+    idleMinutes: Float
+    """VALID|MISSING|NEGATIVE|RESET|INCOMPLETE — defaults to VALID for estimate inputs."""
+    meterQuality: String
+}
+
+"""
+PAY-05 immutable LKR session receipt. paidInvoiceClaim is true only for SETTLED with paymentIntentId.
+UNSETTLED receipts are never paid invoices; paymentCaptureEnabled remains false.
+"""
+type SessionReceipt {
+    id: ID!
+    organizationId: ID!
+    receiptNumber: String!
+    receiptSequence: Int!
+    stationId: ID!
+    transactionId: ID!
+    siteId: ID
+    evseId: Int
+    quoteId: ID
+    tariffVersionId: ID!
+    currency: String!
+    timezone: String!
+    lifecycleStatus: String!
+    paymentStatus: String!
+    paymentIntentId: String
+    billOutcome: String!
+    reviewReason: String
+    subtotalLkr: Float!
+    taxTotalLkr: Float!
+    totalLkr: Float!
+    energyKwh: Float
+    durationMinutes: Float
+    idleMinutes: Float
+    meterQuality: String!
+    issuedAt: String
+    createdAt: String!
+    createdBy: String!
+    paidInvoiceClaim: Boolean!
     paymentCaptureEnabled: Boolean!
 }
