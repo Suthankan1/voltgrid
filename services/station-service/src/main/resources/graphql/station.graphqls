@@ -70,6 +70,11 @@ type Mutation {
     provisionStationCredential(input: ProvisionCredentialInput!): StationCredentialPayload!
     rotateStationCredential(input: RotateCredentialInput!): StationCredentialPayload!
     revokeStationCredential(stationId: ID!): Boolean!
+
+    """Capability-gated remote start (OPS-01). Denied when supported_commands_json is unknown/missing."""
+    requestStartTransaction(input: RequestStartTransactionInput!): StationCommand!
+    """Capability-gated remote stop (OPS-01). Denied when supported_commands_json is unknown/missing."""
+    requestStopTransaction(input: RequestStopTransactionInput!): StationCommand!
 }
 
 type ChargingStation {
@@ -215,6 +220,47 @@ type TransactionCompleteness {
     firstSequenceNumber: Int
     lastSequenceNumber: Int!
     missingSequenceNumbers: [Int!]!
+}
+
+input RequestStartTransactionInput {
+    stationId: ID!
+    organizationId: ID
+    evseId: Int!
+    idToken: String!
+    remoteStartId: String
+    idempotencyKey: String
+}
+
+input RequestStopTransactionInput {
+    stationId: ID!
+    organizationId: ID
+    transactionId: ID!
+    idempotencyKey: String
+}
+
+type StationCommand {
+    id: ID!
+    stationId: ID!
+    action: String!
+    status: CommandStatus!
+    idempotencyKey: String
+    transactionId: String
+    evseId: Int
+    remoteStartId: Int
+    requestedAt: String
+    expiresAt: String
+    respondedAt: String
+    observedAt: String
+}
+
+enum CommandStatus {
+    REQUESTED
+    PENDING
+    ACCEPTED
+    REJECTED
+    TIMED_OUT
+    UNCERTAIN
+    OBSERVED
 }
 
 input RegisterStationInput {

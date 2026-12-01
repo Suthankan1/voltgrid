@@ -18,6 +18,7 @@ public final class RolePermissions {
                 Permission.MEMBER_READ, Permission.MEMBER_MANAGE,
                 Permission.SITE_READ, Permission.SITE_MANAGE,
                 Permission.STATION_READ, Permission.STATION_REGISTER, Permission.STATION_MANAGE,
+                Permission.STATION_COMMAND,
                 Permission.CREDENTIAL_PROVISION, Permission.CREDENTIAL_ROTATE, Permission.CREDENTIAL_REVOKE,
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
                 Permission.AUDIT_READ
@@ -28,6 +29,7 @@ public final class RolePermissions {
                 Permission.MEMBER_READ,
                 Permission.SITE_READ, Permission.SITE_MANAGE,
                 Permission.STATION_READ, Permission.STATION_REGISTER, Permission.STATION_MANAGE,
+                Permission.STATION_COMMAND,
                 Permission.CREDENTIAL_PROVISION, Permission.CREDENTIAL_ROTATE, Permission.CREDENTIAL_REVOKE,
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
                 Permission.AUDIT_READ
@@ -44,6 +46,7 @@ public final class RolePermissions {
                 Permission.ORG_READ,
                 Permission.SITE_READ,
                 Permission.STATION_READ, Permission.STATION_MANAGE,
+                Permission.STATION_COMMAND,
                 Permission.METER_READ, Permission.INTEGRITY_READ
         ));
 

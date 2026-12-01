@@ -4,6 +4,7 @@ import com.voltgrid.station.api.security.SecurityContext;
 import com.voltgrid.station.application.StationConnectorQueryService;
 import com.voltgrid.station.application.StationQueryService;
 import com.voltgrid.station.application.StationRegistrationService;
+import com.voltgrid.station.application.command.RemoteStationCommandService;
 import com.voltgrid.station.application.freshness.ConnectorStatusFreshnessEvaluator;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.application.security.StationCredentialService;
@@ -48,6 +49,7 @@ public class StationGraphQlController {
     private final AdministrativeAuditService auditService;
     private final ConnectorStatusFreshnessEvaluator connectorStatusFreshnessEvaluator;
     private final Clock clock;
+    private final RemoteStationCommandService remoteStationCommandService;
 
     public StationGraphQlController(
             StationQueryService stationQueryService,
@@ -60,7 +62,8 @@ public class StationGraphQlController {
             StationCredentialService credentialService,
             AdministrativeAuditService auditService,
             ConnectorStatusFreshnessEvaluator connectorStatusFreshnessEvaluator,
-            Clock clock
+            Clock clock,
+            RemoteStationCommandService remoteStationCommandService
     ) {
         this.stationQueryService = stationQueryService;
         this.stationRegistrationService = stationRegistrationService;
@@ -73,6 +76,7 @@ public class StationGraphQlController {
         this.auditService = auditService;
         this.connectorStatusFreshnessEvaluator = connectorStatusFreshnessEvaluator;
         this.clock = clock;
+        this.remoteStationCommandService = remoteStationCommandService;
     }
 
     private static final int MAX_UNPAGINATED_LIMIT = 500;
@@ -562,6 +566,89 @@ public class StationGraphQlController {
                 user != null ? user.userId() : "SYSTEM",
                 station.organizationId()
         );
+    }
+
+    // --- Capability-gated remote operations (OPS-01) ---
+
+    @MutationMapping
+    public StationCommandView requestStartTransaction(@Argument @Valid RequestStartTransactionInput input) {
+        var station = requireStationForCommand(input.stationId(), input.organizationId());
+        tenantAuthorizationService.assertAuthorized(station.organizationId(), Permission.STATION_COMMAND);
+
+        var command = remoteStationCommandService.requestStartTransaction(
+                station.id(),
+                input.evseId(),
+                input.idToken(),
+                input.remoteStartId(),
+                input.idempotencyKey()
+        );
+
+        var user = SecurityContext.get();
+        auditService.recordEvent(
+                "STATION_COMMAND_START_REQUESTED",
+                user != null ? user.userId() : "SYSTEM",
+                "USER",
+                station.organizationId(),
+                "STATION_COMMAND",
+                command.id().toString(),
+                "REQUEST_START",
+                "SUCCESS",
+                null,
+                AdministrativeAuditService.metadata(Map.of(
+                        "stationId", station.id(),
+                        "evseId", String.valueOf(input.evseId()),
+                        "action", command.action(),
+                        "status", command.status().name()
+                ))
+        );
+        return StationCommandView.from(command);
+    }
+
+    @MutationMapping
+    public StationCommandView requestStopTransaction(@Argument @Valid RequestStopTransactionInput input) {
+        var station = requireStationForCommand(input.stationId(), input.organizationId());
+        tenantAuthorizationService.assertAuthorized(station.organizationId(), Permission.STATION_COMMAND);
+
+        var command = remoteStationCommandService.requestStopTransaction(
+                station.id(),
+                input.transactionId(),
+                input.idempotencyKey()
+        );
+
+        var user = SecurityContext.get();
+        auditService.recordEvent(
+                "STATION_COMMAND_STOP_REQUESTED",
+                user != null ? user.userId() : "SYSTEM",
+                "USER",
+                station.organizationId(),
+                "STATION_COMMAND",
+                command.id().toString(),
+                "REQUEST_STOP",
+                "SUCCESS",
+                null,
+                AdministrativeAuditService.metadata(Map.of(
+                        "stationId", station.id(),
+                        "transactionId", input.transactionId(),
+                        "action", command.action(),
+                        "status", command.status().name()
+                ))
+        );
+        return StationCommandView.from(command);
+    }
+
+    private ChargingStation requireStationForCommand(String stationId, String organizationId) {
+        String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(organizationId);
+        return stationQueryService.findByIdAndOrganizationId(stationId, org)
+                .or(() -> stationQueryService.findById(stationId)
+                        .filter(station -> org.equals(station.organizationId())))
+                .orElseThrow(() -> new TenantAccessDeniedException(
+                        "Station not found or not in organization",
+                        "STATION_COMMAND_DENIED",
+                        org,
+                        "STATION",
+                        stationId,
+                        "COMMAND"
+                ));
     }
 
     // --- Administrative Audit Query ---

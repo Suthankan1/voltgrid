@@ -77,7 +77,8 @@ class MultiTenantStationGraphQlTests {
                 credentialService,
                 auditService,
                 new com.voltgrid.station.application.freshness.ConnectorStatusFreshnessEvaluator(600, 120),
-                java.time.Clock.systemUTC()
+                java.time.Clock.systemUTC(),
+                org.mockito.Mockito.mock(com.voltgrid.station.application.command.RemoteStationCommandService.class)
         );
     }
 

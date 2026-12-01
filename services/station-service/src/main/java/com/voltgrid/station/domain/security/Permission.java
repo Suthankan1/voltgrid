@@ -10,6 +10,8 @@ public enum Permission {
     STATION_READ("station:read"),
     STATION_REGISTER("station:register"),
     STATION_MANAGE("station:manage"),
+    /** Product remote start/stop (OPS-01); capability-gated separately. */
+    STATION_COMMAND("station:command"),
     CREDENTIAL_PROVISION("credential:provision"),
     CREDENTIAL_ROTATE("credential:rotate"),
     CREDENTIAL_REVOKE("credential:revoke"),
