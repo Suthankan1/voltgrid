@@ -1,7 +1,6 @@
 package com.voltgrid.station.application.load;
 
 import com.voltgrid.station.domain.load.V2gProgramEnrollment;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,7 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/** Unit-test double; production uses {@code JpaV2gStore}. */
 public class InMemoryV2gStore implements V2gStore {
 
     private final Map<String, V2gProgramEnrollment> byId = new ConcurrentHashMap<>();
