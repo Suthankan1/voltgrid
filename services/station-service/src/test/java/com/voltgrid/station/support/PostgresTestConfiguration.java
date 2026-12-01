@@ -5,6 +5,11 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.annotation.Bean;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+/**
+ * Per-context Postgres for station ITs.
+ * Container reuse is intentionally off: shared DB polluted GraphQL pagination assertions
+ * and exhausted Postgres max_connections across cached Spring contexts.
+ */
 @TestConfiguration(proxyBeanMethods = false)
 public class PostgresTestConfiguration {
 
