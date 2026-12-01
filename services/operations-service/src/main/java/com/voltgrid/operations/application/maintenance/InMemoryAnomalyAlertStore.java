@@ -1,7 +1,6 @@
 package com.voltgrid.operations.application.maintenance;
 
 import com.voltgrid.operations.domain.maintenance.MaintenanceAnomalyAlert;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,7 +9,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test / local-fixture store only. Production uses {@code JpaAnomalyAlertStore}.
+ */
 public class InMemoryAnomalyAlertStore implements AnomalyAlertStore {
 
     private final Map<String, MaintenanceAnomalyAlert> byId = new ConcurrentHashMap<>();
