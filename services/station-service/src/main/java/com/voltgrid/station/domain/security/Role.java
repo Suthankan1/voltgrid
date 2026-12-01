@@ -7,5 +7,7 @@ public enum Role {
     OPERATOR,
     TECHNICIAN,
     SUPPORT,
-    FINANCE
+    FINANCE,
+    /** HOST-01 site-host; authorize assigned sites only (read-only pilot). */
+    SITE_HOST
 }

@@ -80,6 +80,17 @@ public final class RolePermissions {
                 Permission.LEDGER_READ, Permission.LEDGER_WRITE,
                 Permission.REFUND_MANAGE, Permission.RECONCILE_MANAGE
         ));
+
+        // HOST-01: operational read-only on assigned sites; no finance/ledger/commands.
+        PERMISSIONS_BY_ROLE.put(Role.SITE_HOST, EnumSet.of(
+                Permission.ORG_READ,
+                Permission.SITE_READ,
+                Permission.STATION_READ,
+                Permission.SESSION_READ,
+                Permission.METER_READ,
+                Permission.TARIFF_READ,
+                Permission.RECEIPT_READ
+        ));
     }
 
     private RolePermissions() {}
