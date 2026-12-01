@@ -466,7 +466,8 @@ type Mutation {
 
     """DRV-09 cancel an owned WAITING/NOTIFIED waitlist entry."""
     cancelWaitlistEntry(input: CancelWaitlistEntryInput!): WaitlistEntry!
-ADM-05 create an OPEN period snapshot from caller-supplied ledger lines.
+
+    """
     ADM-05 create an OPEN period snapshot from caller-supplied ledger lines.
     Never invents revenue; missing/blank references increment missingSourceCount.
     ROAMING_PARTNER stays rejected while roamingExportMode is DISABLED.
