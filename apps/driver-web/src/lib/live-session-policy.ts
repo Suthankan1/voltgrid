@@ -37,3 +37,58 @@ export function offlineSessionStatusLabel(freshness: MeasurementFreshness): stri
   }
   return "session.status.unknown";
 }
+
+export type LiveSessionDecisionLike = {
+  transportMode?: string | null;
+  paymentDisplayMode?: string | null;
+  measurementFreshness?: MeasurementFreshness | string | null;
+  deliveredEnergyStatus?: string | null;
+  estimateStatus?: string | null;
+};
+
+/**
+ * Fail-closed interpreter for DRV-05 GraphQL snapshots.
+ * Suspicious ENABLED/STREAMING/SETTLED modes never unlock live payment UI while product gates stay off.
+ */
+export function interpretLiveSessionSnapshot(snapshot: LiveSessionDecisionLike | null | undefined): {
+  mayPoll: boolean;
+  mayShowPaymentSuccess: boolean;
+  mayClaimDefinitiveMeasurement: boolean;
+  mayShowSettledCost: boolean;
+  detail: string;
+} {
+  if (!snapshot) {
+    return {
+      mayPoll: false,
+      mayShowPaymentSuccess: false,
+      mayClaimDefinitiveMeasurement: false,
+      mayShowSettledCost: false,
+      detail: "live session snapshot missing",
+    };
+  }
+
+  const transport = (snapshot.transportMode ?? "").toUpperCase();
+  const payment = (snapshot.paymentDisplayMode ?? "").toUpperCase();
+  const freshness = (snapshot.measurementFreshness ?? "UNKNOWN") as MeasurementFreshness;
+  const energy = (snapshot.deliveredEnergyStatus ?? "").toUpperCase();
+  const estimate = (snapshot.estimateStatus ?? "").toUpperCase();
+
+  const suspiciousLive =
+    transport.includes("STREAM") ||
+    transport.includes("ENABLED") ||
+    payment.includes("ENABLED") ||
+    payment.includes("LIVE") ||
+    estimate.includes("SETTLED");
+
+  // Product gates keep payment/settlement closed; only honest POLL_ONLY may continue polling.
+  return {
+    mayPoll: transport === LiveSessionTransportMode.POLL_ONLY && !suspiciousLive,
+    mayShowPaymentSuccess: false,
+    mayClaimDefinitiveMeasurement:
+      !suspiciousLive && energy === "KNOWN" && mayClaimDefinitiveMeasurement(freshness),
+    mayShowSettledCost: false,
+    detail: suspiciousLive
+      ? "refusing suspicious live/payment modes while gates stay DISABLED"
+      : "payment display DISABLED; poll-only projection",
+  };
+}

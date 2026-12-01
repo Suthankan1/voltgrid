@@ -1,13 +1,15 @@
 package com.voltgrid.station.api.graphql;
 
+import com.voltgrid.station.api.security.SecurityContext;
 import com.voltgrid.station.application.NetworkTransactionQueryService;
 import com.voltgrid.station.application.PageBounds;
 import com.voltgrid.station.application.StationQueryService;
 import com.voltgrid.station.application.StationTransactionQueryService;
 import com.voltgrid.station.application.TransactionCompletenessService;
-import com.voltgrid.station.application.TransactionPageFilter;
 import com.voltgrid.station.application.security.TenantAccessDeniedException;
 import com.voltgrid.station.application.security.TenantAuthorizationService;
+import com.voltgrid.station.application.session.DriverLiveSessionProjectionService;
+import com.voltgrid.station.application.TransactionPageFilter;
 import com.voltgrid.station.domain.TransactionDataStatus;
 import com.voltgrid.station.domain.security.Permission;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +18,7 @@ import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.stereotype.Controller;
 
+import java.time.Clock;
 import java.util.List;
 
 @Controller
@@ -26,6 +29,8 @@ public class StationTransactionGraphQlController {
     private final NetworkTransactionQueryService networkTransactionQueryService;
     private final StationQueryService stationQueryService;
     private final TenantAuthorizationService tenantAuthorizationService;
+    private final DriverLiveSessionProjectionService liveSessionProjectionService;
+    private final Clock clock;
 
     @Autowired
     public StationTransactionGraphQlController(
@@ -33,13 +38,17 @@ public class StationTransactionGraphQlController {
             TransactionCompletenessService completenessService,
             NetworkTransactionQueryService networkTransactionQueryService,
             @org.springframework.lang.Nullable StationQueryService stationQueryService,
-            @org.springframework.lang.Nullable TenantAuthorizationService tenantAuthorizationService
+            @org.springframework.lang.Nullable TenantAuthorizationService tenantAuthorizationService,
+            @org.springframework.lang.Nullable DriverLiveSessionProjectionService liveSessionProjectionService,
+            @org.springframework.lang.Nullable Clock clock
     ) {
         this.queryService = queryService;
         this.completenessService = completenessService;
         this.networkTransactionQueryService = networkTransactionQueryService;
         this.stationQueryService = stationQueryService;
         this.tenantAuthorizationService = tenantAuthorizationService;
+        this.liveSessionProjectionService = liveSessionProjectionService;
+        this.clock = clock == null ? Clock.systemUTC() : clock;
     }
 
     public StationTransactionGraphQlController(
@@ -47,7 +56,25 @@ public class StationTransactionGraphQlController {
             TransactionCompletenessService completenessService,
             NetworkTransactionQueryService networkTransactionQueryService
     ) {
-        this(queryService, completenessService, networkTransactionQueryService, null, null);
+        this(queryService, completenessService, networkTransactionQueryService, null, null, null, null);
+    }
+
+    public StationTransactionGraphQlController(
+            StationTransactionQueryService queryService,
+            TransactionCompletenessService completenessService,
+            NetworkTransactionQueryService networkTransactionQueryService,
+            StationQueryService stationQueryService,
+            TenantAuthorizationService tenantAuthorizationService
+    ) {
+        this(
+                queryService,
+                completenessService,
+                networkTransactionQueryService,
+                stationQueryService,
+                tenantAuthorizationService,
+                null,
+                null
+        );
     }
 
     @QueryMapping
@@ -305,5 +332,51 @@ public class StationTransactionGraphQlController {
                         transactionId
                 )
         );
+    }
+
+    // --- DRV-05 live session product surface ---
+
+    @QueryMapping
+    public LiveSessionView driverLiveSession(
+            @Argument String stationId,
+            @Argument String transactionId,
+            @Argument String organizationId
+    ) {
+        if (liveSessionProjectionService == null) {
+            throw new IllegalStateException("DriverLiveSessionProjectionService unavailable");
+        }
+
+        String org = organizationId;
+        if (tenantAuthorizationService != null) {
+            org = tenantAuthorizationService.resolveAuthorizedOrganizationId(organizationId);
+            tenantAuthorizationService.assertAuthorized(org, Permission.SESSION_READ);
+        }
+
+        if (stationQueryService != null && org != null && !org.isBlank()) {
+            var stationOpt = stationQueryService.findByIdAndOrganizationId(stationId, org);
+            if (stationOpt.isEmpty()) {
+                throw new TenantAccessDeniedException("Station not found or access denied: " + stationId);
+            }
+        }
+
+        var txOpt = (org != null && !org.isBlank())
+                ? queryService.findByIdAndOrganizationId(stationId, transactionId, org)
+                : queryService.findById(stationId, transactionId);
+        if (txOpt.isEmpty()) {
+            return null;
+        }
+
+        var samples = queryService.findMeterSamples(stationId, transactionId);
+        var user = SecurityContext.get();
+        String driverSubjectId = user == null ? "" : user.userId();
+        // Estimated settlement cost stays unavailable while payment display is DISABLED.
+        var snapshot = liveSessionProjectionService.project(
+                txOpt.get(),
+                samples,
+                driverSubjectId,
+                clock.instant(),
+                null
+        );
+        return LiveSessionView.from(snapshot);
     }
 }

@@ -50,6 +50,12 @@ class StationTransactionGraphQlControllerTests {
     @MockitoBean
     private AdministrativeAuditService auditService;
 
+    @MockitoBean
+    private com.voltgrid.station.application.session.DriverLiveSessionProjectionService liveSessionProjectionService;
+
+    @MockitoBean
+    private java.time.Clock clock;
+
     @Test
     void shouldQueryStationTransactions() {
         when(
@@ -1060,5 +1066,83 @@ class StationTransactionGraphQlControllerTests {
                 )
                 .entityList(Integer.class)
                 .containsExactly(2);
+    }
+
+    @Test
+    void shouldQueryDriverLiveSessionPollOnlyWithoutPayment() {
+        Instant now = Instant.parse("2026-12-01T15:30:00Z");
+        when(clock.instant()).thenReturn(now);
+        when(queryService.findById("STATION-003", "TX-LIVE")).thenReturn(
+                Optional.of(
+                        new ChargingTransaction(
+                                "STATION-003",
+                                "TX-LIVE",
+                                1,
+                                1,
+                                TransactionStatus.ACTIVE,
+                                Instant.parse("2026-12-01T15:00:00Z"),
+                                null,
+                                2
+                        )
+                )
+        );
+        when(queryService.findMeterSamples("STATION-003", "TX-LIVE")).thenReturn(List.of());
+        when(liveSessionProjectionService.project(any(), any(), any(), eq(now), eq(null)))
+                .thenReturn(
+                        new com.voltgrid.station.domain.session.LiveSessionSnapshot(
+                                "STATION-003",
+                                "TX-LIVE",
+                                1,
+                                TransactionStatus.ACTIVE,
+                                Instant.parse("2026-12-01T15:00:00Z"),
+                                null,
+                                java.time.Duration.ofMinutes(30),
+                                com.voltgrid.station.domain.session.DeliveredEnergyStatus.UNKNOWN,
+                                null,
+                                null,
+                                null,
+                                null,
+                                com.voltgrid.station.domain.freshness.StatusFreshness.UNKNOWN,
+                                com.voltgrid.station.domain.session.EstimateStatus.UNAVAILABLE,
+                                null,
+                                com.voltgrid.station.domain.session.LiveSessionTransportMode.POLL_ONLY,
+                                com.voltgrid.station.domain.session.LiveSessionPaymentDisplayMode.DISABLED,
+                                List.of("deliveredEnergyKwh", "ownership"),
+                                "driver ownership subject is required"
+                        )
+                );
+
+        graphQlTester
+                .document(
+                        """
+                        query {
+                          driverLiveSession(
+                            stationId: "STATION-003"
+                            transactionId: "TX-LIVE"
+                          ) {
+                            stationId
+                            transactionId
+                            transportMode
+                            paymentDisplayMode
+                            deliveredEnergyStatus
+                            estimateStatus
+                            unknownFields
+                          }
+                        }
+                        """
+                )
+                .execute()
+                .path("driverLiveSession.transportMode")
+                .entity(String.class)
+                .isEqualTo("POLL_ONLY")
+                .path("driverLiveSession.paymentDisplayMode")
+                .entity(String.class)
+                .isEqualTo("DISABLED")
+                .path("driverLiveSession.deliveredEnergyStatus")
+                .entity(String.class)
+                .isEqualTo("UNKNOWN")
+                .path("driverLiveSession.estimateStatus")
+                .entity(String.class)
+                .isEqualTo("UNAVAILABLE");
     }
 }
