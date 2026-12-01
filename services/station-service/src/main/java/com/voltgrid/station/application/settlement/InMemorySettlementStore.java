@@ -2,13 +2,14 @@ package com.voltgrid.station.application.settlement;
 
 import com.voltgrid.station.domain.settlement.SettlementExportJob;
 import com.voltgrid.station.domain.settlement.SettlementPeriodSnapshot;
-import org.springframework.stereotype.Component;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test / local-fixture store only. Production uses {@code JpaSettlementStore}.
+ */
 public class InMemorySettlementStore implements SettlementStore {
 
     private final Map<String, SettlementPeriodSnapshot> snapshots = new ConcurrentHashMap<>();
