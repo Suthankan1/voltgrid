@@ -12,6 +12,8 @@ public enum Permission {
     STATION_MANAGE("station:manage"),
     /** Product remote start/stop (OPS-01); capability-gated separately. */
     STATION_COMMAND("station:command"),
+    /** DRV-04 driver-path remote start/stop evaluation (fail-closed while live hardware DISABLED). */
+    DRIVER_COMMAND("driver:command"),
     CREDENTIAL_PROVISION("credential:provision"),
     CREDENTIAL_ROTATE("credential:rotate"),
     CREDENTIAL_REVOKE("credential:revoke"),

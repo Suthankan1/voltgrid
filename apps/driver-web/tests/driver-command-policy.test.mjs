@@ -68,3 +68,34 @@ test("denied dispositions map to charging message keys", () => {
     "charging.foreignSession"
   );
 });
+
+test("GraphQL decision payloads stay fail-closed while live gate is off", () => {
+  const denied = policy.interpretDriverCommandDecision({
+    disposition: "DENIED_LIVE_HARDWARE_DISABLED",
+    dispatchMode: "DISABLED",
+    action: "RequestStartTransaction",
+    stationId: "STA-1",
+    evseId: 1,
+    idempotencyKey: "k1",
+    commandId: null,
+    detail: "live hardware dispatch mode is DISABLED",
+    dispatched: false,
+  });
+  assert.equal(denied.mayObserveAsLive, false);
+  assert.equal(denied.messageKey, "charging.liveHardwareDisabled");
+
+  const suspicious = policy.interpretDriverCommandDecision({
+    disposition: "ACCEPTED_FOR_DISPATCH",
+    dispatchMode: "ENABLED",
+    action: "RequestStartTransaction",
+    stationId: "STA-1",
+    evseId: 1,
+    idempotencyKey: "k2",
+    commandId: "cmd-1",
+    detail: "should never happen while gates off",
+    dispatched: true,
+  });
+  assert.equal(suspicious.mayObserveAsLive, false);
+  assert.equal(suspicious.disposition, "DENIED_LIVE_HARDWARE_DISABLED");
+  assert.equal(suspicious.messageKey, "charging.liveHardwareDisabled");
+});

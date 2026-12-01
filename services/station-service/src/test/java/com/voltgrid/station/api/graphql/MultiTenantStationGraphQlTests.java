@@ -80,7 +80,8 @@ class MultiTenantStationGraphQlTests {
                 java.time.Clock.systemUTC(),
                 org.mockito.Mockito.mock(com.voltgrid.station.application.command.RemoteStationCommandService.class),
                 org.mockito.Mockito.mock(com.voltgrid.station.messaging.outbox.OutboxQuarantineReplayService.class),
-                org.mockito.Mockito.mock(com.voltgrid.station.application.AuthorizationClient.class)
+                org.mockito.Mockito.mock(com.voltgrid.station.application.AuthorizationClient.class),
+                org.mockito.Mockito.mock(com.voltgrid.station.application.command.DriverRemoteCommandService.class)
         );
     }
 

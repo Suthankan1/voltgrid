@@ -58,3 +58,49 @@ export function mapDeniedDispositionMessageKey(disposition: DriverCommandDisposi
       return "charging.commandDenied";
   }
 }
+
+/** GraphQL DriverCommandDecision payload from Station (DRV-04 product surface). */
+export type DriverCommandDecisionPayload = {
+  disposition: string;
+  dispatchMode: string;
+  action: string;
+  stationId?: string | null;
+  evseId?: number | null;
+  idempotencyKey?: string | null;
+  commandId?: string | null;
+  detail?: string | null;
+  dispatched: boolean;
+};
+
+/**
+ * Fail-closed interpretation of Station GraphQL driver command decisions.
+ * Never treats non-DISABLED dispatchMode or dispatched=true as live-enabled while gates are off.
+ */
+export function interpretDriverCommandDecision(
+  payload: DriverCommandDecisionPayload,
+): {
+  mayObserveAsLive: boolean;
+  messageKey: string;
+  disposition: DriverCommandDisposition | string;
+} {
+  const disposition = payload.disposition as DriverCommandDisposition;
+  if (
+    payload.dispatched === true ||
+    payload.dispatchMode !== LiveHardwareDispatchMode.DISABLED ||
+    disposition === "ACCEPTED_FOR_DISPATCH"
+  ) {
+    // Product gates remain off: never surface a live-success claim from a suspicious payload.
+    if (!maySubmitLiveRemoteCommand()) {
+      return {
+        mayObserveAsLive: false,
+        messageKey: "charging.liveHardwareDisabled",
+        disposition: "DENIED_LIVE_HARDWARE_DISABLED",
+      };
+    }
+  }
+  return {
+    mayObserveAsLive: false,
+    messageKey: mapDeniedDispositionMessageKey(disposition),
+    disposition,
+  };
+}
