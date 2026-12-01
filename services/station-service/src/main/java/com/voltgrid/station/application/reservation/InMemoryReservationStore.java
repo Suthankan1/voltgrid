@@ -48,4 +48,17 @@ public class InMemoryReservationStore implements ReservationStore {
         result.sort(Comparator.comparing(Reservation::windowStart));
         return result;
     }
+
+    @Override
+    public List<Reservation> listByDriver(String organizationId, String driverSubjectId) {
+        List<Reservation> result = new ArrayList<>();
+        for (Reservation reservation : byId.values()) {
+            if (reservation.organizationId().equals(organizationId)
+                    && reservation.driverSubjectId().equals(driverSubjectId)) {
+                result.add(reservation);
+            }
+        }
+        result.sort(Comparator.comparing(Reservation::windowStart).reversed());
+        return result;
+    }
 }

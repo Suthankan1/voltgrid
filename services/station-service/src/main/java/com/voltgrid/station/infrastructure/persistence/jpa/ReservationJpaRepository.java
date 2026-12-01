@@ -14,4 +14,9 @@ public interface ReservationJpaRepository extends JpaRepository<ReservationEntit
             String stationId,
             int evseId
     );
+
+    List<ReservationEntity> findByOrganizationIdAndDriverSubjectIdOrderByWindowStartDesc(
+            String organizationId,
+            String driverSubjectId
+    );
 }

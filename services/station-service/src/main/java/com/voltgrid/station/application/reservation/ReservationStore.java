@@ -14,4 +14,6 @@ public interface ReservationStore {
     Optional<Reservation> findByIdempotencyKey(String organizationId, String idempotencyKey);
 
     List<Reservation> listByEvse(String organizationId, String stationId, int evseId);
+
+    List<Reservation> listByDriver(String organizationId, String driverSubjectId);
 }
