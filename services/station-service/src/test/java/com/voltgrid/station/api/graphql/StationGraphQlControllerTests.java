@@ -98,6 +98,9 @@ class StationGraphQlControllerTests {
     @MockitoBean
     private OutboxQuarantineReplayService outboxQuarantineReplayService;
 
+    @MockitoBean
+    private com.voltgrid.station.application.command.DriverRemoteCommandService driverRemoteCommandService;
+
     @BeforeEach
     void setUp() {
         when(tenantAuthorizationService.resolveAuthorizedOrganizationId(any()))
