@@ -59,7 +59,8 @@ type Query {
     """OPS-06 single anomaly alert by id within the active tenant."""
     maintenanceAnomalyAlert(alertId: ID!, organizationId: String): MaintenanceAnomalyAlert
 
-ADM-04 adverse-action gate.
+    """
+    ADM-04 adverse-action gate.
     adverseActionMode stays DISABLED — flags queue for manual review only.
     """
     fraudRiskStatus(organizationId: String): FraudRiskStatus!
@@ -128,7 +129,7 @@ type Mutation {
     """
     reviewMaintenanceAnomalyAlert(input: ReviewMaintenanceAnomalyAlertInput!): MaintenanceAnomalyAlert!
 
-"""ADM-04 upsert an active explainable fraud/risk rule (versioned)."""
+    """ADM-04 upsert an active explainable fraud/risk rule (versioned)."""
     upsertFraudRiskRule(input: UpsertFraudRiskRuleInput!): FraudRiskRule!
 
     """
@@ -483,6 +484,7 @@ input ReviewMaintenanceAnomalyAlertInput {
     organizationId: String
     alertId: ID!
     reviewStatus: AnomalyReviewStatus!
+}
 
 type FraudRiskStatus {
     adverseActionMode: String!
@@ -568,4 +570,4 @@ input ReviewFraudRiskFlagInput {
     decision: FraudReviewDecision!
     note: String
 }
-}
+
