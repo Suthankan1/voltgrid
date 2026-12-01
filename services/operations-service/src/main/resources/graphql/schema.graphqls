@@ -58,6 +58,15 @@ type Query {
 
     """OPS-06 single anomaly alert by id within the active tenant."""
     maintenanceAnomalyAlert(alertId: ID!, organizationId: String): MaintenanceAnomalyAlert
+
+    """
+    ADM-04 adverse-action gate.
+    adverseActionMode stays DISABLED — flags queue for manual review only.
+    """
+    fraudRiskStatus(organizationId: String): FraudRiskStatus!
+
+    """ADM-04 queued fraud/risk flags for the active tenant (bounded)."""
+    fraudRiskQueue(organizationId: String, first: Int = 20): [FraudRiskFlag!]!
 }
 
 type Mutation {
@@ -119,6 +128,18 @@ type Mutation {
     Automated shutdown stays DISABLED regardless of review outcome.
     """
     reviewMaintenanceAnomalyAlert(input: ReviewMaintenanceAnomalyAlertInput!): MaintenanceAnomalyAlert!
+
+    """ADM-04 upsert an active explainable fraud/risk rule (versioned)."""
+    upsertFraudRiskRule(input: UpsertFraudRiskRuleInput!): FraudRiskRule!
+
+    """
+    ADM-04 evaluate a fraud/risk signal.
+    Idempotent retries return null (not flagged). Adverse actions stay DISABLED.
+    """
+    evaluateFraudRisk(input: EvaluateFraudRiskInput!): FraudRiskFlag
+
+    """ADM-04 manual review decision for a queued flag."""
+    reviewFraudRiskFlag(input: ReviewFraudRiskFlagInput!): FraudRiskFlag!
 }
 
 enum StationOperationalStatus {
@@ -464,3 +485,89 @@ input ReviewMaintenanceAnomalyAlertInput {
     alertId: ID!
     reviewStatus: AnomalyReviewStatus!
 }
+
+type FraudRiskStatus {
+    adverseActionMode: String!
+    adverseActionAllowed: Boolean!
+    """Always true in this surface — human review is mandatory."""
+    manualReviewRequired: Boolean!
+}
+
+enum FraudSignalType {
+    DUPLICATE_START
+    DUPLICATE_PAYMENT
+    SUSPICIOUS_TOKEN
+    REFUND_ABUSE
+    ABNORMAL_USAGE
+}
+
+enum FraudReviewStatus {
+    QUEUED
+    IN_REVIEW
+    CLEARED
+    CONFIRMED
+    APPEALED
+}
+
+enum FraudReviewDecision {
+    CLEARED
+    CONFIRMED
+    NEEDS_MORE_INFO
+}
+
+type FraudRiskRule {
+    id: ID!
+    organizationId: ID!
+    ruleKey: String!
+    version: Int!
+    signalType: FraudSignalType!
+    explanationTemplate: String!
+    active: Boolean!
+    createdAt: String!
+}
+
+type FraudRiskFlag {
+    id: ID!
+    organizationId: ID!
+    ruleId: ID!
+    signalType: FraudSignalType!
+    subjectType: String!
+    subjectId: ID!
+    operationRef: String!
+    explanation: String!
+    evidenceRedacted: String!
+    reviewStatus: FraudReviewStatus!
+    reviewerUserId: String
+    reviewDecision: FraudReviewDecision
+    reviewNote: String
+    createdAt: String!
+    reviewedAt: String
+    """Always false while AdverseActionMode is DISABLED."""
+    adverseActionApplied: Boolean!
+}
+
+input UpsertFraudRiskRuleInput {
+    organizationId: String
+    ruleKey: String!
+    signalType: FraudSignalType!
+    explanationTemplate: String!
+}
+
+input EvaluateFraudRiskInput {
+    organizationId: String
+    signalType: FraudSignalType!
+    subjectType: String!
+    subjectId: ID!
+    operationRef: String!
+    idempotentRetry: Boolean = false
+    """Optional evidence as key=value entries; sensitive keys are redacted server-side."""
+    evidenceEntries: [String!]
+}
+
+input ReviewFraudRiskFlagInput {
+    organizationId: String
+    flagId: ID!
+    decision: FraudReviewDecision!
+    note: String
+}
+
