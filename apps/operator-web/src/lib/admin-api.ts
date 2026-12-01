@@ -372,3 +372,119 @@ export async function revokeStationCredentialAction(stationId: string): Promise<
   );
   return data.revokeStationCredential;
 }
+
+export interface AuthorizationTokenRecord {
+  tokenId: string;
+  organizationId: string;
+  tokenSuffix: string;
+  status: string;
+  displayLabel: string | null;
+  assignedUserId: string | null;
+  assignedVehicleId: string | null;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  createdAt: string | null;
+}
+
+export interface IssuedAuthorizationTokenRecord {
+  tokenId: string;
+  organizationId: string;
+  tokenSuffix: string;
+  keyVersion: string;
+}
+
+export async function getAuthorizationTokens(
+  organizationId: string,
+): Promise<AuthorizationTokenRecord[]> {
+  try {
+    const data = await executeGraphQl<{ authorizationTokens: AuthorizationTokenRecord[] }>(
+      `
+      query AuthorizationTokens($organizationId: ID!) {
+        authorizationTokens(organizationId: $organizationId) {
+          tokenId
+          organizationId
+          tokenSuffix
+          status
+          displayLabel
+          assignedUserId
+          assignedVehicleId
+          expiresAt
+          revokedAt
+          createdAt
+        }
+      }
+    `,
+      { organizationId },
+    );
+    return data.authorizationTokens || [];
+  } catch (error) {
+    if (isDynamicServerError(error)) throw error;
+    console.error("Failed to load authorization tokens:", error);
+    return [];
+  }
+}
+
+export async function issueAuthorizationTokenAction(input: {
+  organizationId: string;
+  idToken: string;
+  displayLabel?: string;
+  expiresAt?: string;
+}): Promise<IssuedAuthorizationTokenRecord> {
+  const data = await executeMutation<{ issueAuthorizationToken: IssuedAuthorizationTokenRecord }>(
+    `
+    mutation IssueAuthorizationToken($input: IssueAuthorizationTokenInput!) {
+      issueAuthorizationToken(input: $input) {
+        tokenId
+        organizationId
+        tokenSuffix
+        keyVersion
+      }
+    }
+  `,
+    { input },
+  );
+  return data.issueAuthorizationToken;
+}
+
+export async function assignAuthorizationTokenAction(input: {
+  organizationId: string;
+  tokenId: string;
+  assignedUserId?: string;
+  assignedVehicleId?: string;
+}): Promise<AuthorizationTokenRecord> {
+  const data = await executeMutation<{ assignAuthorizationToken: AuthorizationTokenRecord }>(
+    `
+    mutation AssignAuthorizationToken($input: AssignAuthorizationTokenInput!) {
+      assignAuthorizationToken(input: $input) {
+        tokenId
+        organizationId
+        tokenSuffix
+        status
+        displayLabel
+        assignedUserId
+        assignedVehicleId
+        expiresAt
+        revokedAt
+        createdAt
+      }
+    }
+  `,
+    { input },
+  );
+  return data.assignAuthorizationToken;
+}
+
+export async function revokeAuthorizationTokenAction(input: {
+  organizationId: string;
+  tokenId: string;
+}): Promise<boolean> {
+  const data = await executeMutation<{ revokeAuthorizationToken: boolean }>(
+    `
+    mutation RevokeAuthorizationToken($input: RevokeAuthorizationTokenInput!) {
+      revokeAuthorizationToken(input: $input)
+    }
+  `,
+    { input },
+  );
+  return data.revokeAuthorizationToken;
+}

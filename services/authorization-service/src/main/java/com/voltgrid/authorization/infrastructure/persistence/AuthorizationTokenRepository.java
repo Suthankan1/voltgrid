@@ -17,4 +17,6 @@ public interface AuthorizationTokenRepository
     List<AuthorizationTokenEntity> findByTokenFingerprintIn(
             Collection<String> fingerprints
     );
+
+    List<AuthorizationTokenEntity> findByOrganizationIdOrderByCreatedAtDesc(String organizationId);
 }

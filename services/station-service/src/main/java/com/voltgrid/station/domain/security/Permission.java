@@ -15,6 +15,8 @@ public enum Permission {
     CREDENTIAL_PROVISION("credential:provision"),
     CREDENTIAL_ROTATE("credential:rotate"),
     CREDENTIAL_REVOKE("credential:revoke"),
+    /** AUTH-01 RFID/token lifecycle (issue/assign/revoke/list); raw token never stored by Station. */
+    TOKEN_MANAGE("token:manage"),
     SESSION_READ("session:read"),
     METER_READ("meter:read"),
     INTEGRITY_READ("integrity:read"),

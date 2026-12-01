@@ -1,6 +1,7 @@
 package com.voltgrid.station.api.graphql;
 
 import com.voltgrid.station.api.security.SecurityContext;
+import com.voltgrid.station.application.AuthorizationClient;
 import com.voltgrid.station.application.PageBounds;
 import com.voltgrid.station.application.StationConnectorQueryService;
 import com.voltgrid.station.application.StationQueryService;
@@ -25,6 +26,7 @@ import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationMembershi
 import com.voltgrid.station.infrastructure.persistence.jpa.SiteEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.SiteJpaRepository;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.graphql.data.method.annotation.Argument;
@@ -53,6 +55,7 @@ public class StationGraphQlController {
     private final Clock clock;
     private final RemoteStationCommandService remoteStationCommandService;
     private final OutboxQuarantineReplayService outboxQuarantineReplayService;
+    private final AuthorizationClient authorizationClient;
 
     public StationGraphQlController(
             StationQueryService stationQueryService,
@@ -67,7 +70,8 @@ public class StationGraphQlController {
             ConnectorStatusFreshnessEvaluator connectorStatusFreshnessEvaluator,
             Clock clock,
             RemoteStationCommandService remoteStationCommandService,
-            OutboxQuarantineReplayService outboxQuarantineReplayService
+            OutboxQuarantineReplayService outboxQuarantineReplayService,
+            @Autowired(required = false) AuthorizationClient authorizationClient
     ) {
         this.stationQueryService = stationQueryService;
         this.stationRegistrationService = stationRegistrationService;
@@ -82,6 +86,7 @@ public class StationGraphQlController {
         this.clock = clock;
         this.remoteStationCommandService = remoteStationCommandService;
         this.outboxQuarantineReplayService = outboxQuarantineReplayService;
+        this.authorizationClient = authorizationClient;
     }
 
     @QueryMapping
@@ -569,6 +574,112 @@ public class StationGraphQlController {
     @MutationMapping
     public boolean requeueQuarantinedOutboxEvent(@Argument String eventId) {
         return outboxQuarantineReplayService.requeueQuarantinedEvent(UUID.fromString(eventId));
+    }
+
+    // --- AUTH-01 RFID/token product surface ---
+
+    @QueryMapping
+    public List<AuthorizationToken> authorizationTokens(@Argument String organizationId) {
+        String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(organizationId);
+        tenantAuthorizationService.assertAuthorized(org, Permission.TOKEN_MANAGE);
+        return requireAuthorizationClient().listTokens(org).stream()
+                .map(AuthorizationToken::from)
+                .toList();
+    }
+
+    @MutationMapping
+    public IssuedAuthorizationToken issueAuthorizationToken(
+            @Argument @Valid IssueAuthorizationTokenInput input
+    ) {
+        String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(input.organizationId());
+        tenantAuthorizationService.assertAuthorized(org, Permission.TOKEN_MANAGE);
+        var user = SecurityContext.get();
+        String actorId = user != null ? user.userId() : "SYSTEM";
+        var issued = requireAuthorizationClient().issueToken(
+                org,
+                input.idToken(),
+                actorId,
+                input.displayLabel(),
+                input.expiresAt()
+        );
+        auditService.recordEvent(
+                "AUTHORIZATION_TOKEN_ISSUED",
+                actorId,
+                "USER",
+                org,
+                "AUTHORIZATION_TOKEN",
+                issued.tokenId(),
+                "ISSUE",
+                "SUCCESS",
+                null,
+                AdministrativeAuditService.metadata(Map.of(
+                        "tokenSuffix", issued.tokenSuffix() == null ? "" : issued.tokenSuffix(),
+                        "keyVersion", issued.keyVersion() == null ? "" : issued.keyVersion()
+                ))
+        );
+        return IssuedAuthorizationToken.from(issued);
+    }
+
+    @MutationMapping
+    public AuthorizationToken assignAuthorizationToken(
+            @Argument @Valid AssignAuthorizationTokenInput input
+    ) {
+        String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(input.organizationId());
+        tenantAuthorizationService.assertAuthorized(org, Permission.TOKEN_MANAGE);
+        var user = SecurityContext.get();
+        String actorId = user != null ? user.userId() : "SYSTEM";
+        var assigned = requireAuthorizationClient().assignToken(
+                input.tokenId(),
+                org,
+                actorId,
+                input.assignedUserId(),
+                input.assignedVehicleId()
+        );
+        auditService.recordEvent(
+                "AUTHORIZATION_TOKEN_ASSIGNED",
+                actorId,
+                "USER",
+                org,
+                "AUTHORIZATION_TOKEN",
+                assigned.tokenId(),
+                "ASSIGN",
+                "SUCCESS",
+                null,
+                AdministrativeAuditService.metadata(Map.of(
+                        "assignedUserId", assigned.assignedUserId() == null ? "" : assigned.assignedUserId(),
+                        "assignedVehicleId", assigned.assignedVehicleId() == null ? "" : assigned.assignedVehicleId()
+                ))
+        );
+        return AuthorizationToken.from(assigned);
+    }
+
+    @MutationMapping
+    public boolean revokeAuthorizationToken(@Argument @Valid RevokeAuthorizationTokenInput input) {
+        String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(input.organizationId());
+        tenantAuthorizationService.assertAuthorized(org, Permission.TOKEN_MANAGE);
+        var user = SecurityContext.get();
+        String actorId = user != null ? user.userId() : "SYSTEM";
+        boolean revoked = requireAuthorizationClient().revokeToken(input.tokenId(), org, actorId);
+        auditService.recordEvent(
+                "AUTHORIZATION_TOKEN_REVOKED",
+                actorId,
+                "USER",
+                org,
+                "AUTHORIZATION_TOKEN",
+                input.tokenId(),
+                "REVOKE",
+                revoked ? "SUCCESS" : "FAILED",
+                null,
+                null
+        );
+        return revoked;
+    }
+
+    private AuthorizationClient requireAuthorizationClient() {
+        if (authorizationClient == null) {
+            throw new IllegalStateException("AuthorizationClient unavailable");
+        }
+        return authorizationClient;
     }
 
     // --- Capability-gated remote operations (OPS-01) ---

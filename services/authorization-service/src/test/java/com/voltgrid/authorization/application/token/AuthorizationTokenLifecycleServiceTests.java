@@ -168,4 +168,30 @@ class AuthorizationTokenLifecycleServiceTests {
         assertThat(decisions.authorize("STATION-1", "LEGACY-RFID", null))
                 .isEqualTo(TokenAuthorizationDecision.ALLOWED);
     }
+
+    @Test
+    void listsOrganizationTokensNewestFirstAndRejectsLegacySentinel() {
+        var newer = new AuthorizationTokenEntity(
+                UUID.randomUUID(),
+                "fp-new",
+                AuthorizationTokenStatus.ACTIVE,
+                null,
+                "v1",
+                "org_ceylon",
+                null,
+                null,
+                null,
+                "NEW1",
+                null,
+                NOW,
+                NOW
+        );
+        when(tokenRepository.findByOrganizationIdOrderByCreatedAtDesc("org_ceylon"))
+                .thenReturn(java.util.List.of(newer));
+
+        assertThat(lifecycle.listByOrganization("org_ceylon")).containsExactly(newer);
+        assertThatThrownBy(() -> lifecycle.listByOrganization(AuthorizationTokenEntity.UNSCOPED_LEGACY_ORGANIZATION))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("legacy");
+    }
 }
