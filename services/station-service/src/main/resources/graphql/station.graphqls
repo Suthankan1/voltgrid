@@ -67,6 +67,12 @@ type Query {
         transactionId: ID!
         organizationId: ID
     ): LiveSession
+
+    """
+    DRV-02 viewport-bounded list discovery. Licensed map tiles stay DISABLED (mapProviderMode).
+    STALE/UNKNOWN availability is never treated as definitive free capacity.
+    """
+    discoverSites(input: DiscoverSitesInput!): DiscoveredSitePage!
 }
 
 type LiveSession {
@@ -320,6 +326,55 @@ type IssuedAuthorizationToken {
     organizationId: ID!
     tokenSuffix: String!
     keyVersion: String!
+}
+
+input DiscoverSitesInput {
+    organizationId: ID!
+    southLat: Float!
+    westLng: Float!
+    northLat: Float!
+    eastLng: Float!
+    powerType: String
+    connectorStandard: String
+    accessibilityStatus: String
+    requireDefinitiveAvailability: Boolean
+    minRatedPowerKw: Float
+    page: Int
+    size: Int
+}
+
+type DiscoveredConnector {
+    stationId: ID!
+    evseId: Int!
+    connectorId: Int!
+    status: String!
+    freshness: String!
+    powerType: String
+    connectorStandard: String
+    ratedPowerKw: Float
+}
+
+type DiscoveredSite {
+    siteId: ID!
+    organizationId: ID!
+    name: String!
+    latitude: Float!
+    longitude: Float!
+    accessibilityStatus: String!
+    availability: String!
+    listAccessible: Boolean!
+    mapProviderMode: String!
+    connectors: [DiscoveredConnector!]!
+}
+
+type DiscoveredSitePage {
+    content: [DiscoveredSite!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+    hasNext: Boolean!
+    mapProviderMode: String!
 }
 
 input RequestStartTransactionInput {

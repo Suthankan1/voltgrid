@@ -33,7 +33,7 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | DB roles / Terraform | foundation / plan-only | No live apply |
 | Accidental in-memory production stores | **production-engineering complete** (gated domains) | All former production `@Component` InMemory* stores replaced by JPA on main through #234/#243; InMemory retained test-only. Live capture/OCPI/partner/PnC/V2G gates remain DISABLED. |
 | Phase B–F product capabilities | foundation → partial | Prefer real integration over foundation-only claims; keep activation gates DISABLED |
-| Frontend real journeys | partial | OPS-01 operator remote UI + AUTH-01 tokens on main (#245/#246); DRV-04 driver GraphQL command surface next; driver PWA chrome still incomplete |
+| Frontend real journeys | partial | OPS-01/AUTH-01/DRV-04/DRV-05 on main; DRV-02 discoverSites GraphQL rebasing; driver/operator journeys still incomplete vs catalogue |
 | Load / resilience / VG-209 gates | externally blocked | Pen-test, 5k-station load, G1–G8 owner/a11y/usability |
 
 ## Closed-issue policy
@@ -73,3 +73,4 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | 2026-12-01 ~18:50 | `23d3e66` (post #201/#205/#208/#209) | VG-208 software slices complete on main; starting OPS-02 PostgreSQL ticket store (Priority Two in-memory residual) |
 | 2026-12-01 ~20:15 | `fb94ceb` (post #234 PAY-03) | Priority Two InMemory→JPA store arc complete on main; next: CI oversize flake harden + OPS-01 operator remote-command UI |
 | 2026-12-01 ~21:00 | `a129540` (post #245/#246) | OPS-01 UI + AUTH-01 token GraphQL/UI on main; starting DRV-04 driver command GraphQL surface (fail-closed) |
+| 2026-12-01 ~21:08 | `4dbe45e` (post #247/#251) | #247 DRV-04 + #251 DRV-05 merged; rebasing #250 DRV-02 discoverSites onto main |
