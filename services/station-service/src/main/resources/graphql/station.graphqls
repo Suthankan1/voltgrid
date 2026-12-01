@@ -143,6 +143,26 @@ type Query {
     (never invents charge curve, arrival range, or guaranteed speed).
     """
     evaluateEvseCompatibility(input: EvaluateEvseCompatibilityInput!): EvseCompatibilityResult!
+
+    """
+    FLT-01 fleet portal gates.
+    financeViewMode stays DISABLED; readinessClaimAllowed stays false without fresh telemetry.
+    """
+    fleetPortalStatus(organizationId: ID!): FleetPortalStatus!
+
+    """FLT-01 fleets in the active organization (cross-fleet isolation)."""
+    fleets(organizationId: ID!): [Fleet!]!
+
+    """FLT-01 assignment history for a fleet (closed periods remain immutable)."""
+    fleetAssignmentHistory(organizationId: ID!, fleetId: ID!): [FleetVehicleAssignment!]!
+
+    """
+    FLT-01 readiness snapshot. MISSING/STALE never invent SoC readiness percentages.
+    """
+    fleetVehicleReadiness(input: FleetVehicleReadinessInput!): VehicleReadinessSnapshot!
+
+    """Fail-closed fleet finance gate while financeViewMode is DISABLED."""
+    fleetFinanceView(organizationId: ID!, fleetId: ID!): FleetFinanceView!
 }
 
 type HostPortalStatus {
@@ -325,6 +345,12 @@ type Mutation {
 
     """DRV-03 soft-delete owned vehicle (history preserved; not hard-deleted)."""
     softDeleteDriverVehicle(input: DriverVehicleIdInput!): DriverVehicle!
+
+    """FLT-01 create an ACTIVE fleet in the organization."""
+    createFleet(input: CreateFleetInput!): Fleet!
+
+    """FLT-01 assign vehicle to fleet; prior effective periods are closed (history immutable)."""
+    assignFleetVehicle(input: AssignFleetVehicleInput!): FleetVehicleAssignment!
 }
 
 type CommissioningActivationDecision {
@@ -471,6 +497,76 @@ input EvaluateEvseCompatibilityInput {
     evseConnectorStandard: String
     """Null remains unknown — never invents AC/DC."""
     evsePowerType: String
+}
+
+type FleetPortalStatus {
+    financeViewMode: String!
+    financeViewsEnabled: Boolean!
+    readinessClaimAllowed: Boolean!
+}
+
+type Fleet {
+    id: ID!
+    organizationId: ID!
+    name: String!
+    status: String!
+    createdAt: String!
+    updatedAt: String!
+}
+
+type FleetVehicleAssignment {
+    id: ID!
+    organizationId: ID!
+    fleetId: ID!
+    vehicleId: ID!
+    driverSubjectId: String
+    depotId: ID
+    effectiveFrom: String!
+    effectiveTo: String
+    createdAt: String!
+}
+
+enum VehicleReadinessFreshness {
+    FRESH
+    STALE
+    MISSING
+}
+
+type VehicleReadinessSnapshot {
+    fleetId: ID!
+    vehicleId: ID!
+    freshness: VehicleReadinessFreshness!
+    stateOfChargePercent: Float
+    observedAt: String
+    note: String
+    """Always false unless freshness is FRESH with telemetry — never invent readiness %."""
+    readinessClaimAllowed: Boolean!
+}
+
+type FleetFinanceView {
+    mode: String!
+    enabled: Boolean!
+}
+
+input CreateFleetInput {
+    organizationId: ID!
+    name: String!
+}
+
+input AssignFleetVehicleInput {
+    organizationId: ID!
+    fleetId: ID!
+    vehicleId: ID!
+    driverSubjectId: String
+    depotId: ID
+}
+
+input FleetVehicleReadinessInput {
+    organizationId: ID!
+    fleetId: ID!
+    vehicleId: ID!
+    stateOfChargePercent: Float
+    observedAt: String
 }
 
 type ChargingStation {
