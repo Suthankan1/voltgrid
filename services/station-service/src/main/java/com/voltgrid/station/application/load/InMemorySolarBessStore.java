@@ -3,7 +3,6 @@ package com.voltgrid.station.application.load;
 import com.voltgrid.station.domain.load.SiteSolarBessSnapshot;
 import com.voltgrid.station.domain.load.SolarBessOptimizationPlan;
 import com.voltgrid.station.domain.load.SolarBessPlanStatus;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -12,7 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/** Unit-test double; production uses {@code JpaSolarBessStore}. */
 public class InMemorySolarBessStore implements SolarBessStore {
 
     private final Map<String, SiteSolarBessSnapshot> snapshots = new ConcurrentHashMap<>();
