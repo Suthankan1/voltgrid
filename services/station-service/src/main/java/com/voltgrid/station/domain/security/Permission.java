@@ -18,6 +18,10 @@ public enum Permission {
     SESSION_READ("session:read"),
     METER_READ("meter:read"),
     INTEGRITY_READ("integrity:read"),
+    /** PAY-01 read quotes and tariff versions. */
+    TARIFF_READ("tariff:read"),
+    /** PAY-01 publish new tariff versions (immutable; no in-place rewrite). */
+    TARIFF_MANAGE("tariff:manage"),
     AUDIT_READ("audit:read");
 
     private final String value;

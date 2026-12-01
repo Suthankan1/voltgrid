@@ -21,6 +21,7 @@ public final class RolePermissions {
                 Permission.STATION_COMMAND,
                 Permission.CREDENTIAL_PROVISION, Permission.CREDENTIAL_ROTATE, Permission.CREDENTIAL_REVOKE,
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
+                Permission.TARIFF_READ, Permission.TARIFF_MANAGE,
                 Permission.AUDIT_READ
         ));
 
@@ -32,6 +33,7 @@ public final class RolePermissions {
                 Permission.STATION_COMMAND,
                 Permission.CREDENTIAL_PROVISION, Permission.CREDENTIAL_ROTATE, Permission.CREDENTIAL_REVOKE,
                 Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
+                Permission.TARIFF_READ, Permission.TARIFF_MANAGE,
                 Permission.AUDIT_READ
         ));
 
@@ -39,7 +41,8 @@ public final class RolePermissions {
                 Permission.ORG_READ,
                 Permission.SITE_READ,
                 Permission.STATION_READ,
-                Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ
+                Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
+                Permission.TARIFF_READ
         ));
 
         PERMISSIONS_BY_ROLE.put(Role.TECHNICIAN, EnumSet.of(
@@ -54,14 +57,16 @@ public final class RolePermissions {
                 Permission.ORG_READ,
                 Permission.SITE_READ,
                 Permission.STATION_READ,
-                Permission.SESSION_READ
+                Permission.SESSION_READ,
+                Permission.TARIFF_READ
         ));
 
         PERMISSIONS_BY_ROLE.put(Role.FINANCE, EnumSet.of(
                 Permission.ORG_READ,
                 Permission.SITE_READ,
                 Permission.STATION_READ,
-                Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ
+                Permission.SESSION_READ, Permission.METER_READ, Permission.INTEGRITY_READ,
+                Permission.TARIFF_READ, Permission.TARIFF_MANAGE
         ));
     }
 
