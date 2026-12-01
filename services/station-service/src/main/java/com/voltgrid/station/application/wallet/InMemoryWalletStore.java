@@ -1,13 +1,14 @@
 package com.voltgrid.station.application.wallet;
 
 import com.voltgrid.station.domain.wallet.WalletAccount;
-import org.springframework.stereotype.Component;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test / local-fixture store only. Production uses {@code JpaWalletStore}.
+ */
 public class InMemoryWalletStore implements WalletStore {
 
     private final Map<String, WalletAccount> byId = new ConcurrentHashMap<>();
