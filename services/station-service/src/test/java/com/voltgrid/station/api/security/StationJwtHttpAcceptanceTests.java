@@ -269,11 +269,11 @@ class StationJwtHttpAcceptanceTests {
                 """);
         assertThat(stillAllowedInB.at("/data/station/id").asString()).isEqualTo("membership-station-b");
 
-        var sites = graphQl(ownerToken, "{ sites(organizationId: \"membership-org-a\") { id } }");
+        var sites = graphQl(ownerToken, "{ sites(organizationId: \"membership-org-a\", page: 0, size: 10) { id } }");
         assertThat(sites.at("/data/sites").size()).isEqualTo(1);
         assertThat(sites.at("/data/sites/0/id").asString()).isEqualTo("membership-site-a");
         var audit = graphQl(ownerToken, """
-                { administrativeAuditEvents(organizationId: "membership-org-a") { content { eventType actorId } } }
+                { administrativeAuditEvents(organizationId: "membership-org-a", page: 0, size: 20) { content { eventType actorId } } }
                 """);
         assertThat(audit.has("errors")).isFalse();
         assertThat(audit.at("/data/administrativeAuditEvents/content").valueStream()
@@ -361,7 +361,7 @@ class StationJwtHttpAcceptanceTests {
         assertThat(deniedOrgB.has("errors")).isTrue();
 
         var audit = graphQl(tokenA, """
-                { administrativeAuditEvents(organizationId: "map-org-a") { content { eventType resourceId } } }
+                { administrativeAuditEvents(organizationId: "map-org-a", page: 0, size: 20) { content { eventType resourceId } } }
                 """);
         assertThat(audit.at("/data/administrativeAuditEvents/content").valueStream()
                 .anyMatch(event -> "STATION_MAPPED".equals(event.path("eventType").asString())
@@ -402,13 +402,13 @@ class StationJwtHttpAcceptanceTests {
 
         var own = graphQl(tokenA, """
                 {
-                  stationTransactions(stationId: "tx-station-a", organizationId: "tx-org-a") {
+                  stationTransactions(stationId: "tx-station-a", organizationId: "tx-org-a", page: 0, size: 10) {
                     transactionId stationId
                   }
                   transaction(stationId: "tx-station-a", transactionId: "tx-a-1", organizationId: "tx-org-a") {
                     transactionId
                   }
-                  foreignStation: stationTransactions(stationId: "tx-station-b", organizationId: "tx-org-a") {
+                  foreignStation: stationTransactions(stationId: "tx-station-b", organizationId: "tx-org-a", page: 0, size: 10) {
                     transactionId
                   }
                 }
@@ -421,7 +421,7 @@ class StationJwtHttpAcceptanceTests {
 
         var deniedOrg = graphQl(tokenA, """
                 {
-                  stationTransactions(stationId: "tx-station-b", organizationId: "tx-org-b") {
+                  stationTransactions(stationId: "tx-station-b", organizationId: "tx-org-b", page: 0, size: 10) {
                     transactionId
                   }
                 }
@@ -509,7 +509,9 @@ class StationJwtHttpAcceptanceTests {
                   transactionMeterSamples(
                     stationId: "meter-station-a",
                     transactionId: "meter-tx-a",
-                    organizationId: "meter-org-a"
+                    organizationId: "meter-org-a",
+                    page: 0,
+                    size: 10
                   ) { sequenceNumber value }
                   transactionCompleteness(
                     stationId: "meter-station-a",
@@ -528,7 +530,9 @@ class StationJwtHttpAcceptanceTests {
                   transactionMeterSamples(
                     stationId: "meter-station-b",
                     transactionId: "meter-tx-b",
-                    organizationId: "meter-org-a"
+                    organizationId: "meter-org-a",
+                    page: 0,
+                    size: 10
                   ) { value }
                 }
                 """);
@@ -550,7 +554,9 @@ class StationJwtHttpAcceptanceTests {
                   transactionMeterSamples(
                     stationId: "meter-station-b",
                     transactionId: "meter-tx-b",
-                    organizationId: "meter-org-b"
+                    organizationId: "meter-org-b",
+                    page: 0,
+                    size: 10
                   ) { value }
                 }
                 """);
@@ -632,9 +638,9 @@ class StationJwtHttpAcceptanceTests {
 
         var orgQueries = graphQl(ownerToken, """
                 {
-                  organizations { id }
+                  organizations(page: 0, size: 20) { id }
                   organization(id: "role-org-a") { id name }
-                  organizationMembers(organizationId: "role-org-a") { userId role }
+                  organizationMembers(organizationId: "role-org-a", page: 0, size: 20) { userId role }
                 }
                 """);
         assertThat(orgQueries.has("errors")).isFalse();
@@ -650,8 +656,8 @@ class StationJwtHttpAcceptanceTests {
         var txLists = graphQl(financeToken, """
                 {
                   transactions(organizationId: "role-org-a", page: 0, size: 10) { transactionId stationId }
-                  networkTransactions(organizationId: "role-org-a") {
-                    transaction { transactionId stationId }
+                  networkTransactionPage(page: 0, size: 10, organizationId: "role-org-a") {
+                    content { transaction { transactionId stationId } }
                   }
                 }
                 """);
@@ -659,17 +665,17 @@ class StationJwtHttpAcceptanceTests {
         assertThat(txLists.at("/data/transactions").valueStream()
                 .map(n -> n.path("transactionId").asString()))
                 .containsExactly("role-tx-a");
-        assertThat(txLists.at("/data/networkTransactions").valueStream()
+        assertThat(txLists.at("/data/networkTransactionPage/content").valueStream()
                 .map(n -> n.path("transaction").path("stationId").asString()))
                 .containsExactly("role-station-a");
 
         var technicianDeniedSession = graphQl(technicianToken, """
-                { transactions(organizationId: "role-org-a") { transactionId } }
+                { transactions(organizationId: "role-org-a", page: 0, size: 10) { transactionId } }
                 """);
         assertThat(technicianDeniedSession.has("errors")).isTrue();
 
         var supportDeniedAudit = graphQl(supportToken, """
-                { administrativeAuditEvents(organizationId: "role-org-a") { content { id } } }
+                { administrativeAuditEvents(organizationId: "role-org-a", page: 0, size: 10) { content { id } } }
                 """);
         assertThat(supportDeniedAudit.has("errors")).isTrue();
 
