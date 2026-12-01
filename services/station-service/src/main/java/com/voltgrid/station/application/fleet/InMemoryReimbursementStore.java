@@ -3,7 +3,6 @@ package com.voltgrid.station.application.fleet;
 import com.voltgrid.station.domain.fleet.FleetReimbursementClaim;
 import com.voltgrid.station.domain.fleet.FleetReimbursementPolicy;
 import com.voltgrid.station.domain.fleet.ReimbursementChargingType;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -12,7 +11,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+/**
+ * Unit-test / local-fixture store only. Production uses {@code JpaReimbursementStore}.
+ */
 public class InMemoryReimbursementStore implements ReimbursementStore {
 
     private final Map<String, FleetReimbursementPolicy> policies = new ConcurrentHashMap<>();
