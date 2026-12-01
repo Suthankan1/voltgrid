@@ -98,6 +98,12 @@ class StationGraphQlControllerTests {
     @MockitoBean
     private OutboxQuarantineReplayService outboxQuarantineReplayService;
 
+    @MockitoBean
+    private com.voltgrid.station.application.discovery.StationDiscoveryCatalogService discoveryCatalogService;
+
+    @MockitoBean
+    private com.voltgrid.station.application.discovery.StationDiscoveryQueryService discoveryQueryService;
+
     @BeforeEach
     void setUp() {
         when(tenantAuthorizationService.resolveAuthorizedOrganizationId(any()))

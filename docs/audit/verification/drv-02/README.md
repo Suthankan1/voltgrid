@@ -5,3 +5,4 @@ Verification evidence for **DRV-02: Map/discovery/filtering** ([Issue #29](https
 ## Reports
 
 - [01-discovery-api-foundation.md](01-discovery-api-foundation.md) — List/discovery query with viewport + filters; licensed map provider DISABLED; no fabricated coordinates.
+- [02-discovery-graphql-surface.md](02-discovery-graphql-surface.md) — Station GraphQL `discoverSites` + durable Site/Station/Connector catalog; map tiles stay DISABLED.

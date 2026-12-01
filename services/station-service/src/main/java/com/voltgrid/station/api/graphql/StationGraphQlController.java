@@ -7,6 +7,10 @@ import com.voltgrid.station.application.StationConnectorQueryService;
 import com.voltgrid.station.application.StationQueryService;
 import com.voltgrid.station.application.StationRegistrationService;
 import com.voltgrid.station.application.command.RemoteStationCommandService;
+import com.voltgrid.station.application.discovery.StationDiscoveryCatalogService;
+import com.voltgrid.station.application.discovery.StationDiscoveryQueryService;
+import com.voltgrid.station.domain.discovery.DiscoveryFilters;
+import com.voltgrid.station.domain.discovery.DiscoveryViewport;
 import com.voltgrid.station.application.freshness.ConnectorStatusFreshnessEvaluator;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.application.security.StationCredentialService;
@@ -56,6 +60,8 @@ public class StationGraphQlController {
     private final RemoteStationCommandService remoteStationCommandService;
     private final OutboxQuarantineReplayService outboxQuarantineReplayService;
     private final AuthorizationClient authorizationClient;
+    private final StationDiscoveryCatalogService discoveryCatalogService;
+    private final StationDiscoveryQueryService discoveryQueryService;
 
     public StationGraphQlController(
             StationQueryService stationQueryService,
@@ -71,7 +77,9 @@ public class StationGraphQlController {
             Clock clock,
             RemoteStationCommandService remoteStationCommandService,
             OutboxQuarantineReplayService outboxQuarantineReplayService,
-            @Autowired(required = false) AuthorizationClient authorizationClient
+            @Autowired(required = false) AuthorizationClient authorizationClient,
+            StationDiscoveryCatalogService discoveryCatalogService,
+            StationDiscoveryQueryService discoveryQueryService
     ) {
         this.stationQueryService = stationQueryService;
         this.stationRegistrationService = stationRegistrationService;
@@ -87,6 +95,8 @@ public class StationGraphQlController {
         this.remoteStationCommandService = remoteStationCommandService;
         this.outboxQuarantineReplayService = outboxQuarantineReplayService;
         this.authorizationClient = authorizationClient;
+        this.discoveryCatalogService = discoveryCatalogService;
+        this.discoveryQueryService = discoveryQueryService;
     }
 
     @QueryMapping
@@ -585,6 +595,47 @@ public class StationGraphQlController {
         return requireAuthorizationClient().listTokens(org).stream()
                 .map(AuthorizationToken::from)
                 .toList();
+    }
+
+    // --- DRV-02 list discovery product surface ---
+
+    @QueryMapping
+    public DiscoveredSitePageView discoverSites(@Argument @Valid DiscoverSitesInput input) {
+        String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(input.organizationId());
+        tenantAuthorizationService.assertAuthorized(org, Permission.STATION_READ);
+
+        DiscoveryViewport viewport = new DiscoveryViewport(
+                java.math.BigDecimal.valueOf(input.southLat()),
+                java.math.BigDecimal.valueOf(input.westLng()),
+                java.math.BigDecimal.valueOf(input.northLat()),
+                java.math.BigDecimal.valueOf(input.eastLng())
+        );
+        DiscoveryFilters filters = new DiscoveryFilters(
+                blankToNull(input.powerType()),
+                blankToNull(input.connectorStandard()),
+                blankToNull(input.accessibilityStatus()),
+                Boolean.TRUE.equals(input.requireDefinitiveAvailability()),
+                input.minRatedPowerKw() == null ? null : java.math.BigDecimal.valueOf(input.minRatedPowerKw())
+        );
+        int page = input.page() == null ? 0 : input.page();
+        int size = input.size() == null ? PageBounds.DEFAULT_PAGE_SIZE : input.size();
+
+        var candidates = discoveryCatalogService.listCandidates(org);
+        var result = discoveryQueryService.discover(candidates, viewport, filters, page, size);
+        String mapMode = discoveryQueryService.mapProviderMode().name();
+        return new DiscoveredSitePageView(
+                result.content().stream().map(site -> DiscoveredSiteView.from(site, mapMode)).toList(),
+                result.page(),
+                result.size(),
+                result.totalElements(),
+                result.totalPages(),
+                result.hasNext(),
+                mapMode
+        );
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     @MutationMapping
