@@ -8,6 +8,9 @@ export const DriverFeatureGates = {
   licensedMapTiles: false,
   offlineSensitiveFinancialCache: false,
   nativeTranslationReviewComplete: false,
+  /** Charger-local offline auth/start — distinct from PWA shell offline (OPS-05). */
+  chargerOfflineAuthorization: false,
+  universalOfflineStart: false,
 } as const;
 
 export type DriverFeatureGate = keyof typeof DriverFeatureGates;
