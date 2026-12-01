@@ -84,7 +84,9 @@ class MultiTenantStationGraphQlTests {
                 org.mockito.Mockito.mock(com.voltgrid.station.application.command.DriverRemoteCommandService.class),
                 org.mockito.Mockito.mock(com.voltgrid.station.application.discovery.StationDiscoveryCatalogService.class),
                 new com.voltgrid.station.application.discovery.StationDiscoveryQueryService(),
-                new com.voltgrid.station.application.site.SiteGeospatialValidator()
+                new com.voltgrid.station.application.site.SiteGeospatialValidator(),
+                org.mockito.Mockito.mock(com.voltgrid.station.infrastructure.persistence.jpa.StationConnectorJpaRepository.class),
+                new com.voltgrid.station.application.evse.ConnectorCapabilityValidator()
         );
     }
 
