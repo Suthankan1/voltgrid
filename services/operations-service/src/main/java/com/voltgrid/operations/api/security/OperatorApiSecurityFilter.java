@@ -62,10 +62,12 @@ public class OperatorApiSecurityFilter extends OncePerRequestFilter {
                 if (userOpt.isPresent()) {
                     var user = userOpt.get();
                     if (!hasOrganizationAccess(token, user.activeOrganizationId())) {
+                        // Station organization-access already appends ORGANIZATION_ACCESS_DENIED on 403.
                         response.sendError(HttpServletResponse.SC_FORBIDDEN);
                         return;
                     }
                     SecurityContext.set(user);
+                    BearerTokenContext.set(token);
                 } else if (requireAuth) {
                     rejectUnauthorized(response, "INVALID_BEARER_TOKEN", "Invalid or expired Bearer token");
                     return;
@@ -77,6 +79,7 @@ public class OperatorApiSecurityFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
         } finally {
             SecurityContext.clear();
+            BearerTokenContext.clear();
         }
     }
 
