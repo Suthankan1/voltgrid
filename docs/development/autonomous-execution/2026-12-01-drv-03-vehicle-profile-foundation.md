@@ -1,6 +1,6 @@
 # Autonomous execution — DRV-03 vehicle profile foundation (2026-12-01)
 
-- Base: HOST-02 tip `bc4235f` (stacked; rebase onto main after #157)
+- Base: `9365e1f` (main after #157 / HOST-02)
 - Branch: `cursor/drv-03-vehicle-profile-foundation`
 - Refs #40
 - Evidence: DriverVehicleService + migration + driver-web vehicle-compatibility-policy tests
