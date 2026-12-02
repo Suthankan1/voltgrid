@@ -22,3 +22,5 @@ cd services/station-service
 ## Not claimed
 
 - Live grid export; bidirectional dispatch; closure of #64
+
+Tip regression: [04-v2g-tip-regression.md](04-v2g-tip-regression.md).
