@@ -279,6 +279,10 @@ FLT-01 fleet portal gates.
     ocpiStatus(organizationId: ID!): OcpiStatus!
     ocpiCredentialHandshakes(organizationId: ID!): [OcpiCredentialHandshake!]!
     ocpiCredentialHandshake(organizationId: ID!, handshakeId: ID!): OcpiCredentialHandshake
+    solarBessStatus(organizationId: ID!): SolarBessStatus!
+    siteSolarBessSnapshot(organizationId: ID!, snapshotId: ID!): SiteSolarBessSnapshot
+    latestSiteSolarBessSnapshot(organizationId: ID!, siteId: ID!): SiteSolarBessSnapshot
+    solarBessActivePlans(organizationId: ID!, siteId: ID!): [SolarBessOptimizationPlan!]!
 }type HostPortalStatus {
     pilotMode: String!
     financeViewMode: String!
@@ -546,6 +550,8 @@ type Mutation {
     createSandboxLankaQrIntent(input: CreateSandboxLankaQrIntentInput!): LankaQrPaymentIntent!
     expireLankaQrIntent(input: LankaQrIntentIdInput!): LankaQrPaymentIntent!
     negotiateSandboxOcpiCredentials(input: NegotiateSandboxOcpiCredentialsInput!): OcpiCredentialHandshake!
+    ingestSolarBessTelemetry(input: IngestSolarBessTelemetryInput!): SiteSolarBessSnapshot!
+    planSolarBessOptimization(input: PlanSolarBessOptimizationInput!): SolarBessOptimizationPlan!
 }type CommissioningActivationDecision {
     allowed: Boolean!
     reasonCode: String!
@@ -2180,4 +2186,91 @@ input NegotiateSandboxOcpiCredentialsInput {
     tokenAMaterial: String!
     request221Compatibility: Boolean! = false
     acceptVersionsEndpoint: Boolean! = true
+}
+
+type SolarBessStatus {
+    dispatchMode: String!
+    """Always false while SolarBessDispatchMode is DISABLED."""
+    liveInverterDispatchAllowed: Boolean!
+    shadowPlanningAllowed: Boolean!
+    safeFallbackPreferredOnStaleTelemetry: Boolean!
+}
+
+enum TelemetryFreshness {
+    FRESH
+    STALE
+    MISSING
+}
+
+enum SolarBessPlanStatus {
+    DRAFT
+    SAFE_FALLBACK
+    OPTIMIZED_SHADOW
+    REJECTED
+    SUPERSEDED
+    CANCELED
+}
+
+type SiteSolarBessSnapshot {
+    id: ID!
+    organizationId: ID!
+    siteId: ID!
+    observedAt: String!
+    meterImportWatts: Int
+    pvGenerationWatts: Int
+    batteryPowerWatts: Int
+    batterySocPercent: Int
+    batteryMinSocPercent: Int
+    batteryMaxSocPercent: Int
+    inverterMaxChargeWatts: Int
+    inverterMaxDischargeWatts: Int
+    gridImportCapWatts: Int
+    meterFreshness: TelemetryFreshness!
+    pvFreshness: TelemetryFreshness!
+    batteryFreshness: TelemetryFreshness!
+    safeFallbackActive: Boolean!
+    note: String!
+    createdAt: String!
+}
+
+type SolarBessOptimizationPlan {
+    id: ID!
+    organizationId: ID!
+    siteId: ID!
+    snapshotId: ID!
+    status: SolarBessPlanStatus!
+    targetBatteryPowerWatts: Int!
+    expectedGridImportWatts: Int!
+    respectsBatteryBounds: Boolean!
+    respectsInverterLimits: Boolean!
+    respectsGridImportCap: Boolean!
+    """Always false in this foundation."""
+    liveDispatchAuthorized: Boolean!
+    rationale: String!
+    version: Int!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input IngestSolarBessTelemetryInput {
+    organizationId: ID!
+    siteId: ID!
+    observedAt: String!
+    meterImportWatts: Int
+    pvGenerationWatts: Int
+    batteryPowerWatts: Int
+    batterySocPercent: Int
+    batteryMinSocPercent: Int
+    batteryMaxSocPercent: Int
+    inverterMaxChargeWatts: Int
+    inverterMaxDischargeWatts: Int
+    gridImportCapWatts: Int
+    siteOutage: Boolean
+}
+
+input PlanSolarBessOptimizationInput {
+    organizationId: ID!
+    snapshotId: ID!
+    desiredBatteryPowerWatts: Int
+    siteDemandWatts: Int!
 }
