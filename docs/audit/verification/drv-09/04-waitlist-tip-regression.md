@@ -8,7 +8,7 @@ Original cells [01-…](01-waitlist-eta-foundation.md), [02-…](02-jpa-waitlist
 
 | Field | Value |
 | --- | --- |
-| Tip SHA (authoring) | `d3c11be8bb934d2fa8637d1d7f035dd0f9a504ff` (`d3c11be8` on `main`) |
+| Tip SHA (authoring) | `926aea895ff796a624aa873eb6ce68c070866be5` (`926aea89` on `main`) |
 
 ## Contract under test
 
