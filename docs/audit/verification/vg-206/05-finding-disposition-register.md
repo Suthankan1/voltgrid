@@ -65,7 +65,7 @@ Sources: [03-terraform-ingress-and-repository-scanning.md](03-terraform-ingress-
 | AWS-0054 plaintext listener | Critical | Cleared on proposed HTTPS/WSS ingress configuration | `FIXED` (plan-level) | Infra | Confirm on each `terraform plan`; no apply claimed here |
 | AWS-0030 ECR scan policy | High | Cleared on proposed configuration | `FIXED` (plan-level) | Infra | Hosted registry policy evidence still `OPEN` for release |
 | AVD-AWS-0053 public ALB (`internal=false`) | High | Required edge for operator HTTPS / OCPP WSS | `ACCEPTED_RESIDUAL` (`#trivy:ignore`) | Infra | Documented intentional edge; not #8 close |
-| AVD-AWS-0104 HTTPS `:443` egress (Station/Ops) | Critical (Trivy class) | Public IdP/JWKS until prefix lists exist | `ACCEPTED_RESIDUAL` (`#trivy:ignore`) | Infra | Replace with prefix lists before production freeze |
+| AVD-AWS-0104 HTTPS `:443` egress (Station/Ops) | Critical (Trivy class) | Public IdP/JWKS when `idp_https_egress_cidrs` empty | `ACCEPTED_RESIDUAL` (`#trivy:ignore`) until CIDRs set; prefix-list path `FIXED` in `07-…` | Infra | Supply real IdP CIDRs before production freeze |
 | Unrestricted `0.0.0.0/0` service egress | Critical/High historically | Replaced with SG/port-specific rules | `FIXED` | Infra | `04-image-and-iac-residual-gates.md` |
 
 Local HIGH/CRITICAL Trivy config gate: `python3 tests/infrastructure/verify-trivy-iac-high-critical.py` (see `04`).
@@ -101,7 +101,7 @@ When CodeQL or Gitleaks reports a new Critical/High on tip, append a row here be
 | Item | Why open | Owner |
 | --- | --- | --- |
 | Hosted fork-isolation / release provenance | Workflow YAML hygiene **Mac-proven** in `06-…` (`FIXED` continuous); org fork-secret settings, branch protection, signed releases / SLSA still **OPEN** | Security + release engineer |
-| Permanent IdP prefix-list for HTTPS egress ignores | `ACCEPTED_RESIDUAL` until replaced | Infra |
+| Permanent IdP prefix-list for HTTPS egress ignores | Terraform wiring + test in `07-…` (`FIXED` when CIDRs set); empty default still `ACCEPTED_RESIDUAL`; production CIDR ownership `OPEN` | Infra |
 | MSK/Kafka SG egress (if/when AWS Kafka exists) | No AWS Kafka SG yet | Infra |
 | Independent penetration test / G-series | VG-209 / #11 | Human security gate |
 | Tip SHA CI green attach | Refresh against current `main` tip when citing; see `06-…` for `#300` tip anchors | Fix worker / merge lead |

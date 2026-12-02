@@ -114,9 +114,45 @@ resource "aws_vpc_security_group_egress_rule" "station_to_authorization" {
   ip_protocol                  = "tcp"
 }
 
-# JWKS and other public TLS endpoints are not VPC-local yet; revisit with IdP prefix lists.
+# IdP/JWKS HTTPS egress: prefer managed prefix list when CIDRs are supplied.
+resource "aws_ec2_managed_prefix_list" "idp_https" {
+  count = local.idp_https_prefix_list_enabled ? 1 : 0
+
+  name           = "${local.name_prefix}-idp-https"
+  address_family = "IPv4"
+  max_entries    = max(length(var.idp_https_egress_cidrs), 1)
+
+  dynamic "entry" {
+    for_each = toset(var.idp_https_egress_cidrs)
+    content {
+      cidr        = entry.value
+      description = "IdP / JWKS HTTPS egress"
+    }
+  }
+
+  tags = {
+    Name = "${local.name_prefix}-idp-https"
+  }
+}
+
+resource "aws_vpc_security_group_egress_rule" "station_https_prefix_list" {
+  count = local.idp_https_prefix_list_enabled ? 1 : 0
+
+  security_group_id = aws_security_group.station.id
+
+  description = "Allow Station Service HTTPS to IdP/JWKS prefix list only."
+
+  prefix_list_id = aws_ec2_managed_prefix_list.idp_https[0].id
+  from_port      = 443
+  to_port        = 443
+  ip_protocol    = "tcp"
+}
+
+# Temporary wide HTTPS egress until IdP CIDRs are configured (see vg-206/07).
 #trivy:ignore:AVD-AWS-0104
 resource "aws_vpc_security_group_egress_rule" "station_https" {
+  count = local.idp_https_prefix_list_enabled ? 0 : 1
+
   security_group_id = aws_security_group.station.id
 
   description = "Allow Station Service HTTPS for JWKS and upstream TLS endpoints."
@@ -192,9 +228,24 @@ resource "aws_vpc_security_group_egress_rule" "operations_to_station" {
   ip_protocol                  = "tcp"
 }
 
-# JWKS and other public TLS endpoints are not VPC-local yet; revisit with IdP prefix lists.
+resource "aws_vpc_security_group_egress_rule" "operations_https_prefix_list" {
+  count = local.idp_https_prefix_list_enabled ? 1 : 0
+
+  security_group_id = aws_security_group.operations.id
+
+  description = "Allow Operations Service HTTPS to IdP/JWKS prefix list only."
+
+  prefix_list_id = aws_ec2_managed_prefix_list.idp_https[0].id
+  from_port      = 443
+  to_port        = 443
+  ip_protocol    = "tcp"
+}
+
+# Temporary wide HTTPS egress until IdP CIDRs are configured (see vg-206/07).
 #trivy:ignore:AVD-AWS-0104
 resource "aws_vpc_security_group_egress_rule" "operations_https" {
+  count = local.idp_https_prefix_list_enabled ? 0 : 1
+
   security_group_id = aws_security_group.operations.id
 
   description = "Allow Operations Service HTTPS for JWKS and upstream TLS endpoints."

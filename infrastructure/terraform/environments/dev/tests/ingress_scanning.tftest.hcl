@@ -63,3 +63,29 @@ run "certificate_from_another_region" {
   variables { acm_certificate_arn = "arn:aws:acm:eu-west-1:123456789012:certificate/00000000-0000-4000-8000-000000000000" }
   expect_failures = [var.acm_certificate_arn]
 }
+
+run "idp_https_prefix_list_replaces_wide_egress" {
+  command = plan
+
+  variables {
+    acm_certificate_arn    = "arn:aws:acm:ap-southeast-1:123456789012:certificate/00000000-0000-4000-8000-000000000000"
+    idp_https_egress_cidrs = ["203.0.113.10/32", "198.51.100.0/24"]
+  }
+
+  assert {
+    condition = (
+      length(aws_ec2_managed_prefix_list.idp_https) == 1 &&
+      length(aws_vpc_security_group_egress_rule.station_https) == 0 &&
+      length(aws_vpc_security_group_egress_rule.operations_https) == 0 &&
+      length(aws_vpc_security_group_egress_rule.station_https_prefix_list) == 1 &&
+      length(aws_vpc_security_group_egress_rule.operations_https_prefix_list) == 1 &&
+      aws_vpc_security_group_egress_rule.station_https_prefix_list[0].from_port == 443 &&
+      aws_vpc_security_group_egress_rule.station_https_prefix_list[0].to_port == 443 &&
+      aws_vpc_security_group_egress_rule.operations_https_prefix_list[0].from_port == 443 &&
+      aws_vpc_security_group_egress_rule.operations_https_prefix_list[0].to_port == 443 &&
+      aws_vpc_security_group_egress_rule.station_https_prefix_list[0].cidr_ipv4 == null &&
+      aws_vpc_security_group_egress_rule.operations_https_prefix_list[0].cidr_ipv4 == null
+    )
+    error_message = "When IdP CIDRs are set, Station/Operations HTTPS egress must use the managed prefix list and drop 0.0.0.0/0."
+  }
+}

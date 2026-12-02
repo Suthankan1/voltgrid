@@ -15,7 +15,9 @@ Replaced unrestricted `0.0.0.0/0` / `-1` egress on Station, Authorization, and O
 Intentional residuals annotated with `#trivy:ignore`:
 
 - `AVD-AWS-0053` on the public ALB (`internal = false`) — required edge for operator HTTPS / OCPP WSS.
-- `AVD-AWS-0104` on Station/Operations HTTPS `:443` — public IdP/JWKS until prefix lists exist.
+- `AVD-AWS-0104` on Station/Operations HTTPS `:443` — retained **only when**
+  `idp_https_egress_cidrs` is empty; set CIDRs to switch to a managed prefix list
+  (see [07-idp-https-egress-prefix-list.md](07-idp-https-egress-prefix-list.md)).
 
 ## Evidence
 
@@ -56,5 +58,5 @@ No AWS apply, paid registry push, or production provenance claim.
 
 - Hosted fork-isolation / release provenance verification
 - MSK/Kafka egress (no AWS Kafka SG yet)
-- Permanent IdP prefix-list replacement for HTTPS ignores
+- Production IdP CIDR inventory / freeze cutover (wiring landed in `07-…`; empty default still ignores)
 - Closure of #8
