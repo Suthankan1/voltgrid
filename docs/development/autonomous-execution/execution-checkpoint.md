@@ -1,10 +1,12 @@
-# Execution checkpoint — continuous software drain
+# Historical execution checkpoint — continuous software drain
+
+> This snapshot preserves the PR queue and decisions recorded at the time below. For reconciliation and task selection, see the [recovery audit](../../audit/current-head/README.md) and [refined backlog](../../audit/current-head/11-refined-microtask-backlog.md). Check current PR states and CI on [GitHub](https://github.com/Suthankan1/voltgrid/pulls) before acting on any entry.
 
 Dated **2026-12-02 ~13:00 Asia/Colombo**.
 
 | Field | Value |
 | --- | --- |
-| `origin/main` | `642936624a70af021a6ed0de82252af1ae819444` |
+| Observed `origin/main` at snapshot | `642936624a70af021a6ed0de82252af1ae819444` |
 | #64 | **OPEN** |
 | Merge Lead CLEAN | FE `test` + docs_core; Java Unit+IT |
 
@@ -12,7 +14,7 @@ Dated **2026-12-02 ~13:00 Asia/Colombo**.
 
 #396 #399 #407 #397 #409 #410 #414 #415
 
-## Open drain (squash when true CLEAN)
+## PR queue at the time of the snapshot
 
 | PR | Tip | Notes |
 | --- | --- | --- |
@@ -23,6 +25,6 @@ Dated **2026-12-02 ~13:00 Asia/Colombo**.
 | #408/#413/#395/#416/#418 | Foundation | Unit+IT |
 | #403 | DRV-04 SIMULATOR | Unit+IT failing — fix |
 
-## Non-goals
+## Constraints recorded at the time
 
 No freeze signatures; keep #64 open; do not merge dead #402/#417/#420.

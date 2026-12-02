@@ -1,12 +1,14 @@
-# Autonomous execution — programme status
+# Autonomous execution — historical programme status
+
+> This snapshot records the programme at the time below. For reconciliation and planning, see the [recovery audit](../../audit/current-head/README.md) and [refined backlog](../../audit/current-head/11-refined-microtask-backlog.md). Verify the live [main branch](https://github.com/Suthankan1/voltgrid/tree/main) and PR status before resuming work. The audit records its own baseline SHA.
 
 Dated **2026-12-02 ~13:00 Asia/Colombo**. Refs [#64](https://github.com/Suthankan1/voltgrid/issues/64) only (keep open). Gates **DISABLED**.
 
 | Field | Value |
 | --- | --- |
-| Authoritative `origin/main` | `642936624a70af021a6ed0de82252af1ae819444` (`64293662`) |
+| Observed `origin/main` at snapshot | `642936624a70af021a6ed0de82252af1ae819444` (`64293662`) |
 | Tip subject | `docs(autonomous-execution): acceptance ledger at tip 904cf084 (#415)` |
-| Open PR count | Drain in flight — see [execution-checkpoint.md](execution-checkpoint.md) |
+| PR activity at snapshot | Work in flight — see the [historical execution checkpoint](execution-checkpoint.md) |
 | #64 state | **OPEN** |
 
 ## Recent tip chain (squash-merged)
