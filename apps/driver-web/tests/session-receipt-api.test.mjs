@@ -132,3 +132,16 @@ test("fetches sessionReceipt and builds download artifact", async () => {
     assert.equal((await api.downloadSessionReceiptJson("org-1", "r1")).state, "unavailable");
   }
 });
+
+test("driver errors withhold upstream diagnostics", async () => {
+  process.env.STATION_GRAPHQL_URL = "http://localhost/graphql";
+  for (const failure of [
+    async () => Response.json({ errors: [{ message: "internal-diagnostic-marker" }] }),
+    async () => { throw new Error("internal-diagnostic-marker"); },
+  ]) {
+    globalThis.fetch = failure;
+    const result = await api.getSessionReceipt("org", "receipt");
+    assert.equal(result.state, "unavailable");
+    assert.doesNotMatch(result.detail, /internal-diagnostic-marker/);
+  }
+});

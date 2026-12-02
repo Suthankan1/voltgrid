@@ -128,3 +128,16 @@ test("fetches driverVehicles under UNVERIFIED_ONLY catalogue", async () => {
   assert.equal(snapshot.mayUseVerifiedCatalogue, false);
   assert.equal(snapshot.mayClaimChargeCurveOrRange, false);
 });
+
+test("driver errors withhold upstream diagnostics", async () => {
+  process.env.STATION_GRAPHQL_URL = "http://localhost/graphql";
+  for (const failure of [
+    async () => Response.json({ errors: [{ message: "internal-diagnostic-marker" }] }),
+    async () => { throw new Error("internal-diagnostic-marker"); },
+  ]) {
+    globalThis.fetch = failure;
+    const result = await api.getDriverVehicles({ organizationId: "org" });
+    assert.equal(result.state, "unavailable");
+    assert.doesNotMatch(result.message, /internal-diagnostic-marker/);
+  }
+});

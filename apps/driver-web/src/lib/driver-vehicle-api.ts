@@ -197,7 +197,7 @@ export async function getDriverVehicles(input?: {
     if (payload.errors?.length) {
       return {
         state: "unavailable",
-        message: payload.errors.map(e => e.message ?? "GraphQL error").join("; "),
+        message: "Vehicle list could not be loaded.",
         ...gates,
       };
     }
@@ -241,10 +241,10 @@ export async function getDriverVehicles(input?: {
       vehicles,
       ...gates,
     };
-  } catch (error) {
+  } catch {
     return {
       state: "unavailable",
-      message: error instanceof Error ? error.message : "Station GraphQL unreachable",
+      message: "Station API could not be reached.",
       ...gates,
     };
   }
