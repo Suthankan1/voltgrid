@@ -10,7 +10,11 @@ DRV-01 mobile-first PWA **shell** for the driver journey. This slice defines rou
 - Offline caching of sensitive financial data
 - Native translation review completion
 
-Discovery list UI and live charging journeys are follow-on slices. Prefer the station-service discovery API (DRV-02) for list results; do not invent coordinates or availability.
+Discovery list presentation policy (`discovery-list-policy`) interprets DRV-02
+`discoverSites` payloads fail-closed (map tiles DISABLED; STALE/UNKNOWN never
+definitive free). `driver-journey-composition` walks discover→payment with live
+gates denied. Full Next.js discover chrome remains a follow-on slice — do not
+invent coordinates or availability.
 
 ## Test
 

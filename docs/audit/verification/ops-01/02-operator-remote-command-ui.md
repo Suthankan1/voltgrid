@@ -14,11 +14,17 @@ Dated 2026-12-01 (Asia/Colombo). Technical UI slice for [#23](https://github.com
 ```bash
 cd apps/operator-web
 node --test tests/remote-command-policy.test.mjs tests/station-detail-model.test.mjs tests/station-detail-components.test.mjs
+# Residual browser journey (requires local OIDC fixture / CI):
+# pnpm test:e2e -- e2e/remote-command-journey.spec.ts
 ```
+
+Extended unlock/reset/ChangeAvailability/firmware remain explicitly DISABLED in the
+Remote operations UI. See also
+[vg-residual/05-frontend-journeys-landed-surfaces.md](../vg-residual/05-frontend-journeys-landed-surfaces.md).
 
 ## Not claimed
 
 - Physical charger acceptance or live dispatch on hardware
-- Unlock / reset / ChangeAvailability / firmware
+- Unlock / reset / ChangeAvailability / firmware enablement
 - Closure of #23 / #64
 - Commercial activation
