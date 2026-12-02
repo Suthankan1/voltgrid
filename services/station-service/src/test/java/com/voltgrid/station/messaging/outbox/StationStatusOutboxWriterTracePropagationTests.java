@@ -58,7 +58,8 @@ class StationStatusOutboxWriterTracePropagationTests {
                 "OFFLINE",
                 "ONLINE",
                 Instant.parse("2026-12-02T04:00:00Z"),
-                "org-trace"
+                "org-trace",
+                1L
         );
 
         try (Scope ignored = traced.makeCurrent()) {
@@ -86,7 +87,8 @@ class StationStatusOutboxWriterTracePropagationTests {
                 "STATION-TRACE-2",
                 "ONLINE",
                 "OFFLINE",
-                Instant.parse("2026-12-02T04:00:00Z")
+                Instant.parse("2026-12-02T04:00:00Z"),
+                1L
         );
 
         writer.save(event, Instant.parse("2026-12-02T04:00:01Z"));

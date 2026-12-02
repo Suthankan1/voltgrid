@@ -23,3 +23,4 @@ This directory contains verification evidence for **[VG-204][P0] Distributed rel
 17. [17-liveness-status-sequence-emit.md](./17-liveness-status-sequence-emit.md): Liveness stale-offline preserves generation and emits positive `statusSequenceNumber`.
 18. _(reserved / open tip siblings)_ generation→frame TOCTOU (`#413`) / dispatch peer defer (`#402` uses `19-…`).
 20. [20-fencing-causal-tip-regression.md](./20-fencing-causal-tip-regression.md): Tip re-verification of dual-context fencing + equal-timestamp causal / BUG-010 fail-closed; static Mac gate.
+21. [21-status-event-positive-sequence.md](./21-status-event-positive-sequence.md): Emit-side fail-closed — station `StationStatusChangedEvent` requires positive `sequenceNumber`.

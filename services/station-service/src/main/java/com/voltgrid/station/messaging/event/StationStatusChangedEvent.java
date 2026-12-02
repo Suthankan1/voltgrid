@@ -14,25 +14,20 @@ public record StationStatusChangedEvent(
         long sequenceNumber
 ) {
 
-    public StationStatusChangedEvent(
-            UUID eventId,
-            String stationId,
-            String previousStatus,
-            String currentStatus,
-            Instant occurredAt
-    ) {
-        this(eventId, stationId, previousStatus, currentStatus, occurredAt, null, 0L);
-    }
-
+    /**
+     * Convenience overload without organization. Sequence must be positive — legacy
+     * zero-default overloads are removed so equal-timestamp / unsequenced paths cannot
+     * silently emit {@code sequenceNumber=0}.
+     */
     public StationStatusChangedEvent(
             UUID eventId,
             String stationId,
             String previousStatus,
             String currentStatus,
             Instant occurredAt,
-            String organizationId
+            long sequenceNumber
     ) {
-        this(eventId, stationId, previousStatus, currentStatus, occurredAt, organizationId, 0L);
+        this(eventId, stationId, previousStatus, currentStatus, occurredAt, null, sequenceNumber);
     }
 
     public StationStatusChangedEvent {
@@ -71,6 +66,12 @@ public record StationStatusChangedEvent(
         if (previousStatus.equals(currentStatus)) {
             throw new IllegalArgumentException(
                     "previousStatus and currentStatus must differ"
+            );
+        }
+
+        if (sequenceNumber <= 0L) {
+            throw new IllegalArgumentException(
+                    "sequenceNumber must be positive"
             );
         }
     }
