@@ -96,6 +96,8 @@ class OcppWebSocketSimulatorAuth01RevocationIntegrationTests {
         stations.save(new ChargingStationEntity(
                 STATION_ID, "AUTH-01 Revocation Simulator", StationStatus.OFFLINE, null, "org_voltgrid_default", null));
         inbound.clear();
+        commandService.setCommandSender(webSocketHandler);
+        dispatchRelay.setCommandSender(webSocketHandler);
         var headers = new WebSocketHttpHeaders();
         headers.setSecWebSocketProtocol(OcppWebSocketHandler.SUBPROTOCOL);
         session = new StandardWebSocketClient().execute(new TextWebSocketHandler() {
@@ -105,8 +107,12 @@ class OcppWebSocketSimulatorAuth01RevocationIntegrationTests {
             }
         }, headers, URI.create("ws://127.0.0.1:" + port + "/ocpp/" + STATION_ID)).get(10, TimeUnit.SECONDS);
         assertThat(session.isOpen()).isTrue();
-        commandService.setCommandSender(webSocketHandler);
-        dispatchRelay.setCommandSender(webSocketHandler);
+        // Barrier: a Heartbeat CALLRESULT proves afterConnectionEstablished (including recoverOutstandingDispatches) finished.
+        String hbId = "hb-ready-" + UUID.randomUUID();
+        session.sendMessage(new TextMessage("[2,\"" + hbId + "\",\"Heartbeat\",{}]"));
+        String hbAck = inbound.poll(5, TimeUnit.SECONDS);
+        assertThat(hbAck).isNotNull().contains(hbId);
+        inbound.clear();
     }
 
     @AfterEach

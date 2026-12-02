@@ -1,11 +1,10 @@
 package com.voltgrid.station.persistence;
 
+import com.voltgrid.station.support.TestPostgresCluster;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -13,28 +12,19 @@ import java.sql.ResultSet;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Testcontainers
+@Tag("integration")
 class V2gMigrationTests {
-
-    @Container
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18.6")
-            .withDatabaseName("voltgrid_station")
-            .withUsername("voltgrid")
-            .withPassword("voltgrid_dev");
+    private static String jdbcUrl;
 
     @BeforeAll
     static void migrate() {
-        Flyway.configure()
-                .dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
-                .locations("classpath:db/migration")
-                .load()
-                .migrate();
+        jdbcUrl = TestPostgresCluster.createMigratedDatabase();
     }
 
     @Test
     void createsTableAndRejectsGridExportAuthorization() throws Exception {
         try (Connection connection = DriverManager.getConnection(
-                POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()
+                jdbcUrl, TestPostgresCluster.USERNAME, TestPostgresCluster.PASSWORD
         )) {
             connection.createStatement().executeUpdate("""
                     INSERT INTO sites (id, organization_id, name, status, created_at)
