@@ -336,3 +336,12 @@ test("vehicles chrome keeps catalogue UNVERIFIED_ONLY without curve/range claims
   assert.equal(live.items[0].displayName, "Leaf");
   assert.equal(live.chargeCurveClaimAllowed, false);
 });
+
+test("an unexpected map mode withholds free claims on each discovery row", () => {
+  const page = { mapProviderMode: "LIVE", content: [{ siteId: "1", name: "Depot", availability: "AVAILABLE" }] };
+  const interpretation = loadTs("discovery-list-policy.ts").interpretDiscoveredSitePage(page);
+  const model = chrome.buildDiscoverChromeModel({ detail: "" }, { state: "live", ...page, interpretation });
+  assert.equal(model.definitiveFreeCount, 0);
+  assert.equal(model.items[0].definitiveFree, false);
+  assert.equal(model.items[0].availability, "UNKNOWN");
+});
