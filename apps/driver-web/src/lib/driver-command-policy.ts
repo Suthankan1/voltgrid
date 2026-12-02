@@ -3,6 +3,7 @@ import { DriverFeatureGates } from "./driver-feature-gates";
 /** Mirrors station-service LiveHardwareDispatchMode for the driver shell. */
 export const LiveHardwareDispatchMode = {
   DISABLED: "DISABLED",
+  SIMULATOR: "SIMULATOR",
 } as const;
 
 export type LiveHardwareDispatchMode =
@@ -20,8 +21,8 @@ export type DriverCommandDisposition =
   | "ACCEPTED_FOR_DISPATCH";
 
 /**
- * Client-side policy: live remote start/stop stays off until product gates flip.
- * Does not invent charger commands or claim observation.
+ * Client-side production policy: live remote start/stop stays DISABLED.
+ * Does not invent charger commands or claim physical observation.
  */
 export function currentLiveHardwareDispatchMode(): LiveHardwareDispatchMode {
   return LiveHardwareDispatchMode.DISABLED;
@@ -31,6 +32,16 @@ export function maySubmitLiveRemoteCommand(): boolean {
   return (
     DriverFeatureGates.liveRemoteStartStop &&
     currentLiveHardwareDispatchMode() !== LiveHardwareDispatchMode.DISABLED
+  );
+}
+
+/** Sandbox observe-only: SIMULATOR ACCEPTED is not physical live enablement. */
+export function mayObserveAsSimulatorSuccess(payload: DriverCommandDecisionPayload): boolean {
+  return (
+    payload.dispatchMode === LiveHardwareDispatchMode.SIMULATOR &&
+    payload.disposition === "ACCEPTED_FOR_DISPATCH" &&
+    payload.dispatched === true &&
+    !!payload.commandId
   );
 }
 
@@ -75,24 +86,37 @@ export type DriverCommandDecisionPayload = {
 /**
  * Fail-closed interpretation of Station GraphQL driver command decisions.
  * Never treats non-DISABLED dispatchMode or dispatched=true as live-enabled while gates are off.
+ * SIMULATOR ACCEPTED may be observed as sandbox success only (mayObserveAsLive stays false).
  */
 export function interpretDriverCommandDecision(
   payload: DriverCommandDecisionPayload,
 ): {
   mayObserveAsLive: boolean;
+  mayObserveAsSimulator: boolean;
   messageKey: string;
   disposition: DriverCommandDisposition | string;
 } {
   const disposition = payload.disposition as DriverCommandDisposition;
+
+  if (mayObserveAsSimulatorSuccess(payload)) {
+    return {
+      mayObserveAsLive: false,
+      mayObserveAsSimulator: true,
+      messageKey: "charging.acceptedForDispatch",
+      disposition: "ACCEPTED_FOR_DISPATCH",
+    };
+  }
+
   if (
     payload.dispatched === true ||
     payload.dispatchMode !== LiveHardwareDispatchMode.DISABLED ||
     disposition === "ACCEPTED_FOR_DISPATCH"
   ) {
-    // Product gates remain off: never surface a live-success claim from a suspicious payload.
+    // Product live gates remain off: never surface a LIVE success claim from a suspicious payload.
     if (!maySubmitLiveRemoteCommand()) {
       return {
         mayObserveAsLive: false,
+        mayObserveAsSimulator: false,
         messageKey: "charging.liveHardwareDisabled",
         disposition: "DENIED_LIVE_HARDWARE_DISABLED",
       };
@@ -100,6 +124,7 @@ export function interpretDriverCommandDecision(
   }
   return {
     mayObserveAsLive: false,
+    mayObserveAsSimulator: false,
     messageKey: mapDeniedDispositionMessageKey(disposition),
     disposition,
   };
