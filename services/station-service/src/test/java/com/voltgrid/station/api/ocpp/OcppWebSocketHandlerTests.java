@@ -1,6 +1,7 @@
 package com.voltgrid.station.api.ocpp;
 
 import com.voltgrid.station.application.StationConnectivityService;
+import com.voltgrid.station.application.SupersededConnectionGenerationException;
 import com.voltgrid.station.infrastructure.lifecycle.ApplicationShutdownState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -175,5 +176,22 @@ class OcppWebSocketHandlerTests {
                 "STATION-GEN", "msg-2", "RequestStartTransaction", "{\"idToken\":{\"idToken\":\"x\"}}"))
                 .isTrue();
         verify(session1).sendMessage(any(TextMessage.class));
+    }
+
+    @Test
+    void closesSessionWhenProcessFailsClosedOnSupersededGeneration() throws Exception {
+        Map<String, Object> attributes = new HashMap<>();
+        attributes.put(OcppHandshakeInterceptor.STATION_ID_ATTRIBUTE, "STATION-TOCTOU");
+        when(session1.getAttributes()).thenReturn(attributes);
+        when(connectivityService.registerConnection(eq("STATION-TOCTOU"), any(Instant.class))).thenReturn(5L);
+        when(connectivityService.isGenerationActive("STATION-TOCTOU", 5L)).thenReturn(true);
+        when(messageProcessor.process(eq("STATION-TOCTOU"), anyString(), eq(5L)))
+                .thenThrow(new SupersededConnectionGenerationException("STATION-TOCTOU", 5L, 6L));
+
+        handler.afterConnectionEstablished(session1);
+        handler.handleTextMessage(session1, new TextMessage("[2, \"m1\", \"Heartbeat\", {}]"));
+
+        verify(session1).close(CloseStatus.POLICY_VIOLATION.withReason("Superseded by newer connection generation"));
+        verify(session1, never()).sendMessage(any(TextMessage.class));
     }
 }

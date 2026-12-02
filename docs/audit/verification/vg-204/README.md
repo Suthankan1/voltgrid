@@ -21,3 +21,4 @@ This directory contains verification evidence for **[VG-204][P0] Distributed rel
 15. [15-multi-instance-membership-revoke-tip-regression.md](./15-multi-instance-membership-revoke-tip-regression.md): Tip re-verification of dual-context membership revoke/downgrade on shared PostgreSQL; static Mac gate.
 16. [16-equal-timestamp-unsequenced-fail-closed.md](./16-equal-timestamp-unsequenced-fail-closed.md): BUG-010 residual — reject equal wall-clock timestamps when no causal sequence is present.
 17. [17-liveness-status-sequence-emit.md](./17-liveness-status-sequence-emit.md): Liveness stale-offline preserves generation and emits positive `statusSequenceNumber`.
+18. [18-generation-frame-toctou.md](./18-generation-frame-toctou.md): Generation-check → frame-process TOCTOU — peer reconnect mid-frame fails closed with no durable `lastSeenAt` side effect.

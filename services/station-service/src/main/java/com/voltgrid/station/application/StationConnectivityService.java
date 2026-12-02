@@ -75,8 +75,37 @@ public class StationConnectivityService {
             String stationId,
             Instant seenAt
     ) {
-        var station = lockStation(stationId);
+        markOnlineLocked(lockStation(stationId), seenAt);
+    }
 
+    /**
+     * Fail-closed online transition gated on connection generation ownership.
+     * Throws when {@code expectedGeneration} is stale (no durable mutation).
+     */
+    @Transactional
+    public void markOnline(
+            String stationId,
+            Instant seenAt,
+            long expectedGeneration
+    ) {
+        var station = lockStation(stationId);
+        if (station.connectionGeneration() != expectedGeneration) {
+            log.info(
+                    "Ignoring stale markOnline for station {} with generation {} (active generation is {})",
+                    stationId,
+                    expectedGeneration,
+                    station.connectionGeneration()
+            );
+            throw new SupersededConnectionGenerationException(
+                    stationId,
+                    expectedGeneration,
+                    station.connectionGeneration()
+            );
+        }
+        markOnlineLocked(station, seenAt);
+    }
+
+    private void markOnlineLocked(ChargingStation station, Instant seenAt) {
         var previousStatus = station.status();
         long newSequence = previousStatus != StationStatus.ONLINE
                 ? station.statusSequenceNumber() + 1
@@ -184,8 +213,39 @@ public class StationConnectivityService {
             String stationId,
             Instant seenAt
     ) {
-        var station = lockStation(stationId);
+        recordActivityLocked(lockStation(stationId), seenAt);
+    }
 
+    /**
+     * Fail-closed activity write: updates {@code lastSeenAt} only when the caller's
+     * connection generation still owns the durable row. Throws without mutating when a
+     * peer reconnect has already bumped the generation (TOCTOU window between the
+     * WebSocket pre-check and frame processing).
+     */
+    @Transactional
+    public void recordActivity(
+            String stationId,
+            Instant seenAt,
+            long expectedGeneration
+    ) {
+        var station = lockStation(stationId);
+        if (station.connectionGeneration() != expectedGeneration) {
+            log.info(
+                    "Ignoring stale activity for station {} with generation {} (active generation is {})",
+                    stationId,
+                    expectedGeneration,
+                    station.connectionGeneration()
+            );
+            throw new SupersededConnectionGenerationException(
+                    stationId,
+                    expectedGeneration,
+                    station.connectionGeneration()
+            );
+        }
+        recordActivityLocked(station, seenAt);
+    }
+
+    private void recordActivityLocked(ChargingStation station, Instant seenAt) {
         var previousStatus = station.status();
 
         var currentStatus =
