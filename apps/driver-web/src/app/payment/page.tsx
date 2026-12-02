@@ -12,6 +12,7 @@ export default async function PaymentPage() {
     requiresAuth: true,
     authenticated: session.isAuthenticated,
     routeLabel: "Payment",
+    returnPath: "/payment",
   });
   const model = buildPaymentChromeModel();
 

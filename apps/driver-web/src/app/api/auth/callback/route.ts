@@ -10,6 +10,7 @@ import {
   sessions,
   verifiedSession,
 } from "@/lib/auth";
+import { driverReturnPath } from "@/lib/driver-auth-chrome";
 import { appOrigin, getProvider, oidc } from "@/lib/oidc";
 
 export async function GET(request: NextRequest) {
@@ -53,7 +54,7 @@ export async function GET(request: NextRequest) {
     const prior = request.cookies.get(SESSION_COOKIE_NAME)?.value;
     if (prior) sessions.delete(prior);
     const sessionId = sessions.create(session);
-    const response = NextResponse.redirect(new URL("/discover", appOrigin()), {
+    const response = NextResponse.redirect(new URL(driverReturnPath(login.returnPath), appOrigin()), {
       headers: PRIVATE_HEADERS,
     });
     response.cookies.set(LOGIN_COOKIE_NAME, "", cookieOptions(0));

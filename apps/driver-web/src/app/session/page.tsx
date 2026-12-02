@@ -16,6 +16,7 @@ export default async function SessionPage() {
     requiresAuth: true,
     authenticated: session.isAuthenticated,
     routeLabel: "Session",
+    returnPath: "/session",
   });
 
   if (!session.isAuthenticated) {

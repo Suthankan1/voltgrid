@@ -22,7 +22,7 @@ function loadTs(relPath) {
   const mod = { exports: {} };
   vm.runInThisContext(`(function(exports, require, module) {\n${outputText}\n})`)(
     mod.exports,
-    require,
+    id => id.startsWith("./") ? loadTs(id + ".ts") : require(id),
     mod,
   );
   return mod.exports;
@@ -84,4 +84,13 @@ test("auth gate is silent when authenticated", () => {
   });
   assert.equal(model.authenticated, true);
   assert.equal(model.detail, "");
+});
+
+test("login destinations round-trip only supported application pages", () => {
+  const gate = chrome.buildAuthGateModel({ requiresAuth: true, authenticated: false, routeLabel: "History", returnPath: "/history" });
+  assert.equal(new URL(gate.signInHref, "https://voltgrid.test").searchParams.get("returnTo"), "/history");
+  assert.equal(chrome.driverReturnPath("/history"), "/history");
+  for (const path of ["/unknown", "/api/auth/login", "/quote", undefined]) {
+    assert.equal(chrome.driverReturnPath(path), "/discover");
+  }
 });
