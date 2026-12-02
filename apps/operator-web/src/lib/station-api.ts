@@ -115,6 +115,14 @@ export type StationConnector = {
   supportedCommandsJson?: string | null;
   definitivelyAvailable?: boolean | null;
   statusFreshness?: StatusFreshness | string | null;
+  /** CORE-03 optional capability; null/omitted means unknown. */
+  connectorStandard?: string | null;
+  powerType?: string | null;
+  ratedCurrentAmps?: number | null;
+  ratedPowerKw?: number | null;
+  capabilitySource?: string | null;
+  capabilityVerifiedAt?: string | null;
+  capabilityVersion?: number | null;
 };
 
 export type StationCommandStatus =
@@ -225,6 +233,13 @@ const STATION_DETAIL_QUERY = `
       supportedCommandsJson
       definitivelyAvailable
       statusFreshness
+      connectorStandard
+      powerType
+      ratedCurrentAmps
+      ratedPowerKw
+      capabilitySource
+      capabilityVerifiedAt
+      capabilityVersion
     }
 
     stationTransactions(stationId: $id) {
@@ -1431,4 +1446,63 @@ export async function requestStopTransactionAction(input: {
     throw new Error("Station command response was malformed.");
   }
   return data.requestStopTransaction;
+}
+
+/**
+ * CORE-03 capability metadata update. Null ratings remain unknown; does not
+ * enable live hardware verification or invent supported commands.
+ */
+export async function updateConnectorCapabilityAction(input: {
+  organizationId: string;
+  stationId: string;
+  evseId: number;
+  connectorId: number;
+  connectorStandard?: string | null;
+  powerType?: string | null;
+  ratedCurrentAmps?: number | null;
+  ratedPowerKw?: number | null;
+  capabilitySource?: string | null;
+  expectedCapabilityVersion: number;
+}): Promise<StationConnector> {
+  const data = await executeStationMutation<{ updateConnectorCapability: StationConnector }>(
+    `
+    mutation OperatorUpdateConnectorCapability($input: UpdateConnectorCapabilityInput!) {
+      updateConnectorCapability(input: $input) {
+        evseId
+        connectorId
+        status
+        statusUpdatedAt
+        supportedCommandsJson
+        definitivelyAvailable
+        statusFreshness
+        connectorStandard
+        powerType
+        ratedCurrentAmps
+        ratedPowerKw
+        capabilitySource
+        capabilityVerifiedAt
+        capabilityVersion
+      }
+    }
+  `,
+    {
+      input: {
+        organizationId: input.organizationId,
+        stationId: input.stationId,
+        evseId: input.evseId,
+        connectorId: input.connectorId,
+        connectorStandard: input.connectorStandard ?? null,
+        powerType: input.powerType ?? null,
+        ratedCurrentAmps: input.ratedCurrentAmps ?? null,
+        ratedPowerKw: input.ratedPowerKw ?? null,
+        capabilitySource: input.capabilitySource ?? null,
+        expectedCapabilityVersion: input.expectedCapabilityVersion,
+      },
+    },
+  );
+
+  if (!validConnector(data.updateConnectorCapability)) {
+    throw new Error("Connector capability response was malformed.");
+  }
+  return data.updateConnectorCapability;
 }

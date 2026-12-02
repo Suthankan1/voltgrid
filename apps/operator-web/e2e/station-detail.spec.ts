@@ -328,7 +328,11 @@ test("station detail covers all 5 statuses, repeated connector IDs, offline mode
     await page.goto(`${origin}/stations/LONG%25ID-1`);
     await expect(page.getByRole("alert").filter({ hasText: "Unable to load charging sessions" })).toBeVisible();
     await expect(page.getByText("EVSE 3 · Connector 2")).toBeVisible();
-    await expect(page.getByText("Unknown", { exact: true })).toHaveCount(1);
+    const activeSessionsCard = page
+      .locator("section")
+      .filter({ hasText: "Active sessions" })
+      .filter({ hasText: "Session data unavailable" });
+    await expect(activeSessionsCard.getByText("Unknown", { exact: true })).toHaveCount(1);
 
     // 7. Full station failure (503 & null+error) shows unavailable (never 404) and recovers on retry
     for (const fail of ["station-fail-503", "station-null-with-error"] as const) {

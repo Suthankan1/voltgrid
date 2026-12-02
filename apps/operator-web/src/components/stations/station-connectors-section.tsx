@@ -7,7 +7,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { buildConnectorCapabilityPresentation } from "@/lib/connector-capability-model";
 import type { StationDetailPresentationModel } from "@/lib/station-detail-model";
+import { ConnectorCapabilityForm } from "./connector-capability-form";
 import { ConnectorCard } from "./connector-card";
 import { StationDetailRetryState } from "./station-detail-retry-state";
 
@@ -18,11 +20,15 @@ export interface StationConnectorsSectionProps {
 /**
  * Full Connectors section showing all reported connectors sorted with faulted
  * and unavailable equipment first alongside illustrative equipment disclaimer.
+ * CORE-03 capability metadata editor stays operator-asserted only.
  */
 export function StationConnectorsSection({
   model,
 }: StationConnectorsSectionProps) {
   const counts = model.connectorCounts;
+  const organizationId = model.remoteOperations.organizationId;
+  const canEditCapability =
+    typeof organizationId === "string" && organizationId.trim().length > 0;
 
   return (
     <section aria-labelledby="station-connectors-title" className="space-y-4">
@@ -42,7 +48,7 @@ export function StationConnectorsSection({
               Charging equipment & connectors
             </CardTitle>
             <CardDescription>
-              Charger illustrations are generic visual representations and do not establish hardware model, cabinet count, power rating, or live vehicle presence. STALE/UNKNOWN connector observations never count as free capacity.
+              Charger illustrations are generic visual representations and do not establish hardware model, cabinet count, power rating, or live vehicle presence. STALE/UNKNOWN connector observations never count as free capacity. Capability ratings stay Unknown when unset; hardware verification stays DISABLED.
             </CardDescription>
           </div>
           <p className="font-sans text-[0.8125rem] font-medium text-[color:var(--vg-text-secondary)]">
@@ -97,14 +103,64 @@ export function StationConnectorsSection({
           message={model.connectorsError ?? "Charging equipment data could not be loaded."}
         />
       ) : model.allConnectors.length > 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {model.allConnectors.map(item => (
-            <ConnectorCard
-              key={item.compositeKey}
-              item={item}
-              stationOffline={model.isOffline}
+        <div className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {model.allConnectors.map(item => (
+              <ConnectorCard
+                key={item.compositeKey}
+                item={item}
+                stationOffline={model.isOffline}
+              />
+            ))}
+          </div>
+
+          {canEditCapability ? (
+            <Card padding="md">
+              <CardHeader>
+                <div className="min-w-0 flex-1">
+                  <CardTitle id="station-connector-capability-title">
+                    Connector capability metadata
+                  </CardTitle>
+                  <CardDescription>
+                    Operator-asserted ratings only. Blank fields remain Unknown. Supported-command
+                    lists and live hardware verification are not edited here.
+                  </CardDescription>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {model.allConnectors.map(item => {
+                  const capability = buildConnectorCapabilityPresentation(item.connector);
+                  return (
+                    <div
+                      key={`capability-${item.compositeKey}`}
+                      className="space-y-3 border-t border-[color:var(--vg-border)] pt-4 first:border-t-0 first:pt-0"
+                    >
+                      <h3 className="font-sans text-[0.9375rem] font-semibold text-[color:var(--vg-text-primary)]">
+                        {item.compositeLabel}
+                      </h3>
+                      <p className="font-sans text-[0.75rem] leading-[1.125rem] text-[color:var(--vg-text-secondary)]">
+                        {capability.hardwareVerificationLabel} · {capability.gateDetail}
+                      </p>
+                      <ConnectorCapabilityForm
+                        stationId={model.station.id}
+                        organizationId={organizationId}
+                        evseId={item.connector.evseId}
+                        connectorId={item.connector.connectorId}
+                        capability={capability}
+                      />
+                    </div>
+                  );
+                })}
+              </CardContent>
+            </Card>
+          ) : (
+            <EmptyState
+              kind="empty"
+              headingAs="h3"
+              title="Capability editor withheld"
+              description="Organization context is required before connector capability metadata can be updated."
             />
-          ))}
+          )}
         </div>
       ) : (
         <EmptyState

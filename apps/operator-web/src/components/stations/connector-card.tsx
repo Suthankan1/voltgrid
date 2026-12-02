@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { ConnectorStatusIndicator } from "@/components/ui/status-indicator";
+import { buildConnectorCapabilityPresentation } from "@/lib/connector-capability-model";
 import {
   formatUtcDateTime,
   type ConnectorPresentationItem,
@@ -15,10 +16,12 @@ export interface ConnectorCardProps {
 /**
  * Simple Prototype V3 connector card combining generic realistic charger artwork
  * with composite EVSE/connector identity and explicit reported equipment status.
+ * CORE-03 capability ratings stay Unknown when null.
  */
 export function ConnectorCard({ item, stationOffline }: ConnectorCardProps) {
   const { connector, compositeLabel, activeSession } = item;
   const updatedAtUtc = formatUtcDateTime(connector.statusUpdatedAt);
+  const capability = buildConnectorCapabilityPresentation(connector);
 
   return (
     <Card
@@ -76,6 +79,31 @@ export function ConnectorCard({ item, stationOffline }: ConnectorCardProps) {
               </dt>
               <dd className="font-mono text-[0.75rem] leading-[1.125rem] text-[color:var(--vg-text-primary)]">
                 {updatedAtUtc ?? connector.statusUpdatedAt}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-sans text-[0.75rem] font-medium text-[color:var(--vg-text-secondary)]">
+                Standard
+              </dt>
+              <dd className="font-mono text-[0.75rem] leading-[1.125rem] text-[color:var(--vg-text-primary)]">
+                {capability.connectorStandardLabel}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-sans text-[0.75rem] font-medium text-[color:var(--vg-text-secondary)]">
+                Power
+              </dt>
+              <dd className="font-mono text-[0.75rem] leading-[1.125rem] text-[color:var(--vg-text-primary)]">
+                {capability.powerTypeLabel} · {capability.ratedPowerLabel} ·{" "}
+                {capability.ratedCurrentLabel}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-sans text-[0.75rem] font-medium text-[color:var(--vg-text-secondary)]">
+                Capability version
+              </dt>
+              <dd className="font-mono text-[0.75rem] leading-[1.125rem] text-[color:var(--vg-text-primary)]">
+                {capability.capabilityVersionLabel}
               </dd>
             </div>
           </dl>
