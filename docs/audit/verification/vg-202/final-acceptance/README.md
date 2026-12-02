@@ -22,5 +22,8 @@
 - [Audit runtime database role](10-audit-runtime-database-role.md)
 - [Restricted runtime database login](11-restricted-runtime-database-login.md)
 - [Remaining Station signed JWT role matrix](12-remaining-station-jwt-role-matrix.md)
+- [Operations denied-audit inventory](13-operations-denied-audit-inventory.md)
 - [Durable shared BFF session store](14-durable-shared-bff-session-store.md)
 - [Operations dual-context membership revoke](15-operations-dual-context-membership-revoke.md)
+- [Denied-action audit tip regression](16-denied-action-audit-tip-regression.md)
+
