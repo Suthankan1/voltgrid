@@ -23,4 +23,6 @@ cd services/station-service
 - Verified catalogue onboarding / license review
 - Guaranteed charge speed or arrival range
 - Closure of #40 / #64
+
+Tip regression: [04-vehicle-profile-tip-regression.md](04-vehicle-profile-tip-regression.md).
 - Partner/OCPI/payment/CommercialActivationGate enablement
