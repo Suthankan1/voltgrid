@@ -125,6 +125,14 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     href: "/admin/audit",
     description: "Immutable chronological record of administrative actions and tenant security events.",
   },
+
+  {
+    id: "complaints",
+    label: "Complaint support status",
+    href: "/admin/complaints",
+    description:
+      "ADM-03 complaint/support gate status. Messaging and counsel SLA timers stay DISABLED.",
+  },
 ] as const;
 
 export interface BreadcrumbItem {
@@ -391,6 +399,8 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
         ? "RFID / Authorization Tokens"
         : sub === "audit"
         ? "Audit Trail"
+        : sub === "complaints"
+        ? "Complaint support status"
         : "Administration";
 
     return {
