@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+export OIDC_ISSUER=http://127.0.0.1:8180/realms/voltgrid-test
+export SERVICE_OIDC_JWKS_URI=http://identity-provider:8080/realms/voltgrid-test/protocol/openid-connect/certs
+export OIDC_LOCAL_HTTP=true OIDC_CLIENT_ID=voltgrid-operator-web OIDC_AUDIENCE=voltgrid-api
+export VOLTGRID_SECURITY_REQUIRE_AUTH=true
+export OPERATOR_WEB_ORIGIN=http://127.0.0.1:4312
+export STATION_ORIGIN=http://127.0.0.1:18080 OPERATIONS_ORIGIN=http://127.0.0.1:18081
+export STATION_GRAPHQL_URL="$STATION_ORIGIN/graphql" OPERATIONS_GRAPHQL_URL="$OPERATIONS_ORIGIN/graphql"
+
+VG_TEST_OIDC_CLIENT_SECRET=$(openssl rand -hex 32)
+VG_TEST_OIDC_PASSWORD=$(openssl rand -hex 24)
+AUTHORIZATION_TOKEN_HMAC_KEY=$(openssl rand -hex 32)
+SERVICE_IDENTITY_STATION_SERVICE_KEY=$(openssl rand -hex 32)
+export VG_TEST_OIDC_CLIENT_SECRET VG_TEST_OIDC_PASSWORD AUTHORIZATION_TOKEN_HMAC_KEY SERVICE_IDENTITY_STATION_SERVICE_KEY
+export OIDC_CLIENT_SECRET="$VG_TEST_OIDC_CLIENT_SECRET"
+if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+    for value in "$VG_TEST_OIDC_CLIENT_SECRET" "$VG_TEST_OIDC_PASSWORD" "$AUTHORIZATION_TOKEN_HMAC_KEY" "$SERVICE_IDENTITY_STATION_SERVICE_KEY"; do
+        echo "::add-mask::$value"
+    done
+fi
+
+compose=(docker compose -p "voltgrid-membership-${GITHUB_RUN_ID:-local}-$$"
+    -f compose.yaml -f compose.operator-test.yaml -f compose.oidc-test.yaml)
+web_pid=
+cleanup() {
+    if [[ -n $web_pid ]]; then
+        kill "$web_pid" 2>/dev/null || true
+        wait "$web_pid" 2>/dev/null || true
+    fi
+    "${compose[@]}" down --volumes --remove-orphans --rmi local
+}
+trap cleanup EXIT
+
+"${compose[@]}" up -d --build
+for url in "$OIDC_ISSUER/.well-known/openid-configuration" "$STATION_ORIGIN/actuator/health" "$OPERATIONS_ORIGIN/readyz"; do
+    curl --fail --silent --show-error --max-time 5 --retry 60 --retry-all-errors --retry-delay 2 "$url" >/dev/null
+done
+"${compose[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U voltgrid -d voltgrid_station < integration-tests/oidc/organizations.sql
+"${compose[@]}" exec -T operations-postgres psql -v ON_ERROR_STOP=1 -U voltgrid -d voltgrid_operations < integration-tests/oidc/operations-projection.sql
+# This journey needs a second owner to downgrade and revoke the first owner.
+"${compose[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U voltgrid -d voltgrid_station <<'SQL'
+INSERT INTO organization_memberships (id, organization_id, user_id, user_email, role)
+SELECT 'mem_fixture_a_second_owner', 'org_fixture_a', user_id, user_email, 'ORG_OWNER'
+FROM organization_memberships WHERE id = 'mem_fixture_b_owner';
+SQL
+
+(cd apps/operator-web && exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4312) &
+web_pid=$!
+curl --fail --silent --show-error --max-time 5 --retry 20 --retry-all-errors --retry-delay 1 "$OPERATOR_WEB_ORIGIN/login" >/dev/null
+node integration-tests/oidc/membership-lifecycle.mjs

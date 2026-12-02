@@ -1,8 +1,12 @@
 # Use with compose.yaml and a dedicated disposable project name.
 services:
   station-service:
+    environment:
+      VOLTGRID_SECURITY_REQUIRE_AUTH: ${VOLTGRID_SECURITY_REQUIRE_AUTH:-false}
     ports: !override ["127.0.0.1:18080:8080"]
   operations-service:
+    environment:
+      VOLTGRID_SECURITY_REQUIRE_AUTH: ${VOLTGRID_SECURITY_REQUIRE_AUTH:-false}
     ports: !override ["127.0.0.1:18081:8081"]
   authorization-service:
     ports: !override []
