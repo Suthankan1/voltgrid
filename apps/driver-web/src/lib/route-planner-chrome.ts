@@ -40,7 +40,7 @@ export function buildRoutePlannerChromeModel(
     chargerAvailabilityGuaranteed: false,
     emptyTitle: "No plan selected",
     emptyDescription:
-      "Open a synthetic plan with ?planId=… . Licensed routing provider stays DISABLED; arrival SoC and charger availability are never guaranteed.",
+      "Enter the ID of a synthetic route plan. Licensed routing provider stays DISABLED; arrival SoC and charger availability are never guaranteed.",
   };
 
   if (!snapshot || snapshot.state === "unavailable") {

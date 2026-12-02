@@ -105,3 +105,22 @@ test("status and plan requests use schema-valid plan ID variables", async (t) =>
   assert.match(requests[1].query, /\$planId: ID!/);
   assert.deepEqual(requests[1].variables, { organizationId: "org", planId: "p1" });
 });
+
+test("planner withholds an itinerary that does not match the requested plan", async (t) => {
+  const api = loadModule("lib/route-planner-api.ts");
+  const previous = process.env.STATION_GRAPHQL_URL;
+  process.env.STATION_GRAPHQL_URL = "http://localhost/graphql";
+  t.after(() => {
+    if (previous === undefined) delete process.env.STATION_GRAPHQL_URL;
+    else process.env.STATION_GRAPHQL_URL = previous;
+  });
+  const gate = { licensedRoutingProviderMode: "DISABLED", liveProviderAllowed: false,
+    syntheticPlansAllowed: true, arrivalSocGuaranteed: false, chargerAvailabilityGuaranteed: false };
+  const plan = { id: "other", organizationId: "org", driverSubjectId: "driver", originLat: "1", originLon: "2",
+    destLat: "3", destLon: "4", locationConsent: true, status: "PLANNED", uncertaintyNote: "Synthetic",
+    arrivalSocGuaranteed: false, chargerAvailabilityGuaranteed: false, createdAt: "t", stops: [],
+    vehicleId: null, connectorType: null };
+  t.mock.method(globalThis, "fetch", async () => Response.json({ data: { routePlannerStatus: gate, routePlan: plan } }));
+  assert.equal((await api.getDriverRoutePlanner({ organizationId: "org", planId: "expected" })).state, "unavailable");
+  assert.equal((await api.getDriverRoutePlanner({ organizationId: "org", planId: "other" })).state, "live");
+});

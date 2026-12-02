@@ -257,7 +257,7 @@ export async function getDriverRoutePlanner(input?: {
         };
       }
       plan = parsePlan(payload.data.routePlan);
-      if (!plan) {
+      if (!plan || plan.id !== planId || plan.organizationId !== organizationId) {
         return {
           state: "unavailable",
           message: "Route plan payload was malformed.",
