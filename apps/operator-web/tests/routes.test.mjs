@@ -208,6 +208,10 @@ test("sanitizeInternalReturnPath prevents open redirects and preserves safe quer
   assert.equal(tariffsMeta.activeNav, "tariffs");
   assert.equal(tariffsMeta.breadcrumbs[1]?.label, "Tariffs");
 
+  const solarbessMeta = resolveRouteMeta("/solar-bess");
+  assert.equal(solarbessMeta.activeNav, "solar-bess");
+  assert.equal(solarbessMeta.breadcrumbs[1]?.label, "Solar / BESS");
+
   const diagMeta = resolveRouteMeta("/diagnostics");
   assert.equal(diagMeta.activeNav, "diagnostics");
   assert.equal(diagMeta.breadcrumbs[1]?.label, "Diagnostics");
@@ -249,6 +253,7 @@ test("route compatibility plan activates operator destinations cleanly", () => {
       entry.canonical === "/host-sites" ||
       entry.canonical === "/load-management" ||
       entry.canonical === "/tariffs" ||
+      entry.canonical === "/solar-bess" ||
       entry.canonical === "/diagnostics" ||
       entry.canonical === "/help"
     ) {
@@ -288,6 +293,7 @@ test("route compatibility plan activates operator destinations cleanly", () => {
     "/host-sites",
     "/load-management",
     "/tariffs",
+    "/solar-bess",
     "/diagnostics",
     "/help",
   ]);
