@@ -52,13 +52,13 @@ public class OperationalTicketGraphQlController {
     public OperationalTicketPartnerModeView operationalTicketPartnerMode(
             @Argument String organizationId
     ) {
-        authorizedOrganization(organizationId);
+        authorizedOrganization(organizationId, OperationsPermission.TICKET_READ);
         return OperationalTicketPartnerModeView.current();
     }
 
     @QueryMapping
     public List<OperationalTicketView> operationalTickets(@Argument String organizationId) {
-        String org = authorizedOrganization(organizationId);
+        String org = authorizedOrganization(organizationId, OperationsPermission.TICKET_READ);
         return ticketStore.listByOrganization(org).stream()
                 .map(OperationalTicketView::from)
                 .toList();
@@ -69,7 +69,7 @@ public class OperationalTicketGraphQlController {
             @Argument String ticketId,
             @Argument String organizationId
     ) {
-        String org = authorizedOrganization(organizationId);
+        String org = authorizedOrganization(organizationId, OperationsPermission.TICKET_READ);
         return OperationalTicketView.from(intakeService.requireOwned(org, ticketId, org));
     }
 
@@ -77,7 +77,7 @@ public class OperationalTicketGraphQlController {
     public OperationalTicketView intakeOperationalTicket(
             @Argument IntakeOperationalTicketInput input
     ) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.TICKET_MANAGE);
         String actorId = requireActorSubjectId(org);
         OperationalTicketSource source = parseSource(input.source());
         OperationalTicketSeverity severity = parseSeverity(input.severity());
@@ -102,7 +102,7 @@ public class OperationalTicketGraphQlController {
     public OperationalTicketView assignOperationalTicket(
             @Argument TransitionOperationalTicketInput input
     ) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.TICKET_MANAGE);
         String actorId = requireActorSubjectId(org);
         long expectedVersion = requireExpectedVersion(input.expectedVersion());
         return OperationalTicketView.from(transitionService.assign(
@@ -119,7 +119,7 @@ public class OperationalTicketGraphQlController {
     public OperationalTicketView resolveOperationalTicket(
             @Argument TransitionOperationalTicketInput input
     ) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.TICKET_MANAGE);
         String actorId = requireActorSubjectId(org);
         long expectedVersion = requireExpectedVersion(input.expectedVersion());
         return OperationalTicketView.from(transitionService.resolve(
@@ -135,7 +135,7 @@ public class OperationalTicketGraphQlController {
     public OperationalTicketView closeOperationalTicket(
             @Argument TransitionOperationalTicketInput input
     ) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.TICKET_MANAGE);
         String actorId = requireActorSubjectId(org);
         long expectedVersion = requireExpectedVersion(input.expectedVersion());
         return OperationalTicketView.from(transitionService.close(
@@ -151,7 +151,7 @@ public class OperationalTicketGraphQlController {
     public OperationalTicketView reopenOperationalTicket(
             @Argument TransitionOperationalTicketInput input
     ) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.TICKET_MANAGE);
         String actorId = requireActorSubjectId(org);
         long expectedVersion = requireExpectedVersion(input.expectedVersion());
         return OperationalTicketView.from(transitionService.reopen(
@@ -163,7 +163,7 @@ public class OperationalTicketGraphQlController {
         ));
     }
 
-    private String authorizedOrganization(String requestedOrganizationId) {
+    private String authorizedOrganization(String requestedOrganizationId, OperationsPermission permission) {
         AuthenticatedUser user = SecurityContext.get();
         if (user == null) {
             if (requireAuth) {
@@ -187,6 +187,7 @@ public class OperationalTicketGraphQlController {
         if (user.activeOrganizationId() == null || user.activeOrganizationId().isBlank()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organization access denied");
         }
+        permission.require(user, deniedAuditClient);
         return user.activeOrganizationId();
     }
 

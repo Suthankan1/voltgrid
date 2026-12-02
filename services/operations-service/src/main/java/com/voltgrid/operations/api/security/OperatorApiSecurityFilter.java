@@ -1,5 +1,7 @@
 package com.voltgrid.operations.api.security;
 
+import com.voltgrid.operations.domain.security.AuthenticatedUser;
+import com.voltgrid.operations.domain.security.OrganizationRole;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -61,12 +63,14 @@ public class OperatorApiSecurityFilter extends OncePerRequestFilter {
 
                 if (userOpt.isPresent()) {
                     var user = userOpt.get();
-                    if (!hasOrganizationAccess(token, user.activeOrganizationId())) {
-                        // Station organization-access already appends ORGANIZATION_ACCESS_DENIED on 403.
+                    var role = organizationRole(token, user.activeOrganizationId());
+                    if (role == null) {
+                        // Station records membership denials. Invalid or unavailable responses also fail closed.
                         response.sendError(HttpServletResponse.SC_FORBIDDEN);
                         return;
                     }
-                    SecurityContext.set(user);
+                    SecurityContext.set(new AuthenticatedUser(user.userId(), user.email(), role,
+                            user.activeOrganizationId()));
                     BearerTokenContext.set(token);
                 } else if (requireAuth) {
                     rejectUnauthorized(response, "INVALID_BEARER_TOKEN", "Invalid or expired Bearer token");
@@ -83,18 +87,21 @@ public class OperatorApiSecurityFilter extends OncePerRequestFilter {
         }
     }
 
-    private boolean hasOrganizationAccess(String token, String organization) {
+    private OrganizationRole organizationRole(String token, String organization) {
         try {
-            return stationAccess.get()
+            var access = stationAccess.get()
                     .uri(builder -> builder.path("/api/operator/organization-access")
                             .queryParam("organizationId", "{organization}")
                             .build(organization))
                     .headers(headers -> headers.setBearerAuth(token))
-                    .retrieve().toBodilessEntity().getStatusCode().is2xxSuccessful();
+                    .retrieve().body(OrganizationAccess.class);
+            return access != null && organization.equals(access.organizationId()) ? access.role() : null;
         } catch (RestClientException unavailableOrDenied) {
-            return false;
+            return null;
         }
     }
+
+    private record OrganizationAccess(String organizationId, OrganizationRole role) {}
 
     private void rejectUnauthorized(HttpServletResponse response, String code, String message) throws IOException {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

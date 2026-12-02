@@ -7,6 +7,7 @@ import com.voltgrid.operations.application.complaint.ComplaintIntakeService;
 import com.voltgrid.operations.application.complaint.ComplaintSlaPolicyService;
 import com.voltgrid.operations.application.security.DeniedAuditClient;
 import com.voltgrid.operations.domain.security.AuthenticatedUser;
+import com.voltgrid.operations.domain.security.OrganizationRole;
 import com.voltgrid.operations.domain.ticket.OperationalTicketStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,7 +18,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -41,7 +41,7 @@ class ComplaintGraphQlControllerTests {
 
     @BeforeEach
     void setUp() {
-        SecurityContext.set(new AuthenticatedUser("driver-1", "d@voltgrid.lk", Set.of(), "org-a"));
+        SecurityContext.set(new AuthenticatedUser("driver-1", "d@voltgrid.lk", OrganizationRole.ORG_ADMIN, "org-a"));
         when(slaPolicyService.mode())
                 .thenReturn(com.voltgrid.operations.domain.complaint.ComplaintSlaPolicyMode.DISABLED);
         when(slaPolicyService.verificationStatus())

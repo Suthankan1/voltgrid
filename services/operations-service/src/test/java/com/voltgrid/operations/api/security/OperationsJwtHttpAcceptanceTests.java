@@ -47,6 +47,7 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
@@ -85,7 +86,9 @@ class OperationsJwtHttpAcceptanceTests {
     private static RSAKey untrusted;
     private static final AtomicInteger alternateKeyRequests = new AtomicInteger();
     private static final AtomicInteger downstreamRequests = new AtomicInteger();
-    private static final AtomicInteger stationAccessStatus = new AtomicInteger(204);
+    private static final AtomicInteger stationAccessStatus = new AtomicInteger(200);
+    private static final AtomicReference<String> stationRole = new AtomicReference<>("OPERATOR");
+    private static final AtomicReference<String> stationOrganization = new AtomicReference<>(ORG);
     private static final AtomicInteger deniedAuditRequests = new AtomicInteger();
     private static final AtomicReference<CountDownLatch> delayedStationAccess = new AtomicReference<>();
     private static final BlockingQueue<Boolean> clearedContexts = new LinkedBlockingQueue<>();
@@ -128,7 +131,16 @@ class OperationsJwtHttpAcceptanceTests {
                         Thread.currentThread().interrupt();
                     }
                 }
-                exchange.sendResponseHeaders(member ? stationAccessStatus.get() : 403, -1);
+                int status = member ? stationAccessStatus.get() : 403;
+                if (status == 200) {
+                    byte[] body = JSON.writeValueAsBytes(Map.of("organizationId", stationOrganization.get(),
+                            "role", stationRole.get()));
+                    exchange.getResponseHeaders().set("Content-Type", "application/json");
+                    exchange.sendResponseHeaders(status, body.length);
+                    exchange.getResponseBody().write(body);
+                } else {
+                    exchange.sendResponseHeaders(status, -1);
+                }
             }
         });
         issuerServer.createContext("/api/operator/denied-audit", exchange -> {
@@ -224,7 +236,7 @@ class OperationsJwtHttpAcceptanceTests {
                 assertMembershipDenied(token);
             }
 
-            stationAccessStatus.set(204);
+            stationAccessStatus.set(200);
             var release = new CountDownLatch(1);
             delayedStationAccess.set(release);
             try {
@@ -238,7 +250,53 @@ class OperationsJwtHttpAcceptanceTests {
 
             assertAuthorized(token);
         } finally {
-            stationAccessStatus.set(204);
+            stationAccessStatus.set(200);
+        }
+    }
+
+    @Test
+    void usesCurrentOrganizationRoleForMutationAndAuditsDenial() throws Exception {
+        String token = signed(claims().claim("roles", List.of("ORG_ADMIN")).build());
+        String mutation = JSON.writeValueAsString(Map.of("query", """
+                mutation {
+                  upsertFraudRiskRule(input: {
+                    ruleKey: "jwt-http-rule", signalType: DUPLICATE_PAYMENT, explanationTemplate: "Review duplicate"
+                  }) { ruleKey }
+                }
+                """));
+        try {
+            stationRole.set("ORG_ADMIN");
+            var allowed = request("Bearer " + token, mutation);
+            assertThat(allowed.statusCode()).isEqualTo(200);
+            assertThat(JSON.readTree(allowed.body()).at("/data/upsertFraudRiskRule/ruleKey").asString())
+                    .isEqualTo("jwt-http-rule");
+
+            stationRole.set("FINANCE");
+            int deniedBefore = deniedAuditRequests.get();
+            var denied = request("Bearer " + token, mutation);
+            assertThat(denied.statusCode()).isEqualTo(200);
+            var body = JSON.readTree(denied.body());
+            assertThat(body.at("/errors/0/extensions/code").asString()).isEqualTo("OPERATIONS_PERMISSION_DENIED");
+            assertThat(body.at("/data").isNull()).isTrue();
+            assertThat(deniedAuditRequests.get()).isEqualTo(deniedBefore + 1);
+            assertAuthorized(token);
+        } finally {
+            stationRole.set("OPERATOR");
+        }
+    }
+
+    @Test
+    void rejectsUnknownRoleAndMismatchedTenantFromStation() throws Exception {
+        String token = signed(claims().build());
+        try {
+            stationRole.set("UNKNOWN");
+            assertMembershipDenied(token);
+            stationRole.set("OPERATOR");
+            stationOrganization.set("other-org");
+            assertMembershipDenied(token);
+        } finally {
+            stationRole.set("OPERATOR");
+            stationOrganization.set(ORG);
         }
     }
 

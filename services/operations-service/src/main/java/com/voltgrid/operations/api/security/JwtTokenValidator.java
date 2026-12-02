@@ -1,6 +1,5 @@
 package com.voltgrid.operations.api.security;
 
-import com.voltgrid.operations.domain.security.AuthenticatedUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
@@ -10,7 +9,9 @@ import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Component
 public class JwtTokenValidator {
@@ -50,7 +51,7 @@ public class JwtTokenValidator {
         return decoder;
     }
 
-    public Optional<AuthenticatedUser> validateAndExtract(String token, String requestedOrganizationId) {
+    Optional<VerifiedIdentity> validateAndExtract(String token, String requestedOrganizationId) {
         if (jwtDecoder == null || token == null || token.isBlank()) {
             return Optional.empty();
         }
@@ -70,8 +71,6 @@ public class JwtTokenValidator {
                 email = "";
             }
 
-            Set<String> roles = extractRoles(jwt);
-
             String tokenOrg = jwt.getClaimAsString("org_id");
             if (tokenOrg == null || tokenOrg.isBlank()) {
                 tokenOrg = jwt.getClaimAsString("tenant_id");
@@ -84,19 +83,11 @@ public class JwtTokenValidator {
                 return Optional.empty();
             }
 
-            return Optional.of(new AuthenticatedUser(sub, email, roles, activeOrg));
+            return Optional.of(new VerifiedIdentity(sub, email, activeOrg));
         } catch (JwtException | IllegalArgumentException e) {
             return Optional.empty();
         }
     }
 
-    private Set<String> extractRoles(Jwt jwt) {
-        Set<String> roles = new HashSet<>();
-        List<String> rolesClaim = jwt.getClaimAsStringList("roles");
-        if (rolesClaim != null) {
-            roles.addAll(rolesClaim);
-        }
-
-        return roles;
-    }
+    record VerifiedIdentity(String userId, String email, String activeOrganizationId) {}
 }

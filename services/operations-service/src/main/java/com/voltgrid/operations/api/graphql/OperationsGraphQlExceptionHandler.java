@@ -15,6 +15,15 @@ import java.util.Map;
 public class OperationsGraphQlExceptionHandler {
 
     @GraphQlExceptionHandler
+    public GraphQLError handlePermissionDenied(GraphqlErrorBuilder<?> errorBuilder, OperationsPermission.Denied exception) {
+        return errorBuilder
+                .errorType(ErrorType.FORBIDDEN)
+                .message(exception.getMessage())
+                .extensions(Map.of("code", "OPERATIONS_PERMISSION_DENIED"))
+                .build();
+    }
+
+    @GraphQlExceptionHandler
     public GraphQLError handleInvalidStationStatusPageSize(
             GraphqlErrorBuilder<?> errorBuilder,
             InvalidStationStatusPageSizeException exception
