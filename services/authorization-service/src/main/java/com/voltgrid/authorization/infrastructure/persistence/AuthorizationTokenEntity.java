@@ -7,6 +7,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -79,6 +80,10 @@ public class AuthorizationTokenEntity {
             nullable = false
     )
     private Instant updatedAt;
+
+    @Version
+    @Column(name = "row_version", nullable = false)
+    private long rowVersion;
 
     protected AuthorizationTokenEntity() {
     }
@@ -218,5 +223,9 @@ public class AuthorizationTokenEntity {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public long getRowVersion() {
+        return rowVersion;
     }
 }
