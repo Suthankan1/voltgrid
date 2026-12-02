@@ -8,7 +8,9 @@ import { StationDetailRetryState } from "@/components/stations/station-detail-re
 import { StationOverviewSection } from "@/components/stations/station-overview-section";
 import { StationRemoteCommandsSection } from "@/components/stations/station-remote-commands-section";
 import { StationSessionsSection } from "@/components/stations/station-sessions-section";
+import { getSession } from "@/lib/auth";
 import { decodePathIdentifier } from "@/lib/path-identifier";
+import { getRemoteCommandCapabilityStatus } from "@/lib/remote-command-capability-api";
 import { sanitizeStationsReturnPath } from "@/lib/routes";
 import { getStationPageData } from "@/lib/station-api";
 import {
@@ -82,10 +84,20 @@ export default async function StationPage({
   }
 
   const retrievedAtIso = new Date().toISOString();
+  const session = await getSession();
+  const organizationId =
+    (typeof pageData.station.organizationId === "string" &&
+    pageData.station.organizationId.trim() !== ""
+      ? pageData.station.organizationId
+      : null) ??
+    session.user?.activeOrganizationId ??
+    null;
+  const capabilityStatus = await getRemoteCommandCapabilityStatus(organizationId);
   const model = buildStationDetailModel(pageData, {
     section: activeSection,
     returnPath,
     retrievedAtIso,
+    capabilityStatus,
   });
 
   return (

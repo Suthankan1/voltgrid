@@ -194,17 +194,70 @@ export function StationRemoteCommandsSection({
         <CardHeader>
           <CardTitle>Extended commands</CardTitle>
           <CardDescription>
-            Unlock, reset, ChangeAvailability, and firmware update stay DISABLED in
-            this residual. CommercialActivationGate remains unwired.
+            Station GraphQL `remoteCommandCapabilityStatus` keeps unlock, reset,
+            ChangeAvailability, and firmware DISABLED. CommercialActivationGate
+            remains unwired.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-3">
+          {remoteOperations.capabilityError ? (
+            <Alert
+              variant="warning"
+              announce="polite"
+              title="Capability status unavailable"
+            >
+              {remoteOperations.capabilityError} Extended commands stay withheld.
+            </Alert>
+          ) : null}
           <EmptyState
             kind="empty"
             headingAs="h3"
             title="Extended remote commands unavailable"
-            description="These actions are not offered in the operator UI until a verified product gate enables them."
+            description={remoteOperations.capabilityDetail}
           />
+          <dl className="grid gap-2 border-t border-[color:var(--vg-border)] pt-3 font-sans text-[0.8125rem] text-[color:var(--vg-text-secondary)] sm:grid-cols-2">
+            <div>
+              <dt className="font-medium text-[color:var(--vg-text-primary)]">
+                Start/stop gated
+              </dt>
+              <dd>
+                {remoteOperations.capabilityStatus.startStopCapabilityGated
+                  ? "Yes"
+                  : "No"}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-medium text-[color:var(--vg-text-primary)]">
+                Unlock / reset / availability / firmware
+              </dt>
+              <dd>
+                {[
+                  remoteOperations.capabilityStatus.unlockEnabled,
+                  remoteOperations.capabilityStatus.resetEnabled,
+                  remoteOperations.capabilityStatus.changeAvailabilityEnabled,
+                  remoteOperations.capabilityStatus.firmwareUpdateEnabled,
+                ].some(Boolean)
+                  ? "Enabled"
+                  : "DISABLED"}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-medium text-[color:var(--vg-text-primary)]">
+                CommercialActivationGate
+              </dt>
+              <dd>
+                {remoteOperations.capabilityStatus.commercialActivationWired
+                  ? "Wired"
+                  : "Unwired"}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-medium text-[color:var(--vg-text-primary)]">
+                Status source
+              </dt>
+              <dd>{remoteOperations.capabilityAvailability}</dd>
+            </div>
+          </dl>
         </CardContent>
       </Card>
     </section>
