@@ -23,3 +23,5 @@ cd services/station-service
 - Host survey import UI / licensed map tiles
 - Public marketplace visibility policy
 - Closure of #19 / #64
+
+Tip regression: [03-site-geospatial-tip-regression.md](03-site-geospatial-tip-regression.md).
