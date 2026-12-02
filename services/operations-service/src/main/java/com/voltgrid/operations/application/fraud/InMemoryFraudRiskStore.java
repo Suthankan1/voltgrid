@@ -1,5 +1,6 @@
 package com.voltgrid.operations.application.fraud;
 
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.domain.fraud.FraudReviewStatus;
 import com.voltgrid.operations.domain.fraud.FraudRiskFlag;
 import com.voltgrid.operations.domain.fraud.FraudRiskRule;
@@ -59,19 +60,13 @@ public class InMemoryFraudRiskStore implements FraudRiskStore {
     }
 
     @Override
-    public List<FraudRiskFlag> listQueued(String organizationId, int limit) {
-        List<FraudRiskFlag> result = new ArrayList<>();
-        for (FraudRiskFlag flag : flags.values()) {
-            if (flag.organizationId().equals(organizationId)
-                    && flag.reviewStatus() == FraudReviewStatus.QUEUED) {
-                result.add(flag);
-            }
-        }
-        result.sort(Comparator.comparing(FraudRiskFlag::createdAt).thenComparing(FraudRiskFlag::id));
-        if (result.size() > limit) {
-            return List.copyOf(result.subList(0, limit));
-        }
-        return result;
+    public List<FraudRiskFlag> listQueued(String organizationId, CollectionPosition after, int limit) {
+        return flags.values().stream()
+                .filter(flag -> flag.organizationId().equals(organizationId) && flag.reviewStatus() == FraudReviewStatus.QUEUED)
+                .filter(flag -> after == null || after.isFollowedByAscendingTime(flag.createdAt(), flag.id()))
+                .sorted(Comparator.comparing(FraudRiskFlag::createdAt).thenComparing(FraudRiskFlag::id))
+                .limit(limit)
+                .toList();
     }
 
     @Override

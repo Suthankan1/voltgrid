@@ -65,6 +65,14 @@ class FraudRiskServiceTests {
     }
 
     @Test
+    void connectionFetchIsBoundedIncludingItsLookahead() {
+        assertThat(fraud.queuePage("org-a", null, FraudRiskService.QUEUE_PAGE_MAX + 1)).isEmpty();
+        for (int size : new int[] {0, FraudRiskService.QUEUE_PAGE_MAX + 2}) {
+            assertThatThrownBy(() -> fraud.queuePage("org-a", null, size)).isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Test
     void ruleVersioningKeepsExplainableFlags() {
         var v1 = fraud.upsertRule("org-a", "duplicate_start", FraudSignalType.DUPLICATE_START, "v1 {subjectId}");
         var v2 = fraud.upsertRule("org-a", "duplicate_start", FraudSignalType.DUPLICATE_START, "v2 {subjectId}");

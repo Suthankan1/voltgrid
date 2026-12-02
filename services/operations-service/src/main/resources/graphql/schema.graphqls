@@ -79,6 +79,9 @@ type Query {
 
     """ADM-04 queued fraud/risk flags for the active tenant (bounded)."""
     fraudRiskQueue(organizationId: String, first: Int = 20): [FraudRiskFlag!]!
+
+    """Forward traversal of current QUEUED flags by creation time and ID ascending."""
+    fraudRiskQueueConnection(organizationId: String, first: Int! = 20, after: String): FraudRiskQueuePage!
 }
 
 type Mutation {
@@ -577,6 +580,16 @@ type FraudRiskRule {
     explanationTemplate: String!
     active: Boolean!
     createdAt: String!
+}
+
+type FraudRiskQueuePage {
+    nodes: [FraudRiskFlag!]!
+    pageInfo: FraudRiskQueuePageInfo!
+}
+
+type FraudRiskQueuePageInfo {
+    hasNextPage: Boolean!
+    endCursor: String
 }
 
 type FraudRiskFlag {

@@ -184,6 +184,7 @@ class OperationsCollectionBoundsIntegrationTests {
 
     private static final String TICKETS = "operationalTicketConnection";
     private static final String NOTICES = "notificationOutboxConnection";
+    private static final String RISK_QUEUE = "fraudRiskQueueConnection";
     private static final String METRICS = "slaMetricConnection";
     private static final String ALERTS = "maintenanceAnomalyAlertConnection";
 
@@ -203,7 +204,8 @@ class OperationsCollectionBoundsIntegrationTests {
             "operationalTicketConnection,ticket-,operational ticket",
             "notificationOutboxConnection,notice-,notification outbox",
             "maintenanceAnomalyAlertConnection,alert-,maintenance alert",
-            "slaMetricConnection,metric-,sla metric"
+            "slaMetricConnection,metric-,sla metric",
+            "fraudRiskQueueConnection,flag-,fraud risk queue"
     })
     void pagesAllTiedRowsAndRejectsInvalidOrForeignCursors(String field, String prefix, String label) {
         String query = pageQuery(field);
@@ -225,7 +227,7 @@ class OperationsCollectionBoundsIntegrationTests {
         String errorMessage = "Invalid " + label + " cursor";
         graphQlTester.document(query).variable("org", "bounds-b").variable("after", cursor)
                 .execute().errors().expect(error -> error.getMessage().equals(errorMessage)).verify();
-        for (String otherField : List.of(TICKETS, NOTICES, ALERTS, METRICS)) {
+        for (String otherField : List.of(TICKETS, NOTICES, ALERTS, METRICS, RISK_QUEUE)) {
             if (otherField.equals(field)) continue;
             String otherCursor = graphQlTester.document(pageQuery(otherField)).variable("org", "bounds-a")
                     .execute().path("page.pageInfo.endCursor").entity(String.class).get();
@@ -243,7 +245,8 @@ class OperationsCollectionBoundsIntegrationTests {
             "operationalTicketConnection,Ticket",
             "notificationOutboxConnection,Notification outbox",
             "maintenanceAnomalyAlertConnection,Maintenance alert",
-            "slaMetricConnection,SLA metric"
+            "slaMetricConnection,SLA metric",
+            "fraudRiskQueueConnection,Fraud risk queue"
     })
     void connectionsEnforcePageSizeAndComplexity(String field, String label) {
         graphQlTester.document("{ page: " + field + "(organizationId: \"bounds-a\") { nodes { id } } }")
@@ -366,6 +369,57 @@ class OperationsCollectionBoundsIntegrationTests {
         next.path("page.nodes[1].provenance").entity(String.class).isEqualTo("verified synthetic samples");
         next.path("page.nodes[*].publicUptimeClaimAllowed").entityList(Boolean.class).containsExactly(false, false);
         next.path("page.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(false);
+    }
+
+    @Test
+    void queueCursorSurvivesManualReviewAndOnlyReturnsCurrentlyQueuedFlags(@Autowired JdbcTemplate jdbc) {
+        jdbc.update("""
+                INSERT INTO fraud_risk_rules(id,organization_id,rule_key,version,signal_type,explanation_template)
+                VALUES ('queue-rule','changing-queue','duplicate_payment',1,'DUPLICATE_PAYMENT','inspect')
+                """);
+        String insert = """
+                INSERT INTO fraud_risk_flags(id,organization_id,rule_id,signal_type,subject_type,subject_id,
+                    operation_ref,explanation,evidence_redacted,created_at)
+                VALUES (?, 'changing-queue','queue-rule','DUPLICATE_PAYMENT','PAYMENT','sample',?,'inspect','{}',?::timestamptz)
+                """;
+        jdbc.update(insert, "queued-z", "first", "2000-01-01T00:00:00.000001Z");
+        jdbc.update(insert, "queued-a", "second", "2000-01-01T00:00:00.000002Z");
+        jdbc.update(insert, "queued-b", "third", "2000-01-01T00:00:00.000002Z");
+        var first = graphQlTester.document(pageQuery(RISK_QUEUE)).variable("org", "changing-queue")
+                .variable("count", 1).execute();
+        first.path("page.nodes[*].id").entityList(String.class).containsExactly("queued-z");
+        String cursor = first.path("page.pageInfo.endCursor").entity(String.class).get();
+
+        var review = graphQlTester.document("""
+                mutation {
+                    anchor: reviewFraudRiskFlag(input: {organizationId: "changing-queue", flagId: "queued-z", decision: CONFIRMED}) {
+                        reviewStatus adverseActionApplied
+                    }
+                    next: reviewFraudRiskFlag(input: {organizationId: "changing-queue", flagId: "queued-a", decision: NEEDS_MORE_INFO}) {
+                        reviewStatus
+                    }
+                }
+                """).execute();
+        review.path("anchor.reviewStatus").entity(String.class).isEqualTo("CONFIRMED");
+        review.path("anchor.adverseActionApplied").entity(Boolean.class).isEqualTo(false);
+        review.path("next.reviewStatus").entity(String.class).isEqualTo("IN_REVIEW");
+        jdbc.update(insert, "queued-earlier", "early", "2000-01-01T00:00:00Z");
+        jdbc.update(insert, "queued-later", "late", "2000-01-01T00:00:01Z");
+
+        var next = graphQlTester.document("""
+                query($after: String!) {
+                    page: fraudRiskQueueConnection(organizationId: "changing-queue", after: $after) {
+                        nodes { id reviewStatus adverseActionApplied } pageInfo { hasNextPage }
+                    }
+                    status: fraudRiskStatus(organizationId: "changing-queue") { adverseActionMode manualReviewRequired }
+                }
+                """).variable("after", cursor).execute();
+        next.path("page.nodes[*].id").entityList(String.class).containsExactly("queued-b", "queued-later");
+        next.path("page.nodes[*].reviewStatus").entityList(String.class).containsExactly("QUEUED", "QUEUED");
+        next.path("page.nodes[*].adverseActionApplied").entityList(Boolean.class).containsExactly(false, false);
+        next.path("page.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(false);
+        next.path("status.adverseActionMode").entity(String.class).isEqualTo("DISABLED");
+        next.path("status.manualReviewRequired").entity(Boolean.class).isEqualTo(true);
     }
 
     @Test

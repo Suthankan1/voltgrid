@@ -307,6 +307,12 @@ class OperationsJwtHttpAcceptanceTests {
         assertPermissionBeforeCursorConfiguration("slaMetricConnection", "SITE_HOST", "FINANCE", "SLA_METRIC_CURSOR_UNCONFIGURED");
     }
 
+    @Test
+    void fraudQueueConnectionRequiresCurrentFraudReadPermissionBeforeExposingConfiguration() throws Exception {
+        assertPermissionBeforeCursorConfiguration("fraudRiskQueueConnection", "SUPPORT", "FINANCE",
+                "FRAUD_RISK_QUEUE_CURSOR_UNCONFIGURED");
+    }
+
     private void assertPermissionBeforeCursorConfiguration(String field, String disallowedRole, String allowedRole,
                                                            String expectedCode) throws Exception {
         String token = signed(claims().build());

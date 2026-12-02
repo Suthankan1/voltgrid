@@ -19,7 +19,8 @@ final class CollectionCursor {
         TICKET("operational-ticket", "Ticket"),
         NOTIFICATION_OUTBOX("notification-outbox", "Notification outbox"),
         MAINTENANCE_ALERT("maintenance-alert", "Maintenance alert"),
-        SLA_METRIC("sla-metric", "SLA metric");
+        SLA_METRIC("sla-metric", "SLA metric"),
+        FRAUD_RISK_QUEUE("fraud-risk-queue", "Fraud risk queue");
 
         final String domain;
         final String label;
