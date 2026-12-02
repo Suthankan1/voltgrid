@@ -120,3 +120,10 @@ test("unavailable snapshot withholds catalog invent", () => {
   assert.equal(model.items.length, 0);
   assert.match(model.message, /not configured/i);
 });
+
+test("browser language weights, ties and exclusions respect driver preferences", () => {
+  assert.equal(policy.resolveDriverLocale(null, "si;q=0.3, ta-LK;q=0.8"), "ta");
+  assert.equal(policy.resolveDriverLocale(null, "si;q=0, ta;q=bad, en"), "en");
+  assert.equal(policy.resolveDriverLocale(null, "ta,si"), "ta");
+  assert.equal(policy.resolveDriverLocale(["ta", "si"], "si"), "si");
+});
