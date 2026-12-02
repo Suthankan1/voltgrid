@@ -12,6 +12,7 @@ import com.voltgrid.station.domain.StationStatus;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandJpaRepository;
 import com.voltgrid.station.support.PostgresTestConfiguration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,6 +31,7 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.net.URI;
+import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -41,8 +43,9 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 /**
- * Live WS AUTH-01 revocation: first-shot INACTIVE_TOKEN, and revoke-on-retry
- * after a recoverable failed send (dossier 08 companion to #192).
+ * Live WS AUTH-01 revocation matrix (dossier 08 companion after #192 / dossier 10):
+ * first-shot INACTIVE_TOKEN, revoke-on-retry after recoverable failed send, and
+ * late Accepted CALLRESULT ignored after auth-revoke REJECTED.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "voltgrid.security.require-auth=false",
@@ -76,6 +79,9 @@ class OcppWebSocketSimulatorAuth01RevocationIntegrationTests {
 
     @Autowired
     private ChargingStationJpaRepository stations;
+
+    @Autowired
+    private StationCommandJpaRepository commands;
 
     @MockitoBean
     private AuthorizationClient authorizationClient;
@@ -175,5 +181,64 @@ class OcppWebSocketSimulatorAuth01RevocationIntegrationTests {
             assertThat(JSON.readTree(stray).get(2).asString()).isNotEqualTo("RequestStartTransaction");
         }
         assertThat(session.isOpen()).isTrue();
+    }
+
+    @Test
+    void lateAcceptedAfterAuthRevokeRejectIsIgnoredOverLiveWebSocket() throws Exception {
+        AtomicInteger decisions = new AtomicInteger();
+        when(authorizationClient.authorize(anyString(), anyString())).thenAnswer(invocation -> {
+            if (decisions.incrementAndGet() == 1) {
+                return new AuthorizationResult(AuthorizationOutcome.ACCEPTED, AuthorizationReasonCode.ALLOWED);
+            }
+            return new AuthorizationResult(AuthorizationOutcome.REJECTED, AuthorizationReasonCode.INACTIVE_TOKEN);
+        });
+
+        OcppCommandSender throwing = new OcppCommandSender() {
+            @Override
+            public boolean sendCall(String stationId, String messageId, String action, String payloadJson) {
+                throw new IllegalStateException("connection dropped before the call was written");
+            }
+
+            @Override
+            public boolean isStationConnected(String stationId) {
+                return false;
+            }
+        };
+        commandService.setCommandSender(throwing);
+        dispatchRelay.setCommandSender(throwing);
+
+        var command = commandService.requestStartTransaction(
+                STATION_ID, 1, "RFID-REVOKE-LATE", "52003", "auth01-late-" + UUID.randomUUID());
+        assertThat(command.status()).isEqualTo(CommandStatus.REQUESTED);
+
+        commandService.setCommandSender(webSocketHandler);
+        dispatchRelay.setCommandSender(webSocketHandler);
+        assertThat(dispatchRelay.recoverNext()).isTrue();
+        awaitCommandStatus(command.id(), CommandStatus.REJECTED);
+
+        // No RequestStartTransaction CALL was written; a spurious CALLRESULT must not resurrect it.
+        String fabricatedMessageId = "auth-revoke-late-" + UUID.randomUUID();
+        session.sendMessage(new TextMessage("""
+                [3,"%s",{"status":"Accepted","transactionId":"sim-tx-auth-revoke-late"}]
+                """.formatted(fabricatedMessageId).trim()));
+
+        awaitCommandStatus(command.id(), CommandStatus.REJECTED);
+        var rejected = commands.findById(command.id()).orElseThrow();
+        assertThat(rejected.getStatus()).isEqualTo(CommandStatus.REJECTED);
+        assertThat(rejected.getResponsePayload()).contains("INACTIVE_TOKEN");
+        assertThat(rejected.getResponsePayload()).doesNotContain("RFID-REVOKE-LATE");
+        assertThat(session.isOpen()).isTrue();
+    }
+
+    private void awaitCommandStatus(UUID commandId, CommandStatus expected) throws InterruptedException {
+        long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
+        while (System.nanoTime() < deadline) {
+            var entity = commands.findById(commandId).orElseThrow();
+            if (entity.getStatus() == expected) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        assertThat(commands.findById(commandId).orElseThrow().getStatus()).isEqualTo(expected);
     }
 }
