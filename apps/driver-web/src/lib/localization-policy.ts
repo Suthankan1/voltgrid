@@ -44,19 +44,24 @@ export function resolveDriverLocale(
   acceptLanguage?: string | null,
 ): DriverLocale {
   if (isDriverLocale(preference)) return preference;
-  if (preference) {
-    const primary = preference.toLowerCase().split("-")[0];
+  if (typeof preference === "string") {
+    const primary = preference.trim().toLowerCase().split("-")[0];
     if (isDriverLocale(primary)) return primary;
   }
-  if (acceptLanguage) {
-    for (const part of acceptLanguage.split(",")) {
-      const tag = part.trim().split(";")[0]?.toLowerCase();
-      if (!tag) continue;
-      const primary = tag.split("-")[0];
-      if (isDriverLocale(primary)) return primary;
+  let best = DRIVER_DEFAULT_LOCALE as DriverLocale;
+  let bestQuality = 0;
+  for (const range of (acceptLanguage ?? "").split(",")) {
+    const [tag, weight] = range.trim().toLowerCase().split(";").map(value => value.trim());
+    const primary = tag.split("-")[0];
+    if (!isDriverLocale(primary)) continue;
+    const match = weight?.match(/^q=(0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/);
+    const quality = weight === undefined ? 1 : Number(match?.[1] ?? 0);
+    if (quality > bestQuality) {
+      best = primary;
+      bestQuality = quality;
     }
   }
-  return DRIVER_DEFAULT_LOCALE;
+  return best;
 }
 
 export function mayClaimNativeReview(status?: LocalizationStatusLike | null): boolean {
