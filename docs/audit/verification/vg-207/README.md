@@ -7,4 +7,5 @@ This directory contains verification evidence for Milestone **VG-207: Observabil
 - [02-observability-sre-and-recovery-readiness.md](02-observability-sre-and-recovery-readiness.md) — Low-cardinality Prometheus metrics, Actuator scrape targets, MDC trace context logging, Prometheus alert rules for critical failure modes, and loopback port isolation verification.
 - [03-service-down-alert-recovery.md](03-service-down-alert-recovery.md) — Automated ServiceDown pending/firing/recovery drill and local alerts.yml compose mount.
 - [04-trace-propagation-and-redaction-smoke.md](04-trace-propagation-and-redaction-smoke.md) — Outbox W3C traceparent capture + correlation pattern + redaction smoke (no load/SLO claim; does not close #9).
-- [05-alert-notification-route-ownership.md](05-alert-notification-route-ownership.md) — Alert catalogue + ownership inventory; Alertmanager/paging gap honest; paid messaging DISABLED.
+- [05-alert-notification-route-ownership.md](05-alert-notification-route-ownership.md) — Alert catalogue + ownership inventory; paid messaging DISABLED.
+- [06-local-alertmanager-null-receiver.md](06-local-alertmanager-null-receiver.md) — Local Alertmanager on loopback with `local-null` receiver (no egress paging).

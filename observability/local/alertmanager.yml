@@ -1,0 +1,14 @@
+# Local-only Alertmanager. Null receiver — no email/Slack/PagerDuty/webhook egress.
+# Does not claim production paging ownership or paid notification delivery.
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: local-null
+  group_by: [alertname, severity]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+
+receivers:
+  - name: local-null

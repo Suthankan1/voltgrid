@@ -15,7 +15,7 @@ Addresses the **Mac-documentable** portion of “notification route ownership / 
 | Layer | Evidence | Ownership / delivery status |
 | --- | --- | --- |
 | Prometheus alert **rules** | `observability/local/alerts.yml` mounted into Prometheus via `compose.yaml` | Rules evaluate locally; see `03-…` ServiceDown drill |
-| Alertmanager **routing / paging** | **Not present** in `observability/local/compose.yaml` (no Alertmanager service / `:9093`) | **OPEN** — no local receiver, inhibit, or page route |
+| Alertmanager **routing / paging** | Local null receiver on `127.0.0.1:9093` — see [06-…](06-local-alertmanager-null-receiver.md) | Local route **FIXED**; production paging rota still **OPEN** |
 | Operator product notifications (OPS-03) | `NotificationDispatchService` — `PaidMessagingProviderMode.DISABLED`; local capture / outbox only | Local capture owner: Operations maintainers; **no** remote delivery claim |
 | Paid SMS / email / push | Explicitly DISABLED in code + GraphQL status views | Remains DISABLED until cost/consent approval |
 | Production on-call / PagerDuty / Slack | Not configured in-repo | **OPEN** — human SRE / owner gate (VG-209 adjacent) |
@@ -24,11 +24,11 @@ Addresses the **Mac-documentable** portion of “notification route ownership / 
 
 | Alert | Severity | Intended first responder (inventory) | Delivery path today |
 | --- | --- | --- | --- |
-| `ServiceDown` | critical | Platform on-call (unset) | Prometheus rule only — no Alertmanager page |
-| `StationRelayLagHigh` | warning | Station maintainers | Prometheus rule only |
-| `StationQuarantinedEventsDetected` | critical | Station / ops replay owner | Prometheus rule only |
-| `OcppHandshakeFailureRateHigh` | warning | Station / OCPP | Prometheus rule only |
-| `OperationsProjectionLagHigh` | warning | Operations maintainers | Prometheus rule only |
+| `ServiceDown` | critical | Platform on-call (unset) | Prometheus → local Alertmanager `local-null` (no page) |
+| `StationRelayLagHigh` | warning | Station maintainers | Prometheus → local Alertmanager `local-null` |
+| `StationQuarantinedEventsDetected` | critical | Station / ops replay owner | Prometheus → local Alertmanager `local-null` |
+| `OcppHandshakeFailureRateHigh` | warning | Station / OCPP | Prometheus → local Alertmanager `local-null` |
+| `OperationsProjectionLagHigh` | warning | Operations maintainers | Prometheus → local Alertmanager `local-null` |
 
 “Intended first responder” is an **inventory placeholder** until a human names a rota. It does not create a page.
 
@@ -41,9 +41,9 @@ python3 tests/infrastructure/verify-alert-paging-ownership-inventory.py
 The script asserts:
 
 1. `alerts.yml` defines the five named alerts with severity labels.
-2. `prometheus.yml` loads `/etc/prometheus/alerts.yml`.
-3. Local compose mounts `alerts.yml` into Prometheus on loopback.
-4. Local compose does **not** start Alertmanager (honest gap vs older ADR mentions of `:9093`).
+2. `prometheus.yml` loads `/etc/prometheus/alerts.yml` and targets `alertmanager:9093`.
+3. Local compose mounts `alerts.yml` + runs Alertmanager on `127.0.0.1:9093` with `local-null`.
+4. `alertmanager.yml` forbids egress receiver keys (email/Slack/PagerDuty/webhook/…).
 5. `NotificationDispatchService` keeps `PAID_PROVIDER_MODE = DISABLED`.
 
 ## Disposition
@@ -51,7 +51,7 @@ The script asserts:
 | Item | Disposition | Owner |
 | --- | --- | --- |
 | In-repo alert catalogue + ownership inventory (this dossier) | `FIXED` (docs + static gate) | Observability / platform |
-| Local Alertmanager + null/webhook receiver | `OPEN` | Observability (follow-up slice) |
+| Local Alertmanager + null receiver | `FIXED` in [06-…](06-local-alertmanager-null-receiver.md) | Observability / platform |
 | Production paging rota / PagerDuty / Slack | `OPEN` | Owner + SRE (human) |
 | Measured field SLIs/SLOs under load | `OPEN` | Observability (not this PR) |
 | Paid messaging enablement | `OPEN` / gated DISABLED | Product + counsel |
