@@ -1,0 +1,100 @@
+import { getSession } from "@/lib/auth";
+import { getNotificationOutboxSnapshot } from "@/lib/notification-outbox-api";
+import { Alert } from "@/components/ui/alert";
+import { EmptyState } from "@/components/ui/empty-state";
+
+export const dynamic = "force-dynamic";
+
+export default async function NotificationOutboxPage() {
+  const session = await getSession();
+  const organizationId = session.user?.activeOrganizationId ?? null;
+  const snapshot = await getNotificationOutboxSnapshot(organizationId);
+  const organizationLabel =
+    snapshot.organizationId || "organization context missing";
+
+  return (
+    <div className="space-y-6">
+      <div className="border-b border-[color:var(--vg-border)] pb-4">
+        <h1 className="text-xl font-bold tracking-tight text-[color:var(--vg-text-primary)] sm:text-2xl">
+          Notification outbox
+        </h1>
+        <p className="mt-1 text-sm text-[color:var(--vg-text-secondary)]">
+          OPS-03 redacted outbox for {organizationLabel}. Paid email/SMS/push stay
+          DISABLED; SENT_LOCAL is sandbox capture only.
+        </p>
+      </div>
+
+      <Alert variant="info" announce="none" title="Paid providers withheld">
+        {snapshot.providerDetail} Mode reported to UI:{" "}
+        {snapshot.provider.paidProviderMode}.
+      </Alert>
+
+      {snapshot.state !== "live" ? (
+        <Alert
+          variant="warning"
+          announce="polite"
+          title="Outbox unavailable"
+        >
+          {snapshot.message} Unavailable data is never shown as an empty outbox.
+        </Alert>
+      ) : snapshot.entries.length === 0 ? (
+        <EmptyState
+          kind="empty"
+          title="No outbox rows"
+          description="No notification outbox entries were returned for this organization."
+        />
+      ) : (
+        <div className="overflow-x-auto rounded-md border border-[color:var(--vg-border)]">
+          <table className="min-w-full divide-y divide-[color:var(--vg-border)] text-left text-sm">
+            <thead className="bg-[color:var(--vg-surface-muted)] text-[color:var(--vg-text-secondary)]">
+              <tr>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Status
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Channel
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Event
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Recipient
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Remote delivery
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Updated
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[color:var(--vg-border)]">
+              {snapshot.entries.map(entry => (
+                <tr key={entry.id}>
+                  <td className="px-3 py-2 text-[color:var(--vg-text-primary)]">
+                    {entry.status}
+                  </td>
+                  <td className="px-3 py-2 text-[color:var(--vg-text-primary)]">
+                    {entry.channel}
+                  </td>
+                  <td className="px-3 py-2 text-[color:var(--vg-text-secondary)]">
+                    {entry.eventType}
+                  </td>
+                  <td className="px-3 py-2 font-mono text-[0.75rem] text-[color:var(--vg-text-secondary)]">
+                    {entry.recipientSubjectId}
+                  </td>
+                  <td className="px-3 py-2 text-[color:var(--vg-text-primary)]">
+                    {entry.remoteDeliveryClaimed ? "Claimed" : "Not claimed"}
+                  </td>
+                  <td className="px-3 py-2 font-mono text-[0.75rem] text-[color:var(--vg-text-secondary)]">
+                    {entry.updatedAt}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
