@@ -65,10 +65,12 @@ public class WaitlistService {
             int position = active.size() + 1;
             Instant now = clock.instant();
 
-            boolean uncertain = historicalSessionSamples < MIN_ETA_SAMPLES || medianSessionSeconds == null;
             Integer eta = null;
-            if (!uncertain) {
-                eta = position * medianSessionSeconds;
+            if (historicalSessionSamples >= MIN_ETA_SAMPLES && medianSessionSeconds != null && medianSessionSeconds >= 0) {
+                long estimateSeconds = (long) position * medianSessionSeconds;
+                if (estimateSeconds <= Integer.MAX_VALUE) {
+                    eta = (int) estimateSeconds;
+                }
             }
 
             WaitlistEntry entry = new WaitlistEntry(
@@ -82,15 +84,9 @@ public class WaitlistService {
                     now.plus(DEFAULT_TTL),
                     eta,
                     Math.max(0, historicalSessionSamples),
-                    uncertain || true, // always disclose uncertainty label
+                    true,
                     now,
                     now
-            );
-            // Force etaUncertain true always for product honesty when guaranteed start disabled
-            entry = new WaitlistEntry(
-                    entry.id(), entry.organizationId(), entry.driverSubjectId(), entry.stationId(),
-                    entry.evseId(), entry.position(), entry.status(), entry.expiresAt(),
-                    eta, entry.etaSampleSize(), true, entry.createdAt(), entry.updatedAt()
             );
             return store.save(entry);
         }
