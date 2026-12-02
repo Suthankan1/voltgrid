@@ -1,8 +1,8 @@
 # VG-208 — Live WS REQUESTED timeout / reconnect residual
 
 - **Refs**: [#64](https://github.com/Suthankan1/voltgrid/issues/64), [#10](https://github.com/Suthankan1/voltgrid/issues/10) only (non-closing; do not reopen #10)
-- **Main tip at evidence**: `58408e19` (`58408e19c874701706f3fbc3acf56cddbfbeb931`) — post `#315`
-- **When**: 2026-12-02 10:39 Asia/Colombo
+- **Main tip at evidence**: `dd7603ae` (`dd7603ae4ddcc31246d1f7a529d51b697205a445`) — post `#344`/`#345`
+- **When**: 2026-12-02 10:42 Asia/Colombo
 - **Companion to**: [08-simulator-timeout-reconnect-matrix.md](08-simulator-timeout-reconnect-matrix.md) and fixture `StationCommandTimeoutReconnectIntegrationTests`
 
 Extends the live OCPP simulator timeout/UNCERTAIN matrix with the **REQUESTED** reconnect/abandon cells that were previously fixture-only.
