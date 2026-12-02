@@ -4,6 +4,13 @@ let membership = "ORG_OWNER";
 let ticketPagingConfigured = true;
 let outboxPagingConfigured = true;
 let maintenancePagingConfigured = true;
+let slaPagingConfigured = true;
+const fixtureMetrics = Array.from({ length: 53 }, (_, index) => ({
+ id:`sla-m-${index+1}`, organizationId:'org_fixture_a', windowId:`win-${index+1}`, metricType:'AVAILABILITY',
+ numerator:index === 52 ? 0 : 9, denominator:index === 52 ? 0 : 10, ratioBps:index === 52 ? null : 9000,
+ sampleSize:index === 52 ? 0 : 10, insufficientData:index === 52, provenance:'fixture',
+ computedAt:new Date(Date.UTC(2026,11,2,6) + index*1000).toISOString(), publicUptimeClaimAllowed:false,
+}));
 const fixtureAlerts = Array.from({ length: 53 }, (_, index) => ({
  id: `alert-${index + 1}`, organizationId: 'org_fixture_a', stationId: 'CP-1', evseId: null,
  ruleCode: 'STALE_TELEMETRY_BURST', severity: 'MEDIUM', evidence: `Fixture alert ${index + 1}`,
@@ -30,6 +37,11 @@ const transaction = {stationId:'CP-1',transactionId:'TX-1',evseId:1,connectorId:
 const completeness = {status:'COMPLETE',firstSequenceNumber:0,lastSequenceNumber:2,missingSequenceNumbers:[]};
 createServer(async (req,res) => {
  const url = new URL(req.url, "http://127.0.0.1");
+ if (url.pathname === "/__sla-pagination" && req.method === "POST") {
+  slaPagingConfigured = url.searchParams.get("configured") !== "false";
+  res.writeHead(204).end();
+  return;
+ }
  if (url.pathname === "/__maintenance-pagination" && req.method === "POST") {
   maintenancePagingConfigured = url.searchParams.get("configured") !== "false";
   res.writeHead(204).end();
@@ -169,14 +181,29 @@ createServer(async (req,res) => {
     reasonSummary:'Fixture risk flag',createdAt:'2026-12-02T06:00:00Z',reviewedAt:null,reviewerSubjectId:null,adverseActionMode:'DISABLED'
   }]
  };
- else if(query.includes('OperatorSlaAnalytics')) data={
-  slaAnalyticsStatus:{publicUptimeClaimMode:'DISABLED',publicUptimeClaimAllowed:false,zeroDenominatorCountsAsPerfect:false},
-  slaMetrics:[{
-    id:'sla-m-1',organizationId:'org_fixture_a',windowId:'win-1',metricType:'AVAILABILITY',
-    numerator:9,denominator:10,ratioBps:9000,sampleSize:10,insufficientData:false,
-    provenance:'fixture',computedAt:'2026-12-02T06:00:00Z',publicUptimeClaimAllowed:false
-  }]
- };
+ else if(query.includes('OperatorSlaAnalytics')) {
+  if (variables.organizationId !== 'org_fixture_a' || !req.headers.authorization?.startsWith('Bearer ')) {
+   res.writeHead(403).end();return;
+  }
+  const slaAnalyticsStatus = {publicUptimeClaimMode:'DISABLED',publicUptimeClaimAllowed:false,zeroDenominatorCountsAsPerfect:false};
+  if (query.includes('OperatorSlaAnalyticsLegacy')) {
+   data = {slaAnalyticsStatus,slaMetrics:fixtureMetrics.slice(0,50)};
+  } else {
+   const starts = [null, 'sla-two', 'sla-three'];
+   const index = starts.indexOf(variables.after);
+   if (!slaPagingConfigured || index === -1) {
+    const error = slaPagingConfigured
+      ? {message:'Invalid sla metric cursor',extensions:{code:'BAD_REQUEST'}}
+      : {extensions:{code:'SLA_METRIC_CURSOR_UNCONFIGURED'}};
+    res.setHeader('Content-Type','application/json');
+    res.end(JSON.stringify({errors:[error]}));return;
+   }
+   data = {slaAnalyticsStatus, slaMetricConnection:{
+    nodes: fixtureMetrics.slice(index*20, (index+1)*20),
+    pageInfo: {hasNextPage: index+1 < starts.length, endCursor: starts[index+1] ?? 'sla-end'},
+   }};
+  }
+ }
  else {res.writeHead(400);res.end('Unexpected query');return;}
  res.setHeader('Content-Type','application/json');res.end(JSON.stringify({data}));
 }).listen(4311,'127.0.0.1');

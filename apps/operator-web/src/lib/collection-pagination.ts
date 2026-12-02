@@ -5,6 +5,7 @@ export function isCollectionCursor(value: unknown): value is string {
 
 export const collections = {
   tickets: { path: "/tickets", history: "ticket-pages", label: "Ticket pagination" },
+  sla: { path: "/sla", history: "sla-metric-pages", label: "SLA metric pagination" },
   maintenance: { path: "/maintenance", history: "maintenance-pages", label: "Maintenance alert pagination" },
   outbox: { path: "/admin/notifications", history: "outbox-pages", label: "Notification outbox pagination" },
 } as const;

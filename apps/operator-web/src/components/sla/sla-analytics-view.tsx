@@ -6,6 +6,8 @@ import type { SlaAnalyticsPresentationModel } from "@/lib/sla-analytics-model";
 
 export interface SlaAnalyticsViewProps {
   model: SlaAnalyticsPresentationModel;
+  limited: boolean;
+  continued: boolean;
 }
 
 function formatMetricType(value: string): string {
@@ -15,12 +17,12 @@ function formatMetricType(value: string): string {
 /**
  * OPS-04 SLA analytics dashboard — public uptime claims stay DISABLED.
  */
-export function SlaAnalyticsView({ model }: SlaAnalyticsViewProps) {
+export function SlaAnalyticsView({ model, limited, continued }: SlaAnalyticsViewProps) {
   return (
     <div className="space-y-6">
       <PageHeader
         title="SLA analytics"
-        description="Up to 50 internal metric snapshots for the active organization, oldest first."
+        description="Internal metrics for the active organization, earliest computation first. A recomputed metric can appear again on a later page."
       />
 
       <Alert variant="info" announce="none" title="Public uptime claim gate">
@@ -28,9 +30,15 @@ export function SlaAnalyticsView({ model }: SlaAnalyticsViewProps) {
         <span className="font-mono text-[0.8125rem]">{model.claimGate.claimModeLabel}</span>.
       </Alert>
 
+      {limited && (
+        <Alert variant="info" announce="polite" title="Limited SLA metric list">
+          Pagination is unavailable. This list shows up to 50 of the earliest computations.
+        </Alert>
+      )}
+
       <section aria-label="SLA analytics summary" className="grid gap-4 sm:grid-cols-2">
         <MetricCard
-          label="Metric snapshots"
+          label="Metric snapshots on this page"
           value={model.metricCount}
           description={
             model.availability === "unavailable"
@@ -55,8 +63,8 @@ export function SlaAnalyticsView({ model }: SlaAnalyticsViewProps) {
         <EmptyState
           headingAs="h2"
           kind="empty"
-          title="No SLA metric snapshots"
-          description="Operations Service returned an empty slaMetrics list for this organization. Public Trust Layer uptime claims stay DISABLED."
+          title={continued ? "No more metrics on this page" : "No SLA metric snapshots"}
+          description={continued ? "Return to an earlier page to see previous computations." : "Operations Service returned no internal metrics for this organization."}
         />
       ) : null}
 
