@@ -10,7 +10,9 @@ import { getDriverShellStatus } from "@/lib/driver-shell-status-api";
 
 export const dynamic = "force-dynamic";
 
-export default async function SessionPage() {
+export default async function SessionPage({ searchParams }: {
+  searchParams: Promise<{ stationId?: string | string[]; transactionId?: string | string[] }>;
+}) {
   const session = await getSession();
   const gate = buildAuthGateModel({
     requiresAuth: true,
@@ -36,9 +38,15 @@ export default async function SessionPage() {
 
   const organizationId = session.user?.activeOrganizationId ?? null;
   const authHeaders = await getAuthHeaders();
+  const params = await searchParams;
   const [shell, liveSession] = await Promise.all([
     getDriverShellStatus(organizationId, authHeaders),
-    getDriverLiveSession({ organizationId, authHeaders }),
+    getDriverLiveSession({
+      organizationId,
+      authHeaders,
+      stationId: Array.isArray(params.stationId) ? "" : params.stationId,
+      transactionId: Array.isArray(params.transactionId) ? "" : params.transactionId,
+    }),
   ]);
   const model = buildSessionChromeModel(shell, liveSession);
   const commandChrome = buildDriverCommandChromeModel({

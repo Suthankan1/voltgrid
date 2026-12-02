@@ -107,12 +107,9 @@ export function resolveLiveSessionTarget(input?: {
     typeof input?.organizationId === "string" && input.organizationId.trim()
       ? input.organizationId.trim()
       : null;
-  const stationId =
-    (typeof input?.stationId === "string" ? input.stationId.trim() : "") ||
-    envTrim("DRIVER_SESSION_STATION_ID");
-  const transactionId =
-    (typeof input?.transactionId === "string" ? input.transactionId.trim() : "") ||
-    envTrim("DRIVER_SESSION_TRANSACTION_ID");
+  const selected = input?.stationId !== undefined || input?.transactionId !== undefined;
+  const stationId = selected ? input?.stationId?.trim() : envTrim("DRIVER_SESSION_STATION_ID");
+  const transactionId = selected ? input?.transactionId?.trim() : envTrim("DRIVER_SESSION_TRANSACTION_ID");
   if (!stationId || !transactionId) return null;
   return { organizationId, stationId, transactionId };
 }
@@ -240,7 +237,7 @@ export async function getDriverLiveSession(input?: {
       };
     }
     const session = parseSession(payload.data.driverLiveSession);
-    if (!session) {
+    if (!session || session.stationId !== target.stationId || session.transactionId !== target.transactionId) {
       return {
         state: "unavailable",
         message: "Invalid driverLiveSession payload",

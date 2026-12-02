@@ -136,3 +136,11 @@ test("fetches poll-only driverLiveSession without payment success claims", async
   assert.equal(snapshot.interpretation.mayPoll, true);
   assert.equal(snapshot.statusLabel, "session.status.observed");
 });
+
+test("a partial explicit selection never borrows identifiers from the configured session", () => {
+  process.env.DRIVER_SESSION_STATION_ID = "default-station";
+  process.env.DRIVER_SESSION_TRANSACTION_ID = "default-tx";
+  assert.equal(api.resolveLiveSessionTarget({ stationId: "selected" }), null);
+  assert.equal(api.resolveLiveSessionTarget({ transactionId: "selected" }), null);
+  assert.equal(api.resolveLiveSessionTarget({}).transactionId, "default-tx");
+});
