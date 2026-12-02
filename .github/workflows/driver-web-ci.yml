@@ -51,3 +51,7 @@ jobs:
         run: pnpm typecheck
       - name: Production build
         run: pnpm build
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Driver browser and accessibility tests
+        run: pnpm test:e2e
