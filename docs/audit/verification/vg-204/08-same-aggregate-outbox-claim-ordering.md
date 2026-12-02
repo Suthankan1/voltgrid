@@ -27,4 +27,5 @@ Evidence for residual BUG-006 under closed milestone [#6](https://github.com/Sut
 | Item | Status |
 |---|---|
 | Same-aggregate SKIP LOCKED claim ordering | production-engineering complete (this slice) |
+| Tip regression + static Mac gate | [14-same-aggregate-outbox-ordering-tip-regression.md](14-same-aggregate-outbox-ordering-tip-regression.md) |
 | Broader VG-204 acceptance on #6 body (full fault matrix / DLT completeness) | partial — continue next slices |
