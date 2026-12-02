@@ -42,6 +42,12 @@ export default async function RoutePlannerPage({
         {String(model.chargerAvailabilityGuaranteed)}.
       </div>
 
+      <form method="get" action="/route" className="drv-panel">
+        <label htmlFor="plan-id">Route plan ID</label>
+        <input id="plan-id" name="planId" required defaultValue={planId} />
+        <button className="drv-button" type="submit">View plan</button>
+      </form>
+
       {model.availability === "unavailable" ? (
         <div className="drv-alert" style={{ marginTop: "1rem" }} role="alert">
           <strong>Unable to load route planner</strong>
