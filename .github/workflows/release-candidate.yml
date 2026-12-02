@@ -28,6 +28,27 @@ jobs:
   driver:
     uses: ./.github/workflows/driver-web-ci.yml
 
+  identity:
+    name: Verify cross-service membership revocation
+    needs: operator
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a
+        with:
+          node-version: "26"
+      - run: npm install --global pnpm@12.4.2
+      - run: pnpm --dir apps/operator-web install --frozen-lockfile
+      - uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e
+        with:
+          name: operator-web-next
+          path: apps/operator-web/.next
+      - run: pnpm --dir apps/operator-web exec playwright install --with-deps chromium
+      - run: bash integration-tests/oidc/run-membership-lifecycle.sh
+
   terraform:
     uses: ./.github/workflows/terraform-ci.yml
 
@@ -119,7 +140,7 @@ jobs:
   result:
     name: Release candidate result
     if: always()
-    needs: [authorization, station, operations, authorization-flow, operator, driver, terraform, observability, security, codeql, image-scan, restore, telemetry]
+    needs: [authorization, station, operations, authorization-flow, operator, driver, identity, terraform, observability, security, codeql, image-scan, restore, telemetry]
     runs-on: ubuntu-latest
     steps:
       - name: Record each result and require all suites to succeed

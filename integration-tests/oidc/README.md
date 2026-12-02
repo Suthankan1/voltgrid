@@ -57,10 +57,18 @@ check refresh after the original token expires.
 node integration-tests/oidc/authentication-acceptance.mjs
 ```
 
-For the integrated membership lifecycle journey (verifying role downgrade,
-member revocation, browser session invalidation and Operations bearer-token
-denial propagation across services):
+The release candidate runs the membership lifecycle against Keycloak, Station,
+Operations and the production operator web build. From the repository root, run
+the same check on a machine with Docker Compose and free loopback ports 4312,
+8180, 18080 and 18081.
 
 ```sh
-node integration-tests/oidc/membership-lifecycle.mjs
+pnpm --dir apps/operator-web install --frozen-lockfile
+pnpm --dir apps/operator-web build
+pnpm --dir apps/operator-web exec playwright install chromium
+bash integration-tests/oidc/run-membership-lifecycle.sh
 ```
+
+The runner generates temporary credentials and seeds a second owner who
+downgrades and revokes Operator A. It checks the browser session and Operations
+access after each change, then removes the disposable stack.
