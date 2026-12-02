@@ -192,6 +192,10 @@ test("sanitizeInternalReturnPath prevents open redirects and preserves safe quer
   assert.equal(privacyMeta.activeNav, "privacy");
   assert.equal(privacyMeta.breadcrumbs[1]?.label, "Privacy");
 
+  const refundsMeta = resolveRouteMeta("/refunds");
+  assert.equal(refundsMeta.activeNav, "refunds");
+  assert.equal(refundsMeta.breadcrumbs[1]?.label, "Refunds");
+
   const diagMeta = resolveRouteMeta("/diagnostics");
   assert.equal(diagMeta.activeNav, "diagnostics");
   assert.equal(diagMeta.breadcrumbs[1]?.label, "Diagnostics");
@@ -229,6 +233,7 @@ test("route compatibility plan activates operator destinations cleanly", () => {
       entry.canonical === "/ocpi" ||
       entry.canonical === "/plug-and-charge" ||
       entry.canonical === "/privacy" ||
+      entry.canonical === "/refunds" ||
       entry.canonical === "/diagnostics" ||
       entry.canonical === "/help"
     ) {
@@ -264,6 +269,7 @@ test("route compatibility plan activates operator destinations cleanly", () => {
     "/ocpi",
     "/plug-and-charge",
     "/privacy",
+    "/refunds",
     "/diagnostics",
     "/help",
   ]);
