@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "host-sites"
   | "refunds"
   | "privacy"
   | "plug-and-charge"
@@ -229,6 +230,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Refunds",
     canonicalHref: "/refunds",
     href: "/refunds",
+  },
+  {
+    id: "host-sites",
+    group: "workspace",
+    label: "Host sites",
+    canonicalHref: "/host-sites",
+    href: "/host-sites",
   },
   {
     id: "diagnostics",
@@ -584,6 +592,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "PAY-06",
   },
   {
+    canonical: "/host-sites",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "HOST-01",
+  },
+  {
     canonical: "/diagnostics",
     legacy: "/operations",
     activeDuringUi102: "/operations",
@@ -937,6 +952,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Refunds", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/host-sites") {
+    return {
+      activeNav: "host-sites",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Host sites", current: true },
       ],
     };
   }
