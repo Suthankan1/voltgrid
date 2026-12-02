@@ -1216,6 +1216,8 @@ enum TransactionDataStatus {
     IN_PROGRESS
     COMPLETE
     INCOMPLETE
+    """Missing-sequence enumeration hit the safe bound; do not treat as COMPLETE."""
+    UNBOUNDED_SEQUENCE_GAP
     UNKNOWN
 }
 

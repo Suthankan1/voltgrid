@@ -482,9 +482,9 @@ class TransactionCompletenessServiceTests {
     }
 
     @Test
-    void shouldBoundMissingSequencesAndStrictlyMarkIncompleteWhenRangeExceedsSafeLimit() {
-        // Exposing BUG-001 boundary condition: when range > 100_000 and data is missing,
-        // determineStatus must strictly report INCOMPLETE rather than defaulting to COMPLETE.
+    void shouldBoundMissingSequencesAndMarkUnboundedWhenRangeExceedsSafeLimit() {
+        // BUG-001 / VG-205: when missing-sequence enumeration truncates at the safe bound,
+        // status must be UNBOUNDED_SEQUENCE_GAP (never COMPLETE, never precise INCOMPLETE).
         var transaction = endedTransaction(150_000);
 
         when(transactionReader.findById("STATION-003", "TX-001"))
@@ -498,10 +498,8 @@ class TransactionCompletenessServiceTests {
 
         var result = service.calculate("STATION-003", "TX-001");
 
-        // Bounds missing list to MAX_ENUMERATED_MISSING (10,000) to protect memory,
-        // and strictly reports INCOMPLETE because 149,999 receipts are missing.
         assertThat(result.missingSequenceNumbers()).hasSize(10_000);
-        assertThat(result.status()).isEqualTo(TransactionDataStatus.INCOMPLETE);
+        assertThat(result.status()).isEqualTo(TransactionDataStatus.UNBOUNDED_SEQUENCE_GAP);
     }
 
     private ChargingTransaction endedTransaction(
