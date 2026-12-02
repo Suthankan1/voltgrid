@@ -38,3 +38,5 @@ cd ../operations-service
 - Owner-approved production retention activation or counsel PDPA sign-off (#18).
 - Cross-service Operations projection E2E after Station restore (tenant-preserving projection already covered under VG-204).
 - Closure of #7 / #64 / #18.
+
+Tip regression after residual wave: [15-restore-replay-boot-tip-regression.md](15-restore-replay-boot-tip-regression.md).
