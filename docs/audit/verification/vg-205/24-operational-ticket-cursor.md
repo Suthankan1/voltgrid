@@ -1,6 +1,6 @@
 # Operations ticket traversal
 
-Refs #7 and #35. The new GraphQL field is `operationalTicketConnection(organizationId, first, after)` and requires the current tenant’s `TICKET_READ` permission. It returns `nodes` and `pageInfo { endCursor hasNextPage }`. Request the next page by passing the previous end cursor as `after`. The default page size is 20. The server accepts 1–50. The legacy `operationalTickets` query still returns its original list. Operator Web continues to use that legacy query.
+Refs #7 and #35. The new GraphQL field is `operationalTicketConnection(organizationId, first, after)` and requires the current tenant’s `TICKET_READ` permission. It returns `nodes` and `pageInfo { endCursor hasNextPage }`. Request the next page by passing the previous end cursor as `after`. The default page size is 20. The server accepts 1–50. The legacy `operationalTickets` query still returns its original list. Operator Web uses the new connection and retains a labeled first-page-only legacy view when the cursor key is unconfigured. A shared deep link can return to its immediate predecessor. Browser history preserves earlier pages in the same tab.
 
 Each request reads current committed rows in descending update time and ascending ID order. The cursor stores the original boundary, including PostgreSQL timestamp precision. An updated or newly inserted ticket sorting ahead of the boundary appears when restarting at page one. A record deleted between requests disappears. Tied update times continue from the last ID. This gives live triage traversal without holding a database transaction across requests.
 
@@ -8,7 +8,7 @@ Each request reads current committed rows in descending update time and ascendin
 
 Configure the same independent 32-byte Base64 key in `OPERATIONS_TICKET_CURSOR_KEY` on every Operations replica. For a local Compose session, run `export OPERATIONS_TICKET_CURSOR_KEY="$(openssl rand -base64 32)"` in the shell starting the stack. For production, inject it through the deployment’s secret manager. Restrict read access to the Operations workload. HMAC-SHA256 binds the cursor to its field version and authorized organization. A missing key returns `TICKET_CURSOR_UNCONFIGURED` on the new field. A malformed key causes configuration validation to fail during startup.
 
-Apply Operations V15 ahead of the application rollout. It creates an index on the live ticket table. Allow for PostgreSQL’s ordinary index-creation write lock in the deployment window. Coordinate key rotations across replicas and restart traversal at the first page after rotation. Rolling back the application leaves the additive index available to the legacy query.
+Apply Operations V15 and deploy the updated Operations API before deploying the Operator Web consumer. It creates an index on the live ticket table. Allow for PostgreSQL’s ordinary index-creation write lock in the deployment window. Coordinate key rotations across replicas and restart traversal at the first page after rotation. Rolling back the application leaves the additive index available to the legacy query.
 
 ## PostgreSQL evidence
 
