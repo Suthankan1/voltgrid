@@ -33,7 +33,6 @@ jobs:
       - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
         with:
           node-version: "26"
-          package-manager-cache: false
       - name: Install pinned package manager
         run: npm install --global pnpm@12.4.2
       - name: Cache pnpm store
@@ -64,7 +63,6 @@ jobs:
       - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
         with:
           node-version: "26"
-          package-manager-cache: false
       - name: Install pinned package manager
         run: npm install --global pnpm@12.4.2
       - name: Cache pnpm store
@@ -91,8 +89,10 @@ jobs:
         with:
           name: operator-web-next
           path: |
-            apps/operator-web/.next
-            !apps/operator-web/.next/cache
+            apps/operator-web/.next/**
+            !apps/operator-web/.next/cache/**
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 1
 
   e2e-session-lifecycle:
@@ -124,7 +124,6 @@ jobs:
       - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
         with:
           node-version: "26"
-          package-manager-cache: false
       - name: Install pinned package manager
         run: npm install --global pnpm@12.4.2
       - name: Cache pnpm store
@@ -207,7 +206,6 @@ jobs:
       - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
         with:
           node-version: "26"
-          package-manager-cache: false
       - name: Install pinned package manager
         run: npm install --global pnpm@12.4.2
       - name: Cache pnpm store
@@ -292,7 +290,6 @@ jobs:
       - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
         with:
           node-version: "26"
-          package-manager-cache: false
       - name: Install pinned package manager
         run: npm install --global pnpm@12.4.2
       - name: Cache pnpm store

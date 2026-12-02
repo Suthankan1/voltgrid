@@ -50,12 +50,27 @@ jobs:
             services/station-service/.mvn/**
             services/station-service/mvnw
 
+      - name: Cache Maven wrapper
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: /home/runner/.m2/wrapper
+          key: ${{ runner.os }}-mvnw-station-${{ hashFiles('services/station-service/.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-mvnw-station-
+            ${{ runner.os }}-mvnw-
+
       - name: Unit tests (parallel classes, no Docker)
         env:
           VOLTGRID_SECURITY_REQUIRE_AUTH: "false"
           VOLTGRID_OCPP_AUTH_REQUIRED: "false"
           AUTHORIZATION_GRPC_TLS_ENABLED: "false"
-        run: ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 -Pci-unit test
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4; do
+            ./mvnw --version >/dev/null && break || [ "$attempt" -eq 4 ] && exit 1
+            sleep $((attempt * 2))
+          done
+          ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 -Pci-unit test
 
   it:
     name: Integration Tests
@@ -86,6 +101,15 @@ jobs:
             services/station-service/.mvn/**
             services/station-service/mvnw
 
+      - name: Cache Maven wrapper
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: /home/runner/.m2/wrapper
+          key: ${{ runner.os }}-mvnw-station-${{ hashFiles('services/station-service/.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-mvnw-station-
+            ${{ runner.os }}-mvnw-
+
       - name: Integration tests (LPT shard ${{ matrix.shard }}/${{ matrix.shards }})
         env:
           VOLTGRID_SECURITY_REQUIRE_AUTH: "false"
@@ -109,9 +133,10 @@ jobs:
                   classes.add(rel[:-5].replace("/", "."))
 
           weights = {
-              "OutboxInfrastructureOutageRecoveryIntegrationTests": 68,
+              "OutboxInfrastructureOutageRecoveryIntegrationTests": 115,
               "OutboxBackoffAndQuarantineIntegrationTests": 33,
               "OutboxSameAggregateOrderingIntegrationTests": 32,
+              "StationConnectivityOutboxIntegrationTests": 23,
               "StationRemoteStartIdAllocatorIntegrationTests": 23,
               "JpaWalletStoreIntegrationTests": 21,
               "StationDataRetentionSchedulerDisabledByDefaultTests": 21,
@@ -160,6 +185,10 @@ jobs:
           fi
           COUNT=$(echo "$TEST_LIST" | tr ',' '\n' | wc -l)
           echo "Running ${COUNT} IT classes on shard ${SHARD}/${SHARDS}"
+          for attempt in 1 2 3 4; do
+            ./mvnw --version >/dev/null && break || [ "$attempt" -eq 4 ] && exit 1
+            sleep $((attempt * 2))
+          done
           ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 -Pci-it -Dtest="$TEST_LIST" test
 
   # Preserve historical required-check name while unit ∥ IT run in parallel.

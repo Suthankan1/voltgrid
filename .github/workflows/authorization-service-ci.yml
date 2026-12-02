@@ -50,5 +50,20 @@ jobs:
             services/authorization-service/.mvn/**
             services/authorization-service/mvnw
 
+      - name: Cache Maven wrapper
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: /home/runner/.m2/wrapper
+          key: ${{ runner.os }}-mvnw-auth-${{ hashFiles('services/authorization-service/.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-mvnw-auth-
+            ${{ runner.os }}-mvnw-
+
       - name: Verify with Maven
-        run: ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 verify
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4; do
+            ./mvnw --version >/dev/null && break || [ "$attempt" -eq 4 ] && exit 1
+            sleep $((attempt * 2))
+          done
+          ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 verify

@@ -48,10 +48,25 @@ jobs:
             services/operations-service/.mvn/**
             services/operations-service/mvnw
 
+      - name: Cache Maven wrapper
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: /home/runner/.m2/wrapper
+          key: ${{ runner.os }}-mvnw-operations-${{ hashFiles('services/operations-service/.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-mvnw-operations-
+            ${{ runner.os }}-mvnw-
+
       - name: Unit tests (parallel classes, no Docker)
         env:
           VOLTGRID_SECURITY_REQUIRE_AUTH: "false"
-        run: ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 -Pci-unit test
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4; do
+            ./mvnw --version >/dev/null && break || [ "$attempt" -eq 4 ] && exit 1
+            sleep $((attempt * 2))
+          done
+          ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 -Pci-unit test
 
   it:
     name: Integration Tests
@@ -81,6 +96,15 @@ jobs:
             services/operations-service/pom.xml
             services/operations-service/.mvn/**
             services/operations-service/mvnw
+
+      - name: Cache Maven wrapper
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: /home/runner/.m2/wrapper
+          key: ${{ runner.os }}-mvnw-operations-${{ hashFiles('services/operations-service/.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-mvnw-operations-
+            ${{ runner.os }}-mvnw-
 
       - name: Integration tests (LPT shard ${{ matrix.shard }}/${{ matrix.shards }})
         env:
@@ -140,6 +164,10 @@ jobs:
           fi
           COUNT=$(echo "$TEST_LIST" | tr ',' '\n' | wc -l)
           echo "Running ${COUNT} IT classes on shard ${SHARD}/${SHARDS}"
+          for attempt in 1 2 3 4; do
+            ./mvnw --version >/dev/null && break || [ "$attempt" -eq 4 ] && exit 1
+            sleep $((attempt * 2))
+          done
           ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 -Pci-it -Dtest="$TEST_LIST" test
 
   test:
