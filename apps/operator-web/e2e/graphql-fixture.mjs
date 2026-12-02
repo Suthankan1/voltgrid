@@ -2,6 +2,14 @@ import { createServer } from 'node:http';
 const registered = new Map();
 let membership = "ORG_OWNER";
 let ticketPagingConfigured = true;
+let outboxPagingConfigured = true;
+const fixtureNotices = Array.from({ length: 53 }, (_, index) => ({
+ id: `notice-${index + 1}`, organizationId: 'org_fixture_a', recipientSubjectId: `recipient-${index + 1}`,
+ channel: 'EMAIL', eventType: 'SUPPORT_UPDATE', locale: 'en', templateKey: 'support', payloadRedacted: '{}',
+ status: 'SENT_LOCAL', attemptCount: 1, lastError: null,
+ createdAt: new Date(Date.UTC(2026,11,2) - index*1000).toISOString(), updatedAt: '2026-12-02T01:00:00Z',
+ paidProviderMode: 'DISABLED', remoteDeliveryClaimed: false,
+}));
 const fixtureTickets = Array.from({ length: 61 }, (_, index) => ({
  id:`tkt-fixture-${index+1}`, organizationId:'org_fixture_a', referenceCode:`OPS-2026-${String(index+1).padStart(4,"0")}`,
  source:'OPERATOR_REPORT', severity:'HIGH', status:'OPEN', stationId:'CP-1', transactionId:null, connectorKey:null,
@@ -14,6 +22,11 @@ const transaction = {stationId:'CP-1',transactionId:'TX-1',evseId:1,connectorId:
 const completeness = {status:'COMPLETE',firstSequenceNumber:0,lastSequenceNumber:2,missingSequenceNumbers:[]};
 createServer(async (req,res) => {
  const url = new URL(req.url, "http://127.0.0.1");
+ if (url.pathname === "/__outbox-pagination" && req.method === "POST") {
+  outboxPagingConfigured = url.searchParams.get("configured") !== "false";
+  res.writeHead(204).end();
+  return;
+ }
  if (url.pathname === "/__ticket-pagination" && req.method === "POST") {
   ticketPagingConfigured = url.searchParams.get("configured") !== "false";
   res.writeHead(204).end();
@@ -83,6 +96,29 @@ createServer(async (req,res) => {
     nodes:fixtureTickets.slice(offset, offset+20),
     pageInfo:{hasNextPage:offset+20<fixtureTickets.length,endCursor:pageStarts[page+1]??'last-cursor'}
    } };
+  }
+ }
+ else if(query.includes('OperatorNotificationOutbox')) {
+  if (variables.organizationId !== 'org_fixture_a' || !req.headers.authorization?.startsWith('Bearer ')) {
+   res.writeHead(403).end();return;
+  }
+  const notificationProviderStatus = {paidProviderMode:'DISABLED', paidProviderEnabled:false, remoteDeliveryClaimAllowed:false};
+  if (query.includes('OperatorNotificationOutboxLegacy')) {
+   data = {notificationProviderStatus, notificationOutbox:fixtureNotices.slice(0,50)};
+  } else {
+   const starts = [null, 'outbox-two', 'outbox-three'];
+   const index = starts.indexOf(variables.after);
+   if (!outboxPagingConfigured || index === -1) {
+    const error = outboxPagingConfigured
+      ? {message:'Invalid notification outbox cursor',extensions:{code:'BAD_REQUEST'}}
+      : {extensions:{code:'NOTIFICATION_OUTBOX_CURSOR_UNCONFIGURED'}};
+    res.setHeader('Content-Type','application/json');
+    res.end(JSON.stringify({errors:[error]}));return;
+   }
+   data = {notificationProviderStatus, notificationOutboxConnection:{
+    nodes: fixtureNotices.slice(index*20, (index+1)*20),
+    pageInfo: {hasNextPage: index+1 < starts.length, endCursor: starts[index+1] ?? 'outbox-end'},
+   }};
   }
  }
  else if(query.includes('OperatorFleetPortal')) data={

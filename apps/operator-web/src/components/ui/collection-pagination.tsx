@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { isTicketCursor, ticketPageHref } from "@/lib/ticket-pagination";
+import { collections, collectionPageHref, isCollectionCursor, type Collection } from "@/lib/collection-pagination";
 
 const linkStyle = "inline-flex min-h-11 items-center rounded-[var(--vg-radius-md)] border border-[color:var(--vg-border-control)] px-4 py-2 text-sm font-semibold hover:bg-[color:var(--vg-surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--vg-focus)]";
 const subscribe = () => () => {};
 const serverPrevious = () => null;
 
-export function TicketPagination({ organizationId, current, previous, next, restartOnly }: {
+export function CollectionPagination({ collection, organizationId, current, previous, next, restartOnly }: {
+  collection: Collection;
   organizationId: string;
   current: string | null;
   previous: string | null;
@@ -17,11 +18,12 @@ export function TicketPagination({ organizationId, current, previous, next, rest
 }) {
   // Only the immediate predecessor travels in the URL. For repeat backward navigation,
   // keep older predecessors in this tab. The API validates each cursor again on use.
-  const storageKey = (cursor: string) => `vg:ticket-pages:${organizationId}:${cursor}`;
+  const { path, label, history } = collections[collection];
+  const storageKey = (cursor: string) => `vg:${history}:${organizationId}:${cursor}`;
   const ancestor = useSyncExternalStore(subscribe, () => {
     try {
       const stored = previous && sessionStorage.getItem(storageKey(previous));
-      return stored === "" || isTicketCursor(stored) ? stored : null;
+      return stored === "" || isCollectionCursor(stored) ? stored : null;
     } catch {
       return null;
     }
@@ -34,15 +36,15 @@ export function TicketPagination({ organizationId, current, previous, next, rest
   }
 
   return (
-    <nav aria-label="Ticket pagination" className="mt-4 flex flex-wrap items-center gap-3">
+    <nav aria-label={label} className="mt-4 flex flex-wrap items-center gap-3">
       {(restartOnly || (current && previous !== "")) && (
-        <Link className={linkStyle} href="/tickets">First page</Link>
+        <Link className={linkStyle} href={path}>First page</Link>
       )}
       {!restartOnly && current && previous !== null && (
-        <Link className={linkStyle} href={ticketPageHref(previous, ancestor)}>Previous page</Link>
+        <Link className={linkStyle} href={collectionPageHref(collection, previous, ancestor)}>Previous page</Link>
       )}
       {next && (
-        <Link className={linkStyle} href={ticketPageHref(next, current ?? "")} onNavigate={rememberPrevious}>Next page</Link>
+        <Link className={linkStyle} href={collectionPageHref(collection, next, current ?? "")} onNavigate={rememberPrevious}>Next page</Link>
       )}
     </nav>
   );

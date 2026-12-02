@@ -1,9 +1,9 @@
 import { TicketsTriageView } from "@/components/tickets/tickets-triage-view";
-import { TicketPagination } from "@/components/tickets/ticket-pagination";
+import { CollectionPagination } from "@/components/ui/collection-pagination";
 import { getSession } from "@/lib/auth";
 import { getOperationalTicketsSnapshot } from "@/lib/operational-tickets-api";
 import { buildOperationalTicketsModel } from "@/lib/operational-tickets-model";
-import { isTicketCursor, ticketPageHref } from "@/lib/ticket-pagination";
+import { isCollectionCursor, collectionPageHref } from "@/lib/collection-pagination";
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +13,9 @@ export default async function TicketsPage({ searchParams }: {
   const [session, { after, from }] = await Promise.all([getSession(), searchParams]);
   const organizationId = session.user?.activeOrganizationId ?? null;
   const snapshot = await getOperationalTicketsSnapshot(organizationId, after);
-  const current = isTicketCursor(after) ? after : null;
-  const previous = from === "" || isTicketCursor(from) ? from : null;
-  const model = buildOperationalTicketsModel(snapshot, ticketPageHref(current, previous));
+  const current = isCollectionCursor(after) ? after : null;
+  const previous = from === "" || isCollectionCursor(from) ? from : null;
+  const model = buildOperationalTicketsModel(snapshot, collectionPageHref("tickets", current, previous));
 
   return (
     <>
@@ -25,7 +25,8 @@ export default async function TicketsPage({ searchParams }: {
         limited={snapshot.state === "live" && snapshot.limited}
       />
       {organizationId && (after !== undefined || (snapshot.state === "live" && snapshot.nextCursor)) ? (
-        <TicketPagination
+        <CollectionPagination
+          collection="tickets"
           organizationId={organizationId}
           current={current}
           previous={previous}
