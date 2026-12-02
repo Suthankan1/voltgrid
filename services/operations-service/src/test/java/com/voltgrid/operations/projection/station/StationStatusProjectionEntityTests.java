@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class StationStatusProjectionEntityTests {
 
     @Test
-    void shouldAcceptEqualTimestampWithDistinctEventId() {
+    void shouldRejectEqualTimestampWithoutCausalSequence() {
         var timestamp = Instant.parse("2026-09-13T17:00:00Z");
         var initialEventId = UUID.randomUUID();
         var nextEventId = UUID.randomUUID();
@@ -26,13 +26,43 @@ class StationStatusProjectionEntityTests {
         boolean applied = entity.apply(
                 nextEventId,
                 "OFFLINE",
-                timestamp, // Exact same millisecond
+                timestamp, // Exact same millisecond, no sequence
                 timestamp.plusMillis(10)
+        );
+
+        assertThat(applied).isFalse();
+        assertThat(entity.getCurrentStatus()).isEqualTo("ONLINE");
+        assertThat(entity.getLastEventId()).isEqualTo(initialEventId);
+    }
+
+    @Test
+    void shouldAcceptEqualTimestampWhenCausalSequenceAdvances() {
+        var timestamp = Instant.parse("2026-09-13T17:00:00Z");
+        var initialEventId = UUID.randomUUID();
+        var nextEventId = UUID.randomUUID();
+
+        var entity = new StationStatusProjectionEntity(
+                "STATION-001",
+                null,
+                "ONLINE",
+                initialEventId,
+                timestamp,
+                timestamp,
+                1L
+        );
+
+        boolean applied = entity.apply(
+                nextEventId,
+                "OFFLINE",
+                timestamp,
+                timestamp.plusMillis(10),
+                2L
         );
 
         assertThat(applied).isTrue();
         assertThat(entity.getCurrentStatus()).isEqualTo("OFFLINE");
         assertThat(entity.getLastEventId()).isEqualTo(nextEventId);
+        assertThat(entity.getSequenceNumber()).isEqualTo(2L);
     }
 
     @Test
@@ -84,15 +114,13 @@ class StationStatusProjectionEntityTests {
     }
 
     @Test
-    void shouldDemonstrateEqualTimestampArrivalOrderSensitivity() {
-        // Documents BUG-010 distributed limitation:
-        // When two events have equal timestamps (same millisecond), the projection state
-        // depends entirely on delivery order (last-write-wins) rather than causal event order.
+    void shouldRejectEqualTimestampArrivalOrderFlipsWithoutSequence() {
+        // BUG-010 fail-closed: equal timestamps without causal sequence must not
+        // last-write-win based on Kafka arrival order.
         var equalTimestamp = Instant.parse("2026-09-13T17:00:00Z");
         var eventIdA = UUID.randomUUID();
         var eventIdB = UUID.randomUUID();
 
-        // Scenario 1: Event A (ONLINE) then Event B (OFFLINE)
         var entityScenario1 = new StationStatusProjectionEntity(
                 "STATION-001",
                 "ONLINE",
@@ -100,10 +128,10 @@ class StationStatusProjectionEntityTests {
                 equalTimestamp,
                 equalTimestamp
         );
-        entityScenario1.apply(eventIdB, "OFFLINE", equalTimestamp, equalTimestamp.plusMillis(1));
-        assertThat(entityScenario1.getCurrentStatus()).isEqualTo("OFFLINE");
+        assertThat(entityScenario1.apply(eventIdB, "OFFLINE", equalTimestamp, equalTimestamp.plusMillis(1)))
+                .isFalse();
+        assertThat(entityScenario1.getCurrentStatus()).isEqualTo("ONLINE");
 
-        // Scenario 2: Reversed delivery order: Event B (OFFLINE) then Event A (ONLINE)
         var entityScenario2 = new StationStatusProjectionEntity(
                 "STATION-001",
                 "OFFLINE",
@@ -111,9 +139,8 @@ class StationStatusProjectionEntityTests {
                 equalTimestamp,
                 equalTimestamp
         );
-        entityScenario2.apply(eventIdA, "ONLINE", equalTimestamp, equalTimestamp.plusMillis(1));
-        assertThat(entityScenario2.getCurrentStatus()).isEqualTo("ONLINE");
-
-        // Confirms that equal timestamps cannot guarantee causal determinism without aggregate versioning (VG-204)
+        assertThat(entityScenario2.apply(eventIdA, "ONLINE", equalTimestamp, equalTimestamp.plusMillis(1)))
+                .isFalse();
+        assertThat(entityScenario2.getCurrentStatus()).isEqualTo("OFFLINE");
     }
 }
