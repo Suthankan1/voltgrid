@@ -262,7 +262,17 @@
       "tree": "8402f5c04ad93f39bd933f4179ba63a735a1a95d",
       "merged_main": "230876aac3a7f458033d0f181fe81e7aacf32987",
       "post_merge_release": 46952467187,
-      "native_at_merge": "Native PR jobs queued; pre-PR aggregate and standalone check passed on the identical candidate tree."
+      "native_at_merge": "Native PR jobs queued; pre-PR aggregate and standalone check passed on the identical candidate tree.",
+      "native_pr_results": {
+        "branch_validation": 46952291987,
+        "security": 46952291971,
+        "codeql": 46952292099
+      },
+      "native_main_results": {
+        "branch_validation": 46953024944,
+        "security": 46953024882,
+        "codeql": 46953025266
+      }
     },
     "pre_pr_login_consumption": {
       "head": "442330ae360ebfc23a0ebb0c0d0191b230c68beb",
@@ -2547,6 +2557,11 @@
           "commit": "22f7bdc103b3da027ffc79aca14e5bbebde686a2",
           "branch": "fix/operator-audit-unavailable",
           "execution_status": "Local build, lint, typecheck, 449 Operator unit tests and one Chromium audit availability check passed."
+        },
+        "audit-peer-provenance": {
+          "commit": "7c89e1cf32073b0647a3bc07b5235a6792bd4d36",
+          "branch": "fix/operations-denied-audit-provenance",
+          "execution_status": "Local implementation passed 176 Operations and 46 Station tests and isolated HTTPS verification. Owner configuration required for deployment."
         }
       }
     },
@@ -2554,7 +2569,22 @@
       "parent_issue": 16,
       "requirement": "docs/programme/recovery-2026-12-02/06-product-backlog-phase-a-b.md:66",
       "task": "Complete the API and authorization boundary.",
-      "required_verification": "Real HTTP/GraphQL/gRPC integration tests prove allowed and denied calls, wrong tenant, expired/revoked identity and bounded requests."
+      "required_verification": "Real HTTP/GraphQL/gRPC integration tests prove allowed and denied calls, wrong tenant, expired/revoked identity and bounded requests.",
+      "child_tasks": {
+        "audit-peer-provenance": {
+          "commit": "7c89e1cf32073b0647a3bc07b5235a6792bd4d36",
+          "branch": "fix/operations-denied-audit-provenance",
+          "execution_status": "Local implementation passed 176 Operations and 46 Station tests and isolated HTTPS verification. Owner configuration required for deployment."
+        },
+        "audit-exact-event-type-search": {
+          "branch": "feat/operator-audit-event-filter",
+          "commit": "ff6b88a0dd917ee445278ac4aeddf13e70eca1a6",
+          "backend_commit": "04999c6e6d1632658ecd591855e08ef2ba8f502f",
+          "frontend_commit": "cbca70ba5e92ef7cc63deec1f95ec30b13a0aceb",
+          "execution_status": "Local Station focused and Operator regression passed. Full Station suite running.",
+          "evidence": "65 focused Station tests. 449 Operator tests, three Chromium cases and production build passed. PostgreSQL 18.6 query plans measured at 200,000 synthetic rows. V67 requires a migration window for audit writes."
+        }
+      }
     },
     "A-B-SEC04-06": {
       "parent_issue": 16,
@@ -2566,6 +2596,14 @@
           "commit": "22f7bdc103b3da027ffc79aca14e5bbebde686a2",
           "branch": "fix/operator-audit-unavailable",
           "execution_status": "Local build, lint, typecheck, 449 Operator unit tests and one Chromium audit availability check passed."
+        },
+        "audit-exact-event-type-search": {
+          "branch": "feat/operator-audit-event-filter",
+          "commit": "ff6b88a0dd917ee445278ac4aeddf13e70eca1a6",
+          "backend_commit": "04999c6e6d1632658ecd591855e08ef2ba8f502f",
+          "frontend_commit": "cbca70ba5e92ef7cc63deec1f95ec30b13a0aceb",
+          "execution_status": "Local Station focused and Operator regression passed. Full Station suite running.",
+          "evidence": "65 focused Station tests. 449 Operator tests, three Chromium cases and production build passed. PostgreSQL 18.6 query plans measured at 200,000 synthetic rows. V67 requires a migration window for audit writes."
         }
       }
     },
@@ -4958,8 +4996,8 @@
       "requirement": "docs/programme/recovery-2026-12-02/10-cross-cutting-engineering-tasks.md:16",
       "task": "Correct branch-name validation",
       "required_verification": "Automated tests reject `{branch}`, whitespace and invalid refs.",
-      "disposition": "IMPLEMENT",
-      "execution_status": "Merged after full branch release and naming checks passed. Synthetic candidate and merged tree match.",
+      "disposition": "ALREADY_VERIFIED",
+      "execution_status": "Merged and verified. Native hosted branch-name, Security Scanning and CodeQL checks passed on the PR and main.",
       "commit": "c96d8bea77828506fa2b3b6336f2e1ab740c400a",
       "branch": "fix/validate-pr-branch-names",
       "affected_paths": [
@@ -4968,10 +5006,12 @@
         "tests/infrastructure/test-branch-name.py"
       ],
       "local_evidence": "29 branch cases, 6 workflow-routing cases, actionlint and workflow fork policy passed. Only the legacy {branch} ref was rejected among 294 remote heads.",
-      "remaining_limitations": "Post-merge naming result and current main release dispatch will be verified. Ruleset policy changes are owner-controlled.",
+      "remaining_limitations": "Ruleset policy changes remain owner-controlled.",
       "hosted_evidence": [
         "https://github.com/Suthankan1/voltgrid/actions/runs/46949257169",
-        "https://github.com/Suthankan1/voltgrid/actions/runs/46949553203"
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46949553203",
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46952291987",
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46953024944"
       ],
       "pull_requests": [
         511
@@ -5594,6 +5634,20 @@
           "execution_status": "Local backend verified, including final full suite",
           "tests_passed": 183,
           "evidence": "docs/audit/verification/vg-205/25-notification-outbox-cursor.md"
+        },
+        "notification-outbox-navigation": {
+          "commit": "956377e08f738d1d891b4401d69ed1503142ecaf",
+          "branch": "feat/operator-notification-outbox-navigation",
+          "dependency": "Notification outbox connection",
+          "execution_status": "Locally verified, pending branch CI",
+          "tests": "453 Operator unit tests, six Chromium tests, production build, typecheck and focused lint."
+        },
+        "maintenance-alert-connection": {
+          "branch": "feat/ops-maintenance-alert-cursor",
+          "commit": "039c2cf8750b367cec54b87402252d5038e44963",
+          "dependency": "Notification outbox and shared cursor base",
+          "execution_status": "Local backend exact full verification passed",
+          "tests_passed": 187
         }
       }
     },
