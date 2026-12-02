@@ -7,3 +7,12 @@ acm_certificate_arn = "arn:aws:acm:ap-southeast-1:123456789012:certificate/00000
 
 # Set to 0 when the AWS dev backend is not being demonstrated or tested.
 services_desired_count = 1
+
+# IdP/JWKS HTTPS egress — leave empty until real IdP ranges are known (no guessed CIDRs).
+# idp_https_egress_cidrs = []
+
+# Managed Kafka / MSK is absent by default. Do not invent bootstrap hosts.
+# Flip managed_kafka_broker_present only with a real broker + prod JWT/JWKS/keys.
+managed_kafka_broker_present = false
+kafka_bootstrap_servers      = ""
+kafka_security_protocol      = "SASL_SSL"

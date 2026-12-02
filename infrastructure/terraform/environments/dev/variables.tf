@@ -116,3 +116,43 @@ variable "idp_https_egress_cidrs" {
     error_message = "idp_https_egress_cidrs entries must be valid IPv4 CIDR blocks."
   }
 }
+
+variable "managed_kafka_broker_present" {
+  description = <<-EOT
+    Set true only when a real non-plaintext Kafka/MSK bootstrap is available.
+    Default false: no aws_msk_* resources in this environment — do not invent
+    brokers or CIDRs. When false, ECS tasks must not inject prod Kafka TLS env.
+  EOT
+  type        = bool
+  default     = false
+}
+
+variable "kafka_bootstrap_servers" {
+  description = <<-EOT
+    Comma-separated Kafka bootstrap servers for ECS tasks. Must stay empty while
+    managed_kafka_broker_present is false (no guessed hostnames). Required and
+    non-empty only when the broker flag is true.
+  EOT
+  type        = string
+  default     = ""
+
+  validation {
+    condition = (
+      var.managed_kafka_broker_present
+      ? length(trimspace(var.kafka_bootstrap_servers)) > 0
+      : length(trimspace(var.kafka_bootstrap_servers)) == 0
+    )
+    error_message = "Set kafka_bootstrap_servers only when managed_kafka_broker_present is true; otherwise leave it empty (no guessed brokers)."
+  }
+}
+
+variable "kafka_security_protocol" {
+  description = "Kafka security protocol for ECS tasks when a broker is present. SSL or SASL_SSL only — never PLAINTEXT."
+  type        = string
+  default     = "SASL_SSL"
+
+  validation {
+    condition     = contains(["SSL", "SASL_SSL"], var.kafka_security_protocol)
+    error_message = "kafka_security_protocol must be SSL or SASL_SSL (PLAINTEXT is forbidden)."
+  }
+}

@@ -96,46 +96,52 @@ resource "aws_ecs_task_definition" "operations" {
         }
       ]
 
-      environment = [
-        {
-          name  = "SERVER_PORT"
-          value = "8081"
-        },
-        {
-          # Namespace Operations behind the shared ALB so its /graphql route
-          # does not collide with Station Service's /graphql route.
-          name  = "SERVER_SERVLET_CONTEXT_PATH"
-          value = "/operations"
-        },
-        {
-          name  = "OPERATIONS_DB_URL"
-          value = "jdbc:postgresql://${aws_db_instance.postgres.address}:${aws_db_instance.postgres.port}/voltgrid_operations?sslmode=${var.postgres_ssl_mode}"
-        },
+      environment = concat(
+        [
+          {
+            name  = "SERVER_PORT"
+            value = "8081"
+          },
+          {
+            # Namespace Operations behind the shared ALB so its /graphql route
+            # does not collide with Station Service's /graphql route.
+            name  = "SERVER_SERVLET_CONTEXT_PATH"
+            value = "/operations"
+          },
+          {
+            name  = "OPERATIONS_DB_URL"
+            value = "jdbc:postgresql://${aws_db_instance.postgres.address}:${aws_db_instance.postgres.port}/voltgrid_operations?sslmode=${var.postgres_ssl_mode}"
+          },
 
-        # Managed Kafka is intentionally deferred in the AWS dev environment.
-        # Keep @KafkaListener containers stopped while HTTP/GraphQL and
-        # PostgreSQL functionality remain available.
-        {
-          name  = "SPRING_KAFKA_LISTENER_AUTO_STARTUP"
-          value = "false"
-        },
+          # Managed Kafka is intentionally deferred in the AWS dev environment.
+          # Keep @KafkaListener containers stopped while HTTP/GraphQL and
+          # PostgreSQL functionality remain available. When
+          # managed_kafka_broker_present flips true, local.managed_kafka_env
+          # injects prod + SSL/SASL_SSL bootstrap; listeners stay stopped until
+          # a separate consumer cutover.
+          {
+            name  = "SPRING_KAFKA_LISTENER_AUTO_STARTUP"
+            value = "false"
+          },
 
-        # AWS dev currently has no OpenTelemetry Collector.
-        # Keep instrumentation in the application, but disable OTLP exporters
-        # so the service does not repeatedly try localhost:4318.
-        {
-          name  = "MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED"
-          value = "false"
-        },
-        {
-          name  = "MANAGEMENT_TRACING_EXPORT_OTLP_ENABLED"
-          value = "false"
-        },
-        {
-          name  = "MANAGEMENT_LOGGING_EXPORT_OTLP_ENABLED"
-          value = "false"
-        }
-      ]
+          # AWS dev currently has no OpenTelemetry Collector.
+          # Keep instrumentation in the application, but disable OTLP exporters
+          # so the service does not repeatedly try localhost:4318.
+          {
+            name  = "MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED"
+            value = "false"
+          },
+          {
+            name  = "MANAGEMENT_TRACING_EXPORT_OTLP_ENABLED"
+            value = "false"
+          },
+          {
+            name  = "MANAGEMENT_LOGGING_EXPORT_OTLP_ENABLED"
+            value = "false"
+          }
+        ],
+        local.managed_kafka_env
+      )
 
       secrets = [
         {
