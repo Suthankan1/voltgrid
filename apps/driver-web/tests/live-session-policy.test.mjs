@@ -89,3 +89,20 @@ test("interpretLiveSessionSnapshot stays fail-closed for payment and suspicious 
   assert.equal(suspicious.mayShowSettledCost, false);
   assert.match(suspicious.detail, /suspicious/i);
 });
+
+test("Accepted≠charging and Observed≠payment/charging claims while gates DISABLED", () => {
+  assert.equal(policy.acceptedCommandImpliesCharging(), false);
+  assert.equal(policy.observedMeasurementImpliesChargingOrPayment("FRESH"), false);
+  assert.equal(policy.offlineSessionStatusLabel("FRESH"), "session.status.observed");
+
+  const observed = policy.interpretLiveSessionSnapshot({
+    transportMode: "POLL_ONLY",
+    paymentDisplayMode: "DISABLED",
+    measurementFreshness: "FRESH",
+    deliveredEnergyStatus: "KNOWN",
+    estimateStatus: "AVAILABLE",
+  });
+  assert.equal(observed.mayShowPaymentSuccess, false);
+  assert.equal(observed.mayShowSettledCost, false);
+  assert.equal(observed.mayClaimDefinitiveMeasurement, true);
+});
