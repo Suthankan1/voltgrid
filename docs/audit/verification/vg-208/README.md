@@ -1,6 +1,4 @@
-# VG-208 Verification
 
-This directory contains verification evidence for Milestone **VG-208: OCPP 2.0.1 core charging operations and metering** ([Issue #10](https://github.com/Suthankan1/voltgrid/issues/10)).
 
 ## Reports
 
