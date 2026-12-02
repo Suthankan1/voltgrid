@@ -293,7 +293,8 @@ jobs:
   cross-browser:
     name: Cross-Browser (${{ matrix.browser }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Browser and system package installation can outlast the standard job budget.
+    timeout-minutes: 20
     needs: build
     strategy:
       fail-fast: false
@@ -346,6 +347,7 @@ jobs:
           path: /home/runner/.cache/ms-playwright
           key: ${{ runner.os }}-pw-${{ matrix.browser }}-${{ hashFiles('apps/operator-web/pnpm-lock.yaml') }}
       - name: Install ${{ matrix.browser }} (and Chromium for globalSetup)
+        timeout-minutes: 14
         run: |
           if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
             pnpm exec playwright install-deps chromium ${{ matrix.browser }}
