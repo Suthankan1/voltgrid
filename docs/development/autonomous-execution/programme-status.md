@@ -1,46 +1,36 @@
 # Autonomous execution — programme status
 
-Dated **2026-12-02 ~12:50 Asia/Colombo**. Refs [#64](https://github.com/Suthankan1/voltgrid/issues/64) only (keep open). Gates **DISABLED**.
+Dated **2026-12-02 ~13:00 Asia/Colombo**. Refs [#64](https://github.com/Suthankan1/voltgrid/issues/64) only (keep open). Gates **DISABLED**.
 
 | Field | Value |
 | --- | --- |
-| Authoritative `origin/main` | `904cf08423ce66bfb693f888c25043663aa1db8f` (`904cf084`) |
-| Tip subject | `feat(pay-05): driver history session receipt download UX (#410)` |
-| Open PR count | Drain in flight (FE + VG residuals) — see [execution-checkpoint.md](execution-checkpoint.md) |
-| #64 state | **OPEN** (continuous software completion) |
+| Authoritative `origin/main` | `642936624a70af021a6ed0de82252af1ae819444` (`64293662`) |
+| Tip subject | `docs(autonomous-execution): acceptance ledger at tip 904cf084 (#415)` |
+| Open PR count | Drain in flight — see [execution-checkpoint.md](execution-checkpoint.md) |
+| #64 state | **OPEN** |
 
 ## Recent tip chain (squash-merged)
 
 | SHA | Subject |
 | --- | --- |
+| `64293662` | Acceptance ledger refresh (#415) |
+| `64250c9e` | DRV-05 poll-only live session (#414) |
 | `904cf084` | PAY-05 receipt download UX (#410) |
-| `15a78aab` | DRV-02 discoverSites list wire (#409) |
-| `3ce153fa` | VG-204 liveness status sequence (#397) |
-| `34adced3` | DRV-01 driver PWA chrome (#407) |
-| `fa7612d3` | VG-205 auth-token row_version (#399) |
-| `d109e3c7` | VG-204 equal-timestamp fail-closed (#396) |
+| `15a78aab` | DRV-02 discoverSites (#409) |
+| `3ce153fa` | VG-204 liveness sequence (#397) |
+| `34adced3` | DRV-01 PWA chrome (#407) |
 
 ## Honest posture
 
-| Layer | Classification | Evidence |
+| Layer | Classification | Notes |
 | --- | --- | --- |
-| Catalogue (52 IDs) | **Foundation landed, acceptance pending** | `docs/product/feature-catalogue.md` |
-| GraphQL product surfaces | **Drained on main** (fail-closed gates) | `docs/audit/verification/*/{02,03}-*-graphql*.md` |
-| Tip residual queue | **Mostly drained**; open VG fixes in flight (#395/#402/#408/#413) | Merge Lead drain list |
-| Operator UI over GraphQL | **Partial** — OPS-01 landed; OPS-02/ADM-03/ADM-04/FLT-01/OPS-04 PRs open | Open FE PRs #398/#404/#406/#401/#412 |
-| Driver PWA | **Chrome landed** — DRV-01 shell (#407), DRV-02 discover (#409), PAY-05 receipt UX (#410) | `apps/driver-web/` |
-| Commercial / partner / payment / hardware / V2G / PnC | **Fail-closed DISABLED** | Catalogue DISABLED notes; CommercialActivationGate unwired |
-| Freeze / VG-209 owner sign-off | **Human-only OPEN** — blank attestation rows | `docs/audit/verification/vg-209/02-owner-signed-freeze-attestation.md` |
-| Programme tracking | **#64 remains OPEN** | Do not invent freeze signatures; do not stop at 0 PRs |
+| Catalogue | Foundation landed, acceptance pending | |
+| GraphQL surfaces | Drained on main (fail-closed) | |
+| Driver PWA | Chrome landing: DRV-01/02/05 + PAY-05; OIDC `#421` replaces `#417` | |
+| DRV-03 | `#419` vehicle list only (`#420` closed) | |
+| VG-204 peer dispatch | Prefer `#422` dual-context IT; `#402` closed superseded | |
+| Commercial / partner / payment / hardware / V2G / PnC | Fail-closed DISABLED | |
+| Freeze / VG-209 | Human-only OPEN | |
+| #64 | Remains OPEN | |
 
-## Pipeline rule (Merge Lead)
-
-- Squash-merge only when CLEAN (frontend `test` + docs_core SCA/Trivy/GG; Gitleaks license fail waived if those green; Java Unit+IT).
-- Identity: `Suthankan Balenthiran` `<131566783+Suthankan1@users.noreply.github.com>` — no Co-authored-by / Made-with.
-- Prefer `fix|feat|test|security|infra|docs/...` single-commit tip PRs; never invent freeze signatures.
-- Refs `#N` only for closed `#4`–`#10` / `#12`–`#16`; keep `#64` open.
-- Closed rename dead ends: do not merge #405 (use #408); do not merge #411 (use #413 on `fix/`).
-
-## Next software drain (not human/external)
-
-See [execution-checkpoint.md](execution-checkpoint.md). Companion: [issue-acceptance-matrix.md](issue-acceptance-matrix.md), [human-external-gates.md](human-external-gates.md).
+Companion: [issue-acceptance-matrix.md](issue-acceptance-matrix.md), [execution-checkpoint.md](execution-checkpoint.md), [human-external-gates.md](human-external-gates.md).

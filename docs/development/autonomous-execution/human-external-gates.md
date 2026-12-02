@@ -1,6 +1,6 @@
 # Human / external gates (do not fake)
 
-Dated **2026-12-02 ~12:50 Asia/Colombo**. Tip `904cf084`. Agents **must not** invent signatures, counsel approvals, partner contracts, or hardware evidence.
+Dated **2026-12-02 ~13:00 Asia/Colombo**. Tip `64293662`. Agents **must not** invent signatures, counsel approvals, partner contracts, or hardware evidence.
 
 | Gate | Owner | Evidence path | Status |
 | --- | --- | --- | --- |
