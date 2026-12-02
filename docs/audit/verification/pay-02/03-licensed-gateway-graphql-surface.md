@@ -25,3 +25,5 @@ cd services/station-service
 - Licensed provider approval or live capture enablement
 - PCI PAN/CVV acceptance
 - Closure of #26 / #64
+
+Tip regression: [04-licensed-gateway-tip-regression.md](04-licensed-gateway-tip-regression.md).
