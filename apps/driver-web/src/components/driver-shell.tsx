@@ -21,64 +21,26 @@ export function DriverShell({
           <p className="drv-brand">VoltGrid</p>
           <p className="drv-muted">Driver</p>
         </div>
-        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-          <Link
-            className="drv-muted"
-            href="/accessibility"
-            aria-current={activePath === "/accessibility" ? "page" : undefined}
-            style={{ fontWeight: 600 }}
-          >
-            Accessibility
-          </Link>
-          <Link
-            className="drv-muted"
-            href="/waitlist"
-            aria-current={activePath === "/waitlist" ? "page" : undefined}
-            style={{ fontWeight: 600 }}
-          >
-            Waitlist
-          </Link>
-          <Link
-            className="drv-muted"
-            href="/route"
-            aria-current={activePath === "/route" ? "page" : undefined}
-            style={{ fontWeight: 600 }}
-          >
-            Route
-          </Link>
-          <Link
-            className="drv-muted"
-            href="/language"
-            aria-current={activePath === "/language" ? "page" : undefined}
-            style={{ fontWeight: 600 }}
-          >
-            Language
-          </Link>
-          <Link
-            className="drv-muted"
-            href="/reservations"
-            aria-current={activePath === "/reservations" ? "page" : undefined}
-            style={{ fontWeight: 600 }}
-          >
-            Reservations
-          </Link>
-          <Link
-            className="drv-muted"
-            href="/micromobility"
-            aria-current={activePath === "/micromobility" ? "page" : undefined}
-            style={{ fontWeight: 600 }}
-          >
-            Micromobility
-          </Link>
-          <Link
-            className="drv-muted"
-            href="/sign-in"
-            aria-current={activePath === "/sign-in" ? "page" : undefined}
-            style={{ fontWeight: 600 }}
-          >
-            Sign in
-          </Link>
-        </div>
+        <details className="drv-more">
+          <summary className="drv-button">More destinations</summary>
+          <nav aria-label="More destinations">
+            {[
+              ["/accessibility", "Accessibility"],
+              ["/language", "Language"],
+              ["/micromobility", "Micromobility"],
+              ["/payment", "Payment"],
+              ["/reservations", "Reservations"],
+              ["/route", "Route"],
+              ["/vehicles", "Vehicles"],
+              ["/waitlist", "Waitlist"],
+              ["/sign-in", "Sign in"],
+            ].map(([href, label]) => (
+              <Link key={href} href={href} aria-current={activePath === href ? "page" : undefined}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </details>
       </header>
       <main id="main-content" className="drv-main">
         {children}
