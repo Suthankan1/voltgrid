@@ -81,6 +81,7 @@ test("Sidebar renders all six approved Workspace and Support destinations withou
   assert.match(html, /href="\/stations"[^>]*>.*Charging stations/);
   assert.match(html, /href="\/sessions"[^>]*>.*Charging sessions/);
   assert.match(html, /href="\/attention"[^>]*>.*Needs attention/);
+  assert.match(html, /href="\/promotions"[^>]*>.*Promotions/);
   assert.match(html, /href="\/diagnostics"[^>]*>.*Diagnostics/);
   assert.match(html, /href="\/help"[^>]*>.*Help/);
   assert.doesNotMatch(html, />Soon<\/span>/);

@@ -8,7 +8,7 @@ Tip-refreshes [01-promotion-foundation.md](01-promotion-foundation.md), [02-jpa-
 
 | Field | Value |
 | --- | --- |
-| Tip SHA (authoring) | `57cc3133` (post `#375` on `main`) |
+| Tip SHA (authoring) | `2c9c2133` |
 
 ## Contract under test
 
