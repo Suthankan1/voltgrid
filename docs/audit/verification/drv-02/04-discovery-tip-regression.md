@@ -8,7 +8,7 @@ Original cells [01-…](01-discovery-api-foundation.md), [02-…](02-discovery-g
 
 | Field | Value |
 | --- | --- |
-| Tip SHA (authoring) | `06154082a6ceb7ac6100a731867e1fe2398ab4e3` (`06154082` on `main`) |
+| Tip SHA (authoring) | `07751620e1dd3ac81eeb2e15bccb719a89954b0c` (`07751620` on `main`) |
 
 ## Contract under test
 
