@@ -4,7 +4,10 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths: ['.github/workflows/release-candidate.yml']
+    paths:
+      - '.github/workflows/release-candidate.yml'
+      - 'integration-tests/oidc/run-membership-lifecycle.sh'
+      - 'integration-tests/oidc/test-membership-build-retry.py'
 
 permissions:
   contents: read
@@ -37,6 +40,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Verify membership build retry behavior
+        run: python3 integration-tests/oidc/test-membership-build-retry.py
       - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a
         with:
           node-version: "26"

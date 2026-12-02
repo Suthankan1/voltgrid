@@ -6,7 +6,7 @@ issue,capability,title,phase,github_state_at_audit,acceptance_status,evidence,bl
 #7,VG-205,Engineering milestone VG-205,ENG,CLOSED,UNRECONCILED,,
 #8,VG-206,Engineering milestone VG-206,ENG,CLOSED,UNRECONCILED,,
 #9,VG-207,Engineering milestone VG-207,ENG,CLOSED,UNRECONCILED,,
-#10,VG-208,Engineering milestone VG-208,ENG,CLOSED,UNRECONCILED,,
+#10,VG-208,Engineering milestone VG-208,ENG,CLOSED,PARTIAL,EVIDENCE.md#station-simulator-release-failures,Simulator readiness merged in PR 515. Full protocol and recovery acceptance and compatible hardware evidence remain open.
 #11,VG-209,Engineering milestone VG-209,ENG,CLOSED,UNRECONCILED,,
 #12,SEC-01,Operator identity / OIDC,A,CLOSED,UNRECONCILED,,
 #13,CORE-01,Multi-tenant org/site model,A,CLOSED,UNRECONCILED,,
