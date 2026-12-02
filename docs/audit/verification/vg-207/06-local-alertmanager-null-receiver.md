@@ -37,7 +37,7 @@ python3 tests/infrastructure/verify-alert-paging-ownership-inventory.py
 | Local Alertmanager + null receiver (this dossier) | `FIXED` (compose + static gates) | Observability / platform |
 | Production paging rota / PagerDuty / Slack | `OPEN` | Owner + SRE (human) |
 | Paid SMS / email / push | DISABLED (OPS-03) | Product + counsel |
-| Measured field SLIs/SLOs under load | `OPEN` | Observability |
+| Measured field SLOs / error budgets under load | `OPEN` (candidate catalogue in [07-…](07-sli-candidate-inventory.md)) | Observability |
 
 ## Explicit non-claims
 
