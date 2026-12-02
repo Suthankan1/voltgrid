@@ -15,6 +15,8 @@ hardware, licensed payments, map tiles, or `CommercialActivationGate`.
 2. **Driver-web (DRV-01/02/04/05/06)** — Discovery list presentation policy +
    composed discover→payment journey that keeps live gates fail-closed even when
    GraphQL payloads claim ENABLED/LIVE/SETTLED.
+3. **Tip companion** — connectivity/offline composition + Mac static gate:
+   [07-frontend-fail-closed-journey-tip-regression.md](07-frontend-fail-closed-journey-tip-regression.md).
 
 ## Evidence
 

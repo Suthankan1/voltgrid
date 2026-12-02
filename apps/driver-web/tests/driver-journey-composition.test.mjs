@@ -47,6 +47,17 @@ function loadModule(relPath) {
 
 const journey = loadModule("lib/driver-journey-composition.ts");
 
+const FAIL_CLOSED_STEPS = [
+  "shell",
+  "connectivity",
+  "discover",
+  "charger",
+  "command",
+  "session",
+  "history",
+  "payment",
+];
+
 test("composed driver journey keeps shell→payment fail-closed over landed surfaces", () => {
   const steps = journey.composeDriverJourney({
     shellStatus: {
@@ -97,17 +108,38 @@ test("composed driver journey keeps shell→payment fail-closed over landed surf
 
   assert.deepEqual(
     steps.map((step) => step.step),
-    ["shell", "discover", "charger", "command", "session", "history", "payment"],
+    FAIL_CLOSED_STEPS,
   );
   assert.ok(steps.every((step) => step.allowed));
   assert.doesNotThrow(() => journey.assertDriverJourneyFailClosed(steps));
 
   const command = steps.find((step) => step.step === "command");
   assert.equal(command.detail, "charging.liveHardwareDisabled");
+
+  const connectivity = steps.find((step) => step.step === "connectivity");
+  assert.match(connectivity.detail, /charger offline capability DISABLED/);
 });
 
 test("missing payloads still keep journey gates closed", () => {
   const steps = journey.composeDriverJourney({});
+  assert.deepEqual(
+    steps.map((step) => step.step),
+    FAIL_CLOSED_STEPS,
+  );
   assert.ok(steps.every((step) => step.allowed));
   assert.doesNotThrow(() => journey.assertDriverJourneyFailClosed(steps));
+});
+
+test("app or station offline keeps connectivity step fail-closed", () => {
+  for (const connectivity of [
+    { appOnline: false, stationReachable: true },
+    { appOnline: true, stationReachable: false },
+    { appOnline: false, stationReachable: false },
+  ]) {
+    const steps = journey.composeDriverJourney({ connectivity });
+    const step = steps.find((row) => row.step === "connectivity");
+    assert.equal(step.allowed, true);
+    assert.match(step.detail, /offline denies live remote commands/);
+    assert.doesNotThrow(() => journey.assertDriverJourneyFailClosed(steps));
+  }
 });

@@ -22,10 +22,17 @@ import {
   mayShowPaymentSuccess,
   type LiveSessionDecisionLike,
 } from "./live-session-policy";
+import {
+  mayAttemptOfflineStart,
+  maySubmitLiveRemoteCommandWhileDisconnected,
+  shellMayCache,
+  shellMayClaimAvailabilityOffline,
+} from "./connectivity-resilience-policy";
 import { DRIVER_NAV_ITEMS, isPaymentRouteEnabled, type DriverRouteId } from "./driver-routes";
 
 export type DriverJourneyStepId =
   | "shell"
+  | "connectivity"
   | "discover"
   | "charger"
   | "command"
@@ -40,9 +47,15 @@ export type DriverJourneyStepResult = {
   detail: string;
 };
 
+export type DriverJourneyConnectivityInput = {
+  appOnline?: boolean;
+  stationReachable?: boolean;
+};
+
 /**
  * Composes the residual driver journey over landed GraphQL/policy surfaces.
- * Live remote start/stop, licensed payments, map tiles, and history export stay denied.
+ * Live remote start/stop, licensed payments, map tiles, charger offline start,
+ * and history export stay denied — including when GraphQL payloads claim LIVE.
  */
 export function composeDriverJourney(input: {
   shellStatus?: DriverShellStatusPayload | null;
@@ -50,6 +63,7 @@ export function composeDriverJourney(input: {
   commandDecision?: DriverCommandDecisionPayload | null;
   liveSession?: LiveSessionDecisionLike | null;
   historyPage?: DriverHistoryPageLike | null;
+  connectivity?: DriverJourneyConnectivityInput | null;
 }): DriverJourneyStepResult[] {
   const shell = interpretDriverShellStatus(input.shellStatus);
   const discovery = interpretDiscoveredSitePage(input.discoveryPage);
@@ -63,12 +77,37 @@ export function composeDriverJourney(input: {
   const session = interpretLiveSessionSnapshot(input.liveSession);
   const history = interpretDriverHistoryPage(input.historyPage);
 
+  const appOnline = input.connectivity?.appOnline ?? true;
+  const stationReachable = input.connectivity?.stationReachable ?? true;
+  const connectivityClosed =
+    !mayAttemptOfflineStart() &&
+    !shellMayClaimAvailabilityOffline() &&
+    !shellMayCache("financial") &&
+    !maySubmitLiveRemoteCommandWhileDisconnected({
+      appOnline: false,
+      stationReachable: true,
+    }) &&
+    !maySubmitLiveRemoteCommandWhileDisconnected({
+      appOnline: true,
+      stationReachable: false,
+    }) &&
+    !maySubmitLiveRemoteCommandWhileDisconnected({ appOnline, stationReachable });
+
   return [
     {
       step: "shell",
       routeId: "discover",
       allowed: !shell.liveCapabilitiesEnabled && shell.shellRoutesDocumented,
       detail: shell.detail,
+    },
+    {
+      step: "connectivity",
+      routeId: "session",
+      allowed: connectivityClosed,
+      detail:
+        !appOnline || !stationReachable
+          ? "app/station offline denies live remote commands; charger offline start stays DISABLED"
+          : "charger offline capability DISABLED; financial offline cache denied; live remote stays gated",
     },
     {
       step: "discover",
