@@ -41,7 +41,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * Live OCPP WebSocket: malformed / invalid frames close with BAD_DATA;
- * schema FormatViolation returns CALLERROR and keeps the session;
+ * schema FormatViolation / NotImplemented return CALLERROR and keep the session;
  * oversized text is rejected without creating commands.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
@@ -163,6 +163,79 @@ class OcppWebSocketSimulatorMalformedOversizeIntegrationTests {
                 CloseStatus.PROTOCOL_ERROR.getCode(),
                 CloseStatus.NO_CLOSE_FRAME.getCode());
         assertThat(commands.count()).isEqualTo(before);
+    }
+
+    @Test
+    void emptyTextMessageClosesSessionWithoutCreatingCommands() throws Exception {
+        long before = commands.count();
+        try {
+            session.sendMessage(new TextMessage(""));
+        } catch (Exception sendFailure) {
+            assertThat(sendFailure).isInstanceOfAny(
+                    java.io.IOException.class,
+                    IllegalStateException.class,
+                    IllegalArgumentException.class);
+        }
+
+        awaitSessionClosed(10);
+        assertThat(closeStatus.get()).isNotNull();
+        assertThat(closeStatus.get().getCode()).isIn(
+                CloseStatus.BAD_DATA.getCode(),
+                CloseStatus.PROTOCOL_ERROR.getCode(),
+                CloseStatus.NO_CLOSE_FRAME.getCode());
+        assertThat(commands.count()).isEqualTo(before);
+    }
+
+    @Test
+    void invalidMessageTypeIdClosesSessionWithoutCreatingCommands() throws Exception {
+        long before = commands.count();
+        // MessageTypeId 99 is not CALL/CALLRESULT/CALLERROR — IllegalArgumentException → BAD_DATA.
+        session.sendMessage(new TextMessage("[99,\"bad-type\",\"Heartbeat\",{}]"));
+
+        awaitSessionClosed(10);
+        assertThat(closeStatus.get().getCode()).isEqualTo(CloseStatus.BAD_DATA.getCode());
+        assertThat(commands.count()).isEqualTo(before);
+    }
+
+    @Test
+    void nonStringMessageIdClosesSessionWithoutCreatingCommands() throws Exception {
+        long before = commands.count();
+        session.sendMessage(new TextMessage("[2,42,\"Heartbeat\",{}]"));
+
+        awaitSessionClosed(10);
+        assertThat(closeStatus.get().getCode()).isEqualTo(CloseStatus.BAD_DATA.getCode());
+        assertThat(commands.count()).isEqualTo(before);
+    }
+
+    @Test
+    void callMissingPayloadClosesSessionWithoutCreatingCommands() throws Exception {
+        long before = commands.count();
+        // CALL must be length 4 with object payload (validateCall).
+        session.sendMessage(new TextMessage("[2,\"missing-payload\",\"Heartbeat\"]"));
+
+        awaitSessionClosed(10);
+        assertThat(closeStatus.get().getCode()).isEqualTo(CloseStatus.BAD_DATA.getCode());
+        assertThat(commands.count()).isEqualTo(before);
+    }
+
+    @Test
+    void unknownActionCallErrorKeepsSessionOpen() throws Exception {
+        session.sendMessage(new TextMessage("""
+                [2,"unknown-action-1","TotallyFakeAction",{}]
+                """.trim()));
+
+        JsonNode error = awaitCallError("unknown-action-1");
+        assertThat(error.get(2).asString()).isEqualTo("NotImplemented");
+        assertThat(session.isOpen()).isTrue();
+
+        session.sendMessage(new TextMessage("""
+                [2,"hb-after-unknown","Heartbeat",{}]
+                """.trim()));
+        JsonNode heartbeat = awaitCallResult("hb-after-unknown");
+        assertThat(heartbeat.get(0).asInt()).isEqualTo(3);
+        assertThat(session.isOpen()).isTrue();
+        assertThat(closedLatch.get().getCount()).isEqualTo(1);
+        assertThat(commands.count()).isZero();
     }
 
     private void reconnect() throws Exception {
