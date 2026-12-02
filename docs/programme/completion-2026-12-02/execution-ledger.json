@@ -1,5 +1,5 @@
 {
-  "as_of_main": "962f9d3299b4e1f6bcbfe50fbabc883a1c93d4bc",
+  "as_of_main": "230876aac3a7f458033d0f181fe81e7aacf32987",
   "scope": "First reconciliation. Issue criteria and task registration are complete; source traces and verification are incremental. Evidence applies to the recorded commit.",
   "field_inheritance": "Each task inherits feature, dependencies, priority, acceptance criteria and external dependencies from its parent. A PR entry supplies changed paths and merge SHA. Unspecified task fields use the defaults below.",
   "task_defaults": {
@@ -21,21 +21,21 @@
     "open_product_issues": 43,
     "open_master_issue": 64,
     "open_implementation_pr": null,
-    "implementation_branch": "fix/validate-pr-branch-names",
-    "implementation_head": "c96d8bea77828506fa2b3b6336f2e1ab740c400a",
+    "implementation_branch": "fix/oidc-login-consumption",
+    "implementation_head": "442330ae360ebfc23a0ebb0c0d0191b230c68beb",
     "ci_observation": "The SHA-filtered query returned zero; the unfiltered runs list and job records confirm success on the exact main SHA. Main merge time was 18:00:35 UTC; runs were created at 18:02:29 UTC.",
     "issues_closed_by_programme": [],
-    "active_task": "Verify the full hosted release workflow and the push-triggered branch-name job before opening the next PR. Continue local ticket, login and Station mapping work.",
+    "active_task": "Verify all hosted checks on the login-consumption branch before opening its PR.",
     "next_tasks": [
-      "CI-008 live identity gate",
-      "X-GIT-004",
+      "AUD-NEW-012 atomic login consumption",
       "AUD-NEW-011 ticket connection",
-      "AUD-NEW-012"
+      "CORE-01 station mapping integrity",
+      "SEC-04 audit reporting"
     ],
     "release_status": "Production readiness, external acceptance, deployment and commercial activation unverified.",
     "main_branch_protected": false,
     "ruleset": "https://github.com/Suthankan1/voltgrid/rules/28591373",
-    "master_issue_update": "https://github.com/Suthankan1/voltgrid/issues/64#issuecomment-7355864428",
+    "master_issue_update": "https://github.com/Suthankan1/voltgrid/issues/64#issuecomment-7356286491",
     "pr_checks": {
       "first_full_history_security_failure": 46937449840,
       "successful_corrected_head_workflow_dispatch": [
@@ -247,13 +247,27 @@
         "operations_revoke": 50
       },
       "post_merge_run": 46949124528,
-      "post_merge_result": "pending"
+      "post_merge_result": "success",
+      "post_merge_successful_groups": 14
     },
     "ruleset_current_state": "Disabled by the repository owner during the GitHub Actions incident. Reactivation belongs to the owner.",
     "pre_pr_branch_validation": {
       "head": "c96d8bea77828506fa2b3b6336f2e1ab740c400a",
       "release_run": 46949257169,
       "branch_validation_run": 46949553203,
+      "branch_validation_result": "success",
+      "release_result": "success",
+      "pr": 511,
+      "merge_candidate": "e74fe1ca87e593e11252e2897f6ae0361dd05af2",
+      "tree": "8402f5c04ad93f39bd933f4179ba63a735a1a95d",
+      "merged_main": "230876aac3a7f458033d0f181fe81e7aacf32987",
+      "post_merge_release": 46952467187,
+      "native_at_merge": "Native PR jobs queued; pre-PR aggregate and standalone check passed on the identical candidate tree."
+    },
+    "pre_pr_login_consumption": {
+      "head": "442330ae360ebfc23a0ebb0c0d0191b230c68beb",
+      "release_run": 46952529164,
+      "branch_validation_run": 46952507650,
       "branch_validation_result": "success"
     }
   },
@@ -1785,6 +1799,19 @@
       ],
       "head_release_run": 46947182501,
       "post_merge_run": 46949124528
+    },
+    "511": {
+      "merge_commit": "230876aac3a7f458033d0f181fe81e7aacf32987",
+      "title": "Reject invalid and unexpanded branch names",
+      "affected_paths": [
+        ".github/scripts/validate-branch-name.py",
+        ".github/workflows/branch-name.yml",
+        "tests/infrastructure/test-branch-name.py"
+      ],
+      "hosted_verification": [
+        46949553203,
+        46949257169
+      ]
     }
   },
   "tasks": {
@@ -2514,7 +2541,14 @@
       "parent_issue": 16,
       "requirement": "docs/programme/recovery-2026-12-02/06-product-backlog-phase-a-b.md:65",
       "task": "Complete the application use case.",
-      "required_verification": "Focused application tests prove normal behavior, invalid inputs, retries and concurrent execution."
+      "required_verification": "Focused application tests prove normal behavior, invalid inputs, retries and concurrent execution.",
+      "child_tasks": {
+        "audit-availability-ui": {
+          "commit": "22f7bdc103b3da027ffc79aca14e5bbebde686a2",
+          "branch": "fix/operator-audit-unavailable",
+          "execution_status": "Local build, lint, typecheck, 449 Operator unit tests and one Chromium audit availability check passed."
+        }
+      }
     },
     "A-B-SEC04-05": {
       "parent_issue": 16,
@@ -2526,7 +2560,14 @@
       "parent_issue": 16,
       "requirement": "docs/programme/recovery-2026-12-02/06-product-backlog-phase-a-b.md:67",
       "task": "Complete the user workflow.",
-      "required_verification": "Browser tests cover the complete user action and all relevant responsive/accessibility states; if no UI is justified, document the reason."
+      "required_verification": "Browser tests cover the complete user action and all relevant responsive/accessibility states; if no UI is justified, document the reason.",
+      "child_tasks": {
+        "audit-availability-ui": {
+          "commit": "22f7bdc103b3da027ffc79aca14e5bbebde686a2",
+          "branch": "fix/operator-audit-unavailable",
+          "execution_status": "Local build, lint, typecheck, 449 Operator unit tests and one Chromium audit availability check passed."
+        }
+      }
     },
     "A-B-SEC04-07": {
       "parent_issue": 16,
@@ -4918,7 +4959,7 @@
       "task": "Correct branch-name validation",
       "required_verification": "Automated tests reject `{branch}`, whitespace and invalid refs.",
       "disposition": "IMPLEMENT",
-      "execution_status": "Published pre-PR branch; local name tests and policy checks passed. Full branch CI and the push-triggered name validation must pass before PR creation.",
+      "execution_status": "Merged after full branch release and naming checks passed. Synthetic candidate and merged tree match.",
       "commit": "c96d8bea77828506fa2b3b6336f2e1ab740c400a",
       "branch": "fix/validate-pr-branch-names",
       "affected_paths": [
@@ -4927,10 +4968,13 @@
         "tests/infrastructure/test-branch-name.py"
       ],
       "local_evidence": "29 branch cases, 6 workflow-routing cases, actionlint and workflow fork policy passed. Only the legacy {branch} ref was rejected among 294 remote heads.",
-      "remaining_limitations": "Verify GitHub Actions on PR and main. Keep legacy branch pending authorized cleanup.",
+      "remaining_limitations": "Post-merge naming result and current main release dispatch will be verified. Ruleset policy changes are owner-controlled.",
       "hosted_evidence": [
         "https://github.com/Suthankan1/voltgrid/actions/runs/46949257169",
         "https://github.com/Suthankan1/voltgrid/actions/runs/46949553203"
+      ],
+      "pull_requests": [
+        511
       ]
     },
     "X-GIT-005": {
@@ -5325,12 +5369,12 @@
       "parent_issue": 64,
       "requirement": "docs/programme/recovery-2026-12-02/03-ci-and-merge-governance.md:154",
       "task": "Add a full release-candidate workflow.",
-      "disposition": "IMPLEMENT",
-      "execution_status": "Full release workflow and live identity integration merged. All 14 groups passed on the identical PR tree.",
+      "disposition": "ALREADY_VERIFIED",
+      "execution_status": "All 14 release groups passed on the #510 head and merged main. Includes real browser-to-service membership lifecycle.",
       "affected_paths": [
         ".github/workflows/release-candidate.yml"
       ],
-      "remaining_limitations": "Verify the deliberate run on the merged main revision.",
+      "remaining_limitations": "Release verification is automated and repeatable; programme acceptance remains tracked per capability.",
       "commit": "e5b29a3075c872495c592c105c917f6078bc1aa7",
       "branch": "ci/full-release-candidate-verification",
       "local_evidence": [
@@ -5541,7 +5585,17 @@
       "commit": "e6c3226a79f5afc404abc7ddda57a1bfcc2e979d",
       "branch": "feat/ops-ticket-cursor-paging",
       "integration_commit": "752be886234f5020f039e778207179c23a8b73f2",
-      "integration_branch": "feat/operator-ticket-cursor-navigation"
+      "integration_branch": "feat/operator-ticket-cursor-navigation",
+      "child_tasks": {
+        "notification-outbox-connection": {
+          "commit": "9cebe9f4eb3d3eca7e8e1d229e30ed9a9cf3dcf3",
+          "branch": "feat/ops-notification-outbox-cursor",
+          "dependency": "Ticket pagination and shared cursor base",
+          "execution_status": "Local backend verified, including final full suite",
+          "tests_passed": 183,
+          "evidence": "docs/audit/verification/vg-205/25-notification-outbox-cursor.md"
+        }
+      }
     },
     "AUD-NEW-012": {
       "parent_issue": 64,
@@ -5555,7 +5609,7 @@
       "implementation_evidence": [
         "docs/adr/0018-multi-replica-browser-sessions.md (local architecture branch)"
       ],
-      "login_consumption_commit": "e6881f550c51c922a2dfc3bbb222c8527ade6ac8",
+      "login_consumption_commit": "442330ae360ebfc23a0ebb0c0d0191b230c68beb",
       "login_consumption_branch": "fix/oidc-login-consumption"
     }
   }
