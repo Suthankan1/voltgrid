@@ -96,24 +96,27 @@ resource "aws_ecs_task_definition" "station" {
         }
       ]
 
-      environment = [
-        {
-          name  = "STATION_DB_URL"
-          value = "jdbc:postgresql://${aws_db_instance.postgres.address}:${aws_db_instance.postgres.port}/voltgrid_station?sslmode=${var.postgres_ssl_mode}"
-        },
-        {
-          name  = "AUTHORIZATION_GRPC_HOST"
-          value = "authorization.${aws_service_discovery_private_dns_namespace.internal.name}"
-        },
-        {
-          name  = "AUTHORIZATION_GRPC_PORT"
-          value = "9090"
-        },
-        {
-          name  = "OUTBOX_RELAY_ENABLED"
-          value = "false"
-        }
-      ]
+      environment = concat(
+        [
+          {
+            name  = "STATION_DB_URL"
+            value = "jdbc:postgresql://${aws_db_instance.postgres.address}:${aws_db_instance.postgres.port}/voltgrid_station?sslmode=${var.postgres_ssl_mode}"
+          },
+          {
+            name  = "AUTHORIZATION_GRPC_HOST"
+            value = "authorization.${aws_service_discovery_private_dns_namespace.internal.name}"
+          },
+          {
+            name  = "AUTHORIZATION_GRPC_PORT"
+            value = "9090"
+          },
+          {
+            name  = "OUTBOX_RELAY_ENABLED"
+            value = "false"
+          }
+        ],
+        local.managed_kafka_env
+      )
 
       secrets = [
         {

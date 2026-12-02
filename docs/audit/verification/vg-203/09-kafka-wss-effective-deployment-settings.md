@@ -39,8 +39,8 @@ cd ../operations-service
 | Item | Disposition | Owner |
 | --- | --- | --- |
 | In-repo effective Kafka/WSS settings inventory + static gate (this dossier) | `FIXED` (docs + Mac gate) | Platform |
-| Inject `prod` profile + `SSL`/`SASL_SSL` Kafka protocol into ECS once broker exists | `OPEN` | Infra |
-| Trusted proxy CIDR + live WSS termination acceptance | `OPEN` | Platform + SRE |
+| Inject `prod` profile + `SSL`/`SASL_SSL` Kafka protocol into ECS once broker exists | Plan-only wiring `FIXED` in [10-…](10-kafka-ssl-prod-profile-plan-wiring.md); flip still `OPEN` until real broker + prod secrets | Infra |
+| Trusted proxy CIDR + live WSS termination acceptance | `OPEN` (no guessed CIDRs) | Platform + SRE |
 | MSK / managed Kafka provision | `OPEN` (see `08-…`) | Infra |
 
 ## Explicit non-claims

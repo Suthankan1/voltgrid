@@ -19,4 +19,5 @@ This directory contains verification evidence for **[VG-203][P0] Transport encry
 - [07-grpc-certificate-expiry-and-rotation.md](07-grpc-certificate-expiry-and-rotation.md) — gRPC TLS expired leaf rejection, dual-trust rotation, and no plaintext fallback.
 - [08-acm-msk-cutover-posture.md](08-acm-msk-cutover-posture.md) — ACM ALB ARN wiring inventory; no MSK resources; human cutover checklist still OPEN.
 - [09-kafka-wss-effective-deployment-settings.md](09-kafka-wss-effective-deployment-settings.md) — Effective Kafka protocol + OCPP WSS/secure-transport settings from Spring + Terraform (Mac inventory; no live cloud claim).
+- [10-kafka-ssl-prod-profile-plan-wiring.md](10-kafka-ssl-prod-profile-plan-wiring.md) — Plan-only gated ECS `prod` + `SSL`/`SASL_SSL` wiring (broker-absent default; no MSK apply / no guessed CIDRs).
 
