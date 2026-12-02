@@ -24,3 +24,4 @@
 - [21-scheduled-dispatch-peer-death-drain.md](21-scheduled-dispatch-peer-death-drain.md) — Surviving StationCommandDispatchScheduler drains after peer context death (companion to `19-…`).
 - [23-simulator-pending-late-accepted-matrix.md](23-simulator-pending-late-accepted-matrix.md) — Live WS PENDING → Accepted (not charging); duplicate/late error ignored; stale TIMED_OUT Accepted isolation.
 - [24-simulator-live-ws-credential-revoke.md](24-simulator-live-ws-credential-revoke.md) — Live WS mid-session station credential revoke → POLICY_VIOLATION + audit CREDENTIAL_REVOKED (VG-202 R.5).
+- [25-core-simulator-tip-regression.md](25-core-simulator-tip-regression.md) — Tip re-verification of core live-WS + scheduled drain cells; static Mac gate.
