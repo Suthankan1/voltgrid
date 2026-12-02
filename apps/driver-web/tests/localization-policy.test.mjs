@@ -127,3 +127,25 @@ test("browser language weights, ties and exclusions respect driver preferences",
   assert.equal(policy.resolveDriverLocale(null, "ta,si"), "ta");
   assert.equal(policy.resolveDriverLocale(["ta", "si"], "si"), "si");
 });
+
+test("only a readable catalog array can produce a live localization snapshot", async (t) => {
+  const api = loadModule("lib/localization-api.ts");
+  const previous = process.env.STATION_GRAPHQL_URL;
+  process.env.STATION_GRAPHQL_URL = "http://localhost/graphql";
+  t.after(() => {
+    if (previous === undefined) delete process.env.STATION_GRAPHQL_URL;
+    else process.env.STATION_GRAPHQL_URL = previous;
+  });
+  for (const [allowed, catalog, expected] of [
+    [true, [], "live"], [true, null, "unavailable"], [false, [], "unavailable"],
+    [true, [{ locale: "en", key: "key", text: " " }], "unavailable"],
+  ]) {
+    const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({ data: {
+      localizationStatus: { translationReviewStatus: "UNVERIFIED", nativeReviewClaimed: false,
+        defaultLocale: "en", supportedLocales: ["en"], catalogReadsAllowed: allowed },
+      localizationCatalog: catalog,
+    } }));
+    assert.equal((await api.getDriverLocalization({ organizationId: "org" })).state, expected);
+    fetch.mock.restore();
+  }
+});
