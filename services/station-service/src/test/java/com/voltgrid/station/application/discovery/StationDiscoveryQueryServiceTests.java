@@ -1,5 +1,6 @@
 package com.voltgrid.station.application.discovery;
 
+import com.voltgrid.station.application.InvalidPageSizeException;
 import com.voltgrid.station.application.PageResult;
 import com.voltgrid.station.domain.ConnectorStatus;
 import com.voltgrid.station.domain.discovery.DiscoveredSite;
@@ -105,8 +106,10 @@ class StationDiscoveryQueryServiceTests {
         assertThat(page1.content()).extracting(DiscoveredSite::siteId).containsExactly("s-c");
         assertThat(page1.hasNext()).isFalse();
 
-        PageResult<DiscoveredSite> capped = service.discover(many, COLOMBO, DiscoveryFilters.none(), 0, 500);
-        assertThat(capped.size()).isEqualTo(StationDiscoveryQueryService.MAX_PAGE_SIZE);
+        assertThatThrownBy(() -> service.discover(many, COLOMBO, DiscoveryFilters.none(), 0, 500))
+                .isInstanceOf(InvalidPageSizeException.class);
+        assertThatThrownBy(() -> service.discover(many, COLOMBO, DiscoveryFilters.none(), 0, 101))
+                .isInstanceOf(InvalidPageSizeException.class);
     }
 
     @Test

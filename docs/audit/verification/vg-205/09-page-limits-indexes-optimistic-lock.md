@@ -21,7 +21,11 @@ cd services/station-service
 ```
 
 
+## Tip follow-up
+
+Post–GraphQL-drain DRV list parity + tip regression: [13-page-limits-indexes-optimistic-lock-tip-regression.md](13-page-limits-indexes-optimistic-lock-tip-regression.md).
+
 ## Not claimed
 
-- Application restore+replay boot drill and retention scheduler activation (owner-approved policy still required).
+- Application restore+replay boot drill and retention scheduler activation (owner-approved policy still required) — see `10-…` / `12-…`.
 - Closure of #7 / #64.

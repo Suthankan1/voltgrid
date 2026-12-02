@@ -1,5 +1,6 @@
 package com.voltgrid.station.application.discovery;
 
+import com.voltgrid.station.application.PageBounds;
 import com.voltgrid.station.application.PageResult;
 import com.voltgrid.station.domain.ConnectorStatus;
 import com.voltgrid.station.domain.discovery.DiscoveredSite;
@@ -24,7 +25,8 @@ import java.util.Objects;
 @Service
 public class StationDiscoveryQueryService {
 
-    public static final int MAX_PAGE_SIZE = 50;
+    /** @deprecated Prefer {@link PageBounds#MAX_PAGE_SIZE}; retained for callers. */
+    public static final int MAX_PAGE_SIZE = PageBounds.MAX_PAGE_SIZE;
     public static final MapProviderMode MAP_PROVIDER_MODE = MapProviderMode.DISABLED;
 
     public PageResult<DiscoveredSite> discover(
@@ -37,8 +39,8 @@ public class StationDiscoveryQueryService {
         Objects.requireNonNull(candidates, "candidates");
         Objects.requireNonNull(viewport, "viewport");
         Objects.requireNonNull(filters, "filters");
-        int boundedPage = Math.max(0, page);
-        int boundedSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
+        int boundedPage = PageBounds.requirePage(page);
+        int boundedSize = PageBounds.requirePageSize(size);
 
         List<DiscoveredSite> matched = new ArrayList<>();
         for (DiscoverySiteCandidate candidate : candidates) {

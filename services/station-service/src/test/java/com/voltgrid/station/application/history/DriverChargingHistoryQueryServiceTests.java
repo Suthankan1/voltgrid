@@ -1,5 +1,6 @@
 package com.voltgrid.station.application.history;
 
+import com.voltgrid.station.application.InvalidPageSizeException;
 import com.voltgrid.station.application.PageResult;
 import com.voltgrid.station.application.tariff.TariffBillCalculator;
 import com.voltgrid.station.domain.ChargingTransaction;
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DriverChargingHistoryQueryServiceTests {
 
@@ -49,6 +51,16 @@ class DriverChargingHistoryQueryServiceTests {
         );
         assertThat(page.totalElements()).isZero();
         assertThat(page.content()).isEmpty();
+    }
+
+    @Test
+    void rejectsOversizedExplicitPageSize() {
+        assertThatThrownBy(() -> service.list(
+                List.of(),
+                new DriverChargingHistoryPageFilter("driver-a", null, null, null),
+                0,
+                101
+        )).isInstanceOf(InvalidPageSizeException.class);
     }
 
     @Test

@@ -837,8 +837,10 @@ public class StationGraphQlController {
                 Boolean.TRUE.equals(input.requireDefinitiveAvailability()),
                 input.minRatedPowerKw() == null ? null : java.math.BigDecimal.valueOf(input.minRatedPowerKw())
         );
-        int page = input.page() == null ? 0 : input.page();
-        int size = input.size() == null ? PageBounds.DEFAULT_PAGE_SIZE : input.size();
+        int page = PageBounds.requirePage(input.page() == null ? 0 : input.page());
+        int size = input.size() == null
+                ? PageBounds.DEFAULT_PAGE_SIZE
+                : PageBounds.requirePageSize(input.size());
 
         var candidates = discoveryCatalogService.listCandidates(org);
         var result = discoveryQueryService.discover(candidates, viewport, filters, page, size);
