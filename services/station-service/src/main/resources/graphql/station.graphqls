@@ -290,6 +290,10 @@ FLT-01 fleet portal gates.
     v2gStatus(organizationId: ID!): V2gStatus!
     v2gProgramEnrollment(organizationId: ID!, enrollmentId: ID!): V2gProgramEnrollment
     v2gProgramEnrollmentsBySite(organizationId: ID!, siteId: ID!): [V2gProgramEnrollment!]!
+    micromobilityStatus(organizationId: ID!): MicromobilityStatus!
+    micromobilityVehicleProfile(organizationId: ID!, profileId: ID!): MicromobilityVehicleProfile
+    micromobilityEvseCapabilities(organizationId: ID!, stationId: ID!, evseId: Int!): [MicromobilityEvseCapability!]!
+    micromobilityCompatibility(organizationId: ID!, profileId: ID!, stationId: ID!, evseId: Int!): MicromobilityCompatibilityView!
 }
 
 type HostPortalStatus {
@@ -564,6 +568,8 @@ type Mutation {
     publishSiteImportLimit(input: PublishSiteImportLimitInput!): SiteImportLimit!
     allocateStaticLoad(input: AllocateStaticLoadInput!): StaticLoadAllocation!
     enrollV2gProgram(input: EnrollV2gProgramInput!): V2gProgramEnrollment!
+    registerMicromobilityVehicleProfile(input: RegisterMicromobilityVehicleProfileInput!): MicromobilityVehicleProfile!
+    registerMicromobilityEvseCapability(input: RegisterMicromobilityEvseCapabilityInput!): MicromobilityEvseCapability!
 }
 
 type CommissioningActivationDecision {
@@ -2348,3 +2354,77 @@ type V2gStatus {
     bidirectionalDispatchAllowed: Boolean!
     optInRecordingAllowed: Boolean!
 }
+
+enum MicromobilityCompatibility {
+    COMPATIBLE
+    INCOMPATIBLE
+    UNKNOWN
+}
+
+type MicromobilityCompatibilityView {
+    result: MicromobilityCompatibility!
+    """Always false — battery swap stays DISABLED."""
+    batterySwapClaimed: Boolean!
+}
+
+type MicromobilityEvseCapability {
+    id: ID!
+    organizationId: ID!
+    stationId: ID!
+    evseId: Int!
+    supportedVehicleClass: MicromobilityVehicleClass!
+    connectorType: String!
+    supportsCharging: Boolean!
+    """Always false in this foundation."""
+    supportsBatterySwap: Boolean!
+    capabilitySource: String!
+    verifiedAt: String
+    status: String!
+    createdAt: String!
+}
+
+type MicromobilityStatus {
+    batterySwapMode: String!
+    """Always false while BatterySwapMode is DISABLED."""
+    batterySwapAllowed: Boolean!
+    profileRegistrationAllowed: Boolean!
+}
+
+enum MicromobilityVehicleClass {
+    TWO_WHEELER
+    THREE_WHEELER
+}
+
+type MicromobilityVehicleProfile {
+    id: ID!
+    organizationId: ID!
+    driverSubjectId: ID!
+    vehicleClass: MicromobilityVehicleClass!
+    connectorType: String!
+    batteryCapacityWh: Int
+    maxChargeAmps: Int
+    status: String!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input RegisterMicromobilityEvseCapabilityInput {
+    organizationId: ID!
+    stationId: ID!
+    evseId: Int!
+    supportedVehicleClass: MicromobilityVehicleClass!
+    connectorType: String!
+    supportsCharging: Boolean
+    capabilitySource: String!
+    verifiedAt: String
+}
+
+input RegisterMicromobilityVehicleProfileInput {
+    organizationId: ID!
+    driverSubjectId: ID!
+    vehicleClass: MicromobilityVehicleClass!
+    connectorType: String!
+    batteryCapacityWh: Int
+    maxChargeAmps: Int
+}
+
