@@ -241,8 +241,40 @@ jobs:
       - name: Operator browser regression & WCAG 2.2 AA tests (shard ${{ matrix.shard }}/${{ matrix.shards }})
         run: |
           set -euo pipefail
-          mapfile -t SPECS < <(find e2e -maxdepth 1 -name '*.spec.ts' ! -name 'session-lifecycle.spec.ts' | sort)
-          pnpm exec playwright test --project=chromium --shard="${{ matrix.shard }}/${{ matrix.shards }}" "${SPECS[@]}"
+          case "${{ matrix.shard }}" in
+            1)
+              SPECS=(
+                e2e/cross-browser.spec.ts
+                e2e/a11y.spec.ts
+              )
+              ;;
+            2)
+              SPECS=(
+                e2e/operator.spec.ts
+                e2e/shell.spec.ts
+                e2e/ui-primitives.spec.ts
+                e2e/browser-security.spec.ts
+                e2e/membership-session.spec.ts
+              )
+              ;;
+            3)
+              mapfile -t SPECS < <(find e2e -maxdepth 1 -name '*.spec.ts' \
+                ! -name 'session-lifecycle.spec.ts' \
+                ! -name 'cross-browser.spec.ts' \
+                ! -name 'a11y.spec.ts' \
+                ! -name 'operator.spec.ts' \
+                ! -name 'shell.spec.ts' \
+                ! -name 'ui-primitives.spec.ts' \
+                ! -name 'browser-security.spec.ts' \
+                ! -name 'membership-session.spec.ts' \
+                | sort)
+              ;;
+            *)
+              echo "Unexpected shard ${{ matrix.shard }}" >&2
+              exit 1
+              ;;
+          esac
+          pnpm exec playwright test --project=chromium "${SPECS[@]}"
       - name: Upload Playwright failure traces
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.1
