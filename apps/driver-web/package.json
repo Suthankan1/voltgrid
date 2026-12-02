@@ -2,11 +2,22 @@
   "name": "driver-web",
   "version": "0.1.0",
   "private": true,
-  "description": "VoltGrid driver PWA shell foundation (DRV-01). Live charging and payments stay gated.",
+  "description": "VoltGrid driver PWA shell (DRV-01/DRV-06). Live charging and payments stay gated.",
   "scripts": {
+    "dev": "next dev --webpack --hostname 127.0.0.1 --port 4320",
+    "build": "next build --webpack",
+    "start": "next start --hostname 127.0.0.1 --port 4320",
     "test": "node --test tests/*.test.mjs"
   },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
   "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "typescript": "^5"
   },
   "packageManager": "pnpm@12.4.2"

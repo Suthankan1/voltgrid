@@ -31,7 +31,8 @@ node --test tests/driver-shell-status-policy.test.mjs tests/driver-journey-compo
 | Item | Disposition | Owner |
 | --- | --- | --- |
 | `driverShellStatus` fail-closed client wire (this dossier) | `FIXED` (policy + static tests) | Driver / frontend |
-| Full Next.js driver OIDC + discover chrome | `OPEN` | Frontend follow-on |
+| Full Next.js driver discover chrome (App Router shell) | See [05-driver-pwa-next-chrome.md](05-driver-pwa-next-chrome.md) | Frontend |
+| Full Next.js driver OIDC sign-in | `OPEN` | Frontend follow-on |
 | Live remote start/stop / licensed payments / map tiles | DISABLED | Product + counsel |
 | Closure of [#30](https://github.com/Suthankan1/voltgrid/issues/30) | Not claimed | — |
 

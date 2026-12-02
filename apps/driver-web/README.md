@@ -1,6 +1,8 @@
-# VoltGrid Driver Web (shell foundation)
+# VoltGrid Driver Web
 
-DRV-01 mobile-first PWA **shell** for the driver journey. This slice defines routes, feature gates, installable manifest metadata, and offline cache policy.
+DRV-01 / DRV-06 mobile-first PWA shell for the driver journey. Next.js App Router
+chrome covers `/discover`, `/qr`, `/session`, `/history`, `/support`, and a
+disabled `/payment` state. Live charging and licensed payments stay gated.
 
 ## Gates (remain disabled)
 
@@ -13,10 +15,18 @@ DRV-01 mobile-first PWA **shell** for the driver journey. This slice defines rou
 Discovery list presentation policy (`discovery-list-policy`) interprets DRV-02
 `discoverSites` payloads fail-closed (map tiles DISABLED; STALE/UNKNOWN never
 definitive free). `driver-shell-status-policy` / `driver-shell-status-api` wire
-landed `driverShellStatus` fail-closed (live remote/payment/map/offline-auth
-stay DISABLED). `driver-journey-composition` walks shell→payment with live
-gates denied. Full Next.js discover chrome remains a follow-on slice — do not
-invent coordinates or availability.
+landed `driverShellStatus` fail-closed. History uses `driverChargingHistory`
+with export DISABLED. Do not invent coordinates, availability, or receipt totals.
+
+## Dev
+
+```sh
+cd apps/driver-web
+pnpm install
+pnpm dev
+```
+
+Optional: `STATION_GRAPHQL_URL`, `STATION_GRAPHQL_AUTHORIZATION`, `DRIVER_ORGANIZATION_ID`.
 
 ## Test
 

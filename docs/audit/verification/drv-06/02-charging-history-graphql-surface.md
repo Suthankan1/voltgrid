@@ -24,6 +24,6 @@ node --test tests/driver-history-policy.test.mjs
 ## Not claimed
 
 - Privacy-approved export enablement
-- Driver PWA history page chrome
+- Privacy-approved export enablement (PWA `/history` chrome: see [04-driver-history-page-chrome.md](04-driver-history-page-chrome.md))
 - Closure of #33 / #64
 - Any live payment / partner / OCPI / CommercialActivationGate enablement
