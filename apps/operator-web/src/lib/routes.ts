@@ -719,11 +719,19 @@ export function sanitizeStationsReturnPath(
   if (
     sanitized === "/stations" ||
     sanitized.startsWith("/stations?") ||
-    sanitized === "/attention"
+    sanitized === "/attention" ||
+    sanitized === "/tickets" ||
+    sanitized.startsWith("/tickets?")
   ) {
     return sanitized;
   }
   return null;
+}
+
+export function stationReturnLabel(href: string): string {
+  if (href === "/attention") return "Back to Needs attention";
+  if (href === "/tickets" || href.startsWith("/tickets?")) return "Back to tickets";
+  return "Back to charging stations";
 }
 
 export function isNavItemActive(

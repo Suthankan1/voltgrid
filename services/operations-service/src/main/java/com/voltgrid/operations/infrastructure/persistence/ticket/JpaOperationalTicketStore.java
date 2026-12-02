@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
-import static com.voltgrid.operations.application.OperationsCollectionBounds.MAX_LIST_ROWS;
 
 /**
  * Durable OPS-02 ticket store backed by PostgreSQL.
@@ -102,8 +101,11 @@ public class JpaOperationalTicketStore implements OperationalTicketStore {
 
     @Override
     @Transactional(readOnly = true)
-    public List<OperationalTicket> listByOrganization(String organizationId) {
-        return tickets.findByOrganizationIdOrderByUpdatedAtDescIdAsc(organizationId, Limit.of(MAX_LIST_ROWS)).stream()
+    public List<OperationalTicket> listPage(String organizationId, Position after, int limit) {
+        var rows = after == null
+                ? tickets.findByOrganizationIdOrderByUpdatedAtDescIdAsc(organizationId, Limit.of(limit))
+                : tickets.findPageAfter(organizationId, after.updatedAt(), after.id(), limit);
+        return rows.stream()
                 .map(JpaOperationalTicketStore::toDomain)
                 .toList();
     }

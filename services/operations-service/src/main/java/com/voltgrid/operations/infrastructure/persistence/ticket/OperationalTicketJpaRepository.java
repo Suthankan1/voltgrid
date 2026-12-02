@@ -29,6 +29,24 @@ public interface OperationalTicketJpaRepository extends JpaRepository<Operationa
 
     List<OperationalTicketEntity> findByOrganizationIdOrderByUpdatedAtDescIdAsc(String organizationId, Limit limit);
 
+    // Separate ranges let PostgreSQL seek both halves of the mixed-direction keyset,
+    // including a cursor deep inside a group of equal timestamps.
+    @Query(value = """
+            SELECT * FROM (
+                (SELECT * FROM operational_tickets
+                 WHERE organization_id = :org AND updated_at = :updatedAt AND id > :id
+                 ORDER BY id ASC LIMIT :maxRows)
+                UNION ALL
+                (SELECT * FROM operational_tickets
+                 WHERE organization_id = :org AND updated_at < :updatedAt
+                 ORDER BY updated_at DESC, id ASC LIMIT :maxRows)
+            ) page ORDER BY updated_at DESC, id ASC LIMIT :maxRows
+            """, nativeQuery = true)
+    List<OperationalTicketEntity> findPageAfter(@Param("org") String organizationId,
+                                               @Param("updatedAt") Instant updatedAt,
+                                               @Param("id") String id,
+                                               @Param("maxRows") int maxRows);
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
             update OperationalTicketEntity t

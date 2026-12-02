@@ -1,8 +1,10 @@
 package com.voltgrid.operations.application.ticket;
 
+import com.voltgrid.operations.application.OperationsCollectionBounds;
 import com.voltgrid.operations.domain.ticket.OperationalTicket;
 import com.voltgrid.operations.domain.ticket.OperationalTicketTransition;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,5 +22,11 @@ public interface OperationalTicketStore {
 
     void saveTransition(OperationalTicket ticket, OperationalTicketTransition transition);
 
-    List<OperationalTicket> listByOrganization(String organizationId);
+    record Position(Instant updatedAt, String id) {}
+
+    default List<OperationalTicket> listByOrganization(String organizationId) {
+        return listPage(organizationId, null, OperationsCollectionBounds.MAX_LIST_ROWS);
+    }
+
+    List<OperationalTicket> listPage(String organizationId, Position after, int limit);
 }

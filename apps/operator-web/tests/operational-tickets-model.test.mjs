@@ -146,3 +146,80 @@ test("buildOperationalTicketsModel surfaces empty, live, and unavailable without
   assert.equal(live.items[0].stationHref, "/stations/CP%251?returnTo=%2Ftickets");
   assert.equal(live.items[1].partnerClaimHonest, false);
 });
+
+const { getOperationalTicketsSnapshot } = loadTs("operational-tickets-api.ts");
+const partnerMode = { partnerIntegrationMode: "DISABLED", partnerBridgeEnabled: false, observabilityAutoIntakeEnabled: false };
+const page = {
+  data: {
+    operationalTicketPartnerMode: partnerMode,
+    operationalTicketConnection: { nodes: [sampleTicket], pageInfo: { hasNextPage: true, endCursor: "next.cursor" } },
+  },
+};
+const unconfigured = { errors: [{ extensions: { code: "TICKET_CURSOR_UNCONFIGURED" } }] };
+
+function mockRequests(t, responses) {
+  const original = process.env.OPERATIONS_GRAPHQL_URL;
+  process.env.OPERATIONS_GRAPHQL_URL = "http://fixture.invalid/graphql";
+  t.after(() => {
+    if (original === undefined) delete process.env.OPERATIONS_GRAPHQL_URL;
+    else process.env.OPERATIONS_GRAPHQL_URL = original;
+  });
+  const requests = [];
+  const expected = responses.map(({ query, variables }) => ({ query, variables }));
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    const { query, variables } = JSON.parse(init.body);
+    requests.push({ query, variables, cache: init.cache });
+    return Response.json(responses.shift()?.payload ?? {});
+  });
+  t.after(() => {
+    assert.equal(requests.length, expected.length);
+    for (const [index, actual] of requests.entries()) {
+      assert.match(actual.query, expected[index].query);
+      assert.deepEqual(actual.variables, expected[index].variables);
+      assert.equal(actual.cache, "no-store");
+    }
+  });
+}
+
+test("ticket requests validate organization, page size, metadata and cursor before rendering", async t => {
+  const base = { query: /operationalTicketConnection/, variables: { organizationId: "org_a", after: null } };
+  const responses = [
+    { ...base, payload: page },
+    { ...base, payload: { data: { ...page.data, operationalTicketConnection: { nodes: [{ ...sampleTicket, organizationId: "other" }], pageInfo: { hasNextPage: false, endCursor: "last" } } } } },
+    { ...base, payload: { data: { ...page.data, operationalTicketConnection: { nodes: [sampleTicket], pageInfo: { hasNextPage: true, endCursor: null } } } } },
+    { ...base, payload: { data: { ...page.data, operationalTicketConnection: { nodes: Array(21).fill(sampleTicket), pageInfo: { hasNextPage: false, endCursor: "last" } } } } },
+  ];
+  mockRequests(t, responses);
+  assert.equal((await getOperationalTicketsSnapshot(null)).state, "unavailable");
+  for (const after of ["", ["one", "two"], "x".repeat(513)]) {
+    assert.match((await getOperationalTicketsSnapshot("org_a", after)).message, /no longer valid/);
+  }
+  const live = await getOperationalTicketsSnapshot("org_a");
+  assert.equal(live.nextCursor, "next.cursor");
+  assert.equal(live.limited, false);
+  for (let i = 0; i < 3; i++) assert.equal((await getOperationalTicketsSnapshot("org_a")).state, "unavailable");
+  assert.equal(responses.length, 0);
+});
+
+test("only an unconfigured first page can read the bounded legacy queue", async t => {
+  const query = /operationalTicketConnection/;
+  const first = { query, variables: { organizationId: "org_a", after: null } };
+  const after = { query, variables: { organizationId: "org_a", after: "page.two" } };
+  const denied = { extensions: { code: "OPERATIONS_PERMISSION_DENIED" } };
+  const responses = [
+    { ...first, payload: unconfigured },
+    { query: /operationalTickets\(/, variables: { organizationId: "org_a" }, payload: { data: { operationalTicketPartnerMode: partnerMode, operationalTickets: [sampleTicket] } } },
+    { ...after, payload: unconfigured },
+    { ...first, payload: { errors: [denied, ...unconfigured.errors] } },
+    { ...after, payload: { errors: [{ extensions: { code: "BAD_REQUEST" }, message: "Invalid operational ticket cursor" }] } },
+  ];
+  mockRequests(t, responses);
+  const legacy = await getOperationalTicketsSnapshot("org_a");
+  assert.equal(legacy.limited, true);
+  assert.equal(legacy.tickets[0].id, sampleTicket.id);
+  assert.equal(legacy.nextCursor, null);
+  assert.match((await getOperationalTicketsSnapshot("org_a", "page.two")).message, /pagination is unavailable/);
+  assert.equal((await getOperationalTicketsSnapshot("org_a")).state, "unavailable");
+  assert.match((await getOperationalTicketsSnapshot("org_a", "page.two")).message, /no longer valid/);
+  assert.equal(responses.length, 0);
+});

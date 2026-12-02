@@ -61,6 +61,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "voltgrid.security.require-auth=true",
+        "voltgrid.operations.ticket-cursor-key=",
         "server.tomcat.threads.max=1",
         "server.tomcat.threads.min-spare=1",
         "debug=false",
@@ -280,6 +281,22 @@ class OperationsJwtHttpAcceptanceTests {
             assertThat(body.at("/data").isNull()).isTrue();
             assertThat(deniedAuditRequests.get()).isEqualTo(deniedBefore + 1);
             assertAuthorized(token);
+        } finally {
+            stationRole.set("OPERATOR");
+        }
+    }
+
+    @Test
+    void ticketConnectionRequiresCurrentTicketReadPermissionBeforeExposingConfiguration() throws Exception {
+        String token = signed(claims().build());
+        String query = JSON.writeValueAsString(Map.of("query", "{ operationalTicketConnection { nodes { id } } }"));
+        try {
+            stationRole.set("FINANCE");
+            var denied = JSON.readTree(request("Bearer " + token, query).body());
+            assertThat(denied.at("/errors/0/extensions/code").asString()).isEqualTo("OPERATIONS_PERMISSION_DENIED");
+            stationRole.set("SUPPORT");
+            var unavailable = JSON.readTree(request("Bearer " + token, query).body());
+            assertThat(unavailable.at("/errors/0/extensions/code").asString()).isEqualTo("TICKET_CURSOR_UNCONFIGURED");
         } finally {
             stationRole.set("OPERATOR");
         }

@@ -1,4 +1,5 @@
 import { getAuthHeaders } from "./auth";
+import { isTicketCursor } from "./ticket-pagination";
 
 export type OperationalTicketSource =
   | "CUSTOMER_COMPLAINT"
@@ -42,40 +43,39 @@ export type OperationalTicketsSnapshot =
       state: "live";
       partnerMode: OperationalTicketPartnerMode;
       tickets: OperationalTicket[];
+      nextCursor: string | null;
+      limited: boolean;
     }
   | {
       state: "unavailable";
       message: string;
     };
 
+const PARTNER_MODE = `
+  operationalTicketPartnerMode(organizationId: $organizationId) {
+    partnerIntegrationMode partnerBridgeEnabled observabilityAutoIntakeEnabled
+  }
+`;
+const TICKET_FIELDS = `
+  id organizationId referenceCode source severity status stationId transactionId
+  connectorKey subject details ownerSubjectId assigneeSubjectId version createdAt
+  updatedAt resolvedAt closedAt partnerIntegrationMode
+`;
+
 const TICKETS_TRIAGE_QUERY = `
-  query OperatorOperationalTicketsTriage($organizationId: String) {
-    operationalTicketPartnerMode(organizationId: $organizationId) {
-      partnerIntegrationMode
-      partnerBridgeEnabled
-      observabilityAutoIntakeEnabled
+  query OperatorOperationalTicketsTriage($organizationId: String!, $after: String) {
+    ${PARTNER_MODE}
+    operationalTicketConnection(organizationId: $organizationId, first: 20, after: $after) {
+      nodes { ${TICKET_FIELDS} }
+      pageInfo { hasNextPage endCursor }
     }
-    operationalTickets(organizationId: $organizationId) {
-      id
-      organizationId
-      referenceCode
-      source
-      severity
-      status
-      stationId
-      transactionId
-      connectorKey
-      subject
-      details
-      ownerSubjectId
-      assigneeSubjectId
-      version
-      createdAt
-      updatedAt
-      resolvedAt
-      closedAt
-      partnerIntegrationMode
-    }
+  }
+`;
+
+const LEGACY_TICKETS_QUERY = `
+  query OperatorOperationalTicketsLegacy($organizationId: String!) {
+    ${PARTNER_MODE}
+    operationalTickets(organizationId: $organizationId) { ${TICKET_FIELDS} }
   }
 `;
 
@@ -179,85 +179,100 @@ export function parseOperationalTicket(value: unknown): OperationalTicket | null
   };
 }
 
-/**
- * Loads OPS-02 triage queue + partner gate from Operations Service.
- * Malformed payloads and transport failures stay unavailable (no invented tickets).
- */
+type TicketQueryResult = {
+  errors?: { message?: string; extensions?: { code?: string } }[];
+  data?: {
+    operationalTicketPartnerMode?: unknown;
+    operationalTickets?: unknown;
+    operationalTicketConnection?: {
+      nodes?: unknown;
+      pageInfo?: { hasNextPage?: unknown; endCursor?: unknown };
+    };
+  };
+};
+
+function unavailable(
+  message = "Operational tickets could not be loaded. Try again shortly.",
+): OperationalTicketsSnapshot {
+  return { state: "unavailable", message };
+}
+
+async function requestTickets(
+  endpoint: string,
+  headers: HeadersInit,
+  query: string,
+  variables: Record<string, string | null>,
+): Promise<TicketQueryResult> {
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ query, variables }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) throw new Error("Ticket query unavailable");
+  return response.json();
+}
+
 export async function getOperationalTicketsSnapshot(
-  organizationId?: string | null,
+  organizationId: string | null,
+  after?: string | string[],
 ): Promise<OperationalTicketsSnapshot> {
   const endpoint = process.env.OPERATIONS_GRAPHQL_URL;
-  if (!endpoint) {
-    return {
-      state: "unavailable",
-      message: "Operations API is not configured.",
-    };
-  }
+  if (!endpoint) return unavailable("Operations API is not configured.");
+  if (!organizationId) return unavailable("Select an organization to view its tickets.");
+
+  const invalidPage = "This ticket page link is no longer valid. Return to the first page.";
+  if (after !== undefined && !isTicketCursor(after)) return unavailable(invalidPage);
 
   try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(await getAuthHeaders()),
-      },
-      body: JSON.stringify({
-        query: TICKETS_TRIAGE_QUERY,
-        variables: { organizationId: organizationId ?? null },
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
+    const headers = { "Content-Type": "application/json", ...(await getAuthHeaders()) };
+    let payload = await requestTickets(endpoint, headers, TICKETS_TRIAGE_QUERY, {
+      organizationId, after: after ?? null,
     });
-
-    if (!response.ok) {
-      return {
-        state: "unavailable",
-        message: "Operational tickets could not be loaded. Try again shortly.",
-      };
+    let limited = false;
+    if (payload.errors?.length) {
+      if (payload.errors.every(error => error.extensions?.code === "TICKET_CURSOR_UNCONFIGURED")) {
+        if (after) {
+          return unavailable("Ticket pagination is unavailable. Return to the first page to see recent tickets.");
+        }
+        payload = await requestTickets(endpoint, headers, LEGACY_TICKETS_QUERY, { organizationId });
+        limited = true;
+      } else if (after && payload.errors.every(error =>
+        error.extensions?.code === "BAD_REQUEST" && error.message === "Invalid operational ticket cursor"
+      )) {
+        return unavailable(invalidPage);
+      } else {
+        return unavailable();
+      }
     }
 
-    const payload = (await response.json()) as {
-      data?: {
-        operationalTicketPartnerMode?: unknown;
-        operationalTickets?: unknown;
-      };
-      errors?: Array<{ message?: string }>;
-    };
+    if (payload.errors?.length) return unavailable();
+    const partnerMode = parseOperationalTicketPartnerMode(payload.data?.operationalTicketPartnerMode);
+    const connection = payload.data?.operationalTicketConnection;
+    const rows = limited ? payload.data?.operationalTickets : connection?.nodes;
+    if (!partnerMode || !Array.isArray(rows) || rows.length > (limited ? 50 : 20)) return unavailable();
 
-    if (Array.isArray(payload.errors) && payload.errors.length > 0) {
-      return {
-        state: "unavailable",
-        message: "Operational tickets could not be loaded. Try again shortly.",
-      };
-    }
-
-    const partnerMode = parseOperationalTicketPartnerMode(
-      payload.data?.operationalTicketPartnerMode,
-    );
-    if (!partnerMode || !Array.isArray(payload.data?.operationalTickets)) {
-      return {
-        state: "unavailable",
-        message: "Operational tickets could not be loaded. Try again shortly.",
-      };
+    let nextCursor: string | null = null;
+    if (!limited) {
+      const pageInfo = connection?.pageInfo;
+      if (typeof pageInfo?.hasNextPage !== "boolean") return unavailable();
+      if (rows.length === 0) {
+        if (pageInfo.hasNextPage || pageInfo.endCursor !== null) return unavailable();
+      } else {
+        if (!isTicketCursor(pageInfo.endCursor) || pageInfo.endCursor === after) return unavailable();
+        if (pageInfo.hasNextPage) nextCursor = pageInfo.endCursor;
+      }
     }
 
     const tickets: OperationalTicket[] = [];
-    for (const raw of payload.data.operationalTickets) {
-      const parsed = parseOperationalTicket(raw);
-      if (!parsed) {
-        return {
-          state: "unavailable",
-          message: "Operational tickets could not be loaded. Try again shortly.",
-        };
-      }
-      tickets.push(parsed);
+    for (const raw of rows) {
+      const ticket = parseOperationalTicket(raw);
+      if (!ticket || ticket.organizationId !== organizationId) return unavailable();
+      tickets.push(ticket);
     }
-
-    return { state: "live", partnerMode, tickets };
+    return { state: "live", partnerMode, tickets, nextCursor, limited };
   } catch {
-    return {
-      state: "unavailable",
-      message: "Operational tickets could not be loaded. Try again shortly.",
-    };
+    return unavailable();
   }
 }
