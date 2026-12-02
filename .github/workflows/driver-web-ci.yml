@@ -19,7 +19,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: apps/driver-web
@@ -33,5 +33,11 @@ jobs:
         run: npm install --global pnpm@12.4.2
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Driver shell foundation tests
+      - name: Unit tests
         run: pnpm test
+      - name: Lint
+        run: pnpm lint
+      - name: TypeScript type check
+        run: pnpm typecheck
+      - name: Production build
+        run: pnpm build
