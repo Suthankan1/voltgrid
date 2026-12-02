@@ -93,8 +93,8 @@ export function buildDiscoverChromeModel(
   const items = interpreted.sites.map((site) => ({
     siteId: site.siteId,
     name: site.name,
-    availability: site.availability ?? "UNKNOWN",
-    definitiveFree: isDefinitiveFreeCapacity(site.availability),
+    availability: discovery.mapProviderMode.toUpperCase() === "DISABLED" ? site.availability ?? "UNKNOWN" : "UNKNOWN",
+    definitiveFree: interpreted.definitiveFreeCount > 0 && isDefinitiveFreeCapacity(site.availability),
     accessibilityStatus: site.accessibilityStatus ?? "UNKNOWN",
     connectorCount: Array.isArray(site.connectors) ? site.connectors.length : 0,
     latitude: typeof site.latitude === "number" ? site.latitude : null,
