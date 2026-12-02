@@ -23,3 +23,5 @@ cd services/station-service
 - Live booking UI / notifications
 - Closure of #52 / #64
 - Partner/OCPI/payment enablement
+
+Tip regression: [04-reservations-tip-regression.md](04-reservations-tip-regression.md).
