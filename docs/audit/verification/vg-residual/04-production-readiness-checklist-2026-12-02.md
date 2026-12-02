@@ -4,7 +4,7 @@ Dated 2026-12-02 (Asia/Colombo). Programme tracking Refs [#64](https://github.co
 
 Does **not** close #4–#11 / #64, claim commercial readiness, waive VG-209 human/security gates, or enable live partner/OCPI/payments/`CommercialActivationGate`/hardware/V2G/PnC.
 
-Main tip at authoring: `db91c5e8` (includes residual PRs `#296`–`#299` and GraphQL `#294`).
+Main tip at authoring: `db91c5e8` (includes residual PRs `#296`–`#299` and GraphQL `#294`). Refresh after `#301`–`#303`: tip `6c8903be`.
 
 ## Purpose
 
@@ -50,7 +50,7 @@ Executed pass evidence for section B (plus Station dual-context): [06-mac-dual-c
 | --- | --- | --- |
 | Hosted fork-isolation / release provenance | YAML hygiene in `vg-206/06-…` + `verify-workflow-fork-isolation.py`; org/SLSA still `OPEN` | Security / release engineer |
 | IdP HTTPS egress prefix-list (Trivy `ACCEPTED_RESIDUAL`) | Replace `#trivy:ignore` before freeze | Infra |
-| Owner/counsel data-retention purge policy | VG-205 Not-claim | Owner + counsel |
+| Owner/counsel data-retention purge policy | Engineering posture in `vg-205/11-…`; schedule/PDPA still `OPEN` | Owner + counsel |
 | GraphQL product surfaces | Drain complete through `#295`; keep gates **DISABLED** | Merge lead |
 | Frontend real journeys | Operator/driver UX over landed GraphQL — **Worker C / frontend lane** | Do not collide from this residual lane |
 
