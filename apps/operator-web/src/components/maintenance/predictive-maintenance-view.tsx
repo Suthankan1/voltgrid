@@ -6,6 +6,8 @@ import type { PredictiveMaintenancePresentationModel } from "@/lib/predictive-ma
 
 export interface PredictiveMaintenanceViewProps {
   model: PredictiveMaintenancePresentationModel;
+  limited: boolean;
+  continued: boolean;
 }
 
 function formatLabel(value: string): string {
@@ -15,12 +17,12 @@ function formatLabel(value: string): string {
 /**
  * OPS-06 predictive maintenance shadow queue — automated shutdown stays DISABLED.
  */
-export function PredictiveMaintenanceView({ model }: PredictiveMaintenanceViewProps) {
+export function PredictiveMaintenanceView({ model, limited, continued }: PredictiveMaintenanceViewProps) {
   return (
     <div className="space-y-6">
       <PageHeader
         title="Maintenance anomalies"
-        description="Up to 50 shadow alerts for the active organization, oldest first. Automated equipment shutdown stays disabled."
+        description="Shadow alerts for the active organization, oldest first. Automated equipment shutdown stays disabled."
       />
 
       <Alert variant="info" announce="none" title="Predictive maintenance gates">
@@ -29,9 +31,15 @@ export function PredictiveMaintenanceView({ model }: PredictiveMaintenanceViewPr
         mode: <span className="font-mono text-[0.8125rem]">{model.gate.alertModeLabel}</span>.
       </Alert>
 
+      {limited && (
+        <Alert variant="info" announce="polite" title="Limited maintenance alert list">
+          Pagination is unavailable. This list shows up to 50 of the oldest alerts.
+        </Alert>
+      )}
+
       <section aria-label="Maintenance anomaly summary" className="grid gap-4 sm:grid-cols-2">
         <MetricCard
-          label="Pending review"
+          label="Pending review on this page"
           value={model.pendingCount}
           description={
             model.availability === "unavailable"
@@ -57,8 +65,8 @@ export function PredictiveMaintenanceView({ model }: PredictiveMaintenanceViewPr
         <EmptyState
           headingAs="h2"
           kind="empty"
-          title="No maintenance anomaly alerts"
-          description="Operations Service returned an empty shadow alert list for this organization. Automated shutdown stays DISABLED."
+          title={continued ? "No more alerts on this page" : "No maintenance anomaly alerts"}
+          description={continued ? "Return to an earlier page to see older alerts." : "Operations Service returned no shadow alerts for this organization."}
         />
       ) : null}
 

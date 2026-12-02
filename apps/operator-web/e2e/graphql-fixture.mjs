@@ -3,6 +3,14 @@ const registered = new Map();
 let membership = "ORG_OWNER";
 let ticketPagingConfigured = true;
 let outboxPagingConfigured = true;
+let maintenancePagingConfigured = true;
+const fixtureAlerts = Array.from({ length: 53 }, (_, index) => ({
+ id: `alert-${index + 1}`, organizationId: 'org_fixture_a', stationId: 'CP-1', evseId: null,
+ ruleCode: 'STALE_TELEMETRY_BURST', severity: 'MEDIUM', evidence: `Fixture alert ${index + 1}`,
+ sampleSize: 3, mode: 'SHADOW', reviewStatus: index === 52 ? 'DISMISSED' : 'PENDING',
+ createdAt: new Date(Date.UTC(2026,11,2) + index*1000).toISOString(),
+ reviewedAt: index === 52 ? '2026-12-02T01:00:00Z' : null, automatedShutdownAllowed: false,
+}));
 const fixtureNotices = Array.from({ length: 53 }, (_, index) => ({
  id: `notice-${index + 1}`, organizationId: 'org_fixture_a', recipientSubjectId: `recipient-${index + 1}`,
  channel: 'EMAIL', eventType: 'SUPPORT_UPDATE', locale: 'en', templateKey: 'support', payloadRedacted: '{}',
@@ -22,6 +30,11 @@ const transaction = {stationId:'CP-1',transactionId:'TX-1',evseId:1,connectorId:
 const completeness = {status:'COMPLETE',firstSequenceNumber:0,lastSequenceNumber:2,missingSequenceNumbers:[]};
 createServer(async (req,res) => {
  const url = new URL(req.url, "http://127.0.0.1");
+ if (url.pathname === "/__maintenance-pagination" && req.method === "POST") {
+  maintenancePagingConfigured = url.searchParams.get("configured") !== "false";
+  res.writeHead(204).end();
+  return;
+ }
  if (url.pathname === "/__outbox-pagination" && req.method === "POST") {
   outboxPagingConfigured = url.searchParams.get("configured") !== "false";
   res.writeHead(204).end();
@@ -118,6 +131,29 @@ createServer(async (req,res) => {
    data = {notificationProviderStatus, notificationOutboxConnection:{
     nodes: fixtureNotices.slice(index*20, (index+1)*20),
     pageInfo: {hasNextPage: index+1 < starts.length, endCursor: starts[index+1] ?? 'outbox-end'},
+   }};
+  }
+ }
+ else if(query.includes('OperatorPredictiveMaintenance')) {
+  if (variables.organizationId !== 'org_fixture_a' || !req.headers.authorization?.startsWith('Bearer ')) {
+   res.writeHead(403).end();return;
+  }
+  const predictiveMaintenanceStatus = {automatedShutdownMode:'DISABLED',automatedShutdownAllowed:false,alertMode:'SHADOW'};
+  if (query.includes('OperatorPredictiveMaintenanceLegacy')) {
+   data = {predictiveMaintenanceStatus, maintenanceAnomalyAlerts:fixtureAlerts.slice(0,50)};
+  } else {
+   const starts = [null, 'maintenance-two', 'maintenance-three'];
+   const index = starts.indexOf(variables.after);
+   if (!maintenancePagingConfigured || index === -1) {
+    const error = maintenancePagingConfigured
+      ? {message:'Invalid maintenance alert cursor',extensions:{code:'BAD_REQUEST'}}
+      : {extensions:{code:'MAINTENANCE_ALERT_CURSOR_UNCONFIGURED'}};
+    res.setHeader('Content-Type','application/json');
+    res.end(JSON.stringify({errors:[error]}));return;
+   }
+   data = {predictiveMaintenanceStatus, maintenanceAnomalyAlertConnection:{
+    nodes: fixtureAlerts.slice(index*20, (index+1)*20),
+    pageInfo: {hasNextPage: index+1 < starts.length, endCursor: starts[index+1] ?? 'maintenance-end'},
    }};
   }
  }

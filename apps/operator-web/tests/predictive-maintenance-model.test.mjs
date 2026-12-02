@@ -25,7 +25,7 @@ function loadTs(relPath) {
   cache.set(absPath, mod.exports);
   const localRequire = (id) => {
     if (id === "./auth" || id === "./auth.ts") {
-      return { getAuthHeaders: async () => ({}) };
+      return { getAuthHeaders: async () => ({ Authorization: "Bearer fixture" }) };
     }
     if (id.startsWith("./") || id.startsWith("../")) {
       const target = path.resolve(path.dirname(absPath), id);
@@ -44,7 +44,7 @@ function loadTs(relPath) {
 }
 
 const policy = loadTs("predictive-maintenance-policy.ts");
-const { parseMaintenanceAnomalyAlert, parsePredictiveMaintenanceStatus } = loadTs(
+const { getPredictiveMaintenanceSnapshot, parseMaintenanceAnomalyAlert, parsePredictiveMaintenanceStatus } = loadTs(
   "predictive-maintenance-api.ts",
 );
 const { buildPredictiveMaintenanceModel } = loadTs("predictive-maintenance-model.ts");
@@ -129,4 +129,83 @@ test("buildPredictiveMaintenanceModel distinguishes unavailable, empty, live", (
   assert.equal(live.items[1].shutdownClaimHonest, false);
   assert.equal(live.items[1].alertModeHonest, false);
   assert.equal(live.items[1].automatedShutdownAllowed, false);
+});
+
+const shadowStatus = { automatedShutdownMode: "DISABLED", automatedShutdownAllowed: false, alertMode: "SHADOW" };
+const disabledCursor = { extensions: { code: "MAINTENANCE_ALERT_CURSOR_UNCONFIGURED" } };
+
+function mockMaintenance(t, responses) {
+  const original = process.env.OPERATIONS_GRAPHQL_URL;
+  process.env.OPERATIONS_GRAPHQL_URL = "http://127.0.0.1:4311/graphql";
+  const requests = [];
+  t.mock.method(globalThis, "fetch", async (_url, options) => {
+    assert.equal(options.cache, "no-store");
+    assert.equal(options.headers.Authorization, "Bearer fixture");
+    assert.ok(responses.length, "unexpected request");
+    requests.push(JSON.parse(options.body));
+    return Response.json(responses.shift());
+  });
+  t.after(() => {
+    if (original === undefined) delete process.env.OPERATIONS_GRAPHQL_URL;
+    else process.env.OPERATIONS_GRAPHQL_URL = original;
+    assert.equal(responses.length, 0);
+  });
+  return requests;
+}
+
+test("maintenance pages validate the active tenant, review state, row limit and metadata", async t => {
+  const info = { hasNextPage: true, endCursor: "alert.next" };
+  const page = (nodes, pageInfo) => ({ data: {
+    predictiveMaintenanceStatus: shadowStatus, maintenanceAnomalyAlertConnection: { nodes, pageInfo },
+  } });
+  const requests = mockMaintenance(t, [
+    page([{ ...sampleAlert, reviewStatus: "DISMISSED" }], info),
+    page([{ ...sampleAlert, organizationId: "org_other" }], info),
+    page(Array(21).fill(sampleAlert), info),
+    page([sampleAlert], { ...info, endCursor: "current" }),
+    page([], info),
+    page([], { hasNextPage: false, endCursor: null }),
+  ]);
+  assert.equal((await getPredictiveMaintenanceSnapshot(null)).state, "unavailable");
+  for (const cursor of ["", ["one", "two"], "x".repeat(513)]) {
+    assert.match((await getPredictiveMaintenanceSnapshot("org_a", cursor)).message, /no longer valid/);
+  }
+  assert.equal(requests.length, 0);
+  const initial = await getPredictiveMaintenanceSnapshot("org_a");
+  assert.equal(initial.nextCursor, "alert.next");
+  assert.equal(initial.alerts[0].reviewStatus, "DISMISSED");
+  for (let i = 0; i < 4; i++) {
+    assert.equal((await getPredictiveMaintenanceSnapshot("org_a", "current")).state, "unavailable");
+  }
+  const empty = await getPredictiveMaintenanceSnapshot("org_a", "current");
+  assert.deepEqual(empty.alerts, []);
+  assert.equal(empty.nextCursor, null);
+  assert.deepEqual(requests[0].variables, { organizationId: "org_a", after: null });
+  assert.deepEqual(requests[5].variables, { organizationId: "org_a", after: "current" });
+});
+
+test("only an initial maintenance request with unavailable pagination may load the bounded legacy list", async t => {
+  const legacy = nodes => ({ data: { predictiveMaintenanceStatus: shadowStatus, maintenanceAnomalyAlerts: nodes } });
+  const unknownField = { extensions: { classification: "ValidationError" },
+    message: "Validation error (FieldUndefined@[maintenanceAnomalyAlertConnection])" };
+  const denied = { extensions: { code: "OPERATIONS_PERMISSION_DENIED" } };
+  const requests = mockMaintenance(t, [
+    { errors: [disabledCursor] }, legacy([sampleAlert]),
+    { errors: [unknownField] }, legacy([sampleAlert]),
+    { errors: [disabledCursor] },
+    { errors: [disabledCursor, denied] },
+    { errors: [{ extensions: { code: "BAD_REQUEST" }, message: "Invalid maintenance alert cursor" }] },
+    { errors: [disabledCursor] }, legacy(Array(51).fill(sampleAlert)),
+  ]);
+  for (let i = 0; i < 2; i++) {
+    const bounded = await getPredictiveMaintenanceSnapshot("org_a");
+    assert.equal(bounded.limited, true);
+    assert.equal(bounded.nextCursor, null);
+  }
+  assert.match((await getPredictiveMaintenanceSnapshot("org_a", "current")).message, /pagination is unavailable/);
+  assert.equal((await getPredictiveMaintenanceSnapshot("org_a")).state, "unavailable");
+  assert.match((await getPredictiveMaintenanceSnapshot("org_a", "expired")).message, /no longer valid/);
+  assert.equal((await getPredictiveMaintenanceSnapshot("org_a")).state, "unavailable");
+  assert.deepEqual(requests.map(request => request.query.includes("OperatorPredictiveMaintenanceLegacy")),
+    [false, true, false, true, false, false, false, false, true]);
 });
