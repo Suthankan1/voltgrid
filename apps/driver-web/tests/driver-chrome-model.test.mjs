@@ -62,6 +62,57 @@ test("discover and session chrome keep live gates off", () => {
 
   const session = chrome.buildSessionChromeModel(shell);
   assert.equal(session.liveActionsAllowed, false);
+  assert.equal(session.paymentSuccessAllowed, false);
+  assert.equal(session.acceptedImpliesCharging, false);
+  assert.equal(session.availability, "unconfigured");
+});
+
+test("session chrome polls live projection without payment or charging invent", () => {
+  const shell = {
+    state: "live",
+    status: { ...DISABLED_DRIVER_SHELL_STATUS },
+    detail: "all live capabilities DISABLED",
+  };
+  const model = chrome.buildSessionChromeModel(shell, {
+    state: "live",
+    statusLabel: "session.status.observed",
+    interpretation: {
+      mayPoll: true,
+      mayShowPaymentSuccess: false,
+      mayClaimDefinitiveMeasurement: true,
+      mayShowSettledCost: false,
+      detail: "payment display DISABLED; poll-only projection",
+    },
+    session: {
+      stationId: "STA-1",
+      transactionId: "txn-1",
+      evseId: 1,
+      lifecycleStatus: "ACTIVE",
+      startedAt: "2026-12-02T07:00:00Z",
+      endedAt: null,
+      elapsedSeconds: 60,
+      deliveredEnergyStatus: "KNOWN",
+      deliveredEnergyKwh: 1.5,
+      latestPowerKw: 6,
+      socPercent: null,
+      lastSampledAt: "2026-12-02T07:01:00Z",
+      measurementFreshness: "FRESH",
+      estimateStatus: "UNAVAILABLE",
+      estimatedCostLkr: 999,
+      transportMode: "POLL_ONLY",
+      paymentDisplayMode: "DISABLED",
+      unknownFields: [],
+      detail: null,
+    },
+  });
+  assert.equal(model.availability, "live");
+  assert.equal(model.liveActionsAllowed, false);
+  assert.equal(model.paymentSuccessAllowed, false);
+  assert.equal(model.acceptedImpliesCharging, false);
+  assert.equal(model.observedImpliesPayment, false);
+  assert.match(model.session.estimatedCostLabel, /withheld|DISABLED/i);
+  assert.equal(model.session.deliveredEnergyKwh, 1.5);
+  assert.equal(model.session.mayPoll, true);
 });
 
 test("discover chrome lists sites without enabling map tiles or inventing free capacity", () => {

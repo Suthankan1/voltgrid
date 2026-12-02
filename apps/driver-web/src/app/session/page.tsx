@@ -1,13 +1,17 @@
 import { DriverShell } from "@/components/driver-shell";
 import { buildSessionChromeModel } from "@/lib/driver-chrome-model";
+import { getDriverLiveSession } from "@/lib/live-session-api";
 import { getDriverShellStatus } from "@/lib/driver-shell-status-api";
 
 export const dynamic = "force-dynamic";
 
 export default async function SessionPage() {
   const organizationId = process.env.DRIVER_ORGANIZATION_ID ?? null;
-  const shell = await getDriverShellStatus(organizationId);
-  const model = buildSessionChromeModel(shell);
+  const [shell, liveSession] = await Promise.all([
+    getDriverShellStatus(organizationId),
+    getDriverLiveSession({ organizationId }),
+  ]);
+  const model = buildSessionChromeModel(shell, liveSession);
 
   return (
     <DriverShell activePath="/session">
@@ -15,20 +19,78 @@ export default async function SessionPage() {
         {model.title}
       </h1>
       <p className="drv-muted" style={{ marginTop: 0 }}>
-        Observe session status without live remote start or stop.
+        Poll-only live session projection. Accepted≠charging; Observed≠payment. Live remote
+        start/stop stays DISABLED.
       </p>
 
       <div className="drv-alert" style={{ marginTop: "1rem" }} role="status">
-        <strong>Live actions disabled</strong>
-        {model.detail} Live actions allowed: {String(model.liveActionsAllowed)}.
+        <strong>Session gates</strong>
+        {model.detail} Live actions: {String(model.liveActionsAllowed)}. Payment success:{" "}
+        {String(model.paymentSuccessAllowed)}. Transport {model.transportMode}; payment display{" "}
+        {model.paymentDisplayMode}.
       </div>
 
-      <section className="drv-panel" style={{ marginTop: "1rem" }}>
-        <h2 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>No active session chrome</h2>
-        <p className="drv-muted" style={{ margin: 0 }}>
-          Live session meter and stop controls stay withheld while liveRemoteStartStop is DISABLED.
-        </p>
-      </section>
+      {model.availability === "unconfigured" ? (
+        <section className="drv-panel" style={{ marginTop: "1rem" }}>
+          <h2 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>No session target</h2>
+          <p className="drv-muted" style={{ margin: 0 }}>
+            {model.message}
+          </p>
+        </section>
+      ) : null}
+
+      {model.availability === "unavailable" ? (
+        <div className="drv-alert" style={{ marginTop: "1rem" }} role="alert">
+          <strong>Unable to load live session</strong>
+          {model.message}
+        </div>
+      ) : null}
+
+      {model.availability === "missing" ? (
+        <section className="drv-panel" style={{ marginTop: "1rem" }}>
+          <h2 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Session not found</h2>
+          <p className="drv-muted" style={{ margin: 0 }}>
+            {model.message} Energy and cost are never invented for missing sessions.
+          </p>
+        </section>
+      ) : null}
+
+      {model.availability === "live" && model.session ? (
+        <section className="drv-panel" style={{ marginTop: "1rem" }} aria-label="Live session">
+          <h2 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>
+            {model.session.stationId} · EVSE {model.session.evseId}
+          </h2>
+          <p className="drv-mono drv-muted" style={{ margin: "0.35rem 0 0" }}>
+            {model.session.transactionId}
+          </p>
+          <p className="drv-muted" style={{ margin: "0.35rem 0 0" }}>
+            Lifecycle {model.session.lifecycleStatus}
+            {model.statusLabel ? ` · ${model.statusLabel}` : ""}
+          </p>
+          <p className="drv-muted" style={{ margin: "0.35rem 0 0" }}>
+            Freshness {model.session.measurementFreshness} · energy{" "}
+            {model.session.deliveredEnergyStatus}
+            {model.session.mayClaimDefinitiveMeasurement &&
+            model.session.deliveredEnergyKwh !== null
+              ? ` · ${model.session.deliveredEnergyKwh} kWh`
+              : " · definitive kWh withheld"}
+          </p>
+          <p className="drv-muted" style={{ margin: "0.35rem 0 0" }}>
+            Power{" "}
+            {model.session.mayClaimDefinitiveMeasurement && model.session.latestPowerKw !== null
+              ? `${model.session.latestPowerKw} kW`
+              : "withheld until FRESH+KNOWN"}
+          </p>
+          <p className="drv-muted" style={{ margin: "0.35rem 0 0" }}>
+            Estimate {model.session.estimateStatus}: {model.session.estimatedCostLabel}
+          </p>
+          <p className="drv-muted" style={{ margin: "0.65rem 0 0" }}>
+            May poll: {String(model.session.mayPoll)}. Accepted≠charging:{" "}
+            {String(!model.acceptedImpliesCharging)}. Observed≠payment:{" "}
+            {String(!model.observedImpliesPayment)}.
+          </p>
+        </section>
+      ) : null}
     </DriverShell>
   );
 }
