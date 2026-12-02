@@ -253,7 +253,8 @@
     "pre_pr_branch_validation": {
       "head": "c96d8bea77828506fa2b3b6336f2e1ab740c400a",
       "release_run": 46949257169,
-      "branch_validation_run": 46949553203
+      "branch_validation_run": 46949553203,
+      "branch_validation_result": "success"
     }
   },
   "issues": {
@@ -421,7 +422,7 @@
       ],
       "definition_of_done": "Use scoped branch/PR(s), link this issue and dependent feature IDs, verify prerequisites and obtain owner review. Keep unverified functionality disabled. No paid infrastructure, production deployment, real payment or hardware activation without separate authorization. Split into smaller implementation PRs as needed.\n\n<!-- autonomous-execution-v1 -->",
       "source": "https://github.com/Suthankan1/voltgrid/issues/13",
-      "execution_status": "Criteria require evidence review",
+      "execution_status": "Current source correction implemented locally for Station ownership mutation. Remaining criteria require independent evidence, including owner-approved production ownership mappings.",
       "external_dependencies": "owner-approved historical ownership mapping.",
       "prior_delivery_prs": [
         494
@@ -2561,13 +2562,39 @@
       "parent_issue": 13,
       "requirement": "docs/programme/recovery-2026-12-02/06-product-backlog-phase-a-b.md:81",
       "task": "Complete the application use case.",
-      "required_verification": "Focused application tests prove normal behavior, invalid inputs, retries and concurrent execution."
+      "required_verification": "Focused application tests prove normal behavior, invalid inputs, retries and concurrent execution.",
+      "child_tasks": {
+        "CORE01-preserve-ownership-mapping-state": {
+          "execution_status": "Implemented and tested locally; hosted checks pending",
+          "commit": "81f4e6be57732982847b12f047154f6a3ad40adf",
+          "branch": "fix/station-ownership-mapping-integrity",
+          "tests": {
+            "passed": 72,
+            "failed": 0,
+            "skipped": 0
+          },
+          "evidence": "docs/audit/verification/vg-202/final-acceptance/18-ownership-mapping-historical-tip-regression.md"
+        }
+      }
     },
     "A-B-CORE01-05": {
       "parent_issue": 13,
       "requirement": "docs/programme/recovery-2026-12-02/06-product-backlog-phase-a-b.md:82",
       "task": "Complete the API and authorization boundary.",
-      "required_verification": "Real HTTP/GraphQL/gRPC integration tests prove allowed and denied calls, wrong tenant, expired/revoked identity and bounded requests."
+      "required_verification": "Real HTTP/GraphQL/gRPC integration tests prove allowed and denied calls, wrong tenant, expired/revoked identity and bounded requests.",
+      "child_tasks": {
+        "CORE01-preserve-ownership-mapping-state": {
+          "execution_status": "Implemented and tested locally; hosted checks pending",
+          "commit": "81f4e6be57732982847b12f047154f6a3ad40adf",
+          "branch": "fix/station-ownership-mapping-integrity",
+          "tests": {
+            "passed": 72,
+            "failed": 0,
+            "skipped": 0
+          },
+          "evidence": "docs/audit/verification/vg-202/final-acceptance/18-ownership-mapping-historical-tip-regression.md"
+        }
+      }
     },
     "A-B-CORE01-06": {
       "parent_issue": 13,
