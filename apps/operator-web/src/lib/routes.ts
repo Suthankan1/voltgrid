@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "offline"
   | "commissioning"
   | "reimbursements"
   | "maintenance"
@@ -149,6 +150,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Commissioning",
     canonicalHref: "/commissioning",
     href: "/commissioning",
+  },
+  {
+    id: "offline",
+    group: "workspace",
+    label: "Offline resilience",
+    canonicalHref: "/offline",
+    href: "/offline",
   },
   {
     id: "diagnostics",
@@ -427,6 +435,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "HOST-02",
   },
   {
+    canonical: "/offline",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "OPS-05",
+  },
+  {
     canonical: "/diagnostics",
     legacy: "/operations",
     activeDuringUi102: "/operations",
@@ -670,6 +685,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Commissioning", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/offline") {
+    return {
+      activeNav: "offline",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Offline resilience", current: true },
       ],
     };
   }
