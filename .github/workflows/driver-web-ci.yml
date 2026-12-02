@@ -1,6 +1,7 @@
 name: Driver Web CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ["apps/driver-web/**", ".github/workflows/driver-web-ci.yml"]
