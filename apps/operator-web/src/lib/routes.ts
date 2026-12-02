@@ -7,6 +7,7 @@ export type NavDestinationId =
   | "stations"
   | "sessions"
   | "attention"
+  | "reimbursements"
   | "admin"
   | "diagnostics"
   | "help";
@@ -53,6 +54,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Needs attention",
     canonicalHref: "/attention",
     href: "/attention",
+  },
+  {
+    id: "reimbursements",
+    group: "workspace",
+    label: "Reimbursements",
+    canonicalHref: "/reimbursements",
+    href: "/reimbursements",
   },
   {
     id: "diagnostics",
@@ -226,6 +234,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "UI-109",
   },
   {
+    canonical: "/reimbursements",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "FLT-03",
+  },
+  {
     canonical: "/diagnostics",
     legacy: "/operations",
     activeDuringUi102: "/operations",
@@ -340,6 +355,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Needs attention", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/reimbursements") {
+    return {
+      activeNav: "reimbursements",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Reimbursements", current: true },
       ],
     };
   }

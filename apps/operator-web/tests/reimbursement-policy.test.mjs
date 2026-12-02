@@ -46,3 +46,15 @@ test("reimbursement auto-payout stays disabled", () => {
   assert.equal(policy.mayExportApprovedClaim("APPROVED"), true);
   assert.equal(policy.mayExportApprovedClaim("SUBMITTED"), false);
 });
+
+test("gate interpretation refuses enabled payout echoes", () => {
+  const interpreted = policy.interpretReimbursementStatus({
+    payoutMode: "ENABLED",
+    payoutEnabled: true,
+    accountingExportAllowed: true,
+  });
+  assert.equal(interpreted.payoutMode, "DISABLED");
+  assert.equal(interpreted.payoutEnabled, false);
+  assert.equal(interpreted.accountingExportAllowed, true);
+  assert.match(interpreted.detail, /DISABLED/i);
+});
