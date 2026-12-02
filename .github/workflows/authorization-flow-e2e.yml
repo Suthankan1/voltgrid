@@ -25,7 +25,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: authorization-flow-e2e-${{ github.ref }}
+  # PRs cancel superseded runs; main keyed by immutable SHA so verification is never cancelled by a later push.
+  group: authorization-flow-e2e-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -44,6 +45,7 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
+          cache-dependency-path: integration-tests/authorization-flow/pom.xml
 
       - name: Show Java version
         run: java --version
@@ -54,4 +56,6 @@ jobs:
           mvn \
             --batch-mode \
             --no-transfer-progress \
-            clean test
+            -Dmaven.wagon.http.retryHandler.count=3 \
+            -Daether.connector.http.retryCount=3 \
+            test

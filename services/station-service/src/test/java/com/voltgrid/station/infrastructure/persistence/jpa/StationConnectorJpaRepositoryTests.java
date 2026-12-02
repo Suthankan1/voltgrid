@@ -3,6 +3,7 @@ package com.voltgrid.station.infrastructure.persistence.jpa;
 import com.voltgrid.station.domain.ConnectorStatus;
 import com.voltgrid.station.support.PostgresTestConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -15,6 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 @Import(PostgresTestConfiguration.class)
 @Transactional
+@Tag("integration")
 class StationConnectorJpaRepositoryTests {
 
     @Autowired

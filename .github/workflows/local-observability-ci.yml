@@ -22,7 +22,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: local-observability-ci-${{ github.ref }}
+  # PRs cancel superseded runs; main keyed by immutable SHA so verification is never cancelled by a later push.
+  group: local-observability-ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:

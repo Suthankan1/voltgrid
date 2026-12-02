@@ -2,6 +2,7 @@ package com.voltgrid.operations.application;
 
 import com.voltgrid.operations.PostgresTestConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,6 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         }
 )
 @Import(PostgresTestConfiguration.class)
+@Tag("integration")
 class OperationsDataRetentionSchedulerDisabledByDefaultTests {
 
     @Autowired

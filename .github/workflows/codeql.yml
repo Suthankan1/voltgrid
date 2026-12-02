@@ -13,7 +13,8 @@ permissions:
   security-events: write
 
 concurrency:
-  group: codeql-${{ github.ref }}
+  # PRs cancel superseded runs; main/schedule keyed by immutable SHA so verification is never cancelled by a later push.
+  group: codeql-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -44,6 +45,10 @@ jobs:
         distribution: temurin
         java-version: '25'
         cache: maven
+        cache-dependency-path: |
+          services/authorization-service/pom.xml
+          services/station-service/pom.xml
+          services/operations-service/pom.xml
 
     - name: Initialize CodeQL
       uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
@@ -54,9 +59,11 @@ jobs:
     - name: Build Java Services
       if: matrix.language == 'java-kotlin'
       run: |
-        mvn -f services/authorization-service/pom.xml compile -DskipTests
-        mvn -f services/station-service/pom.xml compile -DskipTests
-        mvn -f services/operations-service/pom.xml compile -DskipTests
+        set -euo pipefail
+        MVN_OPTS="-T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3"
+        ./services/authorization-service/mvnw -f services/authorization-service/pom.xml $MVN_OPTS compile -DskipTests
+        ./services/station-service/mvnw -f services/station-service/pom.xml $MVN_OPTS compile -DskipTests
+        ./services/operations-service/mvnw -f services/operations-service/pom.xml $MVN_OPTS compile -DskipTests
 
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3

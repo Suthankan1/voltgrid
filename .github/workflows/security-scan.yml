@@ -13,7 +13,8 @@ permissions:
   security-events: write
 
 concurrency:
-  group: security-scan-${{ github.ref }}
+  # PRs cancel superseded runs; main/schedule keyed by immutable SHA so verification is never cancelled by a later push.
+  group: security-scan-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -96,22 +97,46 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
+          cache-dependency-path: |
+            services/station-service/pom.xml
+            services/operations-service/pom.xml
+            services/authorization-service/pom.xml
 
-      - name: Generate CycloneDX SBOM for Station Service
-        run: ./services/station-service/mvnw -f services/station-service/pom.xml org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom
+      - name: Resolve UTC date for daily Trivy DB cache
+        id: date
+        run: echo "utc_day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
 
-      - name: Generate CycloneDX SBOM for Operations Service
-        run: ./services/operations-service/mvnw -f services/operations-service/pom.xml org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom
+      - name: Cache Trivy vulnerability DB
+        id: trivy-cache
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ runner.temp }}/trivy-db
+          key: ${{ runner.os }}-trivy-db-${{ steps.date.outputs.utc_day }}
+          restore-keys: |
+            ${{ runner.os }}-trivy-db-
 
-      - name: Generate CycloneDX SBOM for Authorization Service
-        run: ./services/authorization-service/mvnw -f services/authorization-service/pom.xml org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom
+      - name: Generate CycloneDX SBOMs in parallel
+        run: |
+          set -euo pipefail
+          MVN_OPTS="--batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3"
+          ./services/station-service/mvnw -f services/station-service/pom.xml $MVN_OPTS org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom &
+          p1=$!
+          ./services/operations-service/mvnw -f services/operations-service/pom.xml $MVN_OPTS org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom &
+          p2=$!
+          ./services/authorization-service/mvnw -f services/authorization-service/pom.xml $MVN_OPTS org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom &
+          p3=$!
+          wait "$p1"
+          wait "$p2"
+          wait "$p3"
 
       - name: Enforce Java dependency vulnerability policy
         env:
           TRIVY_IMAGE: aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb # 0.76.2
         run: |
           mkdir -p "${RUNNER_TEMP}/trivy-db" security-reports
-          docker run --rm -v "${RUNNER_TEMP}/trivy-db:/root/.cache/trivy" "$TRIVY_IMAGE" image --download-db-only
+          if [ "${{ steps.trivy-cache.outputs.cache-hit }}" != "true" ]; then
+            docker run --rm -v "${RUNNER_TEMP}/trivy-db:/root/.cache/trivy" "$TRIVY_IMAGE" image --download-db-only
+          fi
           docker run --rm -v "${RUNNER_TEMP}/trivy-db:/root/.cache/trivy" "$TRIVY_IMAGE" version
           result=0
           for service in authorization operations station; do

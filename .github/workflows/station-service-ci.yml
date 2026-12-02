@@ -21,14 +21,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: station-service-ci-${{ github.ref }}
+  # PRs cancel superseded runs; main keyed by immutable SHA so verification is never cancelled by a later push.
+  group: station-service-ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
   unit:
     name: Unit Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 10
 
     defaults:
       run:
@@ -49,17 +50,12 @@ jobs:
             services/station-service/.mvn/**
             services/station-service/mvnw
 
-      - name: Unit tests (parallel classes)
+      - name: Unit tests (parallel classes, no Docker)
         env:
           VOLTGRID_SECURITY_REQUIRE_AUTH: "false"
           VOLTGRID_OCPP_AUTH_REQUIRED: "false"
           AUTHORIZATION_GRPC_TLS_ENABLED: "false"
-        run: ./mvnw --batch-mode --no-transfer-progress -Pci-unit test
-
-      - name: Auth-required JWT acceptance
-        env:
-          VOLTGRID_SECURITY_REQUIRE_AUTH: "true"
-        run: ./mvnw --batch-mode --no-transfer-progress -Dtest=StationJwtHttpAcceptanceTests,KeycloakAccessTokenPolicyTests test
+        run: ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 -Pci-unit test
 
   it:
     name: Integration Tests
@@ -68,8 +64,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
-        shards: [2]
+        shard: [1, 2, 3, 4]
+        shards: [4]
 
     defaults:
       run:
@@ -90,7 +86,7 @@ jobs:
             services/station-service/.mvn/**
             services/station-service/mvnw
 
-      - name: Integration tests (shard ${{ matrix.shard }}/${{ matrix.shards }})
+      - name: Integration tests (LPT shard ${{ matrix.shard }}/${{ matrix.shards }})
         env:
           VOLTGRID_SECURITY_REQUIRE_AUTH: "false"
           VOLTGRID_OCPP_AUTH_REQUIRED: "false"
@@ -99,24 +95,72 @@ jobs:
           SHARDS: ${{ matrix.shards }}
         run: |
           set -euo pipefail
-          mapfile -t ALL < <(find src/test/java -name '*IntegrationTests.java' | sed 's|src/test/java/||;s|/|.|g;s|\.java$||' | sort)
-          SELECTED=()
-          i=0
-          for fqcn in "${ALL[@]}"; do
-            i=$((i + 1))
-            if (( i % SHARDS == SHARD - 1 )); then
-              SELECTED+=("$fqcn")
-            fi
-          done
-          if ((${#SELECTED[@]} == 0)); then
+          TEST_LIST=$(python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          shard = int(os.environ["SHARD"])
+          shards = int(os.environ["SHARDS"])
+          root = Path("src/test/java")
+          classes = set()
+          for p in root.rglob("*.java"):
+              rel = p.relative_to(root).as_posix()
+              if rel.endswith("IntegrationTests.java") or '@Tag("integration")' in p.read_text(encoding="utf-8"):
+                  classes.add(rel[:-5].replace("/", "."))
+
+          weights = {
+              "OutboxInfrastructureOutageRecoveryIntegrationTests": 68,
+              "OutboxBackoffAndQuarantineIntegrationTests": 33,
+              "OutboxSameAggregateOrderingIntegrationTests": 32,
+              "StationRemoteStartIdAllocatorIntegrationTests": 23,
+              "JpaWalletStoreIntegrationTests": 21,
+              "StationDataRetentionSchedulerDisabledByDefaultTests": 21,
+              "StationJwtHttpAcceptanceTests": 17,
+              "KafkaTlsCertificateLifecycleIntegrationTests": 15,
+              "OutboxMultiInstanceScheduledRelayIntegrationTests": 14,
+              "DualContextStationCommandDispatchScheduledPeerDeathIntegrationTests": 13,
+              "DualContextStationCommandDispatchPeerSessionIntegrationTests": 12,
+              "OutboxMultiInstanceRelayOwnershipIntegrationTests": 11,
+              "HistoricalStationMigrationTests": 11,
+              "DualContextStationCommandDispatchScheduledDrainIntegrationTests": 10,
+              "DualContextMembershipRevocationIntegrationTests": 10,
+              "OutboxRelayIntegrationTests": 9,
+              "KafkaTlsIntegrationTests": 9,
+              "DualContextStationCommandDispatchCrashWindowIntegrationTests": 9,
+              "OutboxRestoreReplayBootIntegrationTests": 8,
+              "OutboxScheduledBackoffIntegrationTests": 8,
+              "DualContextStationConnectionFencingIntegrationTests": 8,
+              "DualContextStationCommandDispatchOwnershipIntegrationTests": 7,
+              "OcppWebSocketSimulatorMeterValuesIntegrationTests": 6,
+          }
+
+          def weight(fqcn: str) -> int:
+              simple = fqcn.rsplit(".", 1)[-1]
+              if simple in weights:
+                  return weights[simple]
+              if simple.endswith("MigrationTests"):
+                  return 1
+              return 3
+
+          ordered = sorted(classes, key=lambda c: (-weight(c), c))
+          bins = [(0, i, []) for i in range(shards)]
+          for fqcn in ordered:
+              bins.sort(key=lambda b: (b[0], b[1]))
+              load, idx, items = bins[0]
+              items.append(fqcn)
+              bins[0] = (load + weight(fqcn), idx, items)
+
+          selected = next(items for _, idx, items in bins if idx == shard - 1)
+          print(",".join(sorted(selected)))
+          PY
+          )
+          if [ -z "$TEST_LIST" ]; then
             echo "No integration tests for shard ${SHARD}/${SHARDS}"
             exit 0
           fi
-          IFS=,
-          TEST_LIST="${SELECTED[*]}"
-          unset IFS
-          echo "Running ${#SELECTED[@]} IT classes on shard ${SHARD}/${SHARDS}"
-          ./mvnw --batch-mode --no-transfer-progress -Pci-it -Dtest="$TEST_LIST" test
+          COUNT=$(echo "$TEST_LIST" | tr ',' '\n' | wc -l)
+          echo "Running ${COUNT} IT classes on shard ${SHARD}/${SHARDS}"
+          ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 -Pci-it -Dtest="$TEST_LIST" test
 
   # Preserve historical required-check name while unit ∥ IT run in parallel.
   build:

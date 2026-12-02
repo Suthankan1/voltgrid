@@ -19,14 +19,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: operations-service-${{ github.workflow }}-${{ github.ref }}
+  # PRs cancel superseded runs; main keyed by immutable SHA so verification is never cancelled by a later push.
+  group: operations-service-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: Test Operations Service
+  unit:
+    name: Unit Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
 
     defaults:
       run:
@@ -42,25 +43,114 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-          cache-dependency-path: services/operations-service/pom.xml
+          cache-dependency-path: |
+            services/operations-service/pom.xml
+            services/operations-service/.mvn/**
+            services/operations-service/mvnw
 
-      - name: Verify Java
-        run: java --version
-
-      - name: Verify Docker
-        run: docker version
-
-      - name: Make Maven wrapper executable
-        run: chmod +x mvnw
-
-      - name: Run tests
+      - name: Unit tests (parallel classes, no Docker)
         env:
           VOLTGRID_SECURITY_REQUIRE_AUTH: "false"
-        run: |
-          ./mvnw \
-            --batch-mode \
-            --no-transfer-progress \
-            clean test
+        run: ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 -Pci-unit test
 
-      - name: Verify signed access tokens with authentication required
-        run: ./mvnw --batch-mode --no-transfer-progress -Dtest=OperationsJwtHttpAcceptanceTests,KeycloakAccessTokenPolicyTests test
+  it:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+        shards: [2]
+
+    defaults:
+      run:
+        working-directory: services/operations-service
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Java 25
+        uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12 # v4.7.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: |
+            services/operations-service/pom.xml
+            services/operations-service/.mvn/**
+            services/operations-service/mvnw
+
+      - name: Integration tests (LPT shard ${{ matrix.shard }}/${{ matrix.shards }})
+        env:
+          VOLTGRID_SECURITY_REQUIRE_AUTH: "false"
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ matrix.shards }}
+        run: |
+          set -euo pipefail
+          TEST_LIST=$(python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          shard = int(os.environ["SHARD"])
+          shards = int(os.environ["SHARDS"])
+          root = Path("src/test/java")
+          classes = set()
+          for p in root.rglob("*.java"):
+              rel = p.relative_to(root).as_posix()
+              if rel.endswith("IntegrationTests.java") or '@Tag("integration")' in p.read_text(encoding="utf-8"):
+                  classes.add(rel[:-5].replace("/", "."))
+
+          weights = {
+              "StationStatusDeadLetterUnavailableE2EIntegrationTests": 40,
+              "OperationsJwtHttpAcceptanceTests": 20,
+              "JpaFraudRiskStoreIntegrationTests": 17,
+              "DualContextOperationsMembershipRevocationIntegrationTests": 15,
+              "StationStatusFailureE2EIntegrationTests": 12,
+              "StationStatusTenantReceiptIntegrityE2EIntegrationTests": 6,
+              "StationStatusDeadLetterRecoveryE2EIntegrationTests": 5,
+              "StationStatusProjectionE2EIntegrationTests": 5,
+              "StationStatusChangedConsumerIntegrationTests": 5,
+          }
+
+          def weight(fqcn: str) -> int:
+              simple = fqcn.rsplit(".", 1)[-1]
+              if simple in weights:
+                  return weights[simple]
+              if simple.endswith("MigrationTests"):
+                  return 1
+              return 3
+
+          ordered = sorted(classes, key=lambda c: (-weight(c), c))
+          bins = [(0, i, []) for i in range(shards)]
+          for fqcn in ordered:
+              bins.sort(key=lambda b: (b[0], b[1]))
+              load, idx, items = bins[0]
+              items.append(fqcn)
+              bins[0] = (load + weight(fqcn), idx, items)
+
+          selected = next(items for _, idx, items in bins if idx == shard - 1)
+          print(",".join(sorted(selected)))
+          PY
+          )
+          if [ -z "$TEST_LIST" ]; then
+            echo "No integration tests for shard ${SHARD}/${SHARDS}"
+            exit 0
+          fi
+          COUNT=$(echo "$TEST_LIST" | tr ',' '\n' | wc -l)
+          echo "Running ${COUNT} IT classes on shard ${SHARD}/${SHARDS}"
+          ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 -Pci-it -Dtest="$TEST_LIST" test
+
+  test:
+    name: Test Operations Service
+    runs-on: ubuntu-latest
+    needs: [unit, it]
+    if: always()
+    steps:
+      - name: Require unit and integration jobs
+        run: |
+          set -euo pipefail
+          test "${{ needs.unit.result }}" = "success"
+          test "${{ needs.it.result }}" = "success"
+          echo "Operations Service unit + integration shards passed"
