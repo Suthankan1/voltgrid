@@ -95,7 +95,7 @@ class StationConnectorStatusServiceTests {
     }
 
     @Test
-    void shouldAllowConnectorStatusUpdateWhenTimestampIsEqualToExisting() {
+    void shouldRejectEqualTimestampConnectorStatusUpdate() {
         var exactTimestamp = Instant.parse("2026-09-08T05:30:00Z");
 
         var existingConnector = new StationConnector(
@@ -117,15 +117,7 @@ class StationConnectorStatusServiceTests {
                 exactTimestamp
         );
 
-        verify(connectorWriter).save(
-                new StationConnector(
-                        "STATION-003",
-                        1,
-                        1,
-                        ConnectorStatus.OCCUPIED,
-                        exactTimestamp
-                )
-        );
+        verify(connectorWriter, never()).save(any());
     }
 
     @Test
