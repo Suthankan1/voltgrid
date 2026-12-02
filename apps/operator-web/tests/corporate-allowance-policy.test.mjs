@@ -56,3 +56,13 @@ test("available minor never goes negative", () => {
     0
   );
 });
+
+test("gate interpretation refuses enabled settlement echoes", () => {
+  const interpreted = policy.interpretCorporateAllowanceStatus({
+    settlementMode: "ENABLED",
+    settlementEnabled: true,
+  });
+  assert.equal(interpreted.settlementMode, "DISABLED");
+  assert.equal(interpreted.settlementEnabled, false);
+  assert.match(interpreted.detail, /DISABLED/i);
+});

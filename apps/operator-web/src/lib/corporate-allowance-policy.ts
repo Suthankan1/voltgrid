@@ -22,6 +22,44 @@ export function availableMinor(input: {
 }): number {
   return Math.max(
     0,
-    input.budgetMinor - input.reservedOutstandingMinor - input.consumedNetMinor
+    input.budgetMinor - input.reservedOutstandingMinor - input.consumedNetMinor,
   );
+}
+
+export type CorporateAllowanceStatusLike = {
+  settlementMode: string;
+  settlementEnabled: boolean;
+};
+
+export type CorporateAllowanceGateInterpretation = {
+  settlementMode: AllowanceSettlementMode;
+  settlementEnabled: boolean;
+  detail: string;
+};
+
+/**
+ * Fail-closed FLT-02 settlement gates for operator UI.
+ * GraphQL ENABLED settlement claims still render as DISABLED.
+ */
+export function interpretCorporateAllowanceStatus(
+  status: CorporateAllowanceStatusLike | null | undefined,
+): CorporateAllowanceGateInterpretation {
+  if (!status) {
+    return {
+      settlementMode: ALLOWANCE_SETTLEMENT_MODE,
+      settlementEnabled: false,
+      detail:
+        "Corporate allowance gates could not be verified — provider settlement stays DISABLED.",
+    };
+  }
+
+  const reported = status.settlementMode.trim().toUpperCase();
+  const suspicious = reported !== "DISABLED" || status.settlementEnabled === true;
+  return {
+    settlementMode: ALLOWANCE_SETTLEMENT_MODE,
+    settlementEnabled: false,
+    detail: suspicious
+      ? "AllowanceSettlementMode stays DISABLED — provider payout claims remain withheld regardless of GraphQL echoes."
+      : "AllowanceSettlementMode is DISABLED. Local reserve/consume/release ledger only; no provider settlement.",
+  };
 }

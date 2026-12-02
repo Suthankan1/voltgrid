@@ -50,11 +50,42 @@ REQUIRED = {
         "ALLOWANCE_SETTLEMENT_MODE",
         "maySettleAllowanceWithProvider",
         "mayOverrideBudgetWithoutAudit",
+        "interpretCorporateAllowanceStatus",
+    ],
+    "apps/operator-web/src/lib/corporate-allowance-api.ts": [
+        "getCorporateAllowanceSnapshot",
+        "corporateAllowanceStatus",
+        "fleetAllowanceRules",
+    ],
+    "apps/operator-web/src/lib/corporate-allowance-model.ts": [
+        "buildCorporateAllowanceModel",
+        "needs-fleet",
+    ],
+    "apps/operator-web/src/app/(operator)/allowances/page.tsx": [
+        "getCorporateAllowanceSnapshot",
+        "CorporateAllowanceView",
+    ],
+    "apps/operator-web/src/components/fleets/corporate-allowance-view.tsx": [
+        "CorporateAllowanceView",
+        "AllowanceSettlementMode stays DISABLED",
     ],
     "apps/operator-web/tests/corporate-allowance-policy.test.mjs": [
         "ALLOWANCE_SETTLEMENT_MODE",
         "DISABLED",
         "maySettleAllowanceWithProvider",
+        "gate interpretation refuses enabled settlement echoes",
+    ],
+    "apps/operator-web/tests/corporate-allowance-model.test.mjs": [
+        "needs-fleet when status loads without fleetId",
+        "live rules keep settlement disabled",
+    ],
+    "apps/operator-web/tests/corporate-allowance-components.test.mjs": [
+        "CorporateAllowanceView renders live rules with settlement disabled banner",
+    ],
+    "docs/audit/verification/flt-02/05-operator-corporate-allowance-ui.md": [
+        "corporateAllowanceStatus",
+        "fleetAllowanceRules",
+        "DISABLED",
     ],
     "services/station-service/src/test/java/com/voltgrid/station/application/fleet/CorporateAllowanceServiceTests.java": [
         "class CorporateAllowanceServiceTests",
@@ -106,6 +137,7 @@ def main() -> int:
             "02-jpa-allowance-store.md",
             "03-corporate-allowance-graphql-surface.md",
             "04-corporate-allowance-tip-regression.md",
+            "05-operator-corporate-allowance-ui.md",
         ):
             if link not in text:
                 errors.append(f"flt-02/README.md: missing link to {link}")
