@@ -27,7 +27,7 @@ function loadModule(relPath) {
   });
   const mod = { exports: {} };
   cache.set(absPath, mod.exports);
-  const localRequire = (id) => {
+  const localRequire = id => {
     if (id.startsWith("./") || id.startsWith("../")) {
       return loadModule(path.relative(srcDir, resolveTs(path.resolve(path.dirname(absPath), id))));
     }
@@ -40,10 +40,24 @@ function loadModule(relPath) {
 
 const policy = loadModule("lib/smart-charging-policy.ts");
 
-test("smart charging dispatch stays disabled and readiness ung guaranteed", () => {
+test("smart charging dispatch stays disabled and readiness unguaranteed", () => {
   assert.equal(policy.SMART_CHARGING_DISPATCH_MODE, "DISABLED");
   assert.equal(policy.mayDispatchLiveSmartChargingProfile(), false);
   assert.equal(policy.mayClaimReadinessGuarantee(), false);
   assert.equal(policy.ampsWithinSiteLimit(32, 32), true);
   assert.equal(policy.ampsWithinSiteLimit(40, 32), false);
+});
+
+test("gate interpretation refuses enabled dispatch and readiness echoes", () => {
+  const interpreted = policy.interpretSmartChargingStatus({
+    dispatchMode: "ENABLED",
+    liveProfileDispatchAllowed: true,
+    schedulePlanningAllowed: true,
+    readinessGuaranteeAllowed: true,
+  });
+  assert.equal(interpreted.dispatchMode, "DISABLED");
+  assert.equal(interpreted.liveProfileDispatchAllowed, false);
+  assert.equal(interpreted.readinessGuaranteeAllowed, false);
+  assert.equal(interpreted.schedulePlanningAllowed, true);
+  assert.match(interpreted.detail, /DISABLED/i);
 });
