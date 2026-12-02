@@ -27,7 +27,7 @@ function loadModule(relPath) {
   });
   const mod = { exports: {} };
   cache.set(absPath, mod.exports);
-  const localRequire = (id) => {
+  const localRequire = id => {
     if (id.startsWith("./") || id.startsWith("../")) {
       return loadModule(path.relative(srcDir, resolveTs(path.resolve(path.dirname(absPath), id))));
     }
@@ -57,6 +57,19 @@ test("host only sees explicitly assigned active sites", () => {
   ];
   assert.deepEqual(
     policy.filterSitesForHost(assignments, "org-a", "host-1", ["site-1", "site-2", "site-3", "site-9"]),
-    ["site-1"]
+    ["site-1"],
   );
+});
+
+test("gate interpretation refuses finance and uptime enablement echoes", () => {
+  const interpreted = policy.interpretHostPortalStatus({
+    pilotMode: "READ_ONLY_OPERATIONS",
+    financeViewMode: "ENABLED",
+    uptimeClaimAllowed: true,
+    financeViewsEnabled: true,
+  });
+  assert.equal(interpreted.financeViewMode, "DISABLED");
+  assert.equal(interpreted.financeViewsEnabled, false);
+  assert.equal(interpreted.uptimeClaimAllowed, false);
+  assert.match(interpreted.detail, /DISABLED|withheld/i);
 });
