@@ -1,5 +1,6 @@
 package com.voltgrid.operations.application.notification;
 
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.domain.notification.NotificationOutboxEntry;
 
 import java.util.Comparator;
@@ -7,8 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-
-import static com.voltgrid.operations.application.OperationsCollectionBounds.MAX_LIST_ROWS;
 
 /**
  * Unit-test store only. Production wiring uses
@@ -40,11 +39,12 @@ public class InMemoryNotificationOutboxStore implements NotificationOutboxStore 
     }
 
     @Override
-    public List<NotificationOutboxEntry> listByOrganization(String organizationId) {
+    public List<NotificationOutboxEntry> listPage(String organizationId, CollectionPosition after, int limit) {
         return byId.values().stream()
                 .filter(entry -> entry.organizationId().equals(organizationId))
+                .filter(entry -> after == null || after.isFollowedBy(entry.createdAt(), entry.id()))
                 .sorted(Comparator.comparing(NotificationOutboxEntry::createdAt).reversed().thenComparing(NotificationOutboxEntry::id))
-                .limit(MAX_LIST_ROWS)
+                .limit(limit)
                 .toList();
     }
 }

@@ -1,5 +1,6 @@
 package com.voltgrid.operations.infrastructure.persistence.notification;
 
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.application.notification.NotificationOutboxStore;
 import com.voltgrid.operations.domain.notification.NotificationChannel;
 import com.voltgrid.operations.domain.notification.NotificationDeliveryStatus;
@@ -12,8 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-
-import static com.voltgrid.operations.application.OperationsCollectionBounds.MAX_LIST_ROWS;
 
 /**
  * Durable OPS-03 notification outbox on Flyway V9. SENT_LOCAL is sandbox capture only.
@@ -63,8 +62,11 @@ public class JpaNotificationOutboxStore implements NotificationOutboxStore {
 
     @Override
     @Transactional(readOnly = true)
-    public List<NotificationOutboxEntry> listByOrganization(String organizationId) {
-        return repository.findByOrganizationIdOrderByCreatedAtDescIdAsc(organizationId, Limit.of(MAX_LIST_ROWS)).stream()
+    public List<NotificationOutboxEntry> listPage(String organizationId, CollectionPosition after, int limit) {
+        var rows = after == null
+                ? repository.findByOrganizationIdOrderByCreatedAtDescIdAsc(organizationId, Limit.of(limit))
+                : repository.findPageAfter(organizationId, after.timestamp(), after.id(), limit);
+        return rows.stream()
                 .map(JpaNotificationOutboxStore::toDomain)
                 .toList();
     }

@@ -1,5 +1,6 @@
 package com.voltgrid.operations.application.ticket;
 
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.domain.ticket.OperationalTicket;
 import com.voltgrid.operations.domain.ticket.OperationalTicketTransition;
 
@@ -79,11 +80,10 @@ public class InMemoryOperationalTicketStore implements OperationalTicketStore {
     }
 
     @Override
-    public List<OperationalTicket> listPage(String organizationId, Position after, int limit) {
+    public List<OperationalTicket> listPage(String organizationId, CollectionPosition after, int limit) {
         return byId.values().stream()
                 .filter(ticket -> ticket.organizationId().equals(organizationId))
-                .filter(ticket -> after == null || ticket.updatedAt().isBefore(after.updatedAt())
-                        || (ticket.updatedAt().equals(after.updatedAt()) && ticket.id().compareTo(after.id()) > 0))
+                .filter(ticket -> after == null || after.isFollowedBy(ticket.updatedAt(), ticket.id()))
                 .sorted(Comparator.comparing(OperationalTicket::updatedAt).reversed().thenComparing(OperationalTicket::id))
                 .limit(limit)
                 .toList();

@@ -2,6 +2,7 @@ package com.voltgrid.operations.api.graphql;
 
 import com.voltgrid.operations.api.security.BearerTokenContext;
 import com.voltgrid.operations.api.security.SecurityContext;
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.application.notification.NotificationDispatchRequest;
 import com.voltgrid.operations.application.notification.NotificationDispatchService;
 import com.voltgrid.operations.application.notification.NotificationOutboxStore;
@@ -35,6 +36,7 @@ public class NotificationGraphQlController {
     private final NotificationOutboxStore outboxStore;
     private final DeniedAuditClient deniedAuditClient;
     private final Clock clock;
+    private final CollectionCursor cursors;
 
     @Value("${voltgrid.security.require-auth:true}")
     private boolean requireAuth = true;
@@ -43,12 +45,14 @@ public class NotificationGraphQlController {
             NotificationDispatchService dispatchService,
             NotificationOutboxStore outboxStore,
             DeniedAuditClient deniedAuditClient,
-            Clock clock
+            Clock clock,
+            @Value("${voltgrid.operations.ticket-cursor-key:}") String cursorKey
     ) {
         this.dispatchService = dispatchService;
         this.outboxStore = outboxStore;
         this.deniedAuditClient = deniedAuditClient;
         this.clock = clock;
+        this.cursors = new CollectionCursor(CollectionCursor.Field.NOTIFICATION_OUTBOX, cursorKey);
     }
 
     @QueryMapping
@@ -63,6 +67,14 @@ public class NotificationGraphQlController {
         return outboxStore.listByOrganization(org).stream()
                 .map(NotificationOutboxEntryView::from)
                 .toList();
+    }
+
+    @QueryMapping
+    public CollectionCursor.Page<NotificationOutboxEntryView> notificationOutboxConnection(
+            @Argument String organizationId, @Argument int first, @Argument String after) {
+        String org = authorizedOrganization(organizationId, OperationsPermission.NOTIFICATION_READ);
+        return cursors.page(org, first, after, (position, limit) -> outboxStore.listPage(org, position, limit),
+                entry -> new CollectionPosition(entry.createdAt(), entry.id()), NotificationOutboxEntryView::from);
     }
 
     @MutationMapping

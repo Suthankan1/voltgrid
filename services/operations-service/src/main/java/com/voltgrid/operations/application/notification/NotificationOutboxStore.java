@@ -1,5 +1,7 @@
 package com.voltgrid.operations.application.notification;
 
+import com.voltgrid.operations.application.CollectionPosition;
+import com.voltgrid.operations.application.OperationsCollectionBounds;
 import com.voltgrid.operations.domain.notification.NotificationOutboxEntry;
 
 import java.util.List;
@@ -12,5 +14,9 @@ public interface NotificationOutboxStore {
 
     void update(NotificationOutboxEntry entry);
 
-    List<NotificationOutboxEntry> listByOrganization(String organizationId);
+    default List<NotificationOutboxEntry> listByOrganization(String organizationId) {
+        return listPage(organizationId, null, OperationsCollectionBounds.MAX_LIST_ROWS);
+    }
+
+    List<NotificationOutboxEntry> listPage(String organizationId, CollectionPosition after, int limit);
 }

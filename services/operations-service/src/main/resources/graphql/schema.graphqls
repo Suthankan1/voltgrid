@@ -32,6 +32,9 @@ type Query {
     """OPS-03 outbox rows for the active tenant (up to 50, newest first, redacted payloads only)."""
     notificationOutbox(organizationId: String): [NotificationOutboxEntry!]!
 
+    """Forward outbox traversal by creation time descending and ID ascending; status changes preserve row position."""
+    notificationOutboxConnection(organizationId: String, first: Int! = 20, after: String): NotificationOutboxPage!
+
     """
     ADM-03 complaint/support gate status.
     Messaging stays DISABLED; SLA timers stay off while counsel verification is UNVERIFIED.
@@ -278,6 +281,16 @@ type NotificationPreference {
     optedIn: Boolean!
     locale: String!
     updatedAt: String!
+}
+
+type NotificationOutboxPage {
+    nodes: [NotificationOutboxEntry!]!
+    pageInfo: NotificationOutboxPageInfo!
+}
+
+type NotificationOutboxPageInfo {
+    hasNextPage: Boolean!
+    endCursor: String
 }
 
 type NotificationOutboxEntry {

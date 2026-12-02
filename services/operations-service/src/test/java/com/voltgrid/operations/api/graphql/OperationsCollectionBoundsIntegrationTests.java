@@ -3,6 +3,8 @@ package com.voltgrid.operations.api.graphql;
 import com.voltgrid.operations.PostgresTestConfiguration;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.graphql.test.autoconfigure.tester.AutoConfigureHttpGraphQlTester;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -180,53 +182,99 @@ class OperationsCollectionBoundsIntegrationTests {
                 .verify();
     }
 
-    private static final String TICKET_PAGE = """
-            query($org: String!, $count: Int! = 20, $after: String) {
-                operationalTicketConnection(organizationId: $org, first: $count, after: $after) {
-                    nodes { id }
-                    pageInfo { hasNextPage endCursor }
-                }
-            }
-            """;
+    private static final String TICKETS = "operationalTicketConnection";
+    private static final String NOTICES = "notificationOutboxConnection";
 
-    @Test
-    void pagesAllTiedTicketsAndRejectsInvalidOrForeignCursors() {
-        var first = graphQlTester.document(TICKET_PAGE).variable("org", "bounds-a")
+    private static String pageQuery(String field) {
+        return """
+                query($org: String!, $count: Int! = 20, $after: String) {
+                    page: %s(organizationId: $org, first: $count, after: $after) {
+                        nodes { id }
+                        pageInfo { hasNextPage endCursor }
+                    }
+                }
+                """.formatted(field);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"operationalTicketConnection,ticket-,operational ticket", "notificationOutboxConnection,notice-,notification outbox"})
+    void pagesAllTiedRowsAndRejectsInvalidOrForeignCursors(String field, String prefix, String label) {
+        String query = pageQuery(field);
+        var first = graphQlTester.document(query).variable("org", "bounds-a")
                 .variable("count", 50).execute();
-        assertThat(first.path("operationalTicketConnection.nodes[*].id").entityList(String.class).get())
-                .containsExactlyElementsOf(expectedIds("ticket-", 50));
-        first.path("operationalTicketConnection.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(true);
-        String cursor = first.path("operationalTicketConnection.pageInfo.endCursor").entity(String.class).get();
-        var last = graphQlTester.document(TICKET_PAGE).variable("org", "bounds-a")
-                .variable("after", cursor).execute();
-        last.path("operationalTicketConnection.nodes[*].id").entityList(String.class)
-                .containsExactly("ticket-51", "ticket-52", "ticket-53", "ticket-54", "ticket-55");
-        last.path("operationalTicketConnection.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(false);
-        String endCursor = last.path("operationalTicketConnection.pageInfo.endCursor").entity(String.class).get();
-        var beyond = graphQlTester.document(TICKET_PAGE).variable("org", "bounds-a").variable("after", endCursor).execute();
-        beyond.path("operationalTicketConnection.nodes").entityList(Object.class).hasSize(0);
-        beyond.path("operationalTicketConnection.pageInfo.endCursor").valueIsNull();
-        graphQlTester.document(TICKET_PAGE).variable("org", "bounds-b").variable("after", cursor)
-                .execute().errors().expect(error -> error.getMessage().equals("Invalid operational ticket cursor")).verify();
-        for (String invalid : List.of("", "not-a-cursor", cursor + "A", "x".repeat(513))) {
-            graphQlTester.document(TICKET_PAGE).variable("org", "bounds-a").variable("after", invalid)
-                    .execute().errors().expect(error -> error.getMessage().equals("Invalid operational ticket cursor")).verify();
+        assertThat(first.path("page.nodes[*].id").entityList(String.class).get())
+                .containsExactlyElementsOf(expectedIds(prefix, 50));
+        first.path("page.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(true);
+        String cursor = first.path("page.pageInfo.endCursor").entity(String.class).get();
+        var last = graphQlTester.document(query).variable("org", "bounds-a").variable("after", cursor).execute();
+        last.path("page.nodes[*].id").entityList(String.class)
+                .containsExactly(prefix + "51", prefix + "52", prefix + "53", prefix + "54", prefix + "55");
+        last.path("page.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(false);
+        String endCursor = last.path("page.pageInfo.endCursor").entity(String.class).get();
+        var beyond = graphQlTester.document(query).variable("org", "bounds-a").variable("after", endCursor).execute();
+        beyond.path("page.nodes").entityList(Object.class).hasSize(0);
+        beyond.path("page.pageInfo.endCursor").valueIsNull();
+
+        String errorMessage = "Invalid " + label + " cursor";
+        graphQlTester.document(query).variable("org", "bounds-b").variable("after", cursor)
+                .execute().errors().expect(error -> error.getMessage().equals(errorMessage)).verify();
+        String otherField = field.equals(TICKETS) ? NOTICES : TICKETS;
+        String otherCursor = graphQlTester.document(pageQuery(otherField)).variable("org", "bounds-a")
+                .execute().path("page.pageInfo.endCursor").entity(String.class).get();
+        for (String invalid : List.of("", "not-a-cursor", cursor + "A", "x".repeat(513), otherCursor)) {
+            graphQlTester.document(query).variable("org", "bounds-a").variable("after", invalid)
+                    .execute().errors().expect(error -> error.getMessage().equals(errorMessage)).verify();
         }
     }
 
-    @Test
-    void ticketConnectionEnforcesPageSizeAndComplexity() {
-        graphQlTester.document("{ operationalTicketConnection(organizationId: \"bounds-a\") { nodes { id } } }")
-                .execute().path("operationalTicketConnection.nodes").entityList(Object.class).hasSize(20);
+    @ParameterizedTest
+    @CsvSource({"operationalTicketConnection,Ticket", "notificationOutboxConnection,Notification outbox"})
+    void connectionsEnforcePageSizeAndComplexity(String field, String label) {
+        graphQlTester.document("{ page: " + field + "(organizationId: \"bounds-a\") { nodes { id } } }")
+                .execute().path("page.nodes").entityList(Object.class).hasSize(20);
         for (int size : List.of(-1, 0, 51)) {
-            graphQlTester.document(TICKET_PAGE).variable("org", "bounds-a").variable("count", size).execute()
-                    .errors().expect(error -> error.getMessage().contains("Ticket page size")).verify();
+            graphQlTester.document(pageQuery(field)).variable("org", "bounds-a").variable("count", size).execute()
+                    .errors().expect(error -> error.getMessage().contains(label + " page size")).verify();
         }
         String fields = IntStream.range(0, 16)
-                .mapToObj(i -> "p" + i + ": operationalTicketConnection(organizationId: \"bounds-a\", first: 50) { nodes { id } }")
+                .mapToObj(i -> "p" + i + ": " + field + "(organizationId: \"bounds-a\", first: 50) { nodes { id } }")
                 .collect(Collectors.joining("\n"));
         graphQlTester.document("query { " + fields + " }").execute().errors()
                 .expect(error -> error.getMessage().contains("maximum query complexity exceeded")).verify();
+    }
+
+    @Test
+    void outboxKeepsItsCreatedOrderWhenDeliveryChangesAndNewNoticesArrive(@Autowired JdbcTemplate jdbc) {
+        String insert = """
+                INSERT INTO notification_outbox(id,organization_id,recipient_subject_id,channel,event_type,
+                       idempotency_key,locale,template_key,payload_redacted,status,created_at,updated_at)
+                VALUES (?, 'changing-notices', 'recipient', 'EMAIL', 'SUPPORT_UPDATE', ?,
+                        'en', 'support', '{}', 'SKIPPED_OPT_OUT', ?::timestamptz, ?::timestamptz)
+                """;
+        String anchor = "2026-01-01T00:00:01.000002Z";
+        String older = "2026-01-01T00:00:01.000001Z";
+        jdbc.update(insert, "notice-anchor", "anchor", anchor, anchor);
+        jdbc.update(insert, "notice-older", "older", older, older);
+        var first = graphQlTester.document(pageQuery(NOTICES)).variable("org", "changing-notices")
+                .variable("count", 1).execute();
+        first.path("page.nodes[*].id").entityList(String.class).containsExactly("notice-anchor");
+        String cursor = first.path("page.pageInfo.endCursor").entity(String.class).get();
+
+        jdbc.update("UPDATE notification_outbox SET status = 'FAILED', updated_at = '2026-02-01' WHERE id = 'notice-older'");
+        jdbc.update(insert, "notice-new", "new", "2026-03-01", "2026-03-01");
+        var next = graphQlTester.document("""
+                query($after: String!) {
+                    page: notificationOutboxConnection(organizationId: "changing-notices", after: $after) {
+                        nodes { id status paidProviderMode remoteDeliveryClaimed }
+                        pageInfo { hasNextPage }
+                    }
+                }
+                """).variable("after", cursor).execute();
+        next.path("page.nodes[*].id").entityList(String.class).containsExactly("notice-older");
+        next.path("page.nodes[0].status").entity(String.class).isEqualTo("FAILED");
+        next.path("page.nodes[0].paidProviderMode").entity(String.class).isEqualTo("DISABLED");
+        next.path("page.nodes[0].remoteDeliveryClaimed").entity(Boolean.class).isEqualTo(false);
+        next.path("page.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(false);
     }
 
     @Test
@@ -240,14 +288,14 @@ class OperationsCollectionBoundsIntegrationTests {
         jdbc.update(insert, "moving-a", "a", "a", "2026-01-01T00:00:01.000002Z");
         jdbc.update(insert, "moving-b", "b", "b", "2026-01-01T00:00:01.000001Z");
         jdbc.update(insert, "moving-c", "c", "c", "2026-01-01T00:00:01.000001Z");
-        var first = graphQlTester.document(TICKET_PAGE).variable("org", "moving-tickets").variable("count", 1).execute();
-        first.path("operationalTicketConnection.nodes[*].id").entityList(String.class).containsExactly("moving-a");
-        String cursor = first.path("operationalTicketConnection.pageInfo.endCursor").entity(String.class).get();
+        var first = graphQlTester.document(pageQuery(TICKETS)).variable("org", "moving-tickets").variable("count", 1).execute();
+        first.path("page.nodes[*].id").entityList(String.class).containsExactly("moving-a");
+        String cursor = first.path("page.pageInfo.endCursor").entity(String.class).get();
         jdbc.update("UPDATE operational_tickets SET updated_at = '2026-02-01' WHERE id IN ('moving-a','moving-c')");
         jdbc.update(insert, "moving-new", "new", "new", "2026-03-01T00:00:00Z");
-        var next = graphQlTester.document(TICKET_PAGE).variable("org", "moving-tickets").variable("after", cursor).execute();
-        next.path("operationalTicketConnection.nodes[*].id").entityList(String.class).containsExactly("moving-b");
-        next.path("operationalTicketConnection.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(false);
+        var next = graphQlTester.document(pageQuery(TICKETS)).variable("org", "moving-tickets").variable("after", cursor).execute();
+        next.path("page.nodes[*].id").entityList(String.class).containsExactly("moving-b");
+        next.path("page.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(false);
     }
 
     private static List<String> expectedIds(String prefix, int count) {
