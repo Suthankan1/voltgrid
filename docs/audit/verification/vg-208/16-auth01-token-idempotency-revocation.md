@@ -23,6 +23,8 @@ cd services/station-service
 | Live WS revoke-on-retry after recoverable failed send (no CALL) | PASSED |
 | Existing revoke-before-retry / unknown-token fixtures | PASSED (recovery suite) |
 
+Tip-refreshed companion matrix (includes late Accepted after auth-revoke): [20-simulator-auth-revoke-retry-matrix.md](20-simulator-auth-revoke-retry-matrix.md).
+
 ## Not claimed
 
 - Full AUTH-01 offline local-list / hardware RFID matrix.
