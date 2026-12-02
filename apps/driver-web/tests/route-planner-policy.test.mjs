@@ -46,3 +46,42 @@ test("licensed routing stays disabled and guarantees stay false", () => {
   assert.equal(policy.mayClaimGuaranteedArrivalSoc(), false);
   assert.equal(policy.mayClaimGuaranteedChargerAvailability(), false);
 });
+
+test("gate interpretation refuses live provider and guarantee claims", () => {
+  const interpreted = policy.interpretRoutePlannerStatus({
+    licensedRoutingProviderMode: "ENABLED",
+    liveProviderAllowed: true,
+    syntheticPlansAllowed: true,
+    arrivalSocGuaranteed: true,
+    chargerAvailabilityGuaranteed: true,
+  });
+  assert.equal(interpreted.providerMode, "DISABLED");
+  assert.equal(interpreted.liveProviderAllowed, false);
+  assert.equal(interpreted.arrivalSocGuaranteed, false);
+  assert.equal(interpreted.chargerAvailabilityGuaranteed, false);
+});
+
+test("plan interpretation never claims SoC or charger availability", () => {
+  const interpreted = policy.interpretRoutePlan({
+    id: "p1",
+    organizationId: "org",
+    driverSubjectId: "drv",
+    originLat: "1",
+    originLon: "2",
+    destLat: "3",
+    destLon: "4",
+    vehicleId: null,
+    connectorType: null,
+    locationConsent: true,
+    status: "PLANNED_SYNTHETIC",
+    uncertaintyNote: "GUARANTEED arrival",
+    stops: [],
+    arrivalSocGuaranteed: true,
+    chargerAvailabilityGuaranteed: true,
+    createdAt: "2026-12-02T00:00:00Z",
+  });
+  assert.equal(interpreted.arrivalSocClaim, false);
+  assert.equal(interpreted.chargerAvailabilityClaim, false);
+  assert.equal(interpreted.liveProviderClaim, false);
+  assert.match(interpreted.detail, /fail-closed/i);
+});

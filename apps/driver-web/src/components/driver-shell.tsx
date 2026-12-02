@@ -32,6 +32,14 @@ export function DriverShell({
           </Link>
           <Link
             className="drv-muted"
+            href="/route"
+            aria-current={activePath === "/route" ? "page" : undefined}
+            style={{ fontWeight: 600 }}
+          >
+            Route
+          </Link>
+          <Link
+            className="drv-muted"
             href="/language"
             aria-current={activePath === "/language" ? "page" : undefined}
             style={{ fontWeight: 600 }}

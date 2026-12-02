@@ -68,6 +68,7 @@ test("shell nav covers discovery through support without live actions", () => {
   assert.ok(ids.includes("reservations"));
   assert.ok(ids.includes("language"));
   assert.ok(ids.includes("waitlist"));
+  assert.ok(ids.includes("route"));
   assert.ok(ids.includes("support"));
   assert.ok(ids.includes("payment"));
   assert.ok(ids.includes("vehicles"));
@@ -77,11 +78,13 @@ test("shell nav covers discovery through support without live actions", () => {
   assert.equal(routes.resolveDriverRoute("/reservations")?.id, "reservations");
   assert.equal(routes.resolveDriverRoute("/language")?.id, "language");
   assert.equal(routes.resolveDriverRoute("/waitlist")?.id, "waitlist");
+  assert.equal(routes.resolveDriverRoute("/route")?.id, "route");
   assert.equal(routes.resolveDriverRoute("/chargers/CP-1")?.id, "charger");
   assert.ok(routes.primaryNavItems().every((item) => item.primary));
   assert.equal(routes.resolveDriverRoute("/reservations")?.primary, false);
   assert.equal(routes.resolveDriverRoute("/language")?.primary, false);
   assert.equal(routes.resolveDriverRoute("/waitlist")?.primary, false);
+  assert.equal(routes.resolveDriverRoute("/route")?.primary, false);
 });
 
 test("offline policy never caches financial data or claims availability", () => {
