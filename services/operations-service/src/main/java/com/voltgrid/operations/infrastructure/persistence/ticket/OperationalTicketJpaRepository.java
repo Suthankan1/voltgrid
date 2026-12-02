@@ -11,6 +11,9 @@ import java.util.Optional;
 
 public interface OperationalTicketJpaRepository extends JpaRepository<OperationalTicketEntity, String> {
 
+    @Query(value = "SELECT nextval('operational_ticket_reference_seq')", nativeQuery = true)
+    long nextReferenceNumber();
+
     Optional<OperationalTicketEntity> findByOrganizationIdAndIdempotencyKey(
             String organizationId,
             String idempotencyKey

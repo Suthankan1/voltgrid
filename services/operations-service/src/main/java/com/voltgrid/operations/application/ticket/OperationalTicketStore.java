@@ -8,6 +8,8 @@ import java.util.Optional;
 
 public interface OperationalTicketStore {
 
+    long nextReferenceNumber();
+
     Optional<OperationalTicket> findByIdempotencyKey(String organizationId, String idempotencyKey);
 
     Optional<OperationalTicket> findById(String organizationId, String ticketId);

@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Durable OPS-02 ticket store backed by PostgreSQL (Flyway V8 schema).
+ * Durable OPS-02 ticket store backed by PostgreSQL.
  * Partner/OCPI/payment activation remains DISABLED at the service layer.
  */
 @Component
@@ -30,6 +30,12 @@ public class JpaOperationalTicketStore implements OperationalTicketStore {
     ) {
         this.tickets = tickets;
         this.transitions = transitions;
+    }
+
+    @Override
+    @Transactional
+    public long nextReferenceNumber() {
+        return tickets.nextReferenceNumber();
     }
 
     @Override
