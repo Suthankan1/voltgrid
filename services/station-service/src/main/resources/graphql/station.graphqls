@@ -283,7 +283,13 @@ FLT-01 fleet portal gates.
     siteSolarBessSnapshot(organizationId: ID!, snapshotId: ID!): SiteSolarBessSnapshot
     latestSiteSolarBessSnapshot(organizationId: ID!, siteId: ID!): SiteSolarBessSnapshot
     solarBessActivePlans(organizationId: ID!, siteId: ID!): [SolarBessOptimizationPlan!]!
-}type HostPortalStatus {
+    loadManagementStatus(organizationId: ID!): LoadManagementStatus!
+    siteImportLimit(organizationId: ID!, siteId: ID!): SiteImportLimit
+    siteStaticLoadAllocations(organizationId: ID!, siteId: ID!): [StaticLoadAllocation!]!
+    siteRemainingImportAmps(organizationId: ID!, siteId: ID!): Int
+}
+
+type HostPortalStatus {
     pilotMode: String!
     financeViewMode: String!
     uptimeClaimAllowed: Boolean!
@@ -552,7 +558,11 @@ type Mutation {
     negotiateSandboxOcpiCredentials(input: NegotiateSandboxOcpiCredentialsInput!): OcpiCredentialHandshake!
     ingestSolarBessTelemetry(input: IngestSolarBessTelemetryInput!): SiteSolarBessSnapshot!
     planSolarBessOptimization(input: PlanSolarBessOptimizationInput!): SolarBessOptimizationPlan!
-}type CommissioningActivationDecision {
+    publishSiteImportLimit(input: PublishSiteImportLimitInput!): SiteImportLimit!
+    allocateStaticLoad(input: AllocateStaticLoadInput!): StaticLoadAllocation!
+}
+
+type CommissioningActivationDecision {
     allowed: Boolean!
     reasonCode: String!
     detail: String
@@ -2273,4 +2283,55 @@ input PlanSolarBessOptimizationInput {
     snapshotId: ID!
     desiredBatteryPowerWatts: Int
     siteDemandWatts: Int!
+}
+
+input AllocateStaticLoadInput {
+    organizationId: ID!
+    siteId: ID!
+    stationId: ID!
+    evseId: Int!
+    allocatedAmps: Int!
+}
+
+type LoadManagementStatus {
+    dynamicControlMode: String!
+    """Always false while DynamicLoadControlMode is DISABLED."""
+    dynamicRemoteDispatchAllowed: Boolean!
+    staticAllocationAllowed: Boolean!
+}
+
+input PublishSiteImportLimitInput {
+    organizationId: ID!
+    siteId: ID!
+    limitAmps: Int!
+    phaseCount: Int!
+    source: String!
+    approvedBy: String!
+    effectiveFrom: String!
+}
+
+type SiteImportLimit {
+    id: ID!
+    organizationId: ID!
+    siteId: ID!
+    version: Int!
+    limitAmps: Int!
+    phaseCount: Int!
+    source: String!
+    approvedBy: String!
+    effectiveFrom: String!
+    effectiveTo: String
+    status: String!
+    createdAt: String!
+}
+
+type StaticLoadAllocation {
+    id: ID!
+    organizationId: ID!
+    siteId: ID!
+    importLimitId: ID!
+    stationId: ID!
+    evseId: Int!
+    allocatedAmps: Int!
+    createdAt: String!
 }
