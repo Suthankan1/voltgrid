@@ -1,3 +1,4 @@
+import { Alert } from "@/components/ui/alert";
 import {
   Card,
   CardContent,
@@ -25,6 +26,15 @@ export function StationConnectorsSection({
 
   return (
     <section aria-labelledby="station-connectors-title" className="space-y-4">
+      <Alert variant="info" announce="none" title="Status freshness">
+        {model.freshnessPolicy.detail} staleCountsAsAvailable=
+        {String(model.freshnessPolicy.staleCountsAsAvailable)}; commercialActivationWired=
+        {String(model.freshnessPolicy.commercialActivationWired)}.
+        {model.freshnessPolicyError
+          ? ` Policy load: ${model.freshnessPolicyError}`
+          : ""}
+      </Alert>
+
       <Card padding="md">
         <CardHeader>
           <div className="min-w-0 flex-1">
@@ -32,7 +42,7 @@ export function StationConnectorsSection({
               Charging equipment & connectors
             </CardTitle>
             <CardDescription>
-              Charger illustrations are generic visual representations and do not establish hardware model, cabinet count, power rating, or live vehicle presence.
+              Charger illustrations are generic visual representations and do not establish hardware model, cabinet count, power rating, or live vehicle presence. STALE/UNKNOWN connector observations never count as free capacity.
             </CardDescription>
           </div>
           <p className="font-sans text-[0.8125rem] font-medium text-[color:var(--vg-text-secondary)]">

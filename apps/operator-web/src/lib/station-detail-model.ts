@@ -15,8 +15,17 @@ import type {
   Station,
   StationConnector,
   StationPageDataSnapshot,
+  StatusFreshness,
 } from "./station-api";
 import { formatUtcRetrievalTime } from "./station-snapshot-utils";
+import type { StatusFreshnessPolicySnapshot } from "./status-freshness-api";
+import {
+  freshnessTrustLabel,
+  interpretStatusFreshnessPolicy,
+  isHonestlyDefinitivelyAvailable,
+  normalizeStatusFreshness,
+  type StatusFreshnessGateInterpretation,
+} from "./status-freshness-policy";
 
 export const DEFAULT_OVERVIEW_CONNECTOR_PREVIEW = 6;
 export const DEFAULT_OVERVIEW_SESSION_PREVIEW = 5;
@@ -42,6 +51,10 @@ export interface ConnectorPresentationItem {
   compositeKey: string;
   compositeLabel: string;
   connector: StationConnector;
+  statusFreshness: StatusFreshness;
+  freshnessLabel: string;
+  definitivelyAvailableClaim: boolean;
+  definitivelyAvailableHonest: boolean;
   activeSession: {
     transactionId: string;
     href: string;
@@ -111,6 +124,9 @@ export interface StationDetailPresentationModel {
   hasMoreSessions: boolean;
   attention: StationAttentionSummary;
   remoteOperations: RemoteOperationsPresentation;
+  freshnessPolicy: StatusFreshnessGateInterpretation;
+  freshnessPolicyAvailability: "live" | "unavailable" | "missing";
+  freshnessPolicyError: string | null;
 }
 
 const VALID_SECTIONS = new Set<StationDetailSection>([
@@ -307,6 +323,7 @@ export function buildStationDetailModel(
     connectorPreviewLimit?: number;
     sessionPreviewLimit?: number;
     capabilityStatus?: RemoteCommandCapabilityStatusSnapshot | null;
+    freshnessPolicy?: StatusFreshnessPolicySnapshot | null;
   } = {},
 ): StationDetailPresentationModel {
   const { station, connectors, transactions } = snapshot;
@@ -385,6 +402,7 @@ export function buildStationDetailModel(
         transactions.state === "live"
           ? activeSessionByConnector.get(key)
           : undefined;
+      const statusFreshness = normalizeStatusFreshness(connector.statusFreshness);
 
       return {
         compositeKey: key,
@@ -393,6 +411,10 @@ export function buildStationDetailModel(
           connector.connectorId,
         ),
         connector,
+        statusFreshness,
+        freshnessLabel: freshnessTrustLabel(statusFreshness),
+        definitivelyAvailableClaim: connector.definitivelyAvailable === true,
+        definitivelyAvailableHonest: isHonestlyDefinitivelyAvailable(connector),
         activeSession: matchedActive
           ? {
               transactionId: matchedActive.transactionId,
@@ -493,6 +515,11 @@ export function buildStationDetailModel(
         : null,
   };
 
+  const freshnessSnapshot = options.freshnessPolicy ?? null;
+  const freshnessPolicy = interpretStatusFreshnessPolicy(
+    freshnessSnapshot?.policy,
+  );
+
   return {
     station,
     isOffline,
@@ -517,6 +544,12 @@ export function buildStationDetailModel(
     allSessions,
     overviewSessions: allSessions.slice(0, sessionPreviewLimit),
     hasMoreSessions: allSessions.length > sessionPreviewLimit,
+    freshnessPolicy,
+    freshnessPolicyAvailability: freshnessSnapshot?.state ?? "missing",
+    freshnessPolicyError:
+      freshnessSnapshot && freshnessSnapshot.state !== "live"
+        ? freshnessSnapshot.message
+        : null,
     attention,
     remoteOperations,
   };

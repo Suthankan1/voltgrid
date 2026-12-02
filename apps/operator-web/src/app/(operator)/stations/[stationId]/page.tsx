@@ -17,6 +17,7 @@ import {
   buildStationDetailModel,
   normalizeStationDetailSection,
 } from "@/lib/station-detail-model";
+import { getConnectorStatusFreshnessPolicy } from "@/lib/status-freshness-api";
 
 export const dynamic = "force-dynamic";
 
@@ -92,12 +93,16 @@ export default async function StationPage({
       : null) ??
     session.user?.activeOrganizationId ??
     null;
-  const capabilityStatus = await getRemoteCommandCapabilityStatus(organizationId);
+  const [capabilityStatus, freshnessPolicy] = await Promise.all([
+    getRemoteCommandCapabilityStatus(organizationId),
+    getConnectorStatusFreshnessPolicy(organizationId),
+  ]);
   const model = buildStationDetailModel(pageData, {
     section: activeSection,
     returnPath,
     retrievedAtIso,
     capabilityStatus,
+    freshnessPolicy,
   });
 
   return (

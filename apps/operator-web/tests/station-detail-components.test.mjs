@@ -287,3 +287,42 @@ test("StationSessionsSection and StationConnectionSection enforce encoded links,
   assert.match(connectionHtml, /No public WebSocket gateway URL is configured/);
   assert.doesNotMatch(connectionHtml, /graphql/i);
 });
+
+test("StationConnectorsSection surfaces freshness banner and stale trust labels", () => {
+  const model = buildStationDetailModel({
+    state: "live",
+    station: { id: "CP-F", name: "Freshness Hub", status: "ONLINE", organizationId: "org_a" },
+    connectors: {
+      state: "live",
+      items: [
+        {
+          evseId: 1,
+          connectorId: 1,
+          status: "AVAILABLE",
+          statusUpdatedAt: "2026-12-01T12:00:00Z",
+          statusFreshness: "STALE",
+          definitivelyAvailable: true,
+        },
+      ],
+    },
+    transactions: { state: "live", items: [] },
+  }, {
+    freshnessPolicy: {
+      state: "live",
+      policy: {
+        staleAfterSeconds: 90,
+        maxFutureSkewSeconds: 15,
+        commercialActivationWired: false,
+        staleCountsAsAvailable: false,
+      },
+    },
+  });
+  const html = renderToStaticMarkup(
+    React.createElement(StationConnectorsSection, { model }),
+  );
+  assert.match(html, /Status freshness/);
+  assert.match(html, /staleCountsAsAvailable=false/);
+  assert.match(html, /Freshness: STALE/);
+  assert.match(html, /Definitive availability: false/);
+  assert.match(html, /GraphQL claim ignored/);
+});
