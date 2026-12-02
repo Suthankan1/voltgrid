@@ -1,6 +1,7 @@
 package com.voltgrid.station.api.ocpp;
 
 import com.voltgrid.station.application.StationConnectivityService;
+import com.voltgrid.station.application.SupersededConnectionGenerationException;
 import com.voltgrid.station.application.security.OcppSessionFencer;
 import com.voltgrid.station.application.security.StationCredentialService;
 import com.voltgrid.station.infrastructure.lifecycle.ApplicationShutdownState;
@@ -38,10 +39,20 @@ public class OcppWebSocketHandler
     private MeterRegistry meterRegistry;
     private com.voltgrid.station.application.StationCommandService commandService;
     private int maxTextMessageBytes = DEFAULT_MAX_TEXT_MESSAGE_BYTES;
+    /**
+     * Test-only: runs after the pre-process generation check and before frame processing
+     * so dual-context ITs can inject a peer reconnect into the TOCTOU window.
+     */
+    private volatile Runnable afterGenerationCheckHook;
 
     @Autowired(required = false)
     public void setCommandService(com.voltgrid.station.application.StationCommandService commandService) {
         this.commandService = commandService;
+    }
+
+    /** Test-only hook for generation-check → frame-process TOCTOU injection. */
+    void setAfterGenerationCheckHook(Runnable afterGenerationCheckHook) {
+        this.afterGenerationCheckHook = afterGenerationCheckHook;
     }
 
     @Autowired
@@ -166,6 +177,11 @@ public class OcppWebSocketHandler
             return;
         }
 
+        Runnable toctouHook = afterGenerationCheckHook;
+        if (toctouHook != null) {
+            toctouHook.run();
+        }
+
         var credentialId = (String) session.getAttributes().get(OcppHandshakeInterceptor.CREDENTIAL_ID_ATTRIBUTE);
         if (credentialId != null && (credentialService == null || !credentialService.isCredentialActive(stationId, credentialId))) {
             session.close(CloseStatus.POLICY_VIOLATION.withReason("Station credential is no longer active"));
@@ -184,7 +200,8 @@ public class OcppWebSocketHandler
         try {
             var response = messageProcessor.process(
                     stationId,
-                    message.getPayload()
+                    message.getPayload(),
+                    generation
             );
 
             if (meterRegistry != null) {
@@ -197,6 +214,11 @@ public class OcppWebSocketHandler
                 );
             }
 
+        } catch (SupersededConnectionGenerationException superseded) {
+            if (meterRegistry != null) {
+                meterRegistry.counter("voltgrid.ocpp.messages.received", "status", "superseded_generation").increment();
+            }
+            session.close(CloseStatus.POLICY_VIOLATION.withReason("Superseded by newer connection generation"));
         } catch (IllegalArgumentException exception) {
             if (meterRegistry != null) {
                 meterRegistry.counter("voltgrid.ocpp.messages.received", "status", "invalid_frame").increment();

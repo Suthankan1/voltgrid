@@ -8,6 +8,7 @@ import com.voltgrid.station.application.InvalidTransactionSequenceException;
 import com.voltgrid.station.application.StationConnectivityService;
 import com.voltgrid.station.application.StationConnectorStatusService;
 import com.voltgrid.station.application.StationTransactionService;
+import com.voltgrid.station.application.SupersededConnectionGenerationException;
 import com.voltgrid.station.application.TransactionNotActiveException;
 import com.voltgrid.station.application.TransactionNotFoundException;
 import com.voltgrid.station.domain.ChargingTransaction;
@@ -83,6 +84,20 @@ public class OcppMessageProcessor {
             @SpanAttribute("station.id") String stationId,
             String rawMessage
     ) {
+        return process(stationId, rawMessage, null);
+    }
+
+    /**
+     * @param expectedGeneration connection generation from the WebSocket session attribute;
+     *                           when non-null, durable connectivity mutations fail closed if a
+     *                           peer reconnect has already superseded this session (TOCTOU).
+     */
+    @WithSpan("ocpp.message")
+    public String process(
+            @SpanAttribute("station.id") String stationId,
+            String rawMessage,
+            Long expectedGeneration
+    ) {
         try {
             var message = jsonMapper.readTree(rawMessage);
 
@@ -98,7 +113,7 @@ public class OcppMessageProcessor {
                     var payloadNode = message.size() > 2 ? message.get(2) : jsonMapper.createObjectNode();
                     commandService.handleCommandResponse(stationId, messageId, jsonMapper.writeValueAsString(payloadNode));
                 }
-                connectivityService.recordActivity(stationId, Instant.now());
+                recordActivityOrFailClosed(stationId, Instant.now(), expectedGeneration);
                 return null;
             }
 
@@ -108,7 +123,7 @@ public class OcppMessageProcessor {
                     String errorDesc = message.size() > 3 && message.get(3).isString() ? message.get(3).stringValue() : "";
                     commandService.handleCommandError(stationId, messageId, errorCode, errorDesc);
                 }
-                connectivityService.recordActivity(stationId, Instant.now());
+                recordActivityOrFailClosed(stationId, Instant.now(), expectedGeneration);
                 return null;
             }
 
@@ -131,41 +146,47 @@ public class OcppMessageProcessor {
                         handleBootNotification(
                                 stationId,
                                 messageId,
-                                message.get(3)
+                                message.get(3),
+                                expectedGeneration
                         );
 
                 case "Heartbeat" ->
                         handleHeartbeat(
                                 stationId,
-                                messageId
+                                messageId,
+                                expectedGeneration
                         );
 
                 case "StatusNotification" ->
                         handleStatusNotification(
                                 stationId,
                                 messageId,
-                                message.get(3)
+                                message.get(3),
+                                expectedGeneration
                         );
 
                 case "Authorize" ->
                         handleAuthorize(
                                 stationId,
                                 messageId,
-                                message.get(3)
+                                message.get(3),
+                                expectedGeneration
                         );
 
                 case "TransactionEvent" ->
                         handleTransactionEvent(
                                 stationId,
                                 messageId,
-                                message.get(3)
+                                message.get(3),
+                                expectedGeneration
                         );
 
                 case "MeterValues" ->
                         handleMeterValues(
                                 stationId,
                                 messageId,
-                                message.get(3)
+                                message.get(3),
+                                expectedGeneration
                         );
 
                 default ->
@@ -187,7 +208,8 @@ public class OcppMessageProcessor {
     private String handleBootNotification(
             String stationId,
             String messageId,
-            JsonNode payload
+            JsonNode payload,
+            Long expectedGeneration
     ) {
         var request = jsonMapper.treeToValue(
                 payload,
@@ -204,10 +226,7 @@ public class OcppMessageProcessor {
 
         var now = Instant.now();
 
-        connectivityService.markOnline(
-                stationId,
-                now
-        );
+        markOnlineOrFailClosed(stationId, now, expectedGeneration);
 
         var responsePayload =
                 jsonMapper.createObjectNode();
@@ -241,14 +260,12 @@ public class OcppMessageProcessor {
 
     private String handleHeartbeat(
             String stationId,
-            String messageId
+            String messageId,
+            Long expectedGeneration
     ) {
         var now = Instant.now();
 
-        connectivityService.recordActivity(
-                stationId,
-                now
-        );
+        recordActivityOrFailClosed(stationId, now, expectedGeneration);
 
         var responsePayload =
                 jsonMapper.createObjectNode();
@@ -273,7 +290,8 @@ public class OcppMessageProcessor {
     private String handleStatusNotification(
             String stationId,
             String messageId,
-            JsonNode payload
+            JsonNode payload,
+            Long expectedGeneration
     ) {
         var request = jsonMapper.treeToValue(
                 payload,
@@ -316,17 +334,15 @@ public class OcppMessageProcessor {
 
         var receivedAt = Instant.now();
 
+        // Generation gate before durable connector mutation (closes TOCTOU with peer reconnect).
+        recordActivityOrFailClosed(stationId, receivedAt, expectedGeneration);
+
         connectorStatusService.updateStatus(
                 stationId,
                 request.evseId(),
                 request.connectorId(),
                 status,
                 statusUpdatedAt
-        );
-
-        connectivityService.recordActivity(
-                stationId,
-                receivedAt
         );
 
         var response =
@@ -346,7 +362,8 @@ public class OcppMessageProcessor {
     private String handleAuthorize(
             String stationId,
             String messageId,
-            JsonNode payload
+            JsonNode payload,
+            Long expectedGeneration
     ) {
         var idToken =
                 payload.get("idToken");
@@ -413,9 +430,10 @@ public class OcppMessageProcessor {
                 idTokenInfo
         );
 
-        connectivityService.recordActivity(
+        recordActivityOrFailClosed(
                 stationId,
-                Instant.now()
+                Instant.now(),
+                expectedGeneration
         );
 
         var response =
@@ -433,7 +451,8 @@ public class OcppMessageProcessor {
     private String handleTransactionEvent(
             String stationId,
             String messageId,
-            JsonNode payload
+            JsonNode payload,
+            Long expectedGeneration
     ) {
         var remoteStartId = payload.path("transactionInfo").path("remoteStartId");
         if (!remoteStartId.isMissingNode() && (!remoteStartId.isIntegralNumber()
@@ -558,9 +577,10 @@ public class OcppMessageProcessor {
             );
         }
 
-        connectivityService.recordActivity(
+        recordActivityOrFailClosed(
                 stationId,
-                Instant.now()
+                Instant.now(),
+                expectedGeneration
         );
 
         var response =
@@ -846,7 +866,8 @@ public class OcppMessageProcessor {
     private String handleMeterValues(
             String stationId,
             String messageId,
-            JsonNode payload
+            JsonNode payload,
+            Long expectedGeneration
     ) {
         if (payload == null || !payload.isObject()) {
             return callError(
@@ -879,9 +900,10 @@ public class OcppMessageProcessor {
             meterValueService.recordMeterValues(stationId, request.evseId(), request.meterValue());
         }
 
-        connectivityService.recordActivity(
+        recordActivityOrFailClosed(
                 stationId,
-                Instant.now()
+                Instant.now(),
+                expectedGeneration
         );
 
         var response = jsonMapper.createArrayNode();
@@ -890,5 +912,29 @@ public class OcppMessageProcessor {
         response.add(jsonMapper.createObjectNode());
 
         return jsonMapper.writeValueAsString(response);
+    }
+
+    private void recordActivityOrFailClosed(
+            String stationId,
+            Instant seenAt,
+            Long expectedGeneration
+    ) {
+        if (expectedGeneration == null) {
+            connectivityService.recordActivity(stationId, seenAt);
+            return;
+        }
+        connectivityService.recordActivity(stationId, seenAt, expectedGeneration);
+    }
+
+    private void markOnlineOrFailClosed(
+            String stationId,
+            Instant seenAt,
+            Long expectedGeneration
+    ) {
+        if (expectedGeneration == null) {
+            connectivityService.markOnline(stationId, seenAt);
+            return;
+        }
+        connectivityService.markOnline(stationId, seenAt, expectedGeneration);
     }
 }

@@ -21,6 +21,7 @@ This directory contains verification evidence for **[VG-204][P0] Distributed rel
 15. [15-multi-instance-membership-revoke-tip-regression.md](./15-multi-instance-membership-revoke-tip-regression.md): Tip re-verification of dual-context membership revoke/downgrade on shared PostgreSQL; static Mac gate.
 16. [16-equal-timestamp-unsequenced-fail-closed.md](./16-equal-timestamp-unsequenced-fail-closed.md): BUG-010 residual — reject equal wall-clock timestamps when no causal sequence is present.
 17. [17-liveness-status-sequence-emit.md](./17-liveness-status-sequence-emit.md): Liveness stale-offline preserves generation and emits positive `statusSequenceNumber`.
-18. _(reserved / open tip siblings)_ generation→frame TOCTOU (`#413`) / dispatch peer defer (`#402` uses `19-…`).
+18. [18-generation-frame-toctou.md](./18-generation-frame-toctou.md): Generation-check → frame-process TOCTOU — peer reconnect mid-frame fails closed with no durable `lastSeenAt` side effect.
+19. _(reserved / open tip sibling)_ dispatch peer defer (`#422` uses `19-…`).
 20. [20-fencing-causal-tip-regression.md](./20-fencing-causal-tip-regression.md): Tip re-verification of dual-context fencing + equal-timestamp causal / BUG-010 fail-closed; static Mac gate.
 21. [21-status-event-positive-sequence.md](./21-status-event-positive-sequence.md): Emit-side fail-closed — station `StationStatusChangedEvent` requires positive `sequenceNumber`.

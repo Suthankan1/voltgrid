@@ -23,6 +23,7 @@ import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.net.ServerSocket;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -194,6 +195,61 @@ class DualContextStationConnectionFencingIntegrationTests {
 
         assertThat(handlerA.sendCall(stationId, "m1", "RequestStartTransaction", "{}")).isFalse();
         assertThat(handlerB.sendCall(stationId, "m2", "RequestStartTransaction", "{}")).isTrue();
+    }
+
+    @Test
+    void generationCheckToFrameProcessToctouRejectsStaleHeartbeatWithoutDurableSideEffect() throws Exception {
+        String stationId = "STATION-DUAL-FENCE-001";
+        OcppWebSocketHandler handlerA = instanceA.getBean(OcppWebSocketHandler.class);
+        OcppWebSocketHandler handlerB = instanceB.getBean(OcppWebSocketHandler.class);
+        StationReader reader = instanceA.getBean(StationReader.class);
+
+        WebSocketSession sessionA = mockSession(stationId);
+        handlerA.afterConnectionEstablished(sessionA);
+
+        var afterA = reader.findById(stationId).orElseThrow();
+        long gen1 = afterA.connectionGeneration();
+
+        var enteredWindow = new CountDownLatch(1);
+        var peerRegistered = new CountDownLatch(1);
+        var lastSeenAfterPeer = new Instant[1];
+        var generationAfterPeer = new long[1];
+        handlerA.setAfterGenerationCheckHook(() -> {
+            enteredWindow.countDown();
+            try {
+                assertThat(peerRegistered.await(10, TimeUnit.SECONDS)).isTrue();
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(interrupted);
+            }
+        });
+
+        try (var executor = Executors.newSingleThreadExecutor()) {
+            var peer = executor.submit(() -> {
+                assertThat(enteredWindow.await(10, TimeUnit.SECONDS)).isTrue();
+                WebSocketSession sessionB = mockSession(stationId);
+                handlerB.afterConnectionEstablished(sessionB);
+                var afterPeer = reader.findById(stationId).orElseThrow();
+                lastSeenAfterPeer[0] = afterPeer.lastSeenAt();
+                generationAfterPeer[0] = afterPeer.connectionGeneration();
+                peerRegistered.countDown();
+                return null;
+            });
+
+            handlerA.handleTextMessage(sessionA, new TextMessage("[2, \"toctou-1\", \"Heartbeat\", {}]"));
+            peer.get(15, TimeUnit.SECONDS);
+        } finally {
+            handlerA.setAfterGenerationCheckHook(null);
+        }
+
+        verify(sessionA).close(CloseStatus.POLICY_VIOLATION.withReason("Superseded by newer connection generation"));
+
+        var afterStale = reader.findById(stationId).orElseThrow();
+        assertThat(generationAfterPeer[0]).isGreaterThan(gen1);
+        assertThat(afterStale.connectionGeneration()).isEqualTo(generationAfterPeer[0]);
+        assertThat(afterStale.lastSeenAt())
+                .as("Superseded heartbeat must not mutate lastSeenAt after peer reconnect")
+                .isEqualTo(lastSeenAfterPeer[0]);
     }
 
     private static WebSocketSession mockSession(String stationId) {
