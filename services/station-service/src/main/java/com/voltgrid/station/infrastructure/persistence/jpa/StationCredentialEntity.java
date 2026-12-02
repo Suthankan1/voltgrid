@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.Instant;
 
@@ -36,6 +37,10 @@ public class StationCredentialEntity {
     @Column(name = "revoked_at")
     private Instant revokedAt;
 
+    @Version
+    @Column(name = "row_version", nullable = false)
+    private long rowVersion;
+
     protected StationCredentialEntity() {}
 
     public StationCredentialEntity(
@@ -65,4 +70,5 @@ public class StationCredentialEntity {
     public void setExpiresAt(Instant expiresAt) { this.expiresAt = expiresAt; }
     public Instant getRevokedAt() { return revokedAt; }
     public void setRevokedAt(Instant revokedAt) { this.revokedAt = revokedAt; }
+    public long getRowVersion() { return rowVersion; }
 }
