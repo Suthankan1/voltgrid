@@ -3,6 +3,8 @@ import { isDefinitiveFreeCapacity } from "./discovery-list-policy";
 import type { DriverHistorySnapshot } from "./driver-history-api";
 import { mayExportHistory } from "./driver-history-policy";
 import type { DriverShellStatusSnapshot } from "./driver-shell-status-policy";
+import type { LiveSessionSnapshot } from "./live-session-api";
+import { mayShowPaymentSuccess } from "./live-session-policy";
 import { primaryNavItems, type DriverNavItem } from "./driver-routes";
 import { DriverFeatureGates } from "./driver-feature-gates";
 
@@ -205,16 +207,116 @@ export function buildHistoryChromeModel(
 export type SessionChromeModel = {
   title: string;
   liveActionsAllowed: boolean;
+  paymentSuccessAllowed: boolean;
+  availability: "live" | "missing" | "unavailable" | "unconfigured";
+  message: string | null;
   detail: string;
+  transportMode: string;
+  paymentDisplayMode: string;
+  statusLabel: string | null;
+  acceptedImpliesCharging: false;
+  observedImpliesPayment: false;
+  session: {
+    stationId: string;
+    transactionId: string;
+    evseId: number;
+    lifecycleStatus: string;
+    measurementFreshness: string;
+    deliveredEnergyStatus: string;
+    deliveredEnergyKwh: number | null;
+    latestPowerKw: number | null;
+    estimateStatus: string;
+    estimatedCostLabel: string;
+    mayClaimDefinitiveMeasurement: boolean;
+    mayPoll: boolean;
+  } | null;
 };
 
 export function buildSessionChromeModel(
   shell: DriverShellStatusSnapshot,
+  liveSession?: LiveSessionSnapshot | null,
 ): SessionChromeModel {
-  return {
-    title: "Session",
+  const baseDetail = `${shell.detail} Live remote start/stop stays DISABLED in the PWA chrome. Accepted≠charging; Observed≠payment.`;
+  const denied = {
+    title: "Session" as const,
     liveActionsAllowed: false,
-    detail: `${shell.detail} Live remote start/stop stays DISABLED in the PWA chrome.`,
+    paymentSuccessAllowed: false,
+    acceptedImpliesCharging: false as const,
+    observedImpliesPayment: false as const,
+    transportMode: "POLL_ONLY",
+    paymentDisplayMode: "DISABLED",
+  };
+
+  if (!liveSession || liveSession.state === "unconfigured") {
+    return {
+      ...denied,
+      availability: "unconfigured",
+      message:
+        liveSession?.message ??
+        "Set DRIVER_SESSION_STATION_ID and DRIVER_SESSION_TRANSACTION_ID to poll a session.",
+      detail: baseDetail,
+      statusLabel: null,
+      session: null,
+    };
+  }
+
+  if (liveSession.state === "unavailable") {
+    return {
+      ...denied,
+      availability: "unavailable",
+      message: liveSession.message,
+      detail: `${baseDetail} ${liveSession.interpretation.detail}`,
+      statusLabel: null,
+      session: null,
+    };
+  }
+
+  if (liveSession.state === "missing") {
+    return {
+      ...denied,
+      availability: "missing",
+      message: liveSession.message,
+      detail: `${baseDetail} ${liveSession.interpretation.detail}`,
+      statusLabel: null,
+      session: null,
+    };
+  }
+
+  const { session, interpretation, statusLabel } = liveSession;
+  // Payment display stays DISABLED — never surface settled-cost success copy.
+  const estimatedCostLabel =
+    mayShowPaymentSuccess() && interpretation.mayShowSettledCost
+      ? session.estimatedCostLkr == null
+        ? "Settlement estimate unavailable"
+        : `Estimate LKR ${session.estimatedCostLkr}`
+      : "Settlement estimate withheld (payment display DISABLED)";
+
+  return {
+    ...denied,
+    availability: "live",
+    message: null,
+    detail: `${baseDetail} ${interpretation.detail}`,
+    transportMode: session.transportMode,
+    paymentDisplayMode: session.paymentDisplayMode,
+    statusLabel,
+    session: {
+      stationId: session.stationId,
+      transactionId: session.transactionId,
+      evseId: session.evseId,
+      lifecycleStatus: session.lifecycleStatus,
+      measurementFreshness: session.measurementFreshness,
+      deliveredEnergyStatus: session.deliveredEnergyStatus,
+      deliveredEnergyKwh: interpretation.mayClaimDefinitiveMeasurement
+        ? session.deliveredEnergyKwh
+        : null,
+      latestPowerKw: interpretation.mayClaimDefinitiveMeasurement
+        ? session.latestPowerKw
+        : null,
+      estimateStatus: session.estimateStatus,
+      estimatedCostLabel,
+      mayClaimDefinitiveMeasurement: interpretation.mayClaimDefinitiveMeasurement,
+      mayPoll: interpretation.mayPoll && !DriverFeatureGates.liveRemoteStartStop,
+    },
   };
 }
 

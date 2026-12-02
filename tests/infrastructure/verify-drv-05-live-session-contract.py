@@ -57,6 +57,31 @@ REQUIRED = {
         "Observed",
         "CommercialActivationGate",
     ],
+    "docs/audit/verification/drv-05/04-live-session-poll-ui-wire.md": [
+        "driverLiveSession",
+        "poll-only",
+        "Accepted≠charging",
+        "Observed≠payment",
+        "Payment display stays **DISABLED**",
+    ],
+    "apps/driver-web/src/lib/live-session-api.ts": [
+        "getDriverLiveSession",
+        "driverLiveSession(",
+        "poll-only",
+    ],
+    "apps/driver-web/src/app/session/page.tsx": [
+        "getDriverLiveSession",
+        "Accepted≠charging",
+        "Observed≠payment",
+    ],
+    "apps/driver-web/src/lib/driver-chrome-model.ts": [
+        "paymentSuccessAllowed",
+        "acceptedImpliesCharging",
+        "Settlement estimate withheld",
+    ],
+    "apps/driver-web/tests/live-session-api.test.mjs": [
+        "fetches poll-only driverLiveSession without payment success claims",
+    ],
 }
 
 
