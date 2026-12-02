@@ -46,3 +46,18 @@ test("ocpi activation stays disabled", () => {
   assert.equal(policy.maySyncLiveOcpiPartnerData(), false);
   assert.equal(policy.mayEnableLiveOcpiModule("locations"), false);
 });
+
+test("gate interpretation refuses enabled live-sync echoes", () => {
+  const interpreted = policy.interpretOcpiStatus({
+    activationMode: "ENABLED",
+    targetVersion: "2.3",
+    compatVersion: "2.2.1",
+    livePartnerSyncAllowed: true,
+    sandboxNegotiationAllowed: true,
+    advertisedModules: ["locations"],
+  });
+  assert.equal(interpreted.activationMode, "DISABLED");
+  assert.equal(interpreted.livePartnerSyncAllowed, false);
+  assert.equal(interpreted.sandboxNegotiationAllowed, true);
+  assert.match(interpreted.detail, /DISABLED/i);
+});
