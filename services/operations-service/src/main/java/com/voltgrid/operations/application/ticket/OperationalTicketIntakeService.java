@@ -13,7 +13,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * OPS-02 ticket intake foundation.
@@ -27,7 +26,6 @@ public class OperationalTicketIntakeService {
     private final OperationalTicketStore store;
     private final OperationalTicketNotificationPort notifications;
     private final Clock clock;
-    private final AtomicLong referenceSequence = new AtomicLong(1);
 
     public OperationalTicketIntakeService(
             OperationalTicketStore store,
@@ -118,7 +116,7 @@ public class OperationalTicketIntakeService {
     }
 
     private String nextReference(String organizationId) {
-        long seq = referenceSequence.getAndIncrement();
+        long seq = store.nextReferenceNumber();
         String org = organizationId.replaceAll("[^A-Za-z0-9]", "").toUpperCase(Locale.ROOT);
         if (org.length() > 8) {
             org = org.substring(0, 8);
