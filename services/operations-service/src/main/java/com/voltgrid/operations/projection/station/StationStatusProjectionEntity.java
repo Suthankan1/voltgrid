@@ -167,7 +167,9 @@ public class StationStatusProjectionEntity {
         if (this.sequenceNumber > 0 && sequenceNumber <= this.sequenceNumber) {
             return false;
         }
-        if (sequenceNumber <= 0 && statusChangedAt.isBefore(this.statusChangedAt)) {
+        // Legacy unsequenced path: require a strictly newer wall-clock timestamp.
+        // Equal timestamps without a causal sequence are rejected (BUG-010 fail-closed).
+        if (sequenceNumber <= 0 && !statusChangedAt.isAfter(this.statusChangedAt)) {
             return false;
         }
 
