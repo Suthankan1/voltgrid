@@ -8,7 +8,7 @@ Closes the **Mac-documentable** portion of “measured field SLIs/SLOs” left o
 
 | Field | Value |
 | --- | --- |
-| Tip SHA (authoring) | `66953a33c29324b5c87df51580cd7d3fce61b4f7` (`#307` on `main`; includes `#309`) |
+| Tip SHA (authoring) | `22d55332f9bd59be5ce7e8dc4f86c1ff125ac493` (`#307` on `main`; includes `#309`) |
 
 ## SLI candidates (instrumented on main)
 
@@ -43,7 +43,7 @@ Asserts each Micrometer name appears under `services/*/src/main/**`, and each al
 | Item | Disposition | Owner |
 | --- | --- | --- |
 | In-repo SLI candidate catalogue + static gate (this dossier) | `FIXED` | Observability / platform |
-| Measured field SLOs / error budgets under load | `OPEN` | Observability (VG-209 load gate) |
+| Measured field SLOs / error budgets under load | `OPEN` (cardinality bound under synthetic load in [08-…](08-metric-cardinality-bounded-load.md); 5k still VG-209) | Observability |
 | Production paging rota | `OPEN` | Owner + SRE |
 | Paid notification providers | DISABLED | Product + counsel |
 
