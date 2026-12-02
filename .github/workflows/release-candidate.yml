@@ -79,6 +79,17 @@ jobs:
             image-id.txt
             trivy.json
 
+  restore:
+    name: Restore Station and Authorization databases
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Migrate, restore and compare isolated PostgreSQL fixtures
+        run: ./integration-tests/postgresql-restore/run.sh --pull-missing
+
   telemetry:
     name: Check Prometheus discovery of the local Alertmanager
     runs-on: ubuntu-latest
@@ -108,7 +119,7 @@ jobs:
   result:
     name: Release candidate result
     if: always()
-    needs: [authorization, station, operations, authorization-flow, operator, driver, terraform, observability, security, codeql, image-scan, telemetry]
+    needs: [authorization, station, operations, authorization-flow, operator, driver, terraform, observability, security, codeql, image-scan, restore, telemetry]
     runs-on: ubuntu-latest
     steps:
       - name: Record each result and require all suites to succeed
