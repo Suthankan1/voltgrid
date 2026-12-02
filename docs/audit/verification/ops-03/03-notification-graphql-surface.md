@@ -22,3 +22,5 @@ cd services/operations-service
 - Real provider onboarding / paid email/SMS/push
 - Closure of #37 / #64
 - Partner/OCPI/payment/CommercialActivationGate enablement
+
+Tip regression: [04-notifications-tip-regression.md](04-notifications-tip-regression.md).
