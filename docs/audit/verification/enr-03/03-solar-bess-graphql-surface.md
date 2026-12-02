@@ -22,3 +22,5 @@ cd services/station-service
 ## Not claimed
 
 - Live inverter dispatch; closure of #64
+
+Tip regression: [04-solar-bess-tip-regression.md](04-solar-bess-tip-regression.md).
