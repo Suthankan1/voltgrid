@@ -8,3 +8,4 @@ Verification evidence for **DRV-09: Waitlist/queue ETA** ([Issue #56](https://gi
 - [02-jpa-waitlist-store.md](02-jpa-waitlist-store.md) — Runtime JPA store for waitlist entries.
 - [03-waitlist-graphql-surface.md](03-waitlist-graphql-surface.md) — GraphQL status/join/cancel; guaranteed start always false.
 - [04-waitlist-tip-regression.md](04-waitlist-tip-regression.md) — Tip re-verification Mac gate (Refs #64).
+- [05-driver-waitlist-ui.md](05-driver-waitlist-ui.md) — `/waitlist` chrome; guaranteed start DISABLED.

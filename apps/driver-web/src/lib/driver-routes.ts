@@ -9,6 +9,7 @@ export type DriverRouteId =
   | "history"
   | "reservations"
   | "language"
+  | "waitlist"
   | "support"
   | "payment"
   | "vehicles"
@@ -93,6 +94,14 @@ export const DRIVER_NAV_ITEMS: readonly DriverNavItem[] = [
     liveAction: false,
     primary: false,
     requiresAuth: false,
+  },
+  {
+    id: "waitlist",
+    path: "/waitlist",
+    labelKey: "nav.waitlist",
+    liveAction: false,
+    primary: false,
+    requiresAuth: true,
   },
   {
     id: "support",
