@@ -4,8 +4,8 @@ import com.voltgrid.operations.application.StationStatusQueryService;
 import com.voltgrid.operations.application.security.DeniedAuditClient;
 import com.voltgrid.operations.api.security.SecurityContext;
 import com.voltgrid.operations.domain.security.AuthenticatedUser;
+import com.voltgrid.operations.domain.security.OrganizationRole;
 import org.junit.jupiter.api.AfterEach;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest;
@@ -35,7 +35,7 @@ class StationStatusGraphQlControllerTests {
 
     @Test
     void shouldReturnStationStatus() {
-        SecurityContext.set(new AuthenticatedUser("test-operator", "", Set.of(), "org-a"));
+        SecurityContext.set(new AuthenticatedUser("test-operator", "", OrganizationRole.ORG_ADMIN, "org-a"));
         when(
                 queryService.findByStationIdAndOrganizationId(
                         "STATION-001", "org-a"

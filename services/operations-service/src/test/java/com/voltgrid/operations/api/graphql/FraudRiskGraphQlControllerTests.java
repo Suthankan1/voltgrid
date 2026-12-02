@@ -10,6 +10,7 @@ import com.voltgrid.operations.domain.fraud.FraudRiskFlag;
 import com.voltgrid.operations.domain.fraud.FraudRiskRule;
 import com.voltgrid.operations.domain.fraud.FraudSignalType;
 import com.voltgrid.operations.domain.security.AuthenticatedUser;
+import com.voltgrid.operations.domain.security.OrganizationRole;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -48,7 +48,7 @@ class FraudRiskGraphQlControllerTests {
 
     @BeforeEach
     void setUp() {
-        SecurityContext.set(new AuthenticatedUser("op-1", "op@voltgrid.lk", Set.of(), "org-a"));
+        SecurityContext.set(new AuthenticatedUser("op-1", "op@voltgrid.lk", OrganizationRole.ORG_ADMIN, "org-a"));
     }
 
     @AfterEach

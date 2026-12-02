@@ -105,7 +105,14 @@ class DualContextOperationsMembershipRevocationIntegrationTests {
                         // Deny unparseable fixture identity.
                     }
                 }
-                exchange.sendResponseHeaders(member ? 204 : 403, -1);
+                if (member) {
+                    byte[] body = JSON.writeValueAsBytes(Map.of("organizationId", ORG, "role", "OPERATOR"));
+                    exchange.getResponseHeaders().set("Content-Type", "application/json");
+                    exchange.sendResponseHeaders(200, body.length);
+                    exchange.getResponseBody().write(body);
+                } else {
+                    exchange.sendResponseHeaders(403, -1);
+                }
             }
         });
         fixtureServer.createContext("/api/operator/denied-audit", exchange -> {

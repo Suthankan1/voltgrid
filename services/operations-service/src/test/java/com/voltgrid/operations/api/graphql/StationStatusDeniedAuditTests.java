@@ -5,6 +5,7 @@ import com.voltgrid.operations.api.security.SecurityContext;
 import com.voltgrid.operations.application.StationStatusQueryService;
 import com.voltgrid.operations.application.security.DeniedAuditClient;
 import com.voltgrid.operations.domain.security.AuthenticatedUser;
+import com.voltgrid.operations.domain.security.OrganizationRole;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,7 +13,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
@@ -35,7 +35,7 @@ class StationStatusDeniedAuditTests {
 
     @Test
     void recordsDeniedAuditWhenRequestedOrganizationDiffersFromActiveTenant() {
-        SecurityContext.set(new AuthenticatedUser("ops-user", "ops@example.test", Set.of(), "org-a"));
+        SecurityContext.set(new AuthenticatedUser("ops-user", "ops@example.test", OrganizationRole.ORG_ADMIN, "org-a"));
         BearerTokenContext.set("signed-token");
         var controller = new StationStatusGraphQlController(queryService, deniedAuditClient);
 

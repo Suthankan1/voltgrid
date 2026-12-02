@@ -44,13 +44,13 @@ public class PredictiveMaintenanceGraphQlController {
 
     @QueryMapping
     public PredictiveMaintenanceStatusView predictiveMaintenanceStatus(@Argument String organizationId) {
-        authorizedOrganization(organizationId);
+        authorizedOrganization(organizationId, OperationsPermission.MAINTENANCE_READ);
         return PredictiveMaintenanceStatusView.current();
     }
 
     @QueryMapping
     public List<MaintenanceAnomalyAlertView> maintenanceAnomalyAlerts(@Argument String organizationId) {
-        String org = authorizedOrganization(organizationId);
+        String org = authorizedOrganization(organizationId, OperationsPermission.MAINTENANCE_READ);
         return anomalyAlertStore.listByOrganization(org).stream()
                 .map(MaintenanceAnomalyAlertView::from)
                 .toList();
@@ -61,7 +61,7 @@ public class PredictiveMaintenanceGraphQlController {
             @Argument String alertId,
             @Argument String organizationId
     ) {
-        String org = authorizedOrganization(organizationId);
+        String org = authorizedOrganization(organizationId, OperationsPermission.MAINTENANCE_READ);
         return anomalyAlertStore.findById(alertId)
                 .filter(alert -> alert.organizationId().equals(org))
                 .map(MaintenanceAnomalyAlertView::from)
@@ -72,7 +72,7 @@ public class PredictiveMaintenanceGraphQlController {
     public MaintenanceAnomalyAlertView evaluateStaleTelemetryAnomaly(
             @Argument EvaluateStaleTelemetryAnomalyInput input
     ) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.MAINTENANCE_MANAGE);
         if (input.consecutiveStaleSamples() == null) {
             throw new IllegalArgumentException("consecutiveStaleSamples is required");
         }
@@ -90,7 +90,7 @@ public class PredictiveMaintenanceGraphQlController {
     public MaintenanceAnomalyAlertView evaluateRepeatedFaultAnomaly(
             @Argument EvaluateRepeatedFaultAnomalyInput input
     ) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.MAINTENANCE_MANAGE);
         if (input.occurrences() == null) {
             throw new IllegalArgumentException("occurrences is required");
         }
@@ -109,7 +109,7 @@ public class PredictiveMaintenanceGraphQlController {
     public MaintenanceAnomalyAlertView reviewMaintenanceAnomalyAlert(
             @Argument ReviewMaintenanceAnomalyAlertInput input
     ) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.MAINTENANCE_MANAGE);
         MaintenanceAnomalyAlert existing = anomalyAlertStore.findById(input.alertId())
                 .orElseThrow(() -> new IllegalArgumentException("Alert not found"));
         if (!existing.organizationId().equals(org)) {
@@ -120,7 +120,7 @@ public class PredictiveMaintenanceGraphQlController {
         );
     }
 
-    private String authorizedOrganization(String requestedOrganizationId) {
+    private String authorizedOrganization(String requestedOrganizationId, OperationsPermission permission) {
         AuthenticatedUser user = SecurityContext.get();
         if (user == null) {
             if (requireAuth) {
@@ -144,6 +144,7 @@ public class PredictiveMaintenanceGraphQlController {
         if (user.activeOrganizationId() == null || user.activeOrganizationId().isBlank()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organization access denied");
         }
+        permission.require(user, deniedAuditClient);
         return user.activeOrganizationId();
     }
 

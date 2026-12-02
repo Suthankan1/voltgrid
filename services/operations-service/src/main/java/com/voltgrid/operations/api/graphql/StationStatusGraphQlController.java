@@ -36,7 +36,7 @@ public class StationStatusGraphQlController {
             @Argument String stationId,
             @Argument String organizationId
     ) {
-        String targetOrg = authorizedOrganization(organizationId);
+        String targetOrg = authorizedOrganization(organizationId, OperationsPermission.STATION_STATUS_READ);
 
         return queryService.findByStationIdAndOrganizationId(
                 stationId,
@@ -52,7 +52,7 @@ public class StationStatusGraphQlController {
             String organizationId,
             ScrollSubrange subrange
     ) {
-        String targetOrg = authorizedOrganization(organizationId);
+        String targetOrg = authorizedOrganization(organizationId, OperationsPermission.STATION_STATUS_READ);
 
         var position =
                 subrange
@@ -75,7 +75,7 @@ public class StationStatusGraphQlController {
                 targetOrg
         );
     }
-    private String authorizedOrganization(String requestedOrganizationId) {
+    private String authorizedOrganization(String requestedOrganizationId, OperationsPermission permission) {
         var user = SecurityContext.get();
         if (user == null) {
             if (requireAuth) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organization access denied");
@@ -91,6 +91,7 @@ public class StationStatusGraphQlController {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN, "Organization access denied");
         }
+        permission.require(user, deniedAuditClient);
         return user.activeOrganizationId();
     }
 }

@@ -11,6 +11,7 @@ import com.voltgrid.operations.domain.notification.NotificationEventType;
 import com.voltgrid.operations.domain.notification.NotificationOutboxEntry;
 import com.voltgrid.operations.domain.notification.NotificationPreference;
 import com.voltgrid.operations.domain.security.AuthenticatedUser;
+import com.voltgrid.operations.domain.security.OrganizationRole;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -53,7 +53,7 @@ class NotificationGraphQlControllerTests {
 
     @BeforeEach
     void setUp() {
-        SecurityContext.set(new AuthenticatedUser("op-1", "op@voltgrid.lk", Set.of(), "org-a"));
+        SecurityContext.set(new AuthenticatedUser("op-1", "op@voltgrid.lk", OrganizationRole.ORG_ADMIN, "org-a"));
         when(clock.instant()).thenReturn(NOW);
         when(clock.getZone()).thenReturn(ZoneOffset.UTC);
     }

@@ -53,13 +53,13 @@ public class NotificationGraphQlController {
 
     @QueryMapping
     public NotificationProviderStatusView notificationProviderStatus(@Argument String organizationId) {
-        authorizedOrganization(organizationId);
+        authorizedOrganization(organizationId, OperationsPermission.NOTIFICATION_READ);
         return NotificationProviderStatusView.current();
     }
 
     @QueryMapping
     public List<NotificationOutboxEntryView> notificationOutbox(@Argument String organizationId) {
-        String org = authorizedOrganization(organizationId);
+        String org = authorizedOrganization(organizationId, OperationsPermission.NOTIFICATION_READ);
         return outboxStore.listByOrganization(org).stream()
                 .map(NotificationOutboxEntryView::from)
                 .toList();
@@ -69,7 +69,7 @@ public class NotificationGraphQlController {
     public NotificationPreferenceView upsertNotificationPreference(
             @Argument UpsertNotificationPreferenceInput input
     ) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.NOTIFICATION_MANAGE);
         if (input.optedIn() == null) {
             throw new IllegalArgumentException("optedIn is required");
         }
@@ -89,7 +89,7 @@ public class NotificationGraphQlController {
 
     @MutationMapping
     public NotificationOutboxEntryView dispatchNotification(@Argument DispatchNotificationInput input) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.NOTIFICATION_MANAGE);
         return NotificationOutboxEntryView.from(dispatchService.dispatch(new NotificationDispatchRequest(
                 org,
                 input.recipientSubjectId(),
@@ -102,7 +102,7 @@ public class NotificationGraphQlController {
         )));
     }
 
-    private String authorizedOrganization(String requestedOrganizationId) {
+    private String authorizedOrganization(String requestedOrganizationId, OperationsPermission permission) {
         AuthenticatedUser user = SecurityContext.get();
         if (user == null) {
             if (requireAuth) {
@@ -126,6 +126,7 @@ public class NotificationGraphQlController {
         if (user.activeOrganizationId() == null || user.activeOrganizationId().isBlank()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organization access denied");
         }
+        permission.require(user, deniedAuditClient);
         return user.activeOrganizationId();
     }
 

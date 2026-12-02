@@ -8,6 +8,7 @@ import com.voltgrid.operations.application.ticket.OperationalTicketIntakeService
 import com.voltgrid.operations.application.ticket.OperationalTicketStore;
 import com.voltgrid.operations.application.ticket.OperationalTicketTransitionService;
 import com.voltgrid.operations.domain.security.AuthenticatedUser;
+import com.voltgrid.operations.domain.security.OrganizationRole;
 import com.voltgrid.operations.domain.ticket.OperationalTicket;
 import com.voltgrid.operations.domain.ticket.OperationalTicketSeverity;
 import com.voltgrid.operations.domain.ticket.OperationalTicketSource;
@@ -23,7 +24,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -51,7 +51,7 @@ class OperationalTicketGraphQlControllerTests {
 
     @BeforeEach
     void setUp() {
-        SecurityContext.set(new AuthenticatedUser("op-1", "op@voltgrid.lk", Set.of(), "org-a"));
+        SecurityContext.set(new AuthenticatedUser("op-1", "op@voltgrid.lk", OrganizationRole.ORG_ADMIN, "org-a"));
         when(intakeService.partnerIntegrationMode())
                 .thenReturn(com.voltgrid.operations.domain.ticket.PartnerIntegrationMode.DISABLED);
     }

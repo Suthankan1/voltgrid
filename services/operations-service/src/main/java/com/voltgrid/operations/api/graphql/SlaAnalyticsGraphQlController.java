@@ -46,7 +46,7 @@ public class SlaAnalyticsGraphQlController {
 
     @QueryMapping
     public SlaAnalyticsStatusView slaAnalyticsStatus(@Argument String organizationId) {
-        authorizedOrganization(organizationId);
+        authorizedOrganization(organizationId, OperationsPermission.SLA_READ);
         return SlaAnalyticsStatusView.current();
     }
 
@@ -55,7 +55,7 @@ public class SlaAnalyticsGraphQlController {
             @Argument String windowId,
             @Argument String organizationId
     ) {
-        String org = authorizedOrganization(organizationId);
+        String org = authorizedOrganization(organizationId, OperationsPermission.SLA_READ);
         return slaAnalyticsStore.findWindow(windowId)
                 .filter(window -> window.organizationId().equals(org))
                 .map(SlaObservationWindowView::from)
@@ -64,7 +64,7 @@ public class SlaAnalyticsGraphQlController {
 
     @QueryMapping
     public List<SlaMetricSnapshotView> slaMetrics(@Argument String organizationId) {
-        String org = authorizedOrganization(organizationId);
+        String org = authorizedOrganization(organizationId, OperationsPermission.SLA_READ);
         return slaAnalyticsStore.listMetrics(org).stream()
                 .map(snapshot -> SlaMetricSnapshotView.from(snapshot, slaAnalyticsService))
                 .toList();
@@ -74,7 +74,7 @@ public class SlaAnalyticsGraphQlController {
     public SlaObservationWindowView openSlaObservationWindow(
             @Argument OpenSlaObservationWindowInput input
     ) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.SLA_MANAGE);
         SlaObservationWindow window = slaAnalyticsService.openWindow(
                 org,
                 parseScopeType(input.scopeType()),
@@ -88,7 +88,7 @@ public class SlaAnalyticsGraphQlController {
 
     @MutationMapping
     public SlaMetricSnapshotView computeSlaRatioMetric(@Argument ComputeSlaRatioMetricInput input) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.SLA_MANAGE);
         requireOwnedWindow(org, input.windowId());
         if (input.numerator() == null || input.denominator() == null) {
             throw new IllegalArgumentException("numerator and denominator are required");
@@ -107,7 +107,7 @@ public class SlaAnalyticsGraphQlController {
 
     @MutationMapping
     public SlaMetricSnapshotView computeSlaMttr(@Argument ComputeSlaMttrInput input) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.SLA_MANAGE);
         requireOwnedWindow(org, input.windowId());
         if (input.totalRepairSeconds() == null || input.outageCount() == null) {
             throw new IllegalArgumentException("totalRepairSeconds and outageCount are required");
@@ -131,7 +131,7 @@ public class SlaAnalyticsGraphQlController {
         }
     }
 
-    private String authorizedOrganization(String requestedOrganizationId) {
+    private String authorizedOrganization(String requestedOrganizationId, OperationsPermission permission) {
         AuthenticatedUser user = SecurityContext.get();
         if (user == null) {
             if (requireAuth) {
@@ -155,6 +155,7 @@ public class SlaAnalyticsGraphQlController {
         if (user.activeOrganizationId() == null || user.activeOrganizationId().isBlank()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organization access denied");
         }
+        permission.require(user, deniedAuditClient);
         return user.activeOrganizationId();
     }
 

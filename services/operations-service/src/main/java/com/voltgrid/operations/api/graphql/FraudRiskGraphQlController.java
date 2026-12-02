@@ -43,7 +43,7 @@ public class FraudRiskGraphQlController {
 
     @QueryMapping
     public FraudRiskStatusView fraudRiskStatus(@Argument String organizationId) {
-        authorizedOrganization(organizationId);
+        authorizedOrganization(organizationId, OperationsPermission.FRAUD_READ);
         return FraudRiskStatusView.current();
     }
 
@@ -52,7 +52,7 @@ public class FraudRiskGraphQlController {
             @Argument String organizationId,
             @Argument Integer first
     ) {
-        String org = authorizedOrganization(organizationId);
+        String org = authorizedOrganization(organizationId, OperationsPermission.FRAUD_READ);
         int limit = first == null ? 20 : first;
         return fraudRiskService.queue(org, limit).stream()
                 .map(FraudRiskFlagView::from)
@@ -61,7 +61,7 @@ public class FraudRiskGraphQlController {
 
     @MutationMapping
     public FraudRiskRuleView upsertFraudRiskRule(@Argument UpsertFraudRiskRuleInput input) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.FRAUD_RULE_MANAGE);
         return FraudRiskRuleView.from(fraudRiskService.upsertRule(
                 org,
                 input.ruleKey(),
@@ -72,7 +72,7 @@ public class FraudRiskGraphQlController {
 
     @MutationMapping
     public FraudRiskFlagView evaluateFraudRisk(@Argument EvaluateFraudRiskInput input) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.FRAUD_REVIEW);
         boolean retry = Boolean.TRUE.equals(input.idempotentRetry());
         return fraudRiskService.evaluate(new FraudEvaluationRequest(
                         org,
@@ -89,7 +89,7 @@ public class FraudRiskGraphQlController {
 
     @MutationMapping
     public FraudRiskFlagView reviewFraudRiskFlag(@Argument ReviewFraudRiskFlagInput input) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.FRAUD_REVIEW);
         AuthenticatedUser user = SecurityContext.get();
         String reviewer = user == null ? "system" : user.userId();
         return FraudRiskFlagView.from(fraudRiskService.review(
@@ -101,7 +101,7 @@ public class FraudRiskGraphQlController {
         ));
     }
 
-    private String authorizedOrganization(String requestedOrganizationId) {
+    private String authorizedOrganization(String requestedOrganizationId, OperationsPermission permission) {
         AuthenticatedUser user = SecurityContext.get();
         if (user == null) {
             if (requireAuth) {
@@ -125,6 +125,7 @@ public class FraudRiskGraphQlController {
         if (user.activeOrganizationId() == null || user.activeOrganizationId().isBlank()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organization access denied");
         }
+        permission.require(user, deniedAuditClient);
         return user.activeOrganizationId();
     }
 

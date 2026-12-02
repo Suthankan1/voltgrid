@@ -46,13 +46,13 @@ public class ComplaintGraphQlController {
 
     @QueryMapping
     public ComplaintSupportStatusView complaintSupportStatus(@Argument String organizationId) {
-        authorizedOrganization(organizationId);
+        authorizedOrganization(organizationId, OperationsPermission.COMPLAINT_SUPPORT);
         return ComplaintSupportStatusView.current(slaPolicyService);
     }
 
     @MutationMapping
     public ComplaintIntakeResultView intakeComplaint(@Argument IntakeComplaintInput input) {
-        String org = authorizedOrganization(input.organizationId());
+        String org = authorizedOrganization(input.organizationId(), OperationsPermission.COMPLAINT_SUPPORT);
         String actorId = requireActorSubjectId(org);
         return ComplaintIntakeResultView.from(intakeService.intake(new ComplaintIntakeRequest(
                 org,
@@ -70,7 +70,7 @@ public class ComplaintGraphQlController {
         )));
     }
 
-    private String authorizedOrganization(String requestedOrganizationId) {
+    private String authorizedOrganization(String requestedOrganizationId, OperationsPermission permission) {
         AuthenticatedUser user = SecurityContext.get();
         if (user == null) {
             if (requireAuth) {
@@ -94,6 +94,7 @@ public class ComplaintGraphQlController {
         if (user.activeOrganizationId() == null || user.activeOrganizationId().isBlank()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organization access denied");
         }
+        permission.require(user, deniedAuditClient);
         return user.activeOrganizationId();
     }
 

@@ -5,6 +5,7 @@ import com.voltgrid.operations.application.security.DeniedAuditClient;
 import com.voltgrid.operations.application.sla.SlaAnalyticsService;
 import com.voltgrid.operations.application.sla.SlaAnalyticsStore;
 import com.voltgrid.operations.domain.security.AuthenticatedUser;
+import com.voltgrid.operations.domain.security.OrganizationRole;
 import com.voltgrid.operations.domain.sla.SlaMetricSnapshot;
 import com.voltgrid.operations.domain.sla.SlaMetricType;
 import com.voltgrid.operations.domain.sla.SlaObservationWindow;
@@ -21,7 +22,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -50,7 +50,7 @@ class SlaAnalyticsGraphQlControllerTests {
 
     @BeforeEach
     void setUp() {
-        SecurityContext.set(new AuthenticatedUser("op-1", "op@voltgrid.lk", Set.of(), "org-a"));
+        SecurityContext.set(new AuthenticatedUser("op-1", "op@voltgrid.lk", OrganizationRole.ORG_ADMIN, "org-a"));
         when(slaAnalyticsService.mayPublishPublicUptimeClaim(any())).thenReturn(false);
     }
 
