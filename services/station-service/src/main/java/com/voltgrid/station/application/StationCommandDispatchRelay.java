@@ -91,8 +91,17 @@ public class StationCommandDispatchRelay {
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public boolean recoverNext() {
+        return recoverNext(true);
+    }
+
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public boolean recoverNextScheduled() {
+        return recoverNext(false);
+    }
+
+    private boolean recoverNext(boolean includeDeferred) {
         String owner = UUID.randomUUID().toString();
-        Claimed claimed = claimTransaction.execute(status -> claim(dispatchRepository.lockNextRecoverable(), owner));
+        Claimed claimed = claimTransaction.execute(status -> claim(dispatchRepository.lockNextRecoverable(includeDeferred), owner));
         if (claimed == null) {
             return false;
         }
@@ -321,6 +330,8 @@ public class StationCommandDispatchRelay {
                         CommandStatus.REQUESTED,
                         CommandStatus.UNCERTAIN,
                         "{\"status\":\"Uncertain\",\"reason\":\"Dispatch attempts exhausted\"}");
+            } else {
+                dispatchRepository.deferScheduledRetry(row.getCommandId());
             }
         });
     }

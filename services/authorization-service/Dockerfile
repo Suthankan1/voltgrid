@@ -20,7 +20,7 @@ RUN ./mvnw -q -DskipTests package \
         --destination extracted
 
 
-FROM ghcr.io/grpc-ecosystem/grpc-health-probe:v0.4.57 AS grpc-health-probe
+FROM ghcr.io/grpc-ecosystem/grpc-health-probe:v0.4.63@sha256:1d6cc5716f1c80cbcf97d5bc7eef3cd5bd4c7a7b942c0dc4f533dea70dcb5173 AS grpc-health-probe
 
 
 FROM eclipse-temurin:25-jre-noble AS runtime

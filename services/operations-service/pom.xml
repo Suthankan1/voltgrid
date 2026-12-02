@@ -29,6 +29,8 @@
 	<properties>
 		<java.version>25</java.version>
 		<tomcat.version>11.0.29</tomcat.version>
+		<!-- GraphQL Java shades Guava independently of the service dependency tree. -->
+		<graphql-java.version>25.2</graphql-java.version>
 	</properties>
 	<dependencyManagement>
 		<dependencies>
