@@ -59,7 +59,8 @@ class StationStatusOutboxWriterTests {
                         "STATION-001",
                         "OFFLINE",
                         "ONLINE",
-                        occurredAt
+                        occurredAt,
+                        1L
                 );
 
         var payload =

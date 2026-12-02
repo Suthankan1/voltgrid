@@ -26,7 +26,8 @@ class StationStatusChangedEventTests {
                         "STATION-001",
                         "OFFLINE",
                         "ONLINE",
-                        occurredAt
+                        occurredAt,
+                        1L
                 );
 
         assertEquals(
@@ -53,6 +54,39 @@ class StationStatusChangedEventTests {
                 occurredAt,
                 event.occurredAt()
         );
+
+        assertEquals(
+                1L,
+                event.sequenceNumber()
+        );
+    }
+
+    @Test
+    void shouldRejectNonPositiveSequenceNumber() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        new StationStatusChangedEvent(
+                                UUID.randomUUID(),
+                                "STATION-001",
+                                "OFFLINE",
+                                "ONLINE",
+                                Instant.now(),
+                                0L
+                        )
+        );
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        new StationStatusChangedEvent(
+                                UUID.randomUUID(),
+                                "STATION-001",
+                                "OFFLINE",
+                                "ONLINE",
+                                Instant.now(),
+                                -1L
+                        )
+        );
     }
 
     @Test
@@ -65,7 +99,8 @@ class StationStatusChangedEventTests {
                                 " ",
                                 "OFFLINE",
                                 "ONLINE",
-                                Instant.now()
+                                Instant.now(),
+                                1L
                         )
         );
     }
@@ -80,7 +115,8 @@ class StationStatusChangedEventTests {
                                 "STATION-001",
                                 " ",
                                 "ONLINE",
-                                Instant.now()
+                                Instant.now(),
+                                1L
                         )
         );
     }
@@ -95,7 +131,8 @@ class StationStatusChangedEventTests {
                                 "STATION-001",
                                 "OFFLINE",
                                 " ",
-                                Instant.now()
+                                Instant.now(),
+                                1L
                         )
         );
     }
@@ -110,7 +147,8 @@ class StationStatusChangedEventTests {
                                 "STATION-001",
                                 "ONLINE",
                                 "ONLINE",
-                                Instant.now()
+                                Instant.now(),
+                                1L
                         )
         );
     }
