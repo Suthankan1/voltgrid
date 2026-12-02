@@ -2,9 +2,13 @@ package com.voltgrid.operations.application;
 
 import java.time.Instant;
 
-/** Boundary for a collection ordered by descending timestamp and ascending ID. */
+/** Last timestamp and ID returned by a time-ordered Operations connection. */
 public record CollectionPosition(Instant timestamp, String id) {
-    public boolean isFollowedBy(Instant candidateTime, String candidateId) {
+    public boolean isFollowedByDescendingTime(Instant candidateTime, String candidateId) {
         return candidateTime.isBefore(timestamp) || (candidateTime.equals(timestamp) && candidateId.compareTo(id) > 0);
+    }
+
+    public boolean isFollowedByAscendingTime(Instant candidateTime, String candidateId) {
+        return candidateTime.isAfter(timestamp) || (candidateTime.equals(timestamp) && candidateId.compareTo(id) > 0);
     }
 }

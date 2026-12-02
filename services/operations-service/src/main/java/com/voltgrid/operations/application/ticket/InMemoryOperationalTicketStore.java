@@ -83,7 +83,7 @@ public class InMemoryOperationalTicketStore implements OperationalTicketStore {
     public List<OperationalTicket> listPage(String organizationId, CollectionPosition after, int limit) {
         return byId.values().stream()
                 .filter(ticket -> ticket.organizationId().equals(organizationId))
-                .filter(ticket -> after == null || after.isFollowedBy(ticket.updatedAt(), ticket.id()))
+                .filter(ticket -> after == null || after.isFollowedByDescendingTime(ticket.updatedAt(), ticket.id()))
                 .sorted(Comparator.comparing(OperationalTicket::updatedAt).reversed().thenComparing(OperationalTicket::id))
                 .limit(limit)
                 .toList();

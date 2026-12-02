@@ -64,7 +64,8 @@ public class GraphQlSecurityConfiguration {
         int rows = switch (field.getFieldDefinition().getName()) {
             case "stationStatuses" -> pageSize(field, StationStatusQueryService.DEFAULT_PAGE_SIZE,
                     StationStatusQueryService.MAX_PAGE_SIZE);
-            case "operationalTicketConnection", "notificationOutboxConnection" -> pageSize(field, 20, OperationsCollectionBounds.MAX_LIST_ROWS);
+            case "operationalTicketConnection", "notificationOutboxConnection", "maintenanceAnomalyAlertConnection" ->
+                    pageSize(field, 20, OperationsCollectionBounds.MAX_LIST_ROWS);
             case "fraudRiskQueue" -> pageSize(field, FraudRiskService.QUEUE_DEFAULT_PAGE_SIZE,
                     FraudRiskService.QUEUE_PAGE_MAX);
             case "operationalTickets", "notificationOutbox", "slaMetrics", "maintenanceAnomalyAlerts" ->

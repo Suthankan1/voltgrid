@@ -184,6 +184,7 @@ class OperationsCollectionBoundsIntegrationTests {
 
     private static final String TICKETS = "operationalTicketConnection";
     private static final String NOTICES = "notificationOutboxConnection";
+    private static final String ALERTS = "maintenanceAnomalyAlertConnection";
 
     private static String pageQuery(String field) {
         return """
@@ -197,7 +198,11 @@ class OperationsCollectionBoundsIntegrationTests {
     }
 
     @ParameterizedTest
-    @CsvSource({"operationalTicketConnection,ticket-,operational ticket", "notificationOutboxConnection,notice-,notification outbox"})
+    @CsvSource({
+            "operationalTicketConnection,ticket-,operational ticket",
+            "notificationOutboxConnection,notice-,notification outbox",
+            "maintenanceAnomalyAlertConnection,alert-,maintenance alert"
+    })
     void pagesAllTiedRowsAndRejectsInvalidOrForeignCursors(String field, String prefix, String label) {
         String query = pageQuery(field);
         var first = graphQlTester.document(query).variable("org", "bounds-a")
@@ -218,17 +223,25 @@ class OperationsCollectionBoundsIntegrationTests {
         String errorMessage = "Invalid " + label + " cursor";
         graphQlTester.document(query).variable("org", "bounds-b").variable("after", cursor)
                 .execute().errors().expect(error -> error.getMessage().equals(errorMessage)).verify();
-        String otherField = field.equals(TICKETS) ? NOTICES : TICKETS;
-        String otherCursor = graphQlTester.document(pageQuery(otherField)).variable("org", "bounds-a")
-                .execute().path("page.pageInfo.endCursor").entity(String.class).get();
-        for (String invalid : List.of("", "not-a-cursor", cursor + "A", "x".repeat(513), otherCursor)) {
+        for (String otherField : List.of(TICKETS, NOTICES, ALERTS)) {
+            if (otherField.equals(field)) continue;
+            String otherCursor = graphQlTester.document(pageQuery(otherField)).variable("org", "bounds-a")
+                    .execute().path("page.pageInfo.endCursor").entity(String.class).get();
+            graphQlTester.document(query).variable("org", "bounds-a").variable("after", otherCursor)
+                    .execute().errors().expect(error -> error.getMessage().equals(errorMessage)).verify();
+        }
+        for (String invalid : List.of("", "not-a-cursor", cursor + "A", "x".repeat(513))) {
             graphQlTester.document(query).variable("org", "bounds-a").variable("after", invalid)
                     .execute().errors().expect(error -> error.getMessage().equals(errorMessage)).verify();
         }
     }
 
     @ParameterizedTest
-    @CsvSource({"operationalTicketConnection,Ticket", "notificationOutboxConnection,Notification outbox"})
+    @CsvSource({
+            "operationalTicketConnection,Ticket",
+            "notificationOutboxConnection,Notification outbox",
+            "maintenanceAnomalyAlertConnection,Maintenance alert"
+    })
     void connectionsEnforcePageSizeAndComplexity(String field, String label) {
         graphQlTester.document("{ page: " + field + "(organizationId: \"bounds-a\") { nodes { id } } }")
                 .execute().path("page.nodes").entityList(Object.class).hasSize(20);
@@ -275,6 +288,40 @@ class OperationsCollectionBoundsIntegrationTests {
         next.path("page.nodes[0].paidProviderMode").entity(String.class).isEqualTo("DISABLED");
         next.path("page.nodes[0].remoteDeliveryClaimed").entity(Boolean.class).isEqualTo(false);
         next.path("page.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(false);
+    }
+
+    @Test
+    void reviewsKeepAlertPositionsAndNewAlertsAppearAccordingToTheirCreationTime(@Autowired JdbcTemplate jdbc) {
+        String insert = """
+                INSERT INTO maintenance_anomaly_alerts(id, organization_id, station_id, rule_code, severity, evidence, created_at)
+                VALUES (?, 'reviewed-alerts', 'test-station', 'STALE_TELEMETRY_BURST', 'MEDIUM', 'synthetic', ?::timestamptz)
+                """;
+        jdbc.update(insert, "anchor-z", "2026-01-01T00:00:00.000001Z");
+        jdbc.update(insert, "review-a", "2026-01-01T00:00:00.000002Z");
+        var first = graphQlTester.document(pageQuery(ALERTS)).variable("org", "reviewed-alerts").variable("count", 1).execute();
+        first.path("page.nodes[*].id").entityList(String.class).containsExactly("anchor-z");
+        String cursor = first.path("page.pageInfo.endCursor").entity(String.class).get();
+
+        graphQlTester.document("""
+                mutation { reviewMaintenanceAnomalyAlert(input: {
+                    organizationId: "reviewed-alerts", alertId: "review-a", reviewStatus: CONFIRMED
+                }) { reviewStatus } }
+                """).execute().path("reviewMaintenanceAnomalyAlert.reviewStatus").entity(String.class).isEqualTo("CONFIRMED");
+        jdbc.update(insert, "earlier", "2026-01-01T00:00:00Z");
+        jdbc.update(insert, "later", "2026-01-01T00:00:01Z");
+        var page = graphQlTester.document("""
+                query($after: String!) {
+                    page: maintenanceAnomalyAlertConnection(organizationId: "reviewed-alerts", after: $after) {
+                        nodes { id reviewStatus mode automatedShutdownAllowed }
+                        pageInfo { hasNextPage }
+                    }
+                }
+                """).variable("after", cursor).execute();
+        page.path("page.nodes[*].id").entityList(String.class).containsExactly("review-a", "later");
+        page.path("page.nodes[*].mode").entityList(String.class).containsExactly("SHADOW", "SHADOW");
+        page.path("page.nodes[*].reviewStatus").entityList(String.class).containsExactly("CONFIRMED", "PENDING");
+        page.path("page.nodes[*].automatedShutdownAllowed").entityList(Boolean.class).containsExactly(false, false);
+        page.path("page.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(false);
     }
 
     @Test

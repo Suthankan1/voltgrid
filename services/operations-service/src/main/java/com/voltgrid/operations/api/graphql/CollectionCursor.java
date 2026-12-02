@@ -17,7 +17,8 @@ import java.util.function.Function;
 final class CollectionCursor {
     enum Field {
         TICKET("operational-ticket", "Ticket"),
-        NOTIFICATION_OUTBOX("notification-outbox", "Notification outbox");
+        NOTIFICATION_OUTBOX("notification-outbox", "Notification outbox"),
+        MAINTENANCE_ALERT("maintenance-alert", "Maintenance alert");
 
         final String domain;
         final String label;

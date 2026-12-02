@@ -2,6 +2,7 @@ package com.voltgrid.operations.api.graphql;
 
 import com.voltgrid.operations.api.security.BearerTokenContext;
 import com.voltgrid.operations.api.security.SecurityContext;
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.application.maintenance.AnomalyAlertStore;
 import com.voltgrid.operations.application.maintenance.PredictiveMaintenanceService;
 import com.voltgrid.operations.application.security.DeniedAuditClient;
@@ -28,6 +29,7 @@ public class PredictiveMaintenanceGraphQlController {
     private final PredictiveMaintenanceService predictiveMaintenanceService;
     private final AnomalyAlertStore anomalyAlertStore;
     private final DeniedAuditClient deniedAuditClient;
+    private final CollectionCursor cursors;
 
     @Value("${voltgrid.security.require-auth:true}")
     private boolean requireAuth = true;
@@ -35,11 +37,13 @@ public class PredictiveMaintenanceGraphQlController {
     public PredictiveMaintenanceGraphQlController(
             PredictiveMaintenanceService predictiveMaintenanceService,
             AnomalyAlertStore anomalyAlertStore,
-            DeniedAuditClient deniedAuditClient
+            DeniedAuditClient deniedAuditClient,
+            @Value("${voltgrid.operations.ticket-cursor-key:}") String cursorKey
     ) {
         this.predictiveMaintenanceService = predictiveMaintenanceService;
         this.anomalyAlertStore = anomalyAlertStore;
         this.deniedAuditClient = deniedAuditClient;
+        this.cursors = new CollectionCursor(CollectionCursor.Field.MAINTENANCE_ALERT, cursorKey);
     }
 
     @QueryMapping
@@ -54,6 +58,14 @@ public class PredictiveMaintenanceGraphQlController {
         return anomalyAlertStore.listByOrganization(org).stream()
                 .map(MaintenanceAnomalyAlertView::from)
                 .toList();
+    }
+
+    @QueryMapping
+    public CollectionCursor.Page<MaintenanceAnomalyAlertView> maintenanceAnomalyAlertConnection(
+            @Argument String organizationId, @Argument int first, @Argument String after) {
+        String org = authorizedOrganization(organizationId, OperationsPermission.MAINTENANCE_READ);
+        return cursors.page(org, first, after, (position, limit) -> anomalyAlertStore.listPage(org, position, limit),
+                alert -> new CollectionPosition(alert.createdAt(), alert.id()), MaintenanceAnomalyAlertView::from);
     }
 
     @QueryMapping

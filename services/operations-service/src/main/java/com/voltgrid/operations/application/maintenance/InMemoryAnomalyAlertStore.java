@@ -1,15 +1,13 @@
 package com.voltgrid.operations.application.maintenance;
 
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.domain.maintenance.MaintenanceAnomalyAlert;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-
-import static com.voltgrid.operations.application.OperationsCollectionBounds.MAX_LIST_ROWS;
 
 /**
  * Unit-test / local-fixture store only. Production uses {@code JpaAnomalyAlertStore}.
@@ -30,14 +28,12 @@ public class InMemoryAnomalyAlertStore implements AnomalyAlertStore {
     }
 
     @Override
-    public List<MaintenanceAnomalyAlert> listByOrganization(String organizationId) {
-        List<MaintenanceAnomalyAlert> result = new ArrayList<>();
-        for (MaintenanceAnomalyAlert alert : byId.values()) {
-            if (alert.organizationId().equals(organizationId)) {
-                result.add(alert);
-            }
-        }
-        result.sort(Comparator.comparing(MaintenanceAnomalyAlert::createdAt).thenComparing(MaintenanceAnomalyAlert::id));
-        return List.copyOf(result.subList(0, Math.min(result.size(), MAX_LIST_ROWS)));
+    public List<MaintenanceAnomalyAlert> listPage(String organizationId, CollectionPosition after, int limit) {
+        return byId.values().stream()
+                .filter(alert -> alert.organizationId().equals(organizationId))
+                .filter(alert -> after == null || after.isFollowedByAscendingTime(alert.createdAt(), alert.id()))
+                .sorted(Comparator.comparing(MaintenanceAnomalyAlert::createdAt).thenComparing(MaintenanceAnomalyAlert::id))
+                .limit(limit)
+                .toList();
     }
 }

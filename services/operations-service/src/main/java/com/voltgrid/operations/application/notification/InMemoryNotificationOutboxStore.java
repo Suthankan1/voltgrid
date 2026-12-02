@@ -42,7 +42,7 @@ public class InMemoryNotificationOutboxStore implements NotificationOutboxStore 
     public List<NotificationOutboxEntry> listPage(String organizationId, CollectionPosition after, int limit) {
         return byId.values().stream()
                 .filter(entry -> entry.organizationId().equals(organizationId))
-                .filter(entry -> after == null || after.isFollowedBy(entry.createdAt(), entry.id()))
+                .filter(entry -> after == null || after.isFollowedByDescendingTime(entry.createdAt(), entry.id()))
                 .sorted(Comparator.comparing(NotificationOutboxEntry::createdAt).reversed().thenComparing(NotificationOutboxEntry::id))
                 .limit(limit)
                 .toList();

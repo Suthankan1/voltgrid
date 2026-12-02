@@ -62,6 +62,9 @@ type Query {
     """OPS-06 shadow anomaly alerts for the active tenant (up to 50, oldest first)."""
     maintenanceAnomalyAlerts(organizationId: String): [MaintenanceAnomalyAlert!]!
 
+    """Forward shadow-alert traversal by creation time and ID ascending. Human reviews preserve row position."""
+    maintenanceAnomalyAlertConnection(organizationId: String, first: Int! = 20, after: String): MaintenanceAnomalyAlertPage!
+
     """OPS-06 single anomaly alert by id within the active tenant."""
     maintenanceAnomalyAlert(alertId: ID!, organizationId: String): MaintenanceAnomalyAlert
 
@@ -473,6 +476,16 @@ enum AnomalyReviewStatus {
     CONFIRMED
     REJECTED_FP
     DISMISSED
+}
+
+type MaintenanceAnomalyAlertPage {
+    nodes: [MaintenanceAnomalyAlert!]!
+    pageInfo: MaintenanceAnomalyAlertPageInfo!
+}
+
+type MaintenanceAnomalyAlertPageInfo {
+    hasNextPage: Boolean!
+    endCursor: String
 }
 
 type MaintenanceAnomalyAlert {
