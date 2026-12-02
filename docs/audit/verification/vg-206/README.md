@@ -13,3 +13,4 @@ This directory contains verification evidence for Milestone **VG-206: DevSecOps 
 - [07-idp-https-egress-prefix-list.md](07-idp-https-egress-prefix-list.md) — Optional IdP/JWKS managed prefix-list wiring + terraform test; empty default keeps AVD-AWS-0104 ignore.
 - [08-org-slsa-release-provenance-posture.md](08-org-slsa-release-provenance-posture.md) — Org/SLSA/release provenance posture inventory + static gate; branch protection still OPEN.
 - [09-controlled-sbom-gate-failure-evidence.md](09-controlled-sbom-gate-failure-evidence.md) — Controlled Trivy SBOM fail(42)/pass(0) Mac evidence + workflow exit-code static gate.
+- [10-iac-finding-disposition-tip.md](10-iac-finding-disposition-tip.md) — Terraform/IaC disposition tip regression + static contract (avoids `#329` SBOM gate-failure lane).
