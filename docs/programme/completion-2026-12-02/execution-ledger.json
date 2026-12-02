@@ -22,10 +22,10 @@
     "open_master_issue": 64,
     "open_implementation_pr": 509,
     "implementation_branch": "ci/full-release-candidate-verification",
-    "implementation_head": "c257753334e4ac45fefbe0b5201c6ac33fcc2226",
+    "implementation_head": "e5b29a3075c872495c592c105c917f6078bc1aa7",
     "ci_observation": "The SHA-filtered query returned zero; the unfiltered runs list and job records confirm success on the exact main SHA. Main merge time was 18:00:35 UTC; runs were created at 18:02:29 UTC.",
     "issues_closed_by_programme": [],
-    "active_task": "CI-008: verify the full hosted release candidate and fix any failing gates.",
+    "active_task": "Verify exact-head and synthetic-merge-candidate release results for PR 509 at e5b29a30. Review all failed jobs, then merge only if eligible and dispatch the aggregate on merged main.",
     "next_tasks": [
       "CI-008",
       "X-GIT-004",
@@ -112,6 +112,33 @@
           "high_critical": 0
         },
         "jar": "Verified embedded pom.properties reports Guava 33.8.0-jre."
+      },
+      "rc_scheduled_recovery": {
+        "commit": "e5b29a3075c872495c592c105c917f6078bc1aa7",
+        "suites": 5,
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "fixture": "PostgreSQL 18.6 and Kafka 4.2.1, synthetic station connections only",
+        "test_classes": [
+          "StationCommandDispatchRecoveryIntegrationTests",
+          "DualContextStationCommandDispatchScheduledPeerDeathIntegrationTests",
+          "DualContextStationCommandDispatchScheduledDrainIntegrationTests",
+          "DualContextStationCommandDispatchOwnershipIntegrationTests",
+          "DualContextStationCommandDispatchPeerSessionIntegrationTests"
+        ]
+      },
+      "rc_rehearsal": {
+        "commit": "e5b29a3075c872495c592c105c917f6078bc1aa7",
+        "command": "./integration-tests/postgresql-restore/run.sh",
+        "station_migrations": 65,
+        "station_version": 66,
+        "authorization_migrations": 5,
+        "schema_and_ordered_data_matched": true,
+        "station_rows": 1000,
+        "authorization_rows": 1000,
+        "station_dump_restore_compare_seconds": 7,
+        "authorization_dump_restore_compare_seconds": 6
       }
     },
     "baseline_main": "5277fe04f57e9e03d6f047f7f6e0033831e18541",
@@ -136,14 +163,14 @@
     "successful_hosted_jobs_on_main": 6,
     "release_candidate": {
       "pr": 509,
-      "head": "c257753334e4ac45fefbe0b5201c6ac33fcc2226",
+      "head": "e5b29a3075c872495c592c105c917f6078bc1aa7",
       "candidate": null,
       "tree": null,
-      "head_dispatch": 46943175664,
+      "head_dispatch": 46944417416,
       "native_pr_run": null,
       "head_security": 46941928981,
       "head_codeql": 46941937793,
-      "status": "Fixed identified components on the PR branch. Updated images and hosted candidate suites require verification.",
+      "status": "Scheduled retry eligibility now persists across replicas. Full hosted rerun pending.",
       "original_head": "b5b448eabcfee164425f38d08d0f5be8b58936ca",
       "original_candidate": "8b1634a060f60f471c99e05f425cd365e1ce598a",
       "original_candidate_tree": "2aba18909d362609fe4d610fe3d0ca796e1b4a5e",
@@ -160,7 +187,11 @@
           "count_each": 1,
           "target": "Guava 32.1.2-jre shaded in graphql-java-25.1.jar"
         }
-      }
+      },
+      "dependency_fix_head": "c257753334e4ac45fefbe0b5201c6ac33fcc2226",
+      "dependency_fix_dispatch": 46943175664,
+      "dependency_fix_result": "All three published runtime scan reports named the expected commit and contained zero HIGH or CRITICAL findings. Station shard 4 then failed scheduled peer-death recovery. Its aggregate checks propagated that failure.",
+      "station_failure_job": 143683471630
     }
   },
   "issues": {
@@ -1987,8 +2018,8 @@
       "required_verification": "Restore a PostgreSQL backup in an isolated environment and replay the documented event set; reconcile counts/checksums.",
       "disposition": "SPLIT",
       "execution_status": "Station and Authorization schema and data restores verified locally. Hosted release and replay evidence pending.",
-      "commit": "b5b448eabcfee164425f38d08d0f5be8b58936ca",
-      "local_evidence": "integration-tests/postgresql-restore/run.sh passed with PostgreSQL 18.6/Flyway 12.4.0. 64 Station and five Authorization migrations validated after restore. Matched 1000 stations, 1000 transactions, 2999 receipts, 1000 commands, 500 pending outbox rows, 1000 token records across two tenants.",
+      "commit": "e5b29a3075c872495c592c105c917f6078bc1aa7",
+      "local_evidence": "checkpoint.local_tests.rc_rehearsal",
       "remaining_limitations": "Representative recovery times, Operations and event replay remain separate requirements.",
       "pull_requests": [
         509
@@ -5165,12 +5196,12 @@
       "requirement": "docs/programme/recovery-2026-12-02/03-ci-and-merge-governance.md:154",
       "task": "Add a full release-candidate workflow.",
       "disposition": "IMPLEMENT",
-      "execution_status": "Three original image scans rejected the candidate. Updated the dependencies and reran hosted verification.",
+      "execution_status": "All three original image findings groups remediated in hosted reports. Station recovery race fixed and regression-tested locally. Full hosted rerun pending.",
       "affected_paths": [
         ".github/workflows/release-candidate.yml"
       ],
-      "remaining_limitations": "Open the release-candidate PR after PR 508 merges and main is verified. The full candidate requires a successful hosted run.",
-      "commit": "c257753334e4ac45fefbe0b5201c6ac33fcc2226",
+      "remaining_limitations": "Verify all 13 release groups, exact head and native candidate, merged main run, then deliberately dispatch the full workflow on main.",
+      "commit": "e5b29a3075c872495c592c105c917f6078bc1aa7",
       "branch": "ci/full-release-candidate-verification",
       "local_evidence": [
         "actionlint -shellcheck= .github/workflows/*.yml",
@@ -5182,7 +5213,8 @@
       "hosted_evidence": [
         "https://github.com/Suthankan1/voltgrid/actions/runs/46942050813",
         "https://github.com/Suthankan1/voltgrid/actions/runs/46942018390",
-        "https://github.com/Suthankan1/voltgrid/actions/runs/46943175664"
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46943175664",
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46944417416"
       ]
     },
     "CI-009": {
