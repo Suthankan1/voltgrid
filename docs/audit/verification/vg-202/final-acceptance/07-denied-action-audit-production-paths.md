@@ -31,3 +31,5 @@
 - Runtime database role separation against a restricted DB login in this slice.
 - Retention / legal-hold integration with #18.
 - Full closure of #4 / #12–#16.
+
+Tip regression after residual wave: [16-denied-action-audit-tip-regression.md](16-denied-action-audit-tip-regression.md).
