@@ -24,3 +24,4 @@ This directory contains verification evidence for Milestone **VG-205: Bounded da
 - [20-station-credential-optimistic-lock.md](20-station-credential-optimistic-lock.md) — Station credential rotate/revoke `@Version` / `row_version` (`V61`).
 - [21-charging-transaction-optimistic-lock.md](21-charging-transaction-optimistic-lock.md) — charging_transactions `@Version` / managed-load writer (dossier `19`/`20` reserved for open connector/credential cells)
 - [22-site-optimistic-lock.md](22-site-optimistic-lock.md) — sites `@Version` / `row_version` for geospatial RMW
+- [23-reservation-optimistic-lock.md](23-reservation-optimistic-lock.md) — reservations `@Version` / `row_version` for cancel/expire RMW
