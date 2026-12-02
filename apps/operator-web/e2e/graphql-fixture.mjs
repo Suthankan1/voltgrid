@@ -69,6 +69,14 @@ createServer(async (req,res) => {
     reasonSummary:'Fixture risk flag',createdAt:'2026-12-02T06:00:00Z',reviewedAt:null,reviewerSubjectId:null,adverseActionMode:'DISABLED'
   }]
  };
+ else if(query.includes('OperatorSlaAnalytics')) data={
+  slaAnalyticsStatus:{publicUptimeClaimMode:'DISABLED',publicUptimeClaimAllowed:false,zeroDenominatorCountsAsPerfect:false},
+  slaMetrics:[{
+    id:'sla-m-1',organizationId:'org_fixture_a',windowId:'win-1',metricType:'AVAILABILITY',
+    numerator:9,denominator:10,ratioBps:9000,sampleSize:10,insufficientData:false,
+    provenance:'fixture',computedAt:'2026-12-02T06:00:00Z',publicUptimeClaimAllowed:false
+  }]
+ };
  else {res.writeHead(400);res.end('Unexpected query');return;}
  res.setHeader('Content-Type','application/json');res.end(JSON.stringify({data}));
 }).listen(4311,'127.0.0.1');

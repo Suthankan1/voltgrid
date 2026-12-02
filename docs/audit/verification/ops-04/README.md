@@ -8,5 +8,6 @@ Product foundation residual for [#53](https://github.com/Suthankan1/voltgrid/iss
 | [02-jpa-sla-analytics-store.md](02-jpa-sla-analytics-store.md) | Durable `JpaSlaAnalyticsStore` |
 | [03-sla-analytics-graphql-surface.md](03-sla-analytics-graphql-surface.md) | GraphQL surface + public-claim fail-closed |
 | [04-sla-analytics-tip-regression.md](04-sla-analytics-tip-regression.md) | Tip regression + Mac static contract |
+| [05-operator-sla-analytics-ui.md](05-operator-sla-analytics-ui.md) | Operator Web `/sla` dashboard; public uptime claims stay DISABLED |
 
 Mac gate: `tests/infrastructure/verify-ops04-sla-analytics-contract.py`.

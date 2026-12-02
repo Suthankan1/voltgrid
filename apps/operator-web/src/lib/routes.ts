@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "sla"
   | "risk"
   | "fleets"
   | "admin"
@@ -109,6 +110,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Risk review",
     canonicalHref: "/risk",
     href: "/risk",
+  },
+  {
+    id: "sla",
+    group: "workspace",
+    label: "SLA analytics",
+    canonicalHref: "/sla",
+    href: "/sla",
   },
   {
     id: "diagnostics",
@@ -352,6 +360,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "ADM-04",
   },
   {
+    canonical: "/sla",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "OPS-04",
+  },
+  {
     canonical: "/diagnostics",
     legacy: "/operations",
     activeDuringUi102: "/operations",
@@ -540,6 +555,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Risk review", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/sla") {
+    return {
+      activeNav: "sla",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "SLA analytics", current: true },
       ],
     };
   }

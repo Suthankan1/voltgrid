@@ -40,6 +40,24 @@ function loadModule(relPath) {
 
 const policy = loadModule("lib/sla-analytics-policy.ts");
 
+test("interpretSlaAnalyticsStatus stays fail-closed for public claims", () => {
+  const honest = policy.interpretSlaAnalyticsStatus({
+    publicUptimeClaimMode: "DISABLED",
+    publicUptimeClaimAllowed: false,
+    zeroDenominatorCountsAsPerfect: false,
+  });
+  assert.equal(honest.publicUptimeClaimAllowed, false);
+  assert.equal(honest.claimModeLabel, "DISABLED");
+
+  const suspicious = policy.interpretSlaAnalyticsStatus({
+    publicUptimeClaimMode: "ENABLED",
+    publicUptimeClaimAllowed: true,
+    zeroDenominatorCountsAsPerfect: true,
+  });
+  assert.equal(suspicious.publicUptimeClaimAllowed, false);
+  assert.equal(suspicious.zeroDenominatorCountsAsPerfect, false);
+});
+
 test("public uptime claims stay disabled and zero denom is null", () => {
   assert.equal(policy.PUBLIC_UPTIME_CLAIM_MODE, "DISABLED");
   assert.equal(policy.mayPublishPublicUptimeClaim({ insufficientData: false, denominator: 10 }), false);
