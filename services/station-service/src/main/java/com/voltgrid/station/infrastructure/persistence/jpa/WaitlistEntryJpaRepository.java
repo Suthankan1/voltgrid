@@ -23,7 +23,8 @@ public interface WaitlistEntryJpaRepository extends JpaRepository<WaitlistEntryE
             Collection<String> statuses
     );
 
-    List<WaitlistEntryEntity> findByStationIdAndEvseIdAndStatusInOrderByPositionAsc(
+    List<WaitlistEntryEntity> findByOrganizationIdAndStationIdAndEvseIdAndStatusInOrderByPositionAsc(
+            String organizationId,
             String stationId,
             int evseId,
             Collection<String> statuses

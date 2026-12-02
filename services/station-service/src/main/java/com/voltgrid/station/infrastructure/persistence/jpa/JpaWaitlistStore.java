@@ -91,8 +91,8 @@ public class JpaWaitlistStore implements WaitlistStore {
 
     @Override
     @Transactional(readOnly = true)
-    public List<WaitlistEntry> listActive(String stationId, int evseId) {
-        return repository.findByStationIdAndEvseIdAndStatusInOrderByPositionAsc(stationId, evseId, ACTIVE)
+    public List<WaitlistEntry> listActive(String organizationId, String stationId, int evseId) {
+        return repository.findByOrganizationIdAndStationIdAndEvseIdAndStatusInOrderByPositionAsc(organizationId, stationId, evseId, ACTIVE)
                 .stream()
                 .map(JpaWaitlistStore::toDomain)
                 .toList();

@@ -41,6 +41,13 @@ class WaitlistServiceTests {
     }
 
     @Test
+    void queuesWithIdenticalStationNamesHaveIndependentPositions() {
+        service.join("org-a", "driver-a", "shared", 1, 0, null);
+        var first = service.join("org-b", "driver-b", "shared", 1, 0, null);
+        assertThat(first.position()).isEqualTo(1);
+    }
+
+    @Test
     void rejectsDuplicateAndSupportsCancelExpire() {
         var first = service.join("org-a", "driver-1", "ST-2", 1, 10, 300);
         assertThatThrownBy(() -> service.join("org-a", "driver-1", "ST-2", 1, 10, 300))
