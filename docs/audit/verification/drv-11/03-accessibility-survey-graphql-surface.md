@@ -23,3 +23,5 @@ cd services/station-service
 
 - Photo/charger-type inference enablement
 - Closure of #54 / #64
+
+Tip regression: [04-accessibility-survey-tip-regression.md](04-accessibility-survey-tip-regression.md).
