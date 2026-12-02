@@ -1,5 +1,5 @@
 {
-  "as_of_main": "94e7704b8c7ba5b713aeeb7c280849b14818c60f",
+  "as_of_main": "962f9d3299b4e1f6bcbfe50fbabc883a1c93d4bc",
   "scope": "First reconciliation. Issue criteria and task registration are complete; source traces and verification are incremental. Evidence applies to the recorded commit.",
   "field_inheritance": "Each task inherits feature, dependencies, priority, acceptance criteria and external dependencies from its parent. A PR entry supplies changed paths and merge SHA. Unspecified task fields use the defaults below.",
   "task_defaults": {
@@ -20,12 +20,12 @@
     "open_issues": 44,
     "open_product_issues": 43,
     "open_master_issue": 64,
-    "open_implementation_pr": 510,
-    "implementation_branch": "ci/release-live-identity",
-    "implementation_head": "ff86239e8e782d81251957aa6a8efdf393109d12",
+    "open_implementation_pr": null,
+    "implementation_branch": "fix/validate-pr-branch-names",
+    "implementation_head": "c96d8bea77828506fa2b3b6336f2e1ab740c400a",
     "ci_observation": "The SHA-filtered query returned zero; the unfiltered runs list and job records confirm success on the exact main SHA. Main merge time was 18:00:35 UTC; runs were created at 18:02:29 UTC.",
     "issues_closed_by_programme": [],
-    "active_task": "Verify #510 and merge during the owner-controlled ruleset pause. Continue independent work while GitHub Actions recovers.",
+    "active_task": "Verify the full hosted release workflow and the push-triggered branch-name job before opening the next PR. Continue local ticket, login and Station mapping work.",
     "next_tasks": [
       "CI-008 live identity gate",
       "X-GIT-004",
@@ -35,7 +35,7 @@
     "release_status": "Production readiness, external acceptance, deployment and commercial activation unverified.",
     "main_branch_protected": false,
     "ruleset": "https://github.com/Suthankan1/voltgrid/rules/28591373",
-    "master_issue_update": "https://github.com/Suthankan1/voltgrid/issues/64#issuecomment-7355462460",
+    "master_issue_update": "https://github.com/Suthankan1/voltgrid/issues/64#issuecomment-7355864428",
     "pr_checks": {
       "first_full_history_security_failure": 46937449840,
       "successful_corrected_head_workflow_dispatch": [
@@ -195,7 +195,7 @@
       "merged_main": "94e7704b8c7ba5b713aeeb7c280849b14818c60f",
       "post_merge_dispatch": 46946016759,
       "native_pr_rollup_at_merge": "CodeQL queued; native pull request workflows unavailable during the GitHub Actions incident.",
-      "outage_reference": "https://www.githubstatus.com/",
+      "outage_reference": "https://www.githubstatus.com/incidents/121bhnw0ptrb",
       "post_merge_conclusion": "success",
       "post_merge_successful_jobs": 36,
       "post_merge_successful_groups": 13
@@ -234,9 +234,27 @@
         "browser_revoke_ms": 15,
         "operations_revoke_ms": 17,
         "environment": "Isolated macOS Docker and Playwright Chromium. Maven Central timeout recovered on retry."
-      }
+      },
+      "merged_main": "962f9d3299b4e1f6bcbfe50fbabc883a1c93d4bc",
+      "merge_actor": "Suthankan1",
+      "merge_time_utc": "2026-12-02T19:12:11Z",
+      "head_release_result": "success",
+      "head_verified_groups": 14,
+      "identity_job": 143702140140,
+      "hosted_identity_ms": {
+        "browser_downgrade": 21,
+        "browser_revoke": 37,
+        "operations_revoke": 50
+      },
+      "post_merge_run": 46949124528,
+      "post_merge_result": "pending"
     },
-    "ruleset_current_state": "Disabled by the repository owner during the GitHub Actions incident. Reactivation belongs to the owner."
+    "ruleset_current_state": "Disabled by the repository owner during the GitHub Actions incident. Reactivation belongs to the owner.",
+    "pre_pr_branch_validation": {
+      "head": "c96d8bea77828506fa2b3b6336f2e1ab740c400a",
+      "release_run": 46949257169,
+      "branch_validation_run": 46949553203
+    }
   },
   "issues": {
     "3": {
@@ -1754,6 +1772,18 @@
       ],
       "hosted_verification": 46944417416,
       "merged_main_dispatch": 46946016759
+    },
+    "510": {
+      "merge_commit": "962f9d3299b4e1f6bcbfe50fbabc883a1c93d4bc",
+      "title": "Verify live cross-service membership revocation in release CI",
+      "affected_paths": [
+        ".github/workflows/release-candidate.yml",
+        "compose.operator-test.yaml",
+        "integration-tests/oidc/README.md",
+        "integration-tests/oidc/run-membership-lifecycle.sh"
+      ],
+      "head_release_run": 46947182501,
+      "post_merge_run": 46949124528
     }
   },
   "tasks": {
@@ -4861,8 +4891,8 @@
       "task": "Correct branch-name validation",
       "required_verification": "Automated tests reject `{branch}`, whitespace and invalid refs.",
       "disposition": "IMPLEMENT",
-      "execution_status": "Implemented in isolated worktree; hosted enforcement pending current release PR.",
-      "commit": "ba7d9099ba415367aeef2a70be21320133e98390",
+      "execution_status": "Published pre-PR branch; local name tests and policy checks passed. Full branch CI and the push-triggered name validation must pass before PR creation.",
+      "commit": "c96d8bea77828506fa2b3b6336f2e1ab740c400a",
       "branch": "fix/validate-pr-branch-names",
       "affected_paths": [
         ".github/scripts/validate-branch-name.py",
@@ -4870,7 +4900,11 @@
         "tests/infrastructure/test-branch-name.py"
       ],
       "local_evidence": "29 branch cases, 6 workflow-routing cases, actionlint and workflow fork policy passed. Only the legacy {branch} ref was rejected among 294 remote heads.",
-      "remaining_limitations": "Verify GitHub Actions on PR and main. Keep legacy branch pending authorized cleanup."
+      "remaining_limitations": "Verify GitHub Actions on PR and main. Keep legacy branch pending authorized cleanup.",
+      "hosted_evidence": [
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46949257169",
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46949553203"
+      ]
     },
     "X-GIT-005": {
       "parent_issue": 64,
@@ -5265,11 +5299,11 @@
       "requirement": "docs/programme/recovery-2026-12-02/03-ci-and-merge-governance.md:154",
       "task": "Add a full release-candidate workflow.",
       "disposition": "IMPLEMENT",
-      "execution_status": "Release workflow merged. Main passed all 36 jobs. Live identity follow-up is open and under hosted verification.",
+      "execution_status": "Full release workflow and live identity integration merged. All 14 groups passed on the identical PR tree.",
       "affected_paths": [
         ".github/workflows/release-candidate.yml"
       ],
-      "remaining_limitations": "Complete #510 under normal protection and rerun merged main.",
+      "remaining_limitations": "Verify the deliberate run on the merged main revision.",
       "commit": "e5b29a3075c872495c592c105c917f6078bc1aa7",
       "branch": "ci/full-release-candidate-verification",
       "local_evidence": [
@@ -5286,7 +5320,8 @@
         "https://github.com/Suthankan1/voltgrid/actions/runs/46943175664",
         "https://github.com/Suthankan1/voltgrid/actions/runs/46944417416",
         "https://github.com/Suthankan1/voltgrid/actions/runs/46946016759",
-        "https://github.com/Suthankan1/voltgrid/actions/runs/46947182501"
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46947182501",
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46949124528"
       ]
     },
     "CI-009": {
@@ -5466,31 +5501,35 @@
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:519",
       "task": "Prove page maxima on every Operations collection resolver",
-      "execution_status": "Local backend API and full regression verified. Operator pagination is in local development.",
+      "execution_status": "Combined ticket cursor API and Operator navigation implemented and tested locally. Hosted verification remains.",
       "pull_requests": [
         487
       ],
       "implementation_evidence": [
         "docs/audit/current-head/evidence/AUD-NEW-011-operations-collection-bounds.md"
       ],
-      "local_evidence": "44 focused backend tests passed. PostgreSQL 18.6 fixture of 200,000 tickets across four tenants measured 4,123 to nine shared buffers for the first page and 427 to 12 for the deep seek with V15. Full Operations regression passed 178 tests across 57 suites with no skips.",
+      "local_evidence": "44 focused backend tests passed. PostgreSQL 18.6 fixture of 200,000 tickets across four tenants measured 4,123 to nine shared buffers for the first page and 427 to 12 for the deep seek with V15. Full Operations regression passed 178 tests across 57 suites with no skips. Operator production build and typecheck passed. 451 unit and four Chromium tests passed, covering 61 tickets, backward navigation after reload, station return, shared link and legacy fallback.",
       "disposition": "SPLIT",
-      "remaining_limitations": "Implement bounded cursor traversal and frontend navigation for remaining list-only surfaces, verify tenants, ties and query plans. See ENG-205-05.",
+      "remaining_limitations": "Ticket connection requires a shared signing key in Operations. A shared deep link can retrace the immediate predecessor and reach the first page. Other bounded Operations lists still require cursor work.",
       "commit": "e6c3226a79f5afc404abc7ddda57a1bfcc2e979d",
-      "branch": "feat/ops-ticket-cursor-paging"
+      "branch": "feat/ops-ticket-cursor-paging",
+      "integration_commit": "752be886234f5020f039e778207179c23a8b73f2",
+      "integration_branch": "feat/operator-ticket-cursor-navigation"
     },
     "AUD-NEW-012": {
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:520",
       "task": "Owner topology decision + multi-process BFF session tests",
-      "execution_status": "Proposed PostgreSQL topology documented, including refresh serialization and rollout acceptance. Implementation and verification pending.",
-      "local_evidence": "checkpoint.local_tests.operator_sessions",
+      "execution_status": "Architecture proposal and atomic callback slice implemented locally. Distributed session and refresh coordination remain.",
+      "local_evidence": "Atomic callback slice passed 453 Operator tests and 126 Driver tests, no skips. Two independent Node processes per app returned the eligible login record once. Local Keycloak/Chromium replacement-process sign-in passed for both production builds. After merging main, 77 targeted store and callback tests and both TypeScript checks passed.",
       "remaining_limitations": "Both auth stores check existence before directory rename and both refresh locks are process-local. Existing cross-process tests cover sequential use. Existing PostgreSQL is the leading production topology candidate with separate least-privileged identities and encrypted token envelopes.",
       "commit": "e012ccd8",
       "branch": "docs/bff-production-session-architecture",
       "implementation_evidence": [
         "docs/adr/0018-multi-replica-browser-sessions.md (local architecture branch)"
-      ]
+      ],
+      "login_consumption_commit": "e6881f550c51c922a2dfc3bbb222c8527ade6ac8",
+      "login_consumption_branch": "fix/oidc-login-consumption"
     }
   }
 }
