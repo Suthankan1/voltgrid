@@ -2,7 +2,7 @@
 
 Dated 2026-12-02 (Asia/Colombo). Residual observability acceptance for [#9](https://github.com/Suthankan1/voltgrid/issues/9) (Refs only; do not reopen). Programme tracking Refs [#64](https://github.com/Suthankan1/voltgrid/issues/64).
 
-Addresses the **Mac-documentable** portion of “notification route ownership / paging delivery” left open in [03-service-down-alert-recovery.md](03-service-down-alert-recovery.md) and [04-trace-propagation-and-redaction-smoke.md](04-trace-propagation-and-redaction-smoke.md). Does **not** claim production paging, paid SMS/email/push, or measured SLOs.
+Addresses the **Mac-documentable** portion of “notification route ownership / paging delivery” left open in [03-service-down-alert-recovery.md](03-service-down-alert-recovery.md) and [04-trace-propagation-and-redaction-smoke.md](04-trace-propagation-and-redaction-smoke.md). Recovery **action** ownership (which runbook an operator follows) is inventoried separately in [08-sre-recovery-runbook-ownership.md](08-sre-recovery-runbook-ownership.md). Does **not** claim production paging, paid SMS/email/push, or measured SLOs.
 
 ## Tip SHA
 

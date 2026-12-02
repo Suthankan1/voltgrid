@@ -1,7 +1,7 @@
 # VG-208 — Live WS REQUESTED timeout / reconnect residual
 
 - **Refs**: [#64](https://github.com/Suthankan1/voltgrid/issues/64), [#10](https://github.com/Suthankan1/voltgrid/issues/10) only (non-closing; do not reopen #10)
-- **Main tip at evidence**: `dc3812c4` (`dc3812c4f0e719984e667ea324129d08c5351a73`) — post `#316`
+- **Main tip at evidence**: `22d55332` (`22d55332f0e719984e667ea324129d08c5351a73`) — post `#316`
 - **When**: 2026-12-02 10:44 Asia/Colombo
 - **Companion to**: [08-simulator-timeout-reconnect-matrix.md](08-simulator-timeout-reconnect-matrix.md) and fixture `StationCommandTimeoutReconnectIntegrationTests`
 
