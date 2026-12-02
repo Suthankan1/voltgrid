@@ -1,6 +1,7 @@
 name: Terraform configuration
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths: ["infrastructure/terraform/**", ".github/workflows/terraform-ci.yml"]

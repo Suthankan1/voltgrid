@@ -1,6 +1,7 @@
 name: Local Observability CI
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths:
