@@ -1,12 +1,15 @@
 import { DriverShell } from "@/components/driver-shell";
 import { getDriverWaitlist } from "@/lib/waitlist-api";
 import { buildWaitlistChromeModel } from "@/lib/waitlist-chrome";
+import { getAuthHeaders, getSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function WaitlistPage() {
-  const organizationId = process.env.DRIVER_ORGANIZATION_ID ?? null;
-  const snapshot = await getDriverWaitlist({ organizationId });
+  const session = await getSession();
+  const organizationId = session.user?.activeOrganizationId ?? null;
+  const authHeaders = await getAuthHeaders();
+  const snapshot = await getDriverWaitlist({ organizationId, authHeaders });
   const model = buildWaitlistChromeModel(snapshot);
 
   return (

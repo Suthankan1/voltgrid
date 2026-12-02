@@ -72,13 +72,10 @@ const VEHICLES_QUERY = `
   }
 `;
 
-function authHeaders(): Record<string, string> {
-  const token =
-    typeof process !== "undefined" && process.env?.STATION_GRAPHQL_AUTHORIZATION
-      ? process.env.STATION_GRAPHQL_AUTHORIZATION.trim()
-      : "";
-  if (!token) return {};
-  return { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` };
+/** Session-derived headers only — never STATION_GRAPHQL_AUTHORIZATION (AUD-NEW-002). */
+function resolveAuthHeaders(explicit?: Record<string, string> | null): Record<string, string> {
+  if (!explicit || Object.keys(explicit).length === 0) return {};
+  return { ...explicit };
 }
 
 function parseCatalogue(value: unknown): VehicleCatalogueStatus | null {
@@ -141,20 +138,18 @@ function parseVehicle(value: unknown): DriverVehicle | null {
  */
 export async function getDriverVehicles(input?: {
   organizationId?: string | null;
+  authHeaders?: Record<string, string>;
 }): Promise<DriverVehiclesSnapshot> {
   const gates = {
     mayUseVerifiedCatalogue: mayUseVerifiedCatalogue(),
     mayClaimChargeCurveOrRange: mayClaimChargeCurveOrRange(),
   };
   const organizationId =
-    (typeof input?.organizationId === "string" ? input.organizationId.trim() : "") ||
-    (typeof process !== "undefined" && process.env?.DRIVER_ORGANIZATION_ID
-      ? process.env.DRIVER_ORGANIZATION_ID.trim()
-      : "");
+    typeof input?.organizationId === "string" ? input.organizationId.trim() : "";
   if (!organizationId) {
     return {
       state: "unconfigured",
-      message: "DRIVER_ORGANIZATION_ID is required to list vehicles.",
+      message: "Active organization is required to list vehicles.",
       ...gates,
     };
   }
@@ -176,7 +171,7 @@ export async function getDriverVehicles(input?: {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...authHeaders(),
+        ...resolveAuthHeaders(input?.authHeaders),
       },
       body: JSON.stringify({
         query: VEHICLES_QUERY,

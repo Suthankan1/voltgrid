@@ -1,5 +1,6 @@
 "use server";
 
+import { getAuthHeaders } from "./auth";
 import {
   downloadSessionReceiptJson,
   downloadSessionReceiptText,
@@ -32,10 +33,11 @@ export async function downloadSessionReceiptAction(input: {
     return { ok: false, message: "organizationId and receiptId are required" };
   }
 
+  const authHeaders = await getAuthHeaders();
   const result =
     input.format === "text"
-      ? await downloadSessionReceiptText(organizationId, receiptId)
-      : await downloadSessionReceiptJson(organizationId, receiptId);
+      ? await downloadSessionReceiptText(organizationId, receiptId, authHeaders)
+      : await downloadSessionReceiptJson(organizationId, receiptId, authHeaders);
 
   if (result.state !== "ready") {
     return { ok: false, message: result.detail };

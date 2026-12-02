@@ -1,12 +1,15 @@
 import { DriverShell } from "@/components/driver-shell";
 import { buildVehiclesChromeModel } from "@/lib/driver-chrome-model";
 import { getDriverVehicles } from "@/lib/driver-vehicle-api";
+import { getAuthHeaders, getSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function VehiclesPage() {
-  const organizationId = process.env.DRIVER_ORGANIZATION_ID ?? null;
-  const snapshot = await getDriverVehicles({ organizationId });
+  const session = await getSession();
+  const organizationId = session.user?.activeOrganizationId ?? null;
+  const authHeaders = await getAuthHeaders();
+  const snapshot = await getDriverVehicles({ organizationId, authHeaders });
   const model = buildVehiclesChromeModel(snapshot);
 
   return (

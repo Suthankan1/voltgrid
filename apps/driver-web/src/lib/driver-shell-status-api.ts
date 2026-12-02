@@ -36,17 +36,15 @@ const DRIVER_SHELL_STATUS_QUERY = `
   }
 `;
 
-function authHeaders(): Record<string, string> {
-  const token =
-    typeof process !== "undefined" && process.env?.STATION_GRAPHQL_AUTHORIZATION
-      ? process.env.STATION_GRAPHQL_AUTHORIZATION.trim()
-      : "";
-  if (!token) return {};
-  return { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` };
+/** Session-derived headers only — never STATION_GRAPHQL_AUTHORIZATION (AUD-NEW-002). */
+function resolveAuthHeaders(explicit?: Record<string, string> | null): Record<string, string> {
+  if (!explicit || Object.keys(explicit).length === 0) return {};
+  return { ...explicit };
 }
 
 export async function getDriverShellStatus(
   organizationId: string | null | undefined,
+  authHeaders?: Record<string, string> | null,
 ): Promise<DriverShellStatusSnapshot> {
   const org = typeof organizationId === "string" ? organizationId.trim() : "";
   if (!org) {
@@ -74,7 +72,7 @@ export async function getDriverShellStatus(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...authHeaders(),
+        ...resolveAuthHeaders(authHeaders),
       },
       body: JSON.stringify({
         query: DRIVER_SHELL_STATUS_QUERY,

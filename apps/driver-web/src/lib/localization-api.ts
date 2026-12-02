@@ -41,13 +41,10 @@ const LOCALIZATION_QUERY = `
   }
 `;
 
-function envAuthHeaders(): Record<string, string> {
-  const token =
-    typeof process !== "undefined" && process.env?.STATION_GRAPHQL_AUTHORIZATION
-      ? process.env.STATION_GRAPHQL_AUTHORIZATION.trim()
-      : "";
-  if (!token) return {};
-  return { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` };
+/** Session-derived headers only — never STATION_GRAPHQL_AUTHORIZATION (AUD-NEW-002). */
+function resolveAuthHeaders(explicit?: Record<string, string> | null): Record<string, string> {
+  if (!explicit || Object.keys(explicit).length === 0) return {};
+  return { ...explicit };
 }
 
 function parseStatus(value: unknown): LocalizationStatusLike | null {
@@ -124,9 +121,7 @@ export async function getDriverLocalization(input?: {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(input?.authHeaders && Object.keys(input.authHeaders).length > 0
-          ? input.authHeaders
-          : envAuthHeaders()),
+        ...resolveAuthHeaders(input?.authHeaders),
       },
       body: JSON.stringify({
         query: LOCALIZATION_QUERY,

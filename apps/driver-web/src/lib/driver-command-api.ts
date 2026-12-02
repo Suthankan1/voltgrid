@@ -1,12 +1,9 @@
 import type { DriverCommandDecisionPayload } from "./driver-command-policy";
 
-function authHeaders(): Record<string, string> {
-  const token =
-    typeof process !== "undefined" && process.env?.STATION_GRAPHQL_AUTHORIZATION
-      ? process.env.STATION_GRAPHQL_AUTHORIZATION.trim()
-      : "";
-  if (!token) return {};
-  return { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` };
+/** Session-derived headers only — never STATION_GRAPHQL_AUTHORIZATION (AUD-NEW-002). */
+function resolveAuthHeaders(explicit?: Record<string, string> | null): Record<string, string> {
+  if (!explicit || Object.keys(explicit).length === 0) return {};
+  return { ...explicit };
 }
 
 /** Resolve Station GraphQL endpoint; empty means evaluate chrome stays unavailable. */
@@ -119,26 +116,28 @@ export async function driverRequestStopTransaction(
 }
 
 /**
- * Env-wired start evaluate. Uses STATION_GRAPHQL_URL + optional bearer.
+ * Start evaluate. Uses STATION_GRAPHQL_URL + session-derived headers only.
  * Presentation must still refuse LIVE claims via interpretDriverCommandDecision.
  */
 export async function evaluateDriverStartTransaction(
   input: DriverRequestStartInput,
+  authHeaders?: Record<string, string>,
 ): Promise<DriverCommandDecisionPayload> {
   const endpoint = resolveStationGraphQlEndpoint();
   if (!endpoint) {
     throw new Error("Station API is not configured.");
   }
-  return driverRequestStartTransaction(endpoint, input, authHeaders());
+  return driverRequestStartTransaction(endpoint, input, resolveAuthHeaders(authHeaders));
 }
 
-/** Env-wired stop evaluate — same fail-closed presentation rules as start. */
+/** Session-wired stop evaluate — same fail-closed presentation rules as start. */
 export async function evaluateDriverStopTransaction(
   input: DriverRequestStopInput,
+  authHeaders?: Record<string, string>,
 ): Promise<DriverCommandDecisionPayload> {
   const endpoint = resolveStationGraphQlEndpoint();
   if (!endpoint) {
     throw new Error("Station API is not configured.");
   }
-  return driverRequestStopTransaction(endpoint, input, authHeaders());
+  return driverRequestStopTransaction(endpoint, input, resolveAuthHeaders(authHeaders));
 }

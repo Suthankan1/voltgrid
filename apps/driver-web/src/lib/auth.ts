@@ -260,18 +260,14 @@ export const getSession = cache(async (): Promise<AuthSession> => {
   }
 });
 
+/** Session-only Authorization + tenant. Never reads STATION_GRAPHQL_AUTHORIZATION (AUD-NEW-002 / F-SEC-002). */
 export async function getAuthHeaders(): Promise<Record<string, string>> {
   const session = await getSession();
-  if (session.token && session.user) {
-    return {
-      Authorization: `Bearer ${session.token}`,
-      "X-Tenant-Id": session.user.activeOrganizationId,
-    };
+  if (!(session.token && session.user)) {
+    return {};
   }
-  const envToken =
-    typeof process !== "undefined" && process.env?.STATION_GRAPHQL_AUTHORIZATION
-      ? process.env.STATION_GRAPHQL_AUTHORIZATION.trim()
-      : "";
-  if (!envToken) return {};
-  return { Authorization: envToken.startsWith("Bearer ") ? envToken : `Bearer ${envToken}` };
+  return {
+    Authorization: `Bearer ${session.token}`,
+    "X-Tenant-Id": session.user.activeOrganizationId,
+  };
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { getAuthHeaders } from "./auth";
 import {
   evaluateDriverStartTransaction,
   evaluateDriverStopTransaction,
@@ -43,12 +44,15 @@ export async function evaluateDriverStartAction(input: {
     if (!Number.isFinite(input.evseId) || input.evseId <= 0) {
       return presentDriverCommandFailure("evseId must be a positive integer");
     }
-    const payload = await evaluateDriverStartTransaction({
-      organizationId,
-      stationId,
-      evseId: input.evseId,
-      idempotencyKey,
-    });
+    const payload = await evaluateDriverStartTransaction(
+      {
+        organizationId,
+        stationId,
+        evseId: input.evseId,
+        idempotencyKey,
+      },
+      await getAuthHeaders(),
+    );
     return presentDriverCommandDecision(payload);
   } catch (error) {
     return presentDriverCommandFailure(
@@ -79,12 +83,15 @@ export async function evaluateDriverStopAction(input: {
       "ownedSessionTransactionId",
     );
     const idempotencyKey = requireNonEmpty(input.idempotencyKey, "idempotencyKey");
-    const payload = await evaluateDriverStopTransaction({
-      organizationId,
-      stationId,
-      ownedSessionTransactionId,
-      idempotencyKey,
-    });
+    const payload = await evaluateDriverStopTransaction(
+      {
+        organizationId,
+        stationId,
+        ownedSessionTransactionId,
+        idempotencyKey,
+      },
+      await getAuthHeaders(),
+    );
     return presentDriverCommandDecision(payload);
   } catch (error) {
     return presentDriverCommandFailure(

@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { getAuthHeaders, getSession } from "@/lib/auth";
 import { DriverShell } from "@/components/driver-shell";
 import { getDriverLocalization } from "@/lib/localization-api";
 import { buildLocalizationChromeModel } from "@/lib/localization-chrome";
@@ -12,11 +13,14 @@ export default async function LanguagePage({
 }) {
   const params = searchParams ? await searchParams : {};
   const headerStore = await headers();
-  const organizationId = process.env.DRIVER_ORGANIZATION_ID ?? null;
+  const session = await getSession();
+  const organizationId = session.user?.activeOrganizationId ?? null;
+  const authHeaders = await getAuthHeaders();
   const snapshot = await getDriverLocalization({
     organizationId,
     preferredLocale: params.locale ?? null,
     acceptLanguage: headerStore.get("accept-language"),
+    authHeaders,
   });
   const model = buildLocalizationChromeModel(snapshot);
 

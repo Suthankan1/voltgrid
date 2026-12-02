@@ -64,13 +64,10 @@ const DISCOVER_SITES_QUERY = `
   }
 `;
 
-function authHeaders(): Record<string, string> {
-  const token =
-    typeof process !== "undefined" && process.env?.STATION_GRAPHQL_AUTHORIZATION
-      ? process.env.STATION_GRAPHQL_AUTHORIZATION.trim()
-      : "";
-  if (!token) return {};
-  return { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` };
+/** Session-derived headers only — never STATION_GRAPHQL_AUTHORIZATION (AUD-NEW-002). */
+function resolveAuthHeaders(explicit?: Record<string, string> | null): Record<string, string> {
+  if (!explicit || Object.keys(explicit).length === 0) return {};
+  return { ...explicit };
 }
 
 function readNumberEnv(name: string): number | null {
@@ -187,6 +184,7 @@ export async function getDiscoverSites(input?: {
   page?: number;
   size?: number;
   requireDefinitiveAvailability?: boolean;
+  authHeaders?: Record<string, string>;
 }): Promise<DiscoverSitesSnapshot> {
   const organizationId =
     typeof input?.organizationId === "string" ? input.organizationId.trim() : "";
@@ -217,7 +215,7 @@ export async function getDiscoverSites(input?: {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...authHeaders(),
+        ...resolveAuthHeaders(input?.authHeaders),
       },
       body: JSON.stringify({
         query: DISCOVER_SITES_QUERY,
