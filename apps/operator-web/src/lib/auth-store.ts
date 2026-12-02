@@ -7,6 +7,7 @@ export type AuthRecord = { expiresAt: number };
 export type AuthStore<T extends AuthRecord> = {
   create(record: T): string;
   get(id: string): T | undefined;
+  take(id: string): T | undefined;
   save(id: string, record: T): boolean;
   delete(id: string): void;
 };
@@ -37,6 +38,11 @@ export function createMemoryAuthStore<T extends AuthRecord>(capacity: number): A
       if (record && record.expiresAt > Date.now()) return record;
       records.delete(id);
     },
+    take(id) {
+      const record = records.get(id);
+      records.delete(id);
+      if (record && record.expiresAt > Date.now()) return record;
+    },
     save(id, record) {
       if (!records.has(id)) return false;
       if (record.expiresAt <= Date.now()) {
@@ -54,7 +60,6 @@ export function createMemoryAuthStore<T extends AuthRecord>(capacity: number): A
 
 /**
  * Durable shared store: one JSON file per opaque handle under `directory`.
- * Safe for multiple operator processes sharing a volume (atomic rename writes).
  * Tokens never leave the server; the browser still holds only the opaque id.
  */
 export function createDirectoryAuthStore<T extends AuthRecord>(
@@ -68,17 +73,16 @@ export function createDirectoryAuthStore<T extends AuthRecord>(
     return path.join(directory, `${id}.json`);
   }
 
+  function readCurrent(file: string): T | undefined {
+    const record = JSON.parse(readFileSync(file, "utf8")) as T;
+    if (record && typeof record.expiresAt === "number" && record.expiresAt > Date.now()) return record;
+  }
+
   function read(id: string): T | undefined {
+    const file = fileFor(id);
     try {
-      const record = JSON.parse(readFileSync(fileFor(id), "utf8")) as T;
-      if (!record || typeof record.expiresAt !== "number") {
-        unlinkSync(fileFor(id));
-        return;
-      }
-      if (record.expiresAt <= Date.now()) {
-        unlinkSync(fileFor(id));
-        return;
-      }
+      const record = readCurrent(file);
+      if (!record) unlinkSync(file);
       return record;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
@@ -93,9 +97,15 @@ export function createDirectoryAuthStore<T extends AuthRecord>(
     renameSync(temp, target);
   }
 
+  // An interrupted consumer can leave a claimed record. Reclaim it on expiry
+  // under the same capacity policy as an unconsumed record.
+  function isStoredRecord(name: string) {
+    return name.endsWith(".json") && (!name.startsWith(".") || name.startsWith(".take-"));
+  }
+
   function removeExpired(now: number) {
     for (const name of readdirSync(directory)) {
-      if (!name.endsWith(".json") || name.startsWith(".")) continue;
+      if (!isStoredRecord(name)) continue;
       try {
         const record = JSON.parse(readFileSync(path.join(directory, name), "utf8")) as AuthRecord;
         if (!record || typeof record.expiresAt !== "number" || record.expiresAt <= now) {
@@ -112,7 +122,7 @@ export function createDirectoryAuthStore<T extends AuthRecord>(
   }
 
   function activeCount() {
-    return readdirSync(directory).filter((name) => name.endsWith(".json") && !name.startsWith(".")).length;
+    return readdirSync(directory).filter(isStoredRecord).length;
   }
 
   function exists(id: string) {
@@ -134,6 +144,21 @@ export function createDirectoryAuthStore<T extends AuthRecord>(
     },
     get(id) {
       return read(id);
+    },
+    take(id) {
+      const file = fileFor(id);
+      const claimed = path.join(directory, `.take-${newId()}.json`);
+      try {
+        renameSync(file, claimed);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+        throw error;
+      }
+      try {
+        return readCurrent(claimed);
+      } finally {
+        unlinkSync(claimed);
+      }
     },
     save(id, record) {
       if (!exists(id)) return false;
