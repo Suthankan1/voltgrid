@@ -8,3 +8,4 @@ Verification evidence for **PAY-04: Wallet / credits** ([Issue #50](https://gith
 - [02-jpa-wallet-store.md](02-jpa-wallet-store.md) — Durable JPA store on V53; live money movement remains unauthorized.
 - [03-wallet-graphql-surface.md](03-wallet-graphql-surface.md) — GraphQL status/open/credit/hold; live movement always false.
 - [04-wallet-tip-regression.md](04-wallet-tip-regression.md) — Tip re-verification; live mode remains DISABLED.
+- [05-wallet-operator-ui.md](05-wallet-operator-ui.md) — Operator `/admin/wallet` chrome (fail-closed).
