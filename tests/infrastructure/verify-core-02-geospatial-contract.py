@@ -51,6 +51,38 @@ REQUIRED = {
         "updateSiteGeospatial",
         "licensed map provider remains DISABLED",
     ],
+    "apps/operator-web/src/lib/geospatial-policy.ts": [
+        "MAP_PROVIDER_MODE",
+        "mayRenderLicensedMapTiles",
+        "interpretGeospatialGate",
+        "validateCoordinatePair",
+        "licensedMapTiles: false",
+    ],
+    "apps/operator-web/src/lib/geospatial-api.ts": [
+        "getSiteGeospatialSnapshot",
+        "driverShellStatus",
+        "licensedMapTiles",
+    ],
+    "apps/operator-web/src/lib/geospatial-model.ts": [
+        "buildGeospatialModel",
+        "mapTilesHonest",
+    ],
+    "apps/operator-web/src/components/sites/geospatial-view.tsx": [
+        "licensedMapTiles",
+        "Site geospatial",
+    ],
+    "apps/operator-web/src/app/(operator)/admin/site-geospatial/page.tsx": [
+        "getSiteGeospatialSnapshot",
+        "GeospatialView",
+    ],
+    "apps/operator-web/tests/geospatial-policy.test.mjs": [
+        "geospatial gates refuse map-tile and commercial echoes",
+        "coordinate pairs require both known or both unknown",
+    ],
+    "docs/audit/verification/core-02/05-operator-site-geospatial-ui.md": [
+        "licensed map tiles stay DISABLED",
+        "/admin/site-geospatial",
+    ],
     "docs/audit/verification/core-02/03-site-geospatial-tip-regression.md": [
         "Tip SHA",
         "licensedMapTiles",

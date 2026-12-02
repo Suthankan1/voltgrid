@@ -158,6 +158,13 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
       "AUTH-02 OfflineLocalListMode gate. SendLocalList and offline idToken authorize stay DISABLED.",
   },
   {
+    id: "site-geospatial",
+    label: "Site geospatial",
+    href: "/admin/site-geospatial",
+    description:
+      "CORE-02 optional site coordinates. Licensed map tiles stay DISABLED; unknown remains unknown.",
+  },
+  {
     id: "audit",
     label: "Administrative Audit Trail",
     href: "/admin/audit",
@@ -484,6 +491,8 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
         ? "Wallet"
         : sub === "offline-local-list"
         ? "Offline local list"
+        : sub === "site-geospatial"
+        ? "Site geospatial"
         : sub === "audit"
         ? "Audit Trail"
         : "Administration";
