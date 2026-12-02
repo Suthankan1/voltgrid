@@ -100,11 +100,11 @@ When CodeQL or Gitleaks reports a new Critical/High on tip, append a row here be
 
 | Item | Why open | Owner |
 | --- | --- | --- |
-| Hosted fork-isolation / release provenance | Not proven by Mac-local scans | Security + release engineer |
+| Hosted fork-isolation / release provenance | Workflow YAML hygiene **Mac-proven** in `06-…` (`FIXED` continuous); org fork-secret settings, branch protection, signed releases / SLSA still **OPEN** | Security + release engineer |
 | Permanent IdP prefix-list for HTTPS egress ignores | `ACCEPTED_RESIDUAL` until replaced | Infra |
 | MSK/Kafka SG egress (if/when AWS Kafka exists) | No AWS Kafka SG yet | Infra |
 | Independent penetration test / G-series | VG-209 / #11 | Human security gate |
-| Tip SHA CI green attach for `de887f01` | Runs in flight at authoring; update table when `success` | Fix worker / merge lead |
+| Tip SHA CI green attach | Refresh against current `main` tip when citing; see `06-…` for `#300` tip anchors | Fix worker / merge lead |
 
 ## Not claimed
 
