@@ -1,5 +1,5 @@
 {
-  "as_of_main": "aa4040b80ea668d8466e3a69820cc09756b4cbca",
+  "as_of_main": "94e7704b8c7ba5b713aeeb7c280849b14818c60f",
   "scope": "First reconciliation. Issue criteria and task registration are complete; source traces and verification are incremental. Evidence applies to the recorded commit.",
   "field_inheritance": "Each task inherits feature, dependencies, priority, acceptance criteria and external dependencies from its parent. A PR entry supplies changed paths and merge SHA. Unspecified task fields use the defaults below.",
   "task_defaults": {
@@ -20,22 +20,22 @@
     "open_issues": 44,
     "open_product_issues": 43,
     "open_master_issue": 64,
-    "open_implementation_pr": 509,
+    "open_implementation_pr": null,
     "implementation_branch": "ci/full-release-candidate-verification",
     "implementation_head": "e5b29a3075c872495c592c105c917f6078bc1aa7",
     "ci_observation": "The SHA-filtered query returned zero; the unfiltered runs list and job records confirm success on the exact main SHA. Main merge time was 18:00:35 UTC; runs were created at 18:02:29 UTC.",
     "issues_closed_by_programme": [],
-    "active_task": "CI-008: add the real browser-Keycloak-Station-Operations identity acceptance gate, then rerun #509 on the head and GitHub merge candidate.",
+    "active_task": "Verify the dispatch on merged main, then publish the live browser-to-service identity gate as one scoped follow-up.",
     "next_tasks": [
-      "CI-008",
+      "CI-008 live identity gate",
       "X-GIT-004",
-      "AUD-NEW-012",
-      "ENG-205-05"
+      "AUD-NEW-011 ticket connection",
+      "AUD-NEW-012"
     ],
     "release_status": "Production readiness, external acceptance, deployment and commercial activation unverified.",
     "main_branch_protected": true,
     "ruleset": "https://github.com/Suthankan1/voltgrid/rules/28591373",
-    "master_issue_update": "https://github.com/Suthankan1/voltgrid/issues/64#issuecomment-7354827907",
+    "master_issue_update": "https://github.com/Suthankan1/voltgrid/issues/64#issuecomment-7355462460",
     "pr_checks": {
       "first_full_history_security_failure": 46937449840,
       "successful_corrected_head_workflow_dispatch": [
@@ -170,7 +170,7 @@
       "native_pr_run": null,
       "head_security": 46941928981,
       "head_codeql": 46941937793,
-      "status": "All 13 current groups passed on the PR head. Read-only coverage review found an additional live human identity test is needed for section 6.3. Parallel implementation prepared separately.",
+      "status": "Merged under owner-authorized temporary ruleset pause. Verified identical Git tree on the head, synthetic candidate and merged main. Six-check ruleset restored. Main dispatch pending.",
       "original_head": "b5b448eabcfee164425f38d08d0f5be8b58936ca",
       "original_candidate": "8b1634a060f60f471c99e05f425cd365e1ce598a",
       "original_candidate_tree": "2aba18909d362609fe4d610fe3d0ca796e1b4a5e",
@@ -192,7 +192,11 @@
       "dependency_fix_dispatch": 46943175664,
       "dependency_fix_result": "All three published runtime scan reports named the expected commit and contained zero HIGH or CRITICAL findings. Station shard 4 then failed scheduled peer-death recovery. Its aggregate checks propagated that failure.",
       "station_failure_job": 143683471630,
-      "head_dispatch_conclusion": "success"
+      "head_dispatch_conclusion": "success",
+      "merged_main": "94e7704b8c7ba5b713aeeb7c280849b14818c60f",
+      "post_merge_dispatch": 46946016759,
+      "native_pr_rollup_at_merge": "CodeQL queued; native pull request workflows unavailable during the GitHub Actions incident.",
+      "outage_reference": "https://www.githubstatus.com/"
     },
     "hosted_tests_on_rc_head": {
       "run": 46944417416,
@@ -1719,6 +1723,20 @@
         ".github/pull_request_template.md",
         ".gitleaksignore"
       ]
+    },
+    "509": {
+      "merge_commit": "94e7704b8c7ba5b713aeeb7c280849b14818c60f",
+      "title": "Release candidate workflow, verified restore rehearsal, image dependency fixes and Station scheduled retry",
+      "affected_paths": [
+        ".github/workflows/release-candidate.yml",
+        "integration-tests/postgresql-restore/run.sh",
+        "services/authorization-service/Dockerfile",
+        "services/station-service/pom.xml",
+        "services/operations-service/pom.xml",
+        "services/station-service/src/main/resources/db/migration/V66__station_command_scheduled_retry.sql"
+      ],
+      "hosted_verification": 46944417416,
+      "merged_main_dispatch": 46946016759
     }
   },
   "tasks": {
@@ -5230,11 +5248,11 @@
       "requirement": "docs/programme/recovery-2026-12-02/03-ci-and-merge-governance.md:154",
       "task": "Add a full release-candidate workflow.",
       "disposition": "IMPLEMENT",
-      "execution_status": "Full deliberate run passed the 13 current job groups. Independent review identified that real browser-to-service identity coverage requires wiring the checked-in OIDC acceptance fixture.",
+      "execution_status": "Release workflow merged. All 13 job groups passed before merge. Merged-main result and separate live identity gate pending.",
       "affected_paths": [
         ".github/workflows/release-candidate.yml"
       ],
-      "remaining_limitations": "Verify all 13 release groups, exact head and native candidate, merged main run, then deliberately dispatch the full workflow on main.",
+      "remaining_limitations": "Finish merged-main verification and real browser-to-service membership coverage.",
       "commit": "e5b29a3075c872495c592c105c917f6078bc1aa7",
       "branch": "ci/full-release-candidate-verification",
       "local_evidence": [
@@ -5248,7 +5266,8 @@
         "https://github.com/Suthankan1/voltgrid/actions/runs/46942050813",
         "https://github.com/Suthankan1/voltgrid/actions/runs/46942018390",
         "https://github.com/Suthankan1/voltgrid/actions/runs/46943175664",
-        "https://github.com/Suthankan1/voltgrid/actions/runs/46944417416"
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46944417416",
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46946016759"
       ]
     },
     "CI-009": {
@@ -5405,16 +5424,18 @@
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:519",
       "task": "Prove page maxima on every Operations collection resolver",
-      "execution_status": "Existing bounded list regressions passed. Four capped collections still expose only the first slice.",
+      "execution_status": "Local ticket connection adds scoped cursor traversal. Focused HTTP and database tests passed. Full regression and UI navigation remain.",
       "pull_requests": [
         487
       ],
       "implementation_evidence": [
         "docs/audit/current-head/evidence/AUD-NEW-011-operations-collection-bounds.md"
       ],
-      "local_evidence": "checkpoint.local_tests.operations",
+      "local_evidence": "44 focused backend tests passed. PostgreSQL 18.6 fixture of 200,000 tickets across four tenants measured 4,123 to nine shared buffers for the first page and 427 to 12 for the deep seek with V15.",
       "disposition": "SPLIT",
-      "remaining_limitations": "Implement bounded cursor traversal and frontend navigation for remaining list-only surfaces, verify tenants, ties and query plans. See ENG-205-05."
+      "remaining_limitations": "Implement bounded cursor traversal and frontend navigation for remaining list-only surfaces, verify tenants, ties and query plans. See ENG-205-05.",
+      "commit": "e6c3226a79f5afc404abc7ddda57a1bfcc2e979d",
+      "branch": "feat/ops-ticket-cursor-paging"
     },
     "AUD-NEW-012": {
       "parent_issue": 64,
