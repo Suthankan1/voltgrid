@@ -8,6 +8,7 @@ export type NavDestinationId =
   | "sessions"
   | "attention"
   | "promotions"
+  | "v2g"
   | "admin"
   | "diagnostics"
   | "help";
@@ -61,6 +62,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Promotions",
     canonicalHref: "/promotions",
     href: "/promotions",
+  },
+  {
+    id: "v2g",
+    group: "workspace",
+    label: "V2G / demand response",
+    canonicalHref: "/v2g",
+    href: "/v2g",
   },
   {
     id: "diagnostics",
@@ -248,6 +256,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "PAY-07",
   },
   {
+    canonical: "/v2g",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "ENR-04",
+  },
+  {
     canonical: "/diagnostics",
     legacy: "/operations",
     activeDuringUi102: "/operations",
@@ -373,6 +388,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Promotions", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/v2g") {
+    return {
+      activeNav: "v2g",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "V2G / demand response", current: true },
       ],
     };
   }

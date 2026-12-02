@@ -56,10 +56,41 @@ REQUIRED = {
         'V2G_ACTIVATION_MODE: V2gActivationMode = "DISABLED"',
         "mayAuthorizeGridExport",
         "mayDispatchBidirectionalSession",
+        "interpretV2gStatus",
         "return false;",
+    ],
+    "apps/operator-web/src/lib/v2g-api.ts": [
+        "getV2gSnapshot",
+        "v2gStatus",
+        "v2gProgramEnrollmentsBySite",
+    ],
+    "apps/operator-web/src/lib/v2g-model.ts": [
+        "buildV2gModel",
+        "needs-site",
+    ],
+    "apps/operator-web/src/app/(operator)/v2g/page.tsx": [
+        "getV2gSnapshot",
+        "V2gView",
+    ],
+    "apps/operator-web/src/components/energy/v2g-view.tsx": [
+        "V2gView",
+        "V2gActivationMode stays DISABLED",
     ],
     "apps/operator-web/tests/v2g-policy.test.mjs": [
         "v2g-policy",
+        "gate interpretation refuses enabled export and dispatch echoes",
+    ],
+    "apps/operator-web/tests/v2g-model.test.mjs": [
+        "needs-site when status loads without siteId",
+        "live enrollments keep export disabled and claims false",
+    ],
+    "apps/operator-web/tests/v2g-components.test.mjs": [
+        "V2gView renders live enrollments with export disabled banner",
+    ],
+    "docs/audit/verification/enr-04/05-operator-v2g-ui.md": [
+        "v2gStatus",
+        "v2gProgramEnrollmentsBySite",
+        "DISABLED",
     ],
     "docs/audit/verification/enr-04/01-v2g-demand-response-foundation.md": [
         "V2gActivationMode.DISABLED",
@@ -110,6 +141,10 @@ def main() -> int:
     ).read_text(encoding="utf-8")
     if "false,\n                true\n        )" not in status:
         errors.append("V2gStatusView must keep bidirectionalDispatchAllowed false")
+
+    readme = (root / "docs/audit/verification/enr-04/README.md").read_text(encoding="utf-8")
+    if "05-operator-v2g-ui.md" not in readme:
+        errors.append("enr-04/README.md: missing link to 05-operator-v2g-ui.md")
 
     if errors:
         for err in errors:

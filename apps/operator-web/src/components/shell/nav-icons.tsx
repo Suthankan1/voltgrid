@@ -45,6 +45,20 @@ export function NavDestinationIcon({
           <circle cx="10" cy="14" r="0.85" fill="currentColor" />
         </svg>
       );
+    case "promotions":
+      return (
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" className={classes}>
+          <path d="M4 14.5 10 4l6 10.5H4Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M7.5 14.5v2M12.5 14.5v2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
+    case "v2g":
+      return (
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" className={classes}>
+          <path d="M4 12.5h5l1.5-4 2 7 1.5-3H16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M3.5 6.5h3M13.5 6.5h3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
     case "diagnostics":
       return (
         <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" className={classes}>
