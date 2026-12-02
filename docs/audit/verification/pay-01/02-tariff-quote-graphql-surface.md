@@ -23,3 +23,5 @@ cd services/station-service
 - Licensed payment capture / settlement
 - Counsel-verified tax instruments
 - Closure of #24 / #64
+
+Tip regression: [03-versioned-tariff-tip-regression.md](03-versioned-tariff-tip-regression.md).
