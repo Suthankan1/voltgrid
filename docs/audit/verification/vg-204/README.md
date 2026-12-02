@@ -6,11 +6,6 @@ This directory contains verification evidence for **[VG-204][P0] Distributed rel
 
 1. [01-outbox-acknowledgement-recovery.md](./01-outbox-acknowledgement-recovery.md): Broker acknowledgement followed by database rollback retains committed event and leaves Kafka send retry budget intact.
 2. [02-distributed-reliability-ordering-and-fencing.md](./02-distributed-reliability-ordering-and-fencing.md): Verification evidence covering:
-   - Per-aggregate ordering keys on partitioned topics.
-   - Monotonic causal sequence numbers and deterministic tie-breaks for equal-timestamp events.
-   - Multi-instance station connection generation fencing preventing split-brain stale disconnects.
-   - Outbox relay exponential backoff, poison event quarantine, and operator replay runbooks.
-   - Durable consumer idempotency and atomic projection transactions.
 3. [03-station-disconnect-fence.md](./03-station-disconnect-fence.md): Station disconnect fencing follow-up evidence.
 4. [04-multi-instance-relay-ownership.md](./04-multi-instance-relay-ownership.md): Two independent Station Service Spring contexts share PostgreSQL/Kafka; `SKIP LOCKED` exclusive claim, concurrent publish, peer recovery after ack+rollback, and lock release on shutdown.
 5. [05-dual-context-connection-fencing.md](./05-dual-context-connection-fencing.md): Dual Spring-context connection-generation fencing — stale disconnect, stale frame, concurrent registration, and superseded `sendCall` refusal.
@@ -22,3 +17,4 @@ This directory contains verification evidence for **[VG-204][P0] Distributed rel
 11. [11-dlt-unavailable-and-tenant-receipt-integrity.md](./11-dlt-unavailable-and-tenant-receipt-integrity.md): Consumer DLT publish failure fails closed; cross-tenant updates preserve projection and do not commit receipts.
 12. [12-dlt-unavailable-tip-regression.md](./12-dlt-unavailable-tip-regression.md): Tip re-verification of DLT fail-closed + tenant receipt integrity after GraphQL/residual wave; static Mac gate.
 13. [13-outbox-retry-quarantine-tip-regression.md](./13-outbox-retry-quarantine-tip-regression.md): Tip re-verification of outbox backoff / quarantine / authorized replay; static Mac gate.
+14. [14-same-aggregate-outbox-ordering-tip-regression.md](./14-same-aggregate-outbox-ordering-tip-regression.md): Tip re-verification of head-of-aggregate claim fence + V57 index; static Mac gate (`verify-vg204-same-aggregate-ordering-contract.py`).
