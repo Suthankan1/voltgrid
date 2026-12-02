@@ -1,0 +1,29 @@
+name: Branch naming
+
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate branch name
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Check the source branch
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            python3 .github/scripts/validate-branch-name.py "$GITHUB_HEAD_REF"
+          else
+            python3 .github/scripts/validate-branch-name.py "$GITHUB_REF_NAME"
+          fi
+      - name: Test branch naming rules
+        run: python3 tests/infrastructure/test-branch-name.py
