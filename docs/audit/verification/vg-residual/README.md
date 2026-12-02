@@ -8,3 +8,4 @@ Locally verifiable consolidation for VG-202–208 without claiming issue closure
 - [04-production-readiness-checklist-2026-12-02.md](04-production-readiness-checklist-2026-12-02.md) — post `#296`–`#299` Mac readiness checklist; Ops dual-context as landed audit cell; VG-209 external blockers.
 - [05-frontend-journeys-landed-surfaces.md](05-frontend-journeys-landed-surfaces.md) — operator remote-ops + driver discover→payment journey residual over landed surfaces (Refs #64).
 - [06-mac-dual-context-and-terraform-smoke.md](06-mac-dual-context-and-terraform-smoke.md) — executed Mac smoke evidence (Ops+Station dual-context, VG-207, Terraform plan-only) + [scripts/run-mac-residual-smoke.sh](scripts/run-mac-residual-smoke.sh).
+- [07-frontend-fail-closed-journey-tip-regression.md](07-frontend-fail-closed-journey-tip-regression.md) — tip re-verification + connectivity composition gap; Mac static gate (Refs #64).
