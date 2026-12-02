@@ -1,0 +1,34 @@
+{
+  "description": "INT-01 sandbox OCPI handshake fixture — no live partner claims",
+  "gates": {
+    "OcpiActivationMode": "DISABLED",
+    "liveSyncAuthorized": false,
+    "CommercialActivationGate": "UNWIRED"
+  },
+  "status": {
+    "activationMode": "DISABLED",
+    "targetVersion": "2.3",
+    "compatVersion": "2.2.1",
+    "livePartnerSyncAllowed": false,
+    "sandboxNegotiationAllowed": true,
+    "advertisedModules": ["credentials", "versions"]
+  },
+  "handshake": {
+    "id": "ocpi-hs-sandbox-1",
+    "organizationId": "org_fixture",
+    "role": "CPO",
+    "partnerPartyId": "LK*DEMO",
+    "targetVersion": "2.3",
+    "compat221Requested": true,
+    "tokenAFingerprintSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tokenCFingerprintSha256": null,
+    "modulesAdvertised": ["credentials", "versions"],
+    "modulesLiveEnabled": [],
+    "status": "SANDBOX_NEGOTIATED",
+    "liveSyncAuthorized": false,
+    "note": "Sandbox credential negotiation only — no live partner claims",
+    "version": 1,
+    "createdAt": "2026-12-02T00:00:00Z",
+    "updatedAt": "2026-12-02T00:00:00Z"
+  }
+}

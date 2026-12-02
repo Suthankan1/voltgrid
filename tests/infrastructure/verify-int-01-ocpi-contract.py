@@ -38,6 +38,23 @@ REQUIRED = {
         'export type OcpiActivationMode = "DISABLED"',
         "maySyncLiveOcpiPartnerData",
         "return false",
+        "interpretOcpiStatus",
+    ],
+    "apps/operator-web/src/lib/ocpi-api.ts": [
+        "getOcpiSnapshot",
+        "ocpiStatus",
+        "ocpiCredentialHandshakes",
+    ],
+    "apps/operator-web/src/lib/ocpi-model.ts": [
+        "buildOcpiModel",
+    ],
+    "apps/operator-web/src/app/(operator)/ocpi/page.tsx": [
+        "getOcpiSnapshot",
+        "OcpiView",
+    ],
+    "apps/operator-web/src/components/integrations/ocpi-view.tsx": [
+        "OcpiView",
+        "OcpiActivationMode stays DISABLED",
     ],
     "services/station-service/src/test/java/com/voltgrid/station/application/ocpi/OcpiReadinessServiceTests.java": [
         "class OcpiReadinessServiceTests",
@@ -50,6 +67,13 @@ REQUIRED = {
     ],
     "apps/operator-web/tests/ocpi-policy.test.mjs": [
         "DISABLED",
+        "gate interpretation refuses enabled live-sync echoes",
+    ],
+    "apps/operator-web/tests/ocpi-model.test.mjs": [
+        "live handshakes ignore authorized sync echoes",
+    ],
+    "apps/operator-web/tests/ocpi-components.test.mjs": [
+        "OcpiView renders live handshakes with activation disabled banner",
     ],
     "docs/audit/verification/int-01/01-ocpi-readiness.md": [
         "OcpiActivationMode.DISABLED",
@@ -64,6 +88,11 @@ REQUIRED = {
         "fixtures",
         "no partner claims",
         "CommercialActivationGate",
+    ],
+    "docs/audit/verification/int-01/05-operator-ocpi-ui.md": [
+        "ocpiStatus",
+        "ocpiCredentialHandshakes",
+        "DISABLED",
     ],
     "tests/fixtures/int-01/ocpi-sandbox-handshake.fixture.json": [
         '"OcpiActivationMode": "DISABLED"',

@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "ocpi"
   | "partners"
   | "roaming"
   | "smart-charging"
@@ -197,6 +198,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Partners",
     canonicalHref: "/partners",
     href: "/partners",
+  },
+  {
+    id: "ocpi",
+    group: "workspace",
+    label: "OCPI",
+    canonicalHref: "/ocpi",
+    href: "/ocpi",
   },
   {
     id: "diagnostics",
@@ -524,6 +532,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "INT-03",
   },
   {
+    canonical: "/ocpi",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "INT-01",
+  },
+  {
     canonical: "/diagnostics",
     legacy: "/operations",
     activeDuringUi102: "/operations",
@@ -833,6 +848,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Partners", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/ocpi") {
+    return {
+      activeNav: "ocpi",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "OCPI", current: true },
       ],
     };
   }
