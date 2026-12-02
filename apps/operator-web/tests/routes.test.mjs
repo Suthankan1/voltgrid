@@ -108,6 +108,10 @@ test("sanitizeInternalReturnPath prevents open redirects and preserves safe quer
   assert.equal(attentionMeta.activeNav, "attention");
   assert.equal(attentionMeta.breadcrumbs[1]?.label, "Needs attention");
 
+  const promotionsMeta = resolveRouteMeta("/promotions");
+  assert.equal(promotionsMeta.activeNav, "promotions");
+  assert.equal(promotionsMeta.breadcrumbs[1]?.label, "Promotions");
+
   const diagMeta = resolveRouteMeta("/diagnostics");
   assert.equal(diagMeta.activeNav, "diagnostics");
   assert.equal(diagMeta.breadcrumbs[1]?.label, "Diagnostics");
@@ -117,13 +121,14 @@ test("sanitizeInternalReturnPath prevents open redirects and preserves safe quer
   assert.equal(helpMeta.breadcrumbs[1]?.label, "Help");
 });
 
-test("route compatibility plan activates all six operator destinations cleanly", () => {
+test("route compatibility plan activates operator destinations cleanly", () => {
   for (const entry of ROUTE_COMPATIBILITY_PLAN) {
     if (
       entry.canonical === "/stations" ||
       entry.canonical === "/sessions" ||
       entry.canonical === "/stations/[stationId]/sessions/[sessionId]" ||
       entry.canonical === "/attention" ||
+      entry.canonical === "/promotions" ||
       entry.canonical === "/diagnostics" ||
       entry.canonical === "/help"
     ) {
@@ -133,5 +138,13 @@ test("route compatibility plan activates all six operator destinations cleanly",
     }
   }
   const activeNavTargets = NAV_ITEMS.filter(item => item.href !== null).map(item => item.href);
-  assert.deepEqual(activeNavTargets, ["/", "/stations", "/sessions", "/attention", "/diagnostics", "/help"]);
+  assert.deepEqual(activeNavTargets, [
+    "/",
+    "/stations",
+    "/sessions",
+    "/attention",
+    "/promotions",
+    "/diagnostics",
+    "/help",
+  ]);
 });

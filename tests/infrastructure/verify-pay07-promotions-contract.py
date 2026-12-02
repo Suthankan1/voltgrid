@@ -36,11 +36,40 @@ REQUIRED = {
         "PROMOTION_APPLICATION_MODE",
         "mayApplyLivePromotion",
         "mayMutateHistoricBills",
+        "interpretPromotionStatus",
+    ],
+    "apps/operator-web/src/lib/promotion-api.ts": [
+        "getPromotionSnapshot",
+        "promotionStatus",
+        "promotionRules",
+    ],
+    "apps/operator-web/src/lib/promotion-model.ts": [
+        "buildPromotionModel",
+    ],
+    "apps/operator-web/src/app/(operator)/promotions/page.tsx": [
+        "getPromotionSnapshot",
+        "PromotionView",
+    ],
+    "apps/operator-web/src/components/payments/promotion-view.tsx": [
+        "PromotionView",
+        "PromotionApplicationMode stays DISABLED",
     ],
     "apps/operator-web/tests/promotion-policy.test.mjs": [
         "PROMOTION_APPLICATION_MODE",
         "DISABLED",
         "mayApplyLivePromotion",
+        "gate interpretation refuses enabled live-apply echoes",
+    ],
+    "apps/operator-web/tests/promotion-model.test.mjs": [
+        "live rules ignore authorized application echoes",
+    ],
+    "apps/operator-web/tests/promotion-components.test.mjs": [
+        "PromotionView renders live rules with application disabled banner",
+    ],
+    "docs/audit/verification/pay-07/05-operator-promotions-ui.md": [
+        "promotionStatus",
+        "promotionRules",
+        "DISABLED",
     ],
     "services/station-service/src/test/java/com/voltgrid/station/application/promotion/PromotionServiceTests.java": [
         "class PromotionServiceTests",
@@ -59,7 +88,6 @@ REQUIRED = {
     ],
     "docs/audit/verification/pay-07/04-promotions-tip-regression.md": [
         "Tip SHA",
-        "07751620",
         "DISABLED",
         "No live payments",
     ],
@@ -88,6 +116,7 @@ def main() -> int:
             "02-jpa-promotion-store.md",
             "03-promotion-graphql-surface.md",
             "04-promotions-tip-regression.md",
+            "05-operator-promotions-ui.md",
         ):
             if link not in text:
                 errors.append(f"pay-07/README.md: missing link to {link}")

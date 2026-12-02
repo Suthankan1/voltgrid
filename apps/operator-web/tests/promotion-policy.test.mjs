@@ -27,7 +27,7 @@ function loadModule(relPath) {
   });
   const mod = { exports: {} };
   cache.set(absPath, mod.exports);
-  const localRequire = (id) => {
+  const localRequire = id => {
     if (id.startsWith("./") || id.startsWith("../")) {
       return loadModule(path.relative(srcDir, resolveTs(path.resolve(path.dirname(absPath), id))));
     }
@@ -45,4 +45,18 @@ test("promotion application stays disabled", () => {
   assert.equal(policy.mayApplyLivePromotion(), false);
   assert.equal(policy.mayMutateHistoricBills(), false);
   assert.equal(policy.disclosurePresent("10% off"), true);
+});
+
+test("gate interpretation refuses enabled live-apply echoes", () => {
+  const interpreted = policy.interpretPromotionStatus({
+    applicationMode: "ENABLED",
+    liveApplicationAllowed: true,
+    sandboxPublishAllowed: true,
+    historicBillMutationAllowed: true,
+  });
+  assert.equal(interpreted.applicationMode, "DISABLED");
+  assert.equal(interpreted.liveApplicationAllowed, false);
+  assert.equal(interpreted.historicBillMutationAllowed, false);
+  assert.equal(interpreted.sandboxPublishAllowed, true);
+  assert.match(interpreted.detail, /DISABLED/i);
 });
