@@ -309,6 +309,7 @@ FLT-01 fleet portal gates.
     localizationStatus(organizationId: ID!): LocalizationStatus!
     localizationCatalog(organizationId: ID!, locale: String!): [LocalizationMessage!]!
     resolveLocalizationLocale(organizationId: ID!, preferredLocale: String): String!
+    driverShellStatus(organizationId: ID!): DriverShellStatus!
 }
 
 type HostPortalStatus {
@@ -2700,5 +2701,23 @@ type LocalizationMessage {
     key: String!
     text: String!
     locale: String!
+}
+
+type DriverShellStatus {
+    """Always false in this foundation."""
+    liveRemoteStartStop: Boolean!
+    """Always false in this foundation."""
+    licensedPaymentCapture: Boolean!
+    """Always false in this foundation."""
+    licensedMapTiles: Boolean!
+    """Always false — no sensitive financial offline cache."""
+    offlineSensitiveFinancialCache: Boolean!
+    """Always false until native-speaker review is recorded."""
+    nativeTranslationReviewComplete: Boolean!
+    """Always false — charger-local offline auth/start stays DISABLED."""
+    chargerOfflineAuthorization: Boolean!
+    """Always false in this foundation."""
+    universalOfflineStart: Boolean!
+    shellRoutesDocumented: Boolean!
 }
 
