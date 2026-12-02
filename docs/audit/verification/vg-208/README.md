@@ -12,6 +12,7 @@ This directory contains verification evidence for Milestone **VG-208: OCPP 2.0.1
 - [04-transaction-event-correlation.md](04-transaction-event-correlation.md) — Start and stop observation require matching remoteStartId / transactionId and equipment context.
 - [05-timeout-and-reconnect-matrix.md](05-timeout-and-reconnect-matrix.md) — Expired commands become TIMED_OUT (not Rejected), late responses are ignored, and reconnect recovery stops after timeout.
 - [08-simulator-timeout-reconnect-matrix.md](08-simulator-timeout-reconnect-matrix.md) — Live OCPP WebSocket simulator: PENDING timeout → TIMED_OUT (late Accepted ignored); disconnect → UNCERTAIN (late Accepted ignored).
+- [22-simulator-timeout-reconnect-requested-matrix.md](22-simulator-timeout-reconnect-requested-matrix.md) — Live WS REQUESTED abandon/reconnect + expire-during-auth residual (extends 08).
 - [09-missing-auth-client-fail-closed.md](09-missing-auth-client-fail-closed.md) — Secure require-auth rejects RequestStartTransaction when AuthorizationClient bean is absent.
 - [10-simulator-auth-out-of-order-matrix.md](10-simulator-auth-out-of-order-matrix.md) — Live WS: AuthorizationClient reject before CALL; late Accepted after Rejected ignored; OOO Ended TransactionEvent.
 - [11-simulator-meter-rfc3339-matrix.md](11-simulator-meter-rfc3339-matrix.md) — Live WS MeterValues RFC3339 offset + unit normalization + duplicate idempotency.
