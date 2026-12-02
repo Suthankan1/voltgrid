@@ -151,6 +151,51 @@ class StationCommandDispatchRecoveryIntegrationTests {
     }
 
     @Test
+    void defersUncertainWhenPeerHoldsActiveSessionGeneration() {
+        // ONLINE + connectionGeneration>0 with no local session ⇒ claim released for peer drain
+        // (process-local activeSessionMap). Must not poison as UNCERTAIN.
+        stationRepository.save(new ChargingStationEntity(
+                "STATION-PEER-SESS-01",
+                "Peer session station",
+                StationStatus.ONLINE,
+                null,
+                "org_voltgrid_default",
+                null,
+                7L,
+                1L
+        ));
+        commandService.setCommandSender(new OcppCommandSender() {
+            @Override
+            public boolean sendCall(String stationId, String messageId, String action, String payloadJson) {
+                sendAttempts.incrementAndGet();
+                return false;
+            }
+
+            @Override
+            public boolean isStationConnected(String stationId) {
+                return false;
+            }
+        });
+
+        var command = commandService.requestStartTransaction(
+                "STATION-PEER-SESS-01", 1, "RFID-PEER-1", "41009", "peer-sess-" + UUID.randomUUID());
+
+        assertThat(sendAttempts.get()).isEqualTo(1);
+        assertThat(command.status()).isEqualTo(CommandStatus.REQUESTED);
+        var dispatch = dispatchRepository.findById(command.id()).orElseThrow();
+        assertThat(dispatch.getPublishedAt()).isNull();
+        assertThat(dispatch.getClaimOwner()).isNull();
+        assertThat(dispatch.getAttempts()).isEqualTo(1);
+        assertThat(dispatch.getLastError()).isEqualTo("no_local_session");
+
+        // Peer replica with a local session can finish the recoverable row.
+        commandService.setCommandSender(successfulSender());
+        assertThat(dispatchRelay.recoverNext()).isTrue();
+        assertThat(commandService.getCommand(command.id()).orElseThrow().status())
+                .isEqualTo(CommandStatus.PENDING);
+    }
+
+    @Test
     void rejectsRevokedTokenBeforeTransmission() {
         when(authorizationClient.authorize(anyString(), anyString())).thenReturn(
                 new AuthorizationResult(AuthorizationOutcome.REJECTED, AuthorizationReasonCode.UNKNOWN_TOKEN));
