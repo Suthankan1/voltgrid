@@ -48,7 +48,7 @@ Executed pass evidence for section B (plus Station dual-context): [06-mac-dual-c
 
 | Item | Notes | Owner posture |
 | --- | --- | --- |
-| Hosted fork-isolation / release provenance | Called out in VG-206 register `OPEN` | Security / release engineer |
+| Hosted fork-isolation / release provenance | YAML hygiene in `vg-206/06-…` + `verify-workflow-fork-isolation.py`; org/SLSA still `OPEN` | Security / release engineer |
 | IdP HTTPS egress prefix-list (Trivy `ACCEPTED_RESIDUAL`) | Replace `#trivy:ignore` before freeze | Infra |
 | Owner/counsel data-retention purge policy | VG-205 Not-claim | Owner + counsel |
 | GraphQL product surfaces | Drain complete through `#295`; keep gates **DISABLED** | Merge lead |
