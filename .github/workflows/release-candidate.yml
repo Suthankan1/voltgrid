@@ -1,0 +1,138 @@
+name: Release candidate verification
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/release-candidate.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  authorization:
+    uses: ./.github/workflows/authorization-service-ci.yml
+
+  station:
+    uses: ./.github/workflows/station-service-ci.yml
+
+  operations:
+    uses: ./.github/workflows/operations-service.yml
+
+  authorization-flow:
+    uses: ./.github/workflows/authorization-flow-e2e.yml
+
+  operator:
+    uses: ./.github/workflows/operator-web-ci.yml
+
+  driver:
+    uses: ./.github/workflows/driver-web-ci.yml
+
+  terraform:
+    uses: ./.github/workflows/terraform-ci.yml
+
+  observability:
+    uses: ./.github/workflows/local-observability-ci.yml
+
+  security:
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/security-scan.yml
+
+  codeql:
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/codeql.yml
+
+  image-scan:
+    name: Scan ${{ matrix.service }} runtime image
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [authorization, operations, station]
+    env:
+      SERVICE: ${{ matrix.service }}
+      TRIVY_IMAGE: aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build runtime image and record its immutable local image ID
+        run: |
+          docker build -f "services/$SERVICE-service/Dockerfile" -t "voltgrid/$SERVICE:$GITHUB_SHA" .
+          docker image inspect "voltgrid/$SERVICE:$GITHUB_SHA" --format '{{.Id}}' > image-id.txt
+          docker save -o "$RUNNER_TEMP/runtime.tar" "voltgrid/$SERVICE:$GITHUB_SHA"
+      - name: Scan the exported image
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/runtime.tar:/image.tar:ro" "$TRIVY_IMAGE" image \
+            --input /image.tar --scanners vuln --severity HIGH,CRITICAL --exit-code 42 --format json > trivy.json
+      - name: Preserve scan evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: image-scan-${{ matrix.service }}-${{ github.sha }}
+          path: |
+            image-id.txt
+            trivy.json
+
+  restore:
+    name: Restore Station and Authorization databases
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Migrate, restore and compare isolated PostgreSQL fixtures
+        run: ./integration-tests/postgresql-restore/run.sh --pull-missing
+
+  telemetry:
+    name: Check Prometheus discovery of the local Alertmanager
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: observability/local
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: docker compose up -d prometheus alertmanager
+      - name: Verify the checked-in alerting route
+        run: |
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 2 http://127.0.0.1:9093/-/ready
+          for _ in {1..30}; do
+            if curl -fsS http://127.0.0.1:9091/api/v1/alertmanagers |
+              jq -e 'any(.data.activeAlertmanagers[]?; .url | startswith("http://alertmanager:9093/"))'; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - if: always()
+        run: docker compose down --volumes
+
+  result:
+    name: Release candidate result
+    if: always()
+    needs: [authorization, station, operations, authorization-flow, operator, driver, terraform, observability, security, codeql, image-scan, restore, telemetry]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record each result and require all suites to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq --arg sha "$GITHUB_SHA" --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            '{sha: $sha, run: $run, suites: map_values(.result)}' <<< "$RESULTS" > verification.json
+          cat verification.json >> "$GITHUB_STEP_SUMMARY"
+          jq -e 'all(.suites[]; . == "success")' verification.json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-verification-${{ github.sha }}
+          path: verification.json
+          if-no-files-found: error
