@@ -57,7 +57,7 @@ public class WaitlistGraphQlController {
         if (evseId == null || evseId <= 0) {
             throw new IllegalArgumentException("evseId must be > 0");
         }
-        return waitlistStore.listActive(stationId, evseId).stream()
+        return waitlistStore.listActive(org, stationId, evseId).stream()
                 .filter(entry -> entry.organizationId().equals(org))
                 .filter(entry -> entry.status() == WaitlistStatus.WAITING
                         || entry.status() == WaitlistStatus.NOTIFIED)

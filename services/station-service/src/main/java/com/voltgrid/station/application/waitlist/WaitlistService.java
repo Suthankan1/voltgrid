@@ -58,7 +58,7 @@ public class WaitlistService {
             if (store.findActive(organizationId, stationId, evseId, driverSubjectId).isPresent()) {
                 throw new DuplicateWaitlistException("Driver already on waitlist for EVSE");
             }
-            List<WaitlistEntry> active = store.listActive(stationId, evseId);
+            List<WaitlistEntry> active = store.listActive(organizationId, stationId, evseId);
             int position = active.size() + 1;
             Instant now = clock.instant();
 

@@ -128,7 +128,7 @@ class WaitlistGraphQlControllerTests {
 
     @Test
     void shouldListActiveStationWaitlist() {
-        when(waitlistStore.listActive("st-1", 1)).thenReturn(List.of(sample(WaitlistStatus.WAITING)));
+        when(waitlistStore.listActive("org-a", "st-1", 1)).thenReturn(List.of(sample(WaitlistStatus.WAITING)));
         when(waitlistService.mayClaimGuaranteedStartTime(any())).thenReturn(false);
 
         graphQlTester.document("""

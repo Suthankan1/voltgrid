@@ -71,7 +71,7 @@ class JpaWaitlistStoreIntegrationTests {
 
         var reloaded = store.findById(joined.id()).orElseThrow();
         assertThat(reloaded.stationId()).isEqualTo("ST-7");
-        assertThat(store.listActive("ST-7", 2)).hasSize(1);
+        assertThat(store.listActive("org_voltgrid_default", "ST-7", 2)).hasSize(1);
 
         assertThatThrownBy(() -> service.join(
                 "org_voltgrid_default",

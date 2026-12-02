@@ -13,5 +13,5 @@ public interface WaitlistStore {
 
     Optional<WaitlistEntry> findActive(String organizationId, String stationId, int evseId, String driverSubjectId);
 
-    List<WaitlistEntry> listActive(String stationId, int evseId);
+    List<WaitlistEntry> listActive(String organizationId, String stationId, int evseId);
 }

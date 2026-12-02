@@ -42,10 +42,10 @@ public class InMemoryWaitlistStore implements WaitlistStore {
     }
 
     @Override
-    public List<WaitlistEntry> listActive(String stationId, int evseId) {
+    public List<WaitlistEntry> listActive(String organizationId, String stationId, int evseId) {
         List<WaitlistEntry> result = new ArrayList<>();
         for (WaitlistEntry entry : byId.values()) {
-            if (entry.stationId().equals(stationId)
+            if (entry.organizationId().equals(organizationId) && entry.stationId().equals(stationId)
                     && entry.evseId() == evseId
                     && (entry.status() == WaitlistStatus.WAITING || entry.status() == WaitlistStatus.NOTIFIED)) {
                 result.add(entry);
