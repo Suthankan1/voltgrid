@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
 
@@ -100,4 +99,105 @@ test("memory store remains isolated across instances", () => {
   const a = createMemoryAuthStore(2);
   const id = a.create({ expiresAt: Date.now() + 60_000, token: "local" });
   assert.equal(createMemoryAuthStore(2).get(id), undefined);
+});
+
+test("peer logout invalidates durable handle for other processes", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "voltgrid-auth-logout-"));
+  try {
+    const parent = createDirectoryAuthStore(8, dir);
+    const id = parent.create({
+      expiresAt: Date.now() + 120_000,
+      token: "logout-token",
+      user: { userId: "u-logout", activeOrganizationId: "org-1", roles: ["OWNER"] },
+    });
+
+    const childScript = `
+      const { readFileSync } = require("node:fs");
+      const path = require("node:path");
+      const ts = require("typescript");
+      const abs = ${JSON.stringify(path.resolve(libDir, "auth-store.ts"))};
+      const source = readFileSync(abs, "utf8");
+      const { outputText } = ts.transpileModule(source, {
+        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+      });
+      const mod = { exports: {} };
+      const fn = new Function("exports", "require", "module", outputText);
+      fn(mod.exports, require, mod);
+      const store = mod.exports.createDirectoryAuthStore(8, ${JSON.stringify(dir)});
+      const record = store.get(${JSON.stringify(id)});
+      if (record) {
+        console.error("logout-still-visible");
+        process.exit(2);
+      }
+      process.exit(0);
+    `;
+
+    parent.delete(id);
+    const child = spawnSync(process.execPath, ["-e", childScript], {
+      encoding: "utf8",
+      env: process.env,
+    });
+    assert.equal(child.status, 0, child.stderr || child.stdout);
+    assert.equal(parent.get(id), undefined);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("expired durable records are reclaimed across processes", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "voltgrid-auth-expire-"));
+  try {
+    const expiredId = "expiredhandle000000000000000000000000000000";
+    writeFileSync(
+      path.join(dir, `${expiredId}.json`),
+      JSON.stringify({ expiresAt: Date.now() - 5_000, token: "stale" }),
+      { encoding: "utf8", mode: 0o600 },
+    );
+
+    const childScript = `
+      const { readFileSync } = require("node:fs");
+      const path = require("node:path");
+      const ts = require("typescript");
+      const abs = ${JSON.stringify(path.resolve(libDir, "auth-store.ts"))};
+      const source = readFileSync(abs, "utf8");
+      const { outputText } = ts.transpileModule(source, {
+        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+      });
+      const mod = { exports: {} };
+      const fn = new Function("exports", "require", "module", outputText);
+      fn(mod.exports, require, mod);
+      const store = mod.exports.createDirectoryAuthStore(8, ${JSON.stringify(dir)});
+      const record = store.get(${JSON.stringify(expiredId)});
+      if (record) {
+        console.error("expired-still-visible");
+        process.exit(2);
+      }
+      process.exit(0);
+    `;
+
+    const child = spawnSync(process.execPath, ["-e", childScript], {
+      encoding: "utf8",
+      env: process.env,
+    });
+    assert.equal(child.status, 0, child.stderr || child.stdout);
+
+    const parent = createDirectoryAuthStore(8, dir);
+    assert.equal(parent.get(expiredId), undefined);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("directory store rejects create when capacity is exhausted", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "voltgrid-auth-cap-"));
+  try {
+    const store = createDirectoryAuthStore(1, dir);
+    store.create({ expiresAt: Date.now() + 60_000, token: "first" });
+    assert.throws(
+      () => store.create({ expiresAt: Date.now() + 60_000, token: "second" }),
+      /Authentication store is full/,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

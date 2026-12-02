@@ -26,5 +26,6 @@
 - [Durable shared BFF session store](14-durable-shared-bff-session-store.md)
 - [Operations dual-context membership revoke](15-operations-dual-context-membership-revoke.md)
 - [Denied-action audit tip regression](16-denied-action-audit-tip-regression.md)
+- [Durable BFF session store tip regression](17-durable-bff-session-store-tip-regression.md)
 - [Historical ownership mapping tip regression](18-ownership-mapping-historical-tip-regression.md)
 

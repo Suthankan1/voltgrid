@@ -29,3 +29,5 @@ Includes `tests/auth-store-shared.test.mjs` (directory save + two-process share)
 - Cross-region active-active session routing
 - Closure of #4 / #12 / #64
 - Commercial activation enablement
+
+Tip regression: [17-durable-bff-session-store-tip-regression.md](17-durable-bff-session-store-tip-regression.md).
