@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "tariffs"
   | "load-management"
   | "host-sites"
   | "refunds"
@@ -245,6 +246,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Load management",
     canonicalHref: "/load-management",
     href: "/load-management",
+  },
+  {
+    id: "tariffs",
+    group: "workspace",
+    label: "Tariffs",
+    canonicalHref: "/tariffs",
+    href: "/tariffs",
   },
   {
     id: "diagnostics",
@@ -612,6 +620,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     activeDuringUi102: null,
     redirectActive: true,
     targetMilestone: "ENR-01",
+  },
+  {
+    canonical: "/tariffs",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "PAY-01",
   },
   {
     canonical: "/diagnostics",
@@ -989,6 +1004,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Load management", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/tariffs") {
+    return {
+      activeNav: "tariffs",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Tariffs", current: true },
       ],
     };
   }
