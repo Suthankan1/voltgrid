@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "solar-bess"
   | "tariffs"
   | "load-management"
   | "host-sites"
@@ -253,6 +254,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Tariffs",
     canonicalHref: "/tariffs",
     href: "/tariffs",
+  },
+  {
+    id: "solar-bess",
+    group: "workspace",
+    label: "Solar / BESS",
+    canonicalHref: "/solar-bess",
+    href: "/solar-bess",
   },
   {
     id: "diagnostics",
@@ -627,6 +635,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     activeDuringUi102: null,
     redirectActive: true,
     targetMilestone: "PAY-01",
+  },
+  {
+    canonical: "/solar-bess",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "ENR-03",
   },
   {
     canonical: "/diagnostics",
@@ -1015,6 +1030,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Tariffs", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/solar-bess") {
+    return {
+      activeNav: "solar-bess",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Solar / BESS", current: true },
       ],
     };
   }

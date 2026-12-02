@@ -72,6 +72,15 @@ export function NavDestinationIcon({
           <path d="M3.5 14.5h13M5.5 14.5V8.5M10 14.5V5.5M14.5 14.5V10.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       );
+    case "solar-bess":
+      return (
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" className={classes}>
+          <circle cx="10" cy="7" r="3.25" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M10 2.5v1.25M10 10.75V12M4.75 7H3.5M16.5 7h-1.25M5.75 3.75l.9.9M13.35 11.35l.9.9M14.25 3.75l-.9.9M6.65 11.35l-.9.9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M4.5 16.5h11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M7 12.5v4M13 12.5v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
     case "diagnostics":
       return (
         <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" className={classes}>
