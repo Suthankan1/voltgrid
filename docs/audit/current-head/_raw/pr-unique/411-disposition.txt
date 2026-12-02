@@ -1,0 +1,9 @@
+SAME docs/audit/verification/vg-204/18-generation-frame-toctou.md
+DIFF docs/audit/verification/vg-204/README.md
+SAME services/station-service/src/main/java/com/voltgrid/station/api/ocpp/OcppMessageProcessor.java
+SAME services/station-service/src/main/java/com/voltgrid/station/api/ocpp/OcppWebSocketHandler.java
+SAME services/station-service/src/main/java/com/voltgrid/station/application/StationConnectivityService.java
+SAME services/station-service/src/main/java/com/voltgrid/station/application/SupersededConnectionGenerationException.java
+SAME services/station-service/src/test/java/com/voltgrid/station/api/ocpp/DualContextStationConnectionFencingIntegrationTests.java
+SAME services/station-service/src/test/java/com/voltgrid/station/api/ocpp/OcppWebSocketHandlerTests.java
+SAME services/station-service/src/test/java/com/voltgrid/station/application/StationConnectivityServiceTests.java

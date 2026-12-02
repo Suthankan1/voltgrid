@@ -1,0 +1,14 @@
+SAME apps/operator-web/src/app/(operator)/reimbursements/page.tsx
+SAME apps/operator-web/src/components/fleets/reimbursement-view.tsx
+SAME apps/operator-web/src/lib/reimbursement-api.ts
+SAME apps/operator-web/src/lib/reimbursement-model.ts
+SAME apps/operator-web/src/lib/reimbursement-policy.ts
+DIFF apps/operator-web/src/lib/routes.ts
+SAME apps/operator-web/tests/reimbursement-components.test.mjs
+SAME apps/operator-web/tests/reimbursement-model.test.mjs
+SAME apps/operator-web/tests/reimbursement-policy.test.mjs
+DIFF apps/operator-web/tests/routes.test.mjs
+DIFF apps/operator-web/tests/shell.test.mjs
+DIFF docs/audit/verification/flt-03/05-operator-reimbursement-ui.md
+SAME docs/audit/verification/flt-03/README.md
+SAME tests/infrastructure/verify-flt-03-reimbursement-contract.py

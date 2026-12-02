@@ -1,0 +1,348 @@
+{
+  "apps/driver-web/src/components/history/session-receipt-download-controls.tsx": [
+    "noop"
+  ],
+  "apps/driver-web/src/lib/accessibility-survey-api.ts": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/src/lib/auth.ts": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/src/lib/discovery-api.ts": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/src/lib/driver-command-api.ts": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/src/lib/driver-history-api.ts": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/src/lib/driver-shell-status-api.ts": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/src/lib/driver-vehicle-api.ts": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/src/lib/live-session-api.ts": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/src/lib/localization-api.ts": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/src/lib/micromobility-api.ts": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/src/lib/reservation-api.ts": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/src/lib/route-planner-api.ts": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/src/lib/session-receipt-api.ts": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/src/lib/waitlist-api.ts": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/tests/live-session-api.test.mjs": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/driver-web/tests/session-receipt-api.test.mjs": [
+    "STATION_GRAPHQL_AUTHORIZATION"
+  ],
+  "apps/operator-web/pnpm-lock.yaml": [
+    "Todo"
+  ],
+  "apps/operator-web/tests/station-registration-components.test.mjs": [
+    "noop"
+  ],
+  "services/authorization-service/src/main/java/com/voltgrid/authorization/application/pnc/PlugAndChargeReadinessService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/authorization-service/src/main/java/com/voltgrid/authorization/infrastructure/persistence/JpaPlugAndChargeStore.java": [
+    "toDo"
+  ],
+  "services/operations-service/src/main/java/com/voltgrid/operations/application/StationStatusQueryService.java": [
+    "findAll("
+  ],
+  "services/operations-service/src/main/java/com/voltgrid/operations/application/complaint/NoOpComplaintMessagingPort.java": [
+    "NoOp"
+  ],
+  "services/operations-service/src/main/java/com/voltgrid/operations/application/maintenance/PredictiveMaintenanceService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/operations-service/src/main/java/com/voltgrid/operations/application/notification/LocalCaptureNotificationAdapter.java": [
+    "LocalCapture"
+  ],
+  "services/operations-service/src/main/java/com/voltgrid/operations/application/ticket/NoOpOperationalTicketNotificationPort.java": [
+    "NoOp"
+  ],
+  "services/operations-service/src/main/java/com/voltgrid/operations/application/ticket/OperationalTicketIntakeService.java": [
+    "AtomicLong"
+  ],
+  "services/operations-service/src/main/java/com/voltgrid/operations/infrastructure/persistence/fraud/JpaFraudRiskStore.java": [
+    "toDo"
+  ],
+  "services/operations-service/src/main/java/com/voltgrid/operations/infrastructure/persistence/maintenance/JpaAnomalyAlertStore.java": [
+    "toDo"
+  ],
+  "services/operations-service/src/main/java/com/voltgrid/operations/infrastructure/persistence/notification/JpaNotificationOutboxStore.java": [
+    "toDo"
+  ],
+  "services/operations-service/src/main/java/com/voltgrid/operations/infrastructure/persistence/notification/JpaNotificationPreferenceStore.java": [
+    "toDo"
+  ],
+  "services/operations-service/src/main/java/com/voltgrid/operations/infrastructure/persistence/sla/JpaSlaAnalyticsStore.java": [
+    "toDo"
+  ],
+  "services/operations-service/src/main/java/com/voltgrid/operations/infrastructure/persistence/ticket/JpaOperationalTicketStore.java": [
+    "toDo"
+  ],
+  "services/operations-service/src/test/java/com/voltgrid/operations/application/complaint/ComplaintIntakeServiceTests.java": [
+    "NoOp"
+  ],
+  "services/operations-service/src/test/java/com/voltgrid/operations/application/notification/JpaNotificationStoreIntegrationTests.java": [
+    "LocalCapture"
+  ],
+  "services/operations-service/src/test/java/com/voltgrid/operations/application/notification/NotificationDispatchServiceTests.java": [
+    "LocalCapture"
+  ],
+  "services/operations-service/src/test/java/com/voltgrid/operations/application/ticket/JpaOperationalTicketStoreIntegrationTests.java": [
+    "NoOp"
+  ],
+  "services/operations-service/src/test/java/com/voltgrid/operations/application/ticket/OperationalTicketIntakeServiceTests.java": [
+    "NoOp"
+  ],
+  "services/operations-service/src/test/java/com/voltgrid/operations/application/ticket/OperationalTicketTransitionServiceTests.java": [
+    "NoOp"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/api/ocpp/OcppMessageProcessor.java": [
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/AuthorizationClient.java": [
+    "UnsupportedOperationException"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/NetworkTransactionQueryService.java": [
+    "findAll("
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/StationCommandService.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/StationLivenessService.java": [
+    "findAll("
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/StationMeterValueService.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/StationQueryService.java": [
+    "findAll("
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/StationReader.java": [
+    "findAll("
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/StationTransactionQueryService.java": [
+    "findAll("
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/StationTransactionReader.java": [
+    "findAll("
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/TransactionEventReceiptReader.java": [
+    "findAll("
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/accessibility/AccessibilitySurveyService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/fleet/ReimbursementService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/gateway/LicensedGatewayService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/history/DriverChargingHistoryCatalogService.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/lankaqr/LankaQrService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/ledger/FinancialLedgerService.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/load/LoadManagementService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/load/SmartChargingService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/load/SolarBessService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/load/V2gService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/micromobility/MicromobilityService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/ocpi/OcpiReadinessService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/partner/PartnerApiReadinessService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/promotion/PromotionService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/receipt/SessionReceiptIssuanceService.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/receipt/SessionReceiptMapper.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/reconciliation/ReconciliationQueueService.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/refund/RefundRequestService.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/resilience/NoOpOfflineResilienceReconciliationPort.java": [
+    "NoOp"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/roaming/RoamingSettlementService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/routing/RoutePlannerService.java": [
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/tariff/TariffQuoteService.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/tariff/TariffVersionLifecycleService.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/tariff/TariffVersionMapper.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/application/wallet/WalletService.java": [
+    "UnsupportedOperationException",
+    "not implemented"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/inmemory/InMemoryStationDataProvider.java": [
+    "findAll("
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaAccessibilitySurveyStore.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaCommissioningCaseStore.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaDriverVehicleStore.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaLankaQrStore.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaLicensedGatewayStore.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaOcpiStore.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaPromotionStore.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaReservationStore.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaRoamingStore.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaSiteHostAssignmentStore.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaSmartChargingStore.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaStationConnectorReader.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaStationReader.java": [
+    "toDo",
+    "findAll("
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaStationTransactionReader.java": [
+    "toDo",
+    "findAll("
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaTransactionEventReceiptReader.java": [
+    "toDo",
+    "findAll("
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaTransactionMeterSampleReader.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaV2gStore.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaWaitlistStore.java": [
+    "toDo"
+  ],
+  "services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaWalletStore.java": [
+    "toDo"
+  ],
+  "services/station-service/src/test/java/com/voltgrid/station/api/ocpp/OcppMessageProcessorTests.java": [
+    "not implemented"
+  ],
+  "services/station-service/src/test/java/com/voltgrid/station/application/StationLivenessServiceTests.java": [
+    "findAll("
+  ],
+  "services/station-service/src/test/java/com/voltgrid/station/application/StationQueryServiceTests.java": [
+    "findAll("
+  ],
+  "services/station-service/src/test/java/com/voltgrid/station/application/StationTransactionQueryServiceTests.java": [
+    "findAll("
+  ],
+  "services/station-service/src/test/java/com/voltgrid/station/application/TransactionCompletenessBatchTests.java": [
+    "findAll("
+  ],
+  "services/station-service/src/test/java/com/voltgrid/station/application/load/V2gServiceTests.java": [
+    "noOp"
+  ],
+  "services/station-service/src/test/java/com/voltgrid/station/infrastructure/persistence/jpa/JpaStationReaderTests.java": [
+    "findAll("
+  ],
+  "services/station-service/src/test/java/com/voltgrid/station/persistence/OrganizationMembershipOptimisticLockIntegrationTests.java": [
+    "findAll("
+  ],
+  "tests/infrastructure/verify-adm-03-complaint-support-contract.py": [
+    "NoOp"
+  ],
+  "tests/infrastructure/verify-controlled-sbom-gate-failure.py": [
+    "findall("
+  ],
+  "tests/infrastructure/verify-metric-cardinality-labels.py": [
+    "findall("
+  ],
+  "tests/infrastructure/verify-ops-03-notifications-contract.py": [
+    "LocalCapture"
+  ],
+  "tests/infrastructure/verify-ops-05-offline-resilience-contract.py": [
+    "NoOp"
+  ],
+  "tests/infrastructure/verify-sli-candidate-inventory.py": [
+    "findall("
+  ]
+}

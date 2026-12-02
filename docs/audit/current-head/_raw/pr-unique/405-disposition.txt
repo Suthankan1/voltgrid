@@ -1,0 +1,7 @@
+DIFF docs/audit/verification/vg-205/19-station-connector-optimistic-lock.md
+DIFF docs/audit/verification/vg-205/README.md
+SAME services/station-service/src/main/java/com/voltgrid/station/application/StationConnectorStatusService.java
+SAME services/station-service/src/main/java/com/voltgrid/station/infrastructure/persistence/jpa/StationConnectorEntity.java
+MISSING_ON_MAIN services/station-service/src/main/resources/db/migration/V60__station_connector_row_version.sql
+SAME services/station-service/src/test/java/com/voltgrid/station/application/StationConnectorStatusServiceTests.java
+SAME services/station-service/src/test/java/com/voltgrid/station/persistence/StationConnectorOptimisticLockIntegrationTests.java

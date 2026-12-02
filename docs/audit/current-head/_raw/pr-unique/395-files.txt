@@ -1,0 +1,13 @@
+apps/operator-web/src/components/sessions/sessions-directory-filters.tsx
+apps/operator-web/src/components/ui/status-indicator.tsx
+apps/operator-web/src/lib/sessions-directory-model.ts
+apps/operator-web/src/lib/station-api.ts
+apps/operator-web/tests/ui-status.test.mjs
+docs/audit/verification/vg-205/16-unbounded-sequence-gap.md
+docs/audit/verification/vg-205/README.md
+services/station-service/src/main/java/com/voltgrid/station/application/TransactionCompletenessService.java
+services/station-service/src/main/java/com/voltgrid/station/domain/TransactionDataStatus.java
+services/station-service/src/main/resources/db/migration/V60__unbounded_sequence_gap_integrity_status.sql
+services/station-service/src/main/resources/graphql/station.graphqls
+services/station-service/src/test/java/com/voltgrid/station/application/TransactionCompletenessServiceTests.java
+services/station-service/src/test/java/com/voltgrid/station/infrastructure/persistence/jpa/TransactionIntegrityViewIntegrationTests.java

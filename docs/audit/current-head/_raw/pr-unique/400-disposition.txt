@@ -1,0 +1,11 @@
+DIFF apps/driver-web/src/lib/driver-command-api.ts
+SAME apps/driver-web/src/lib/driver-command-policy.ts
+SAME apps/driver-web/src/lib/driver-journey-composition.ts
+SAME apps/driver-web/tests/driver-command-policy.test.mjs
+DIFF docs/audit/verification/drv-04/04-simulator-product-dispatch.md
+DIFF docs/audit/verification/drv-04/README.md
+DIFF services/station-service/src/main/java/com/voltgrid/station/application/command/DriverRemoteCommandService.java
+SAME services/station-service/src/main/java/com/voltgrid/station/domain/command/LiveHardwareDispatchMode.java
+DIFF services/station-service/src/main/resources/graphql/station.graphqls
+SAME services/station-service/src/test/java/com/voltgrid/station/application/command/DriverRemoteCommandServiceTests.java
+DIFF tests/infrastructure/verify-drv-04-remote-start-contract.py
