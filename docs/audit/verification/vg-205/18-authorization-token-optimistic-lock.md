@@ -21,6 +21,6 @@ cd services/authorization-service
 
 ## Not claimed
 
-- `@Version` on `ChargingStationEntity` / connector / transaction (rebuild writers)
+- `@Version` on `ChargingStationEntity` / transaction (rebuild writers); connector open `#408`; credential `20-…`
 - Closure of #7 / #22 / #64
 - Freeze attestation
