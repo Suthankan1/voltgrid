@@ -22,3 +22,5 @@ cd services/operations-service
 - Counsel-approved SLA calendar or live messaging
 - Closure of #36 / #64
 - Partner/OCPI/payment enablement
+
+Tip regression: [03-complaint-support-tip-regression.md](03-complaint-support-tip-regression.md).
