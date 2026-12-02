@@ -69,6 +69,20 @@ test("AppShell renders skip link, sidebar, top bar, and single main landmark", (
   assert.match(html, />Overview<\/h1>/);
 });
 
+test("Sidebar keeps collapse control above the scrollable nav and constrains height to the viewport", () => {
+  const { Sidebar } = loadTsx("components/shell/sidebar.tsx", "/");
+  const html = renderToStaticMarkup(React.createElement(Sidebar));
+
+  assert.match(html, /md:h-dvh md:max-h-dvh/);
+  assert.match(html, /md:overflow-hidden/);
+  assert.match(html, /overscroll-contain/);
+  const collapseIdx = html.indexOf('aria-label="Collapse sidebar"');
+  const navIdx = html.indexOf('aria-label="Primary navigation"');
+  assert.notEqual(collapseIdx, -1);
+  assert.notEqual(navIdx, -1);
+  assert.ok(collapseIdx < navIdx, "collapse control must stay above Primary navigation");
+});
+
 test("Sidebar renders approved Workspace and Support destinations without disabled Soon placeholders", () => {
   const { Sidebar } = loadTsx("components/shell/sidebar.tsx", "/");
   const html = renderToStaticMarkup(React.createElement(Sidebar));
