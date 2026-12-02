@@ -310,6 +310,8 @@ FLT-01 fleet portal gates.
     localizationCatalog(organizationId: ID!, locale: String!): [LocalizationMessage!]!
     resolveLocalizationLocale(organizationId: ID!, preferredLocale: String): String!
     driverShellStatus(organizationId: ID!): DriverShellStatus!
+    remoteCommandCapabilityStatus(organizationId: ID!): RemoteCommandCapabilityStatus!
+    evaluateRemoteStartCapability(organizationId: ID!, stationId: ID!, evseId: Int): RemoteCommandCapabilityEvaluation!
 }
 
 type HostPortalStatus {
@@ -2719,5 +2721,27 @@ type DriverShellStatus {
     """Always false in this foundation."""
     universalOfflineStart: Boolean!
     shellRoutesDocumented: Boolean!
+}
+
+type RemoteCommandCapabilityEvaluation {
+    allowed: Boolean!
+    reasonCode: String!
+    detail: String
+    """Always false — CommercialActivationGate stays unwired."""
+    commercialActivationWired: Boolean!
+}
+
+type RemoteCommandCapabilityStatus {
+    startStopCapabilityGated: Boolean!
+    """Always false in this foundation."""
+    unlockEnabled: Boolean!
+    """Always false in this foundation."""
+    resetEnabled: Boolean!
+    """Always false in this foundation."""
+    changeAvailabilityEnabled: Boolean!
+    """Always false in this foundation."""
+    firmwareUpdateEnabled: Boolean!
+    """Always false — CommercialActivationGate stays unwired."""
+    commercialActivationWired: Boolean!
 }
 
