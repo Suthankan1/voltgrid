@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "maintenance"
   | "allowances"
   | "sla"
   | "risk"
@@ -125,6 +126,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Allowances",
     canonicalHref: "/allowances",
     href: "/allowances",
+  },
+  {
+    id: "maintenance",
+    group: "workspace",
+    label: "Maintenance",
+    canonicalHref: "/maintenance",
+    href: "/maintenance",
   },
   {
     id: "diagnostics",
@@ -382,6 +390,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "FLT-02",
   },
   {
+    canonical: "/maintenance",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "OPS-06",
+  },
+  {
     canonical: "/diagnostics",
     legacy: "/operations",
     activeDuringUi102: "/operations",
@@ -592,6 +607,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Allowances", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/maintenance") {
+    return {
+      activeNav: "maintenance",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Maintenance", current: true },
       ],
     };
   }
