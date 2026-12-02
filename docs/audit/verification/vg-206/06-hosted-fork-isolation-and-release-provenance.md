@@ -2,7 +2,7 @@
 
 Dated 2026-12-02 (Asia/Colombo). Programme tracking Refs [#8](https://github.com/Suthankan1/voltgrid/issues/8) and [#64](https://github.com/Suthankan1/voltgrid/issues/64) only — do **not** reopen #8 or claim commercial / production closure.
 
-Closes the **Mac/CI-YAML** portion of the OPEN cell in [05-finding-disposition-register.md](05-finding-disposition-register.md) (“Hosted fork-isolation / release provenance”). Org settings, signed releases, and deploy provenance remain **OPEN**.
+Closes the **Mac/CI-YAML** portion of the OPEN cell in [05-finding-disposition-register.md](05-finding-disposition-register.md) (“Hosted fork-isolation / release provenance”). Org settings, signed releases, and deploy provenance remain **OPEN** — continued inventory in [08-org-slsa-release-provenance-posture.md](08-org-slsa-release-provenance-posture.md).
 
 ## Tip SHA
 
