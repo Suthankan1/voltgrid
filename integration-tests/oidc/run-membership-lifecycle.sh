@@ -24,8 +24,10 @@ fi
 
 compose=(docker compose -p "voltgrid-membership-${GITHUB_RUN_ID:-local}-$$"
     -f compose.yaml -f compose.operator-test.yaml -f compose.oidc-test.yaml)
+build_log=$(mktemp)
 web_pid=
 cleanup() {
+    rm -f -- "$build_log"
     if [[ -n $web_pid ]]; then
         kill "$web_pid" 2>/dev/null || true
         wait "$web_pid" 2>/dev/null || true
@@ -34,7 +36,21 @@ cleanup() {
 }
 trap cleanup EXIT
 
-"${compose[@]}" up -d --build
+# Retry the Maven Wrapper distribution throttle without retrying service startup or tests.
+for attempt in 1 2 3; do
+    if "${compose[@]}" --progress plain build 2>&1 | tee "$build_log"; then
+        break
+    fi
+    if [[ $attempt == 3 ]] || ! grep -qE \
+        'HTTP response code: 429 for URL: https://repo\.maven\.apache\.org/maven2/org/apache/maven/apache-maven/[^ ]+-bin\.(tar\.gz|zip)' \
+        "$build_log"; then
+        exit 1
+    fi
+    delay=$((attempt * 10))
+    printf 'Maven Central limited the wrapper download (attempt %s/3). Retrying in %ss.\n' "$attempt" "$delay" >&2
+    sleep "$delay"
+done
+"${compose[@]}" up -d --no-build
 for url in "$OIDC_ISSUER/.well-known/openid-configuration" "$STATION_ORIGIN/actuator/health" "$OPERATIONS_ORIGIN/readyz"; do
     curl --fail --silent --show-error --max-time 5 --retry 60 --retry-all-errors --retry-delay 2 "$url" >/dev/null
 done
