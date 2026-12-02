@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "privacy"
   | "plug-and-charge"
   | "ocpi"
   | "partners"
@@ -213,6 +214,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Plug & Charge",
     canonicalHref: "/plug-and-charge",
     href: "/plug-and-charge",
+  },
+  {
+    id: "privacy",
+    group: "workspace",
+    label: "Privacy",
+    canonicalHref: "/privacy",
+    href: "/privacy",
   },
   {
     id: "diagnostics",
@@ -554,6 +562,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "INT-04",
   },
   {
+    canonical: "/privacy",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "ADM-02",
+  },
+  {
     canonical: "/diagnostics",
     legacy: "/operations",
     activeDuringUi102: "/operations",
@@ -885,6 +900,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Plug & Charge", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/privacy") {
+    return {
+      activeNav: "privacy",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Privacy", current: true },
       ],
     };
   }
