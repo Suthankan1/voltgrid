@@ -85,3 +85,23 @@ test("plan interpretation never claims SoC or charger availability", () => {
   assert.equal(interpreted.liveProviderClaim, false);
   assert.match(interpreted.detail, /fail-closed/i);
 });
+
+test("status and plan requests use schema-valid plan ID variables", async (t) => {
+  const api = loadModule("lib/route-planner-api.ts");
+  const previous = process.env.STATION_GRAPHQL_URL;
+  process.env.STATION_GRAPHQL_URL = "http://localhost/graphql";
+  t.after(() => {
+    if (previous === undefined) delete process.env.STATION_GRAPHQL_URL;
+    else process.env.STATION_GRAPHQL_URL = previous;
+  });
+  const requests = [];
+  t.mock.method(globalThis, "fetch", async (_, init) => {
+    requests.push(JSON.parse(init.body));
+    return Response.json({ data: {} });
+  });
+  await api.getDriverRoutePlanner({ organizationId: "org" });
+  await api.getDriverRoutePlanner({ organizationId: "org", planId: "p1" });
+  assert.doesNotMatch(requests[0].query, /\$planId|routePlan\(/);
+  assert.match(requests[1].query, /\$planId: ID!/);
+  assert.deepEqual(requests[1].variables, { organizationId: "org", planId: "p1" });
+});
