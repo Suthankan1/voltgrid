@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "partners"
   | "roaming"
   | "smart-charging"
   | "settlement"
@@ -189,6 +190,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Roaming",
     canonicalHref: "/roaming",
     href: "/roaming",
+  },
+  {
+    id: "partners",
+    group: "workspace",
+    label: "Partners",
+    canonicalHref: "/partners",
+    href: "/partners",
   },
   {
     id: "diagnostics",
@@ -509,6 +517,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "INT-02",
   },
   {
+    canonical: "/partners",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "INT-03",
+  },
+  {
     canonical: "/diagnostics",
     legacy: "/operations",
     activeDuringUi102: "/operations",
@@ -807,6 +822,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Roaming", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/partners") {
+    return {
+      activeNav: "partners",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Partners", current: true },
       ],
     };
   }
