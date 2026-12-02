@@ -6,3 +6,5 @@ Verification evidence for **DRV-01: Driver PWA/mobile experience** ([Issue #30](
 
 - [01-driver-pwa-shell-foundation.md](01-driver-pwa-shell-foundation.md) — Route shell, feature gates, installable manifest, offline cache policy; live charging/payments disabled.
 - [02-driver-shell-status-ui-wire.md](02-driver-shell-status-ui-wire.md) — Fail-closed `driverShellStatus` GraphQL wire + journey `shell` step (Refs #64).
+- [03-driver-shell-graphql-surface.md](03-driver-shell-graphql-surface.md) — GraphQL `driverShellStatus`; live start/stop, payment, map tiles DISABLED.
+- [04-driver-shell-tip-regression.md](04-driver-shell-tip-regression.md) — Tip re-verification Mac gate (Refs #64).
