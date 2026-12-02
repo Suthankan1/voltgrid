@@ -11,7 +11,6 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-import static com.voltgrid.operations.application.OperationsCollectionBounds.MAX_LIST_ROWS;
 
 /**
  * In-process OPS-02 store for unit tests only. Production wiring uses
@@ -80,11 +79,13 @@ public class InMemoryOperationalTicketStore implements OperationalTicketStore {
     }
 
     @Override
-    public List<OperationalTicket> listByOrganization(String organizationId) {
+    public List<OperationalTicket> listPage(String organizationId, Position after, int limit) {
         return byId.values().stream()
                 .filter(ticket -> ticket.organizationId().equals(organizationId))
+                .filter(ticket -> after == null || ticket.updatedAt().isBefore(after.updatedAt())
+                        || (ticket.updatedAt().equals(after.updatedAt()) && ticket.id().compareTo(after.id()) > 0))
                 .sorted(Comparator.comparing(OperationalTicket::updatedAt).reversed().thenComparing(OperationalTicket::id))
-                .limit(MAX_LIST_ROWS)
+                .limit(limit)
                 .toList();
     }
 

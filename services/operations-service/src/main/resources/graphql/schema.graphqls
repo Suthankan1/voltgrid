@@ -17,6 +17,9 @@ type Query {
     """OPS-02 tenant-scoped ticket triage list (up to 50, newest updated first)."""
     operationalTickets(organizationId: String): [OperationalTicket!]!
 
+    """Forward ticket traversal by updated time descending and ID ascending. An updated ticket can move ahead of the cursor."""
+    operationalTicketConnection(organizationId: String, first: Int! = 20, after: String): OperationalTicketPage!
+
     """OPS-02 ticket by id within the active tenant."""
     operationalTicket(ticketId: ID!, organizationId: String): OperationalTicket!
 
@@ -180,6 +183,16 @@ enum OperationalTicketStatus {
     ASSIGNED
     RESOLVED
     CLOSED
+}
+
+type OperationalTicketPage {
+    nodes: [OperationalTicket!]!
+    pageInfo: OperationalTicketPageInfo!
+}
+
+type OperationalTicketPageInfo {
+    hasNextPage: Boolean!
+    endCursor: String
 }
 
 type OperationalTicket {

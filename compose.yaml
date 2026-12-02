@@ -46,6 +46,7 @@ services:
       OPERATIONS_DB_URL: jdbc:postgresql://operations-postgres:5432/voltgrid_operations
       OPERATIONS_DB_USER: voltgrid
       OPERATIONS_DB_PASSWORD: voltgrid_dev
+      OPERATIONS_TICKET_CURSOR_KEY: ${OPERATIONS_TICKET_CURSOR_KEY:-}
 
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
 

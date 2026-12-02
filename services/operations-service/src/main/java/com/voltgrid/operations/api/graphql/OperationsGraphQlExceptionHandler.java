@@ -69,6 +69,15 @@ public class OperationsGraphQlExceptionHandler {
     }
 
     @GraphQlExceptionHandler
+    public GraphQLError handleTicketCursorUnconfigured(GraphqlErrorBuilder<?> errorBuilder,
+                                                        OperationalTicketCursor.Unconfigured exception) {
+        return errorBuilder.errorType(ErrorType.INTERNAL_ERROR)
+                .message("Ticket pagination requires a configured Operations cursor signing key")
+                .extensions(Map.of("code", "TICKET_CURSOR_UNCONFIGURED"))
+                .build();
+    }
+
+    @GraphQlExceptionHandler
     public GraphQLError handleIllegalArgument(
             GraphqlErrorBuilder<?> errorBuilder,
             IllegalArgumentException exception
