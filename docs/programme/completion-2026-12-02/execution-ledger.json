@@ -293,7 +293,8 @@
       "head": "dc7054cc92ff37f929058d3f630e7c69450be790",
       "release_run": 46955554037,
       "superseded_release_run": 46955378384,
-      "reason": "Final documentation names the deployed cursor API, fallback and rollout order. Superseded pre-PR run cancelled to conserve runners."
+      "reason": "Final documentation names the deployed cursor API, fallback and rollout order. Superseded pre-PR run cancelled to conserve runners.",
+      "branch_validation_result": "Exact branch naming run must be checked before PR creation."
     }
   },
   "issues": {
@@ -2627,11 +2628,13 @@
         },
         "audit-exact-event-type-search": {
           "branch": "feat/operator-audit-event-filter",
-          "commit": "ff6b88a0dd917ee445278ac4aeddf13e70eca1a6",
+          "commit": "a4cee36db30899820d2c0767d41dc4be1bb46608",
           "backend_commit": "04999c6e6d1632658ecd591855e08ef2ba8f502f",
           "frontend_commit": "cbca70ba5e92ef7cc63deec1f95ec30b13a0aceb",
           "execution_status": "Combined audit branch passed 803 Station tests and 449 Operator tests, zero skips, three Chromium checks, build and targeted lint.",
-          "evidence": "65 focused Station tests. 449 Operator tests, three Chromium cases and production build passed. PostgreSQL 18.6 query plans measured at 200,000 synthetic rows. V67 requires a migration window for audit writes."
+          "evidence": "65 focused Station tests. 449 Operator tests, three Chromium cases and production build passed. PostgreSQL 18.6 query plans measured at 200,000 synthetic rows. V67 requires a migration window for audit writes.",
+          "real_stack_commit": "c20cf3b3158c61075ed7e65b3f73fb6d4af409ea",
+          "real_stack_result": "Chromium with real Keycloak, Station, Operations and PostgreSQL verified all 32 active-tenant records across two pages. Different event type and foreign-tenant matches were excluded. Empty filtered results were shown accurately."
         }
       }
     },
@@ -2648,11 +2651,13 @@
         },
         "audit-exact-event-type-search": {
           "branch": "feat/operator-audit-event-filter",
-          "commit": "ff6b88a0dd917ee445278ac4aeddf13e70eca1a6",
+          "commit": "a4cee36db30899820d2c0767d41dc4be1bb46608",
           "backend_commit": "04999c6e6d1632658ecd591855e08ef2ba8f502f",
           "frontend_commit": "cbca70ba5e92ef7cc63deec1f95ec30b13a0aceb",
           "execution_status": "Combined audit branch passed 803 Station tests and 449 Operator tests, zero skips, three Chromium checks, build and targeted lint.",
-          "evidence": "65 focused Station tests. 449 Operator tests, three Chromium cases and production build passed. PostgreSQL 18.6 query plans measured at 200,000 synthetic rows. V67 requires a migration window for audit writes."
+          "evidence": "65 focused Station tests. 449 Operator tests, three Chromium cases and production build passed. PostgreSQL 18.6 query plans measured at 200,000 synthetic rows. V67 requires a migration window for audit writes.",
+          "real_stack_commit": "c20cf3b3158c61075ed7e65b3f73fb6d4af409ea",
+          "real_stack_result": "Chromium with real Keycloak, Station, Operations and PostgreSQL verified all 32 active-tenant records across two pages. Different event type and foreign-tenant matches were excluded. Empty filtered results were shown accurately."
         }
       }
     },
@@ -5706,6 +5711,15 @@
         "sla-metric-connection": {
           "commit": "1bfdbd90341cda75488d39b371a3be0f5a7381c1",
           "execution_status": "Local 192 Operations tests passed with zero skips. UI and hosted evidence pending."
+        },
+        "sla-metric-navigation": {
+          "branch": "feat/operator-sla-metric-navigation",
+          "commit": "27c61322bb02f163e89dc4cb57b82e2cf661ef68",
+          "execution_status": "Local 457 Operator tests and ten Chromium navigation cases passed, plus build and typecheck. Hosted verification pending."
+        },
+        "fraud-queue-connection": {
+          "commit": "bd863586513114751c10c71d55bb902cde9dc916",
+          "execution_status": "Local 197 Operations tests passed with zero failures or skips. Local UI and hosted evidence pending."
         }
       }
     },
