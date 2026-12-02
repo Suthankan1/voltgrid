@@ -63,6 +63,42 @@ REQUIRED = {
         "staleCountsAsAvailable",
         "commercialActivationWired",
     ],
+    "apps/operator-web/src/lib/status-freshness-policy.ts": [
+        "staleCountsAsAvailable",
+        "commercialActivationWired",
+        "interpretStatusFreshnessPolicy",
+        "isHonestlyDefinitivelyAvailable",
+        "staleCountsAsAvailable: false",
+    ],
+    "apps/operator-web/src/lib/status-freshness-api.ts": [
+        "getConnectorStatusFreshnessPolicy",
+        "connectorStatusFreshnessPolicy",
+    ],
+    "apps/operator-web/src/lib/station-detail-model.ts": [
+        "freshnessPolicy",
+        "definitivelyAvailableHonest",
+        "isHonestlyDefinitivelyAvailable",
+    ],
+    "apps/operator-web/src/components/stations/connector-card.tsx": [
+        "Freshness:",
+        "definitivelyAvailableHonest",
+    ],
+    "apps/operator-web/src/components/stations/station-connectors-section.tsx": [
+        "Status freshness",
+        "staleCountsAsAvailable",
+    ],
+    "apps/operator-web/src/app/(operator)/stations/[stationId]/page.tsx": [
+        "getConnectorStatusFreshnessPolicy",
+        "freshnessPolicy",
+    ],
+    "apps/operator-web/tests/status-freshness-policy.test.mjs": [
+        "freshness policy interpretation refuses stale-as-available echoes",
+        "honest definitive availability requires AVAILABLE and FRESH",
+    ],
+    "docs/audit/verification/core-04/05-operator-status-freshness-ui.md": [
+        "connectorStatusFreshnessPolicy",
+        "STALE/UNKNOWN never count as free capacity",
+    ],
     "docs/audit/verification/core-04/03-status-freshness-tip-regression.md": [
         "Tip SHA",
         "staleCountsAsAvailable",

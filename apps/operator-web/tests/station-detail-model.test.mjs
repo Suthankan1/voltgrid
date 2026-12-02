@@ -231,3 +231,48 @@ test("partial failures keep unknown counts as null and distinguish offline cavea
   assert.equal(formatSessionDuration("bad-date", "2026-10-08T08:00:00Z"), null);
   assert.equal(formatSessionDuration("2026-10-08T08:00:00Z", "2026-10-08T08:00:30Z"), "< 1m");
 });
+
+test("stale AVAILABLE connectors never count as honest free capacity", () => {
+  const model = buildStationDetailModel({
+    state: "live",
+    station: { id: "CP-F", name: "Freshness Hub", status: "ONLINE", organizationId: "org_a" },
+    connectors: {
+      state: "live",
+      items: [
+        {
+          evseId: 1,
+          connectorId: 1,
+          status: "AVAILABLE",
+          statusUpdatedAt: "2026-12-01T12:00:00Z",
+          statusFreshness: "STALE",
+          definitivelyAvailable: true,
+        },
+        {
+          evseId: 1,
+          connectorId: 2,
+          status: "AVAILABLE",
+          statusUpdatedAt: "2026-12-01T12:00:00Z",
+          statusFreshness: "FRESH",
+          definitivelyAvailable: true,
+        },
+      ],
+    },
+    transactions: { state: "live", items: [] },
+  }, {
+    freshnessPolicy: {
+      state: "live",
+      policy: {
+        staleAfterSeconds: 90,
+        maxFutureSkewSeconds: 15,
+        commercialActivationWired: true,
+        staleCountsAsAvailable: true,
+      },
+    },
+  });
+  assert.equal(model.freshnessPolicy.staleCountsAsAvailable, false);
+  assert.equal(model.freshnessPolicy.commercialActivationWired, false);
+  assert.equal(model.allConnectors[0].definitivelyAvailableHonest, false);
+  assert.equal(model.allConnectors[0].statusFreshness, "STALE");
+  assert.equal(model.allConnectors[1].definitivelyAvailableHonest, true);
+  assert.equal(model.allConnectors[1].statusFreshness, "FRESH");
+});

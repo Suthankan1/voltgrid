@@ -47,6 +47,21 @@ export function ConnectorCard({ item, stationOffline }: ConnectorCardProps) {
 
           <div className="space-y-1">
             <ConnectorStatusIndicator status={connector.status} size="sm" />
+            <p
+              className={
+                item.definitivelyAvailableHonest
+                  ? "font-sans text-[0.75rem] leading-[1.125rem] text-[color:var(--vg-text-secondary)]"
+                  : "font-sans text-[0.75rem] leading-[1.125rem] text-[color:var(--vg-warning)]"
+              }
+            >
+              Freshness: {item.statusFreshness} · {item.freshnessLabel}
+            </p>
+            <p className="font-sans text-[0.75rem] leading-[1.125rem] text-[color:var(--vg-text-secondary)]">
+              Definitive availability: {String(item.definitivelyAvailableHonest)}
+              {item.definitivelyAvailableClaim && !item.definitivelyAvailableHonest
+                ? " (GraphQL claim ignored)"
+                : ""}
+            </p>
             {stationOffline ? (
               <p className="font-sans text-[0.75rem] leading-[1.125rem] text-[color:var(--vg-warning)]">
                 Last reported status — station currently offline
