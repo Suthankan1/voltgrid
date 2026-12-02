@@ -10,3 +10,4 @@ This directory contains verification evidence for Milestone **VG-206: DevSecOps 
 - [04-image-and-iac-residual-gates.md](04-image-and-iac-residual-gates.md) — Egress least-privilege, Trivy IaC HIGH/CRITICAL CI gate, Station/Authorization runtime image residual scans.
 - [05-finding-disposition-register.md](05-finding-disposition-register.md) — Critical/High finding disposition register with reachability, owners, and CI run anchors (does not close #8).
 - [06-hosted-fork-isolation-and-release-provenance.md](06-hosted-fork-isolation-and-release-provenance.md) — Workflow YAML fork-isolation inventory + static Mac gate; org/SLSA provenance still OPEN.
+- [07-idp-https-egress-prefix-list.md](07-idp-https-egress-prefix-list.md) — Optional IdP/JWKS managed prefix-list wiring + terraform test; empty default keeps AVD-AWS-0104 ignore.

@@ -28,7 +28,7 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | VG-208 OCPP | partial | Software slices #191–#201 + re-lands #205/#208/#209 on main (fail-closed, live WS matrices, dual-context drain). Hardware still external. |
 | VG-202 security/sessions | partial | Durable BFF directory store + Ops dual-context revoke on main; OIDC/RBAC/device gaps remain; never reopen #4 |
 | VG-203 TLS / network | partial | Never reopen #5 |
-| VG-206 supply chain | partial | Disposition register `#297` + fork-isolation YAML inventory `06-…`; org/SLSA + IdP HTTPS still open; never reopen #8 |
+| VG-206 supply chain | partial | Disposition register `#297` + fork-isolation `06-…` + IdP HTTPS prefix-list wiring `07-…`; org/SLSA + production IdP CIDRs still open; never reopen #8 |
 | VG-207 ops/observability | partial | Trace/redaction smoke `#298` + alert ownership inventory `05-…`; Alertmanager/load/SLO still open; never reopen #9 |
 | DB roles / Terraform | partial (plan-only verified) | Offline fmt/validate/terraform test on tip; runtime role migrations on main; no live apply (`vg-residual/03-…`) |
 | Accidental in-memory production stores | **production-engineering complete** (gated domains) | All former production `@Component` InMemory* stores replaced by JPA on main through #234/#243; InMemory retained test-only. Live capture/OCPI/partner/PnC/V2G gates remain DISABLED. |
@@ -78,4 +78,5 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | 2026-12-02 ~10:00 | `40c5116c` | Infra Terraform plan-only residual: offline verify script + `vg-residual/03-…`; no apply |
 | 2026-12-02 ~10:05 | `db91c5e8` (post #294/#296–#299) | Residual wave `#296`–`#299` on main; production-readiness checklist `vg-residual/04-…` (Ops dual-context landed cell; VG-209 external gates still BLOCKED) |
 | 2026-12-02 ~10:10 | `70930fee` (post #295/#300) | GraphQL drain complete; VG-206 fork-isolation YAML inventory + static gate `vg-206/06-…` (org/SLSA provenance still OPEN) |
-| 2026-12-02 ~10:15 | `6c8903be` (post #301–#303) | VG-207 alert/notification route ownership inventory `05-…` + static gate (Alertmanager/production paging still OPEN; avoids IdP egress + VG-205 purge lanes) |
+| 2026-12-02 ~10:15 | `6de24db8` (post #305) | VG-207 alert/notification route ownership inventory `05-…` + static gate (Alertmanager/production paging still OPEN) |
+| 2026-12-02 ~10:16 | `6de24db8` (post #305 tip) | IdP HTTPS egress managed prefix-list wiring + terraform test (`vg-206/07-…`); empty default still ACCEPTED_RESIDUAL |

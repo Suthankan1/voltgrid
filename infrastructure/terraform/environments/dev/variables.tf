@@ -98,3 +98,21 @@ variable "postgres_ssl_mode" {
     error_message = "PostgreSQL connections must use verify-full."
   }
 }
+
+variable "idp_https_egress_cidrs" {
+  description = <<-EOT
+    IPv4 CIDR blocks for IdP/JWKS HTTPS egress (Station + Operations :443).
+    When non-empty, Terraform creates a managed prefix list and replaces the
+    temporary 0.0.0.0/0 HTTPS egress rules (removing AVD-AWS-0104 ignores).
+    Leave empty only for local/dev plan-only until real IdP ranges are known.
+  EOT
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition = alltrue([
+      for cidr in var.idp_https_egress_cidrs : can(cidrnetmask(cidr))
+    ])
+    error_message = "idp_https_egress_cidrs entries must be valid IPv4 CIDR blocks."
+  }
+}
