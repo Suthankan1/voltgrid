@@ -7,3 +7,4 @@ Verification evidence for **OPS-05: Low-connectivity/offline resilience** ([Issu
 - [01-offline-resilience-foundation.md](01-offline-resilience-foundation.md) — Charger vs PWA shell split; offline start and live dispatch gated; reconciliation candidate posture without invented settlement.
 - [02-offline-resilience-graphql-surface.md](02-offline-resilience-graphql-surface.md) — `offlineResilienceStatus` / `offlineDisconnectDisposition`; capability modes stay DISABLED.
 - [03-offline-resilience-tip-regression.md](03-offline-resilience-tip-regression.md) — Tip re-verification; offline start/dispatch gates remain DISABLED.
+- [04-operator-offline-resilience-ui.md](04-operator-offline-resilience-ui.md) — Operator `/offline` chrome (fail-closed).
