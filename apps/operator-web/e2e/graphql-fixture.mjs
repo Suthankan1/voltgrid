@@ -5,6 +5,13 @@ let ticketPagingConfigured = true;
 let outboxPagingConfigured = true;
 let maintenancePagingConfigured = true;
 let slaPagingConfigured = true;
+let riskPagingConfigured = true;
+const fixtureFlags = Array.from({ length: 53 }, (_, index) => ({
+ id:`frf-fixture-${index+1}`, organizationId:'org_fixture_a', ruleId:'rule-1', signalType:'DUPLICATE_START',
+ subjectType:'SESSION', subjectId:`tx-${index+1}`, operationRef:`flag-op-${index+1}`, explanation:'Fixture risk flag',
+ evidenceRedacted:'[REDACTED]',reviewStatus:'QUEUED',reviewerUserId:null,reviewDecision:null,reviewNote:null,
+ createdAt:new Date(Date.UTC(2026,11,2,6) + index*1000).toISOString(),reviewedAt:null,adverseActionApplied:false,
+}));
 const fixtureMetrics = Array.from({ length: 53 }, (_, index) => ({
  id:`sla-m-${index+1}`, organizationId:'org_fixture_a', windowId:`win-${index+1}`, metricType:'AVAILABILITY',
  numerator:index === 52 ? 0 : 9, denominator:index === 52 ? 0 : 10, ratioBps:index === 52 ? null : 9000,
@@ -37,6 +44,11 @@ const transaction = {stationId:'CP-1',transactionId:'TX-1',evseId:1,connectorId:
 const completeness = {status:'COMPLETE',firstSequenceNumber:0,lastSequenceNumber:2,missingSequenceNumbers:[]};
 createServer(async (req,res) => {
  const url = new URL(req.url, "http://127.0.0.1");
+ if (url.pathname === "/__risk-pagination" && req.method === "POST") {
+  riskPagingConfigured = url.searchParams.get("configured") !== "false";
+  res.writeHead(204).end();
+  return;
+ }
  if (url.pathname === "/__sla-pagination" && req.method === "POST") {
   slaPagingConfigured = url.searchParams.get("configured") !== "false";
   res.writeHead(204).end();
@@ -173,14 +185,30 @@ createServer(async (req,res) => {
   fleetPortalStatus:{financeViewMode:'DISABLED',financeViewsEnabled:false,readinessClaimAllowed:false},
   fleets:[{id:'flt-fixture-1',organizationId:'org_fixture_a',name:'Colombo Depot Fleet',status:'ACTIVE',createdAt:'2026-12-01T00:00:00Z',updatedAt:'2026-12-02T00:00:00Z'}]
  };
- else if(query.includes('OperatorFraudRiskQueue')) data={
-  fraudRiskStatus:{adverseActionMode:'DISABLED',adverseActionAllowed:false,manualReviewRequired:true},
-  fraudRiskQueue:[{
-    id:'frf-fixture-1',organizationId:'org_fixture_a',ruleId:'rule-1',signalType:'DUPLICATE_START',
-    severity:'HIGH',status:'OPEN',subjectRef:'sub-1',stationId:'CP-1',transactionId:null,
-    reasonSummary:'Fixture risk flag',createdAt:'2026-12-02T06:00:00Z',reviewedAt:null,reviewerSubjectId:null,adverseActionMode:'DISABLED'
-  }]
- };
+ else if(query.includes('OperatorFraudRiskQueue')) {
+  if (variables.organizationId !== 'org_fixture_a' || !req.headers.authorization?.startsWith('Bearer ')) {
+   res.writeHead(403).end();return;
+  }
+  const fraudRiskStatus = {adverseActionMode:'DISABLED',adverseActionAllowed:false,manualReviewRequired:true};
+  if (query.includes('OperatorFraudRiskQueueLegacy')) {
+   data = {fraudRiskStatus,fraudRiskQueue:fixtureFlags.slice(0,variables.first)};
+  } else {
+   const starts = Array.from({ length: Math.ceil(fixtureFlags.length / variables.first) },
+     (_, page) => page === 0 ? null : `risk-${page * variables.first}`);
+   const index = starts.indexOf(variables.after);
+   if (!riskPagingConfigured || index === -1) {
+    const error = riskPagingConfigured
+      ? {message:'Invalid fraud risk queue cursor',extensions:{code:'BAD_REQUEST'}}
+      : {extensions:{code:'FRAUD_RISK_QUEUE_CURSOR_UNCONFIGURED'}};
+    res.setHeader('Content-Type','application/json');
+    res.end(JSON.stringify({errors:[error]}));return;
+   }
+   data = {fraudRiskStatus, fraudRiskQueueConnection:{
+    nodes: fixtureFlags.slice(index*variables.first, (index+1)*variables.first),
+    pageInfo: {hasNextPage: index+1 < starts.length, endCursor: starts[index+1] ?? 'risk-end'},
+   }};
+  }
+ }
  else if(query.includes('OperatorSlaAnalytics')) {
   if (variables.organizationId !== 'org_fixture_a' || !req.headers.authorization?.startsWith('Bearer ')) {
    res.writeHead(403).end();return;

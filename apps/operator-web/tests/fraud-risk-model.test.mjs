@@ -25,7 +25,7 @@ function loadTs(relPath) {
   cache.set(absPath, mod.exports);
   const localRequire = (id) => {
     if (id === "./auth" || id === "./auth.ts") {
-      return { getAuthHeaders: async () => ({}) };
+      return { getAuthHeaders: async () => ({ Authorization: "Bearer fixture" }) };
     }
     if (id.startsWith("./") || id.startsWith("../")) {
       const target = path.resolve(path.dirname(absPath), id);
@@ -44,7 +44,7 @@ function loadTs(relPath) {
 }
 
 const policy = loadTs("fraud-risk-policy.ts");
-const { parseFraudRiskFlag, parseFraudRiskStatus } = loadTs("fraud-risk-api.ts");
+const { getFraudRiskSnapshot, parseFraudRiskFlag, parseFraudRiskStatus } = loadTs("fraud-risk-api.ts");
 const { buildFraudRiskModel } = loadTs("fraud-risk-model.ts");
 
 const sampleFlag = {
@@ -113,4 +113,98 @@ test("buildFraudRiskModel distinguishes unavailable, empty, live", () => {
   assert.equal(live.availability, "live");
   assert.equal(live.queuedCount, 1);
   assert.equal(live.items[1].adverseActionClaimHonest, false);
+});
+
+const riskStatus = { adverseActionMode: "DISABLED", adverseActionAllowed: false, manualReviewRequired: true };
+const disabledCursor = { extensions: { code: "FRAUD_RISK_QUEUE_CURSOR_UNCONFIGURED" } };
+
+function mockRisk(t, responses) {
+  const original = process.env.OPERATIONS_GRAPHQL_URL;
+  process.env.OPERATIONS_GRAPHQL_URL = "http://127.0.0.1:4311/graphql";
+  const requests = [];
+  t.mock.method(globalThis, "fetch", async (_url, options) => {
+    assert.equal(options.cache, "no-store");
+    assert.equal(options.headers.Authorization, "Bearer fixture");
+    assert.ok(responses.length, "unexpected request");
+    requests.push(JSON.parse(options.body));
+    return Response.json(responses.shift());
+  });
+  t.after(() => {
+    if (original === undefined) delete process.env.OPERATIONS_GRAPHQL_URL;
+    else process.env.OPERATIONS_GRAPHQL_URL = original;
+    assert.equal(responses.length, 0);
+  });
+  return requests;
+}
+
+test("risk pages validate the active tenant, queued status, row limit and page metadata", async t => {
+  const info = { hasNextPage: true, endCursor: "risk.next" };
+  const page = (nodes, pageInfo) => ({ data: {
+    fraudRiskStatus: riskStatus, fraudRiskQueueConnection: { nodes, pageInfo },
+  } });
+  const requests = mockRisk(t, [
+    page([sampleFlag], info),
+    page([{ ...sampleFlag, reviewStatus: "CONFIRMED" }], info),
+    page([{ ...sampleFlag, organizationId: "org_other" }], info),
+    page(Array(21).fill(sampleFlag), info),
+    page([sampleFlag], { ...info, endCursor: "current" }),
+    page([], info),
+    page([], { hasNextPage: false, endCursor: null }),
+  ]);
+  assert.equal((await getFraudRiskSnapshot(null)).state, "unavailable");
+  for (const cursor of ["", ["one", "two"], "x".repeat(513)]) {
+    assert.match((await getFraudRiskSnapshot("org_a", undefined, cursor)).message, /no longer valid/);
+  }
+  assert.equal(requests.length, 0);
+  const initial = await getFraudRiskSnapshot("org_a");
+  assert.equal(initial.nextCursor, "risk.next");
+  assert.equal(initial.flags[0].evidenceRedacted, "[REDACTED]");
+  for (let i = 0; i < 5; i++) {
+    assert.equal((await getFraudRiskSnapshot("org_a", undefined, "current")).state, "unavailable");
+  }
+  const empty = await getFraudRiskSnapshot("org_a", undefined, "current");
+  assert.deepEqual(empty.flags, []);
+  assert.equal(empty.nextCursor, null);
+  assert.deepEqual(requests[0].variables, { organizationId: "org_a", first: 20, after: null });
+  assert.deepEqual(requests[6].variables, { organizationId: "org_a", first: 20, after: "current" });
+});
+
+test("only an initial risk queue request with unavailable pagination may load the bounded legacy list", async t => {
+  const legacy = nodes => ({ data: { fraudRiskStatus: riskStatus, fraudRiskQueue: nodes } });
+  const unknownField = { extensions: { classification: "ValidationError" },
+    message: "Validation error (FieldUndefined@[fraudRiskQueueConnection])" };
+  const denied = { extensions: { code: "OPERATIONS_PERMISSION_DENIED" } };
+  const requests = mockRisk(t, [
+    { errors: [disabledCursor] }, legacy([sampleFlag]),
+    { errors: [unknownField] }, legacy([sampleFlag]),
+    { errors: [disabledCursor] },
+    { errors: [disabledCursor, denied] },
+    { errors: [{ extensions: { code: "BAD_REQUEST" }, message: "Invalid fraud risk queue cursor" }] },
+    { errors: [disabledCursor] }, legacy(Array(51).fill(sampleFlag)),
+  ]);
+  for (let i = 0; i < 2; i++) {
+    const bounded = await getFraudRiskSnapshot("org_a");
+    assert.equal(bounded.limited, true);
+    assert.equal(bounded.nextCursor, null);
+  }
+  assert.match((await getFraudRiskSnapshot("org_a", undefined, "current")).message, /pagination is unavailable/);
+  assert.equal((await getFraudRiskSnapshot("org_a")).state, "unavailable");
+  assert.match((await getFraudRiskSnapshot("org_a", undefined, "expired")).message, /no longer valid/);
+  assert.equal((await getFraudRiskSnapshot("org_a")).state, "unavailable");
+  assert.equal(requests[1].variables.first, 50);
+  assert.deepEqual(requests.map(request => request.query.includes("OperatorFraudRiskQueueLegacy")),
+    [false, true, false, true, false, false, false, false, true]);
+});
+
+test("existing custom queue sizes retain their clamp and their legacy bound", async t => {
+  const info = { hasNextPage: false, endCursor: "one" };
+  const requests = mockRisk(t, [
+    { data: { fraudRiskStatus: riskStatus, fraudRiskQueueConnection: { nodes: [sampleFlag], pageInfo: info } } },
+    { errors: [disabledCursor] },
+    { data: { fraudRiskStatus: riskStatus, fraudRiskQueue: [sampleFlag] } },
+  ]);
+  assert.equal((await getFraudRiskSnapshot("org_a", 1.5)).state, "unavailable");
+  assert.equal((await getFraudRiskSnapshot("org_a", 200)).state, "live");
+  assert.equal((await getFraudRiskSnapshot("org_a", 0)).limited, true);
+  assert.deepEqual(requests.map(request => request.variables.first), [50, 1, 1]);
 });

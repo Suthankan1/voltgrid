@@ -8,6 +8,8 @@ type PageResult =
 type CollectionQuery = {
   query: string;
   legacyQuery: string;
+  first?: number;
+  legacyFirst?: number;
   field: string;
   legacyField: string;
   missingKeyCode: string;
@@ -33,7 +35,7 @@ export async function loadOperationsCollectionPage(
 
   try {
     const headers = { "Content-Type": "application/json", ...(await getAuthHeaders()) };
-    const request = async (query: string, variables: Record<string, string | null>): Promise<ResponseBody> => {
+    const request = async (query: string, variables: Record<string, string | number | null | undefined>): Promise<ResponseBody> => {
       const response = await fetch(endpoint, {
         method: "POST",
         headers,
@@ -45,7 +47,7 @@ export async function loadOperationsCollectionPage(
       return response.json();
     };
 
-    let payload = await request(collection.query, { organizationId: org, after: after ?? null });
+    let payload = await request(collection.query, { organizationId: org, after: after ?? null, first: collection.first });
     let limited = false;
     if (payload.errors?.length) {
       const unavailable = payload.errors.every(error =>
@@ -54,7 +56,7 @@ export async function loadOperationsCollectionPage(
           error.message?.includes(`FieldUndefined@[${collection.field}]`))
       );
       if (unavailable && after === undefined) {
-        payload = await request(collection.legacyQuery, { organizationId: org });
+        payload = await request(collection.legacyQuery, { organizationId: org, first: collection.legacyFirst });
         limited = true;
       } else if (unavailable) {
         return { state: "pagination-unavailable" };
@@ -68,7 +70,8 @@ export async function loadOperationsCollectionPage(
     if (payload.errors?.length || !payload.data) return { state: "unavailable" };
     const connection = payload.data[collection.field] as { nodes?: unknown; pageInfo?: PageInfo } | undefined;
     const rows = limited ? payload.data[collection.legacyField] : connection?.nodes;
-    if (!Array.isArray(rows) || rows.length > (limited ? 50 : 20)) return { state: "unavailable" };
+    const limit = limited ? collection.legacyFirst ?? 50 : collection.first ?? 20;
+    if (!Array.isArray(rows) || rows.length > limit) return { state: "unavailable" };
     const page = limited ? { nextCursor: null } : readPageInfo(connection?.pageInfo, rows.length, after);
     if (!page) return { state: "unavailable" };
     return { state: "live", organizationId: org, data: payload.data, rows, limited, nextCursor: page.nextCursor };
