@@ -19,7 +19,7 @@ public class StationCommandDispatchScheduler {
     @Scheduled(fixedDelayString = "${voltgrid.station.command-dispatch.poll-delay-ms:1000}")
     public void recoverOutstandingCommands() {
         for (int recovered = 0; recovered < MAX_PER_POLL; recovered++) {
-            if (!relay.recoverNext()) {
+            if (!relay.recoverNextScheduled()) {
                 return;
             }
         }

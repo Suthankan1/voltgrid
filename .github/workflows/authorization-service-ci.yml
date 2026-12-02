@@ -1,6 +1,7 @@
 name: Authorization Service CI
 
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches:
@@ -22,9 +23,8 @@ permissions:
   contents: read
 
 concurrency:
-  # PRs cancel superseded runs; main keyed by immutable SHA so verification is never cancelled by a later push.
-  group: authorization-service-ci-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: true
+  group: authorization-service-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -73,3 +73,15 @@ jobs:
             sleep $((attempt * 2))
           done
           ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 verify
+
+      - name: Collect release test counts
+        if: always() && github.workflow == 'Release candidate verification'
+        working-directory: .
+        run: python3 tests/infrastructure/summarize-release-tests.py services/authorization-service "$RUNNER_TEMP/tests.json"
+      - name: Archive release test counts
+        if: always() && github.workflow == 'Release candidate verification'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: test-results-authorization-service-ci-build
+          path: ${{ runner.temp }}/tests.json
+          if-no-files-found: error

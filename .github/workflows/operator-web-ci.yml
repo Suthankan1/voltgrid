@@ -1,6 +1,7 @@
 name: Operator Web CI
 
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches: [main]
@@ -17,9 +18,8 @@ env:
   PNPM_STORE_DIR: /home/runner/.pnpm-store
 
 concurrency:
-  # PRs cancel superseded runs; main/schedule keyed by immutable SHA so verification is never cancelled by a later push.
-  group: operator-web-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: true
+  group: operator-web-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   static:
