@@ -1,5 +1,6 @@
 package com.voltgrid.operations.infrastructure.persistence.notification;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -12,5 +13,5 @@ public interface NotificationOutboxJpaRepository extends JpaRepository<Notificat
             String idempotencyKey
     );
 
-    List<NotificationOutboxEntity> findByOrganizationIdOrderByCreatedAtDesc(String organizationId);
+    List<NotificationOutboxEntity> findByOrganizationIdOrderByCreatedAtDescIdAsc(String organizationId, Limit limit);
 }

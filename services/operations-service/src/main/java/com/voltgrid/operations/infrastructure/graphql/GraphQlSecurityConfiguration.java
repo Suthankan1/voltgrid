@@ -1,6 +1,8 @@
 package com.voltgrid.operations.infrastructure.graphql;
 
+import com.voltgrid.operations.application.OperationsCollectionBounds;
 import com.voltgrid.operations.application.StationStatusQueryService;
+import com.voltgrid.operations.application.fraud.FraudRiskService;
 import graphql.ExecutionResult;
 import graphql.analysis.FieldComplexityEnvironment;
 import graphql.analysis.MaxQueryComplexityInstrumentation;
@@ -59,15 +61,22 @@ public class GraphQlSecurityConfiguration {
     }
 
     private static int fieldCost(FieldComplexityEnvironment field, int childComplexity) {
-        if (!"stationStatuses".equals(field.getFieldDefinition().getName())) {
-            return 1 + childComplexity;
-        }
+        int rows = switch (field.getFieldDefinition().getName()) {
+            case "stationStatuses" -> pageSize(field, StationStatusQueryService.DEFAULT_PAGE_SIZE,
+                    StationStatusQueryService.MAX_PAGE_SIZE);
+            case "fraudRiskQueue" -> pageSize(field, FraudRiskService.QUEUE_DEFAULT_PAGE_SIZE,
+                    FraudRiskService.QUEUE_PAGE_MAX);
+            case "operationalTickets", "notificationOutbox", "slaMetrics", "maintenanceAnomalyAlerts" ->
+                    OperationsCollectionBounds.MAX_LIST_ROWS;
+            default -> 0;
+        };
+        return rows == 0
+                ? 1 + childComplexity
+                : 1 + rows * (1 + Math.min(MAX_QUERY_COMPLEXITY, childComplexity));
+    }
 
-        // Use the same page bounds as the resolver. The resolver retains its page-size error contract.
+    private static int pageSize(FieldComplexityEnvironment field, int defaultSize, int maximum) {
         var requestedSize = (Integer) field.getArguments().get("first");
-        int pageSize = requestedSize == null
-                ? StationStatusQueryService.DEFAULT_PAGE_SIZE
-                : Math.clamp(requestedSize, 1, StationStatusQueryService.MAX_PAGE_SIZE);
-        return 1 + pageSize * (1 + Math.min(MAX_QUERY_COMPLEXITY, childComplexity));
+        return requestedSize == null ? defaultSize : Math.clamp(requestedSize, 1, maximum);
     }
 }

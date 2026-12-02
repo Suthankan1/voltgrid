@@ -28,7 +28,8 @@ import java.util.UUID;
 public class FraudRiskService {
 
     public static final AdverseActionMode ADVERSE_ACTION_MODE = AdverseActionMode.DISABLED;
-    private static final int QUEUE_PAGE_MAX = 50;
+    public static final int QUEUE_DEFAULT_PAGE_SIZE = 20;
+    public static final int QUEUE_PAGE_MAX = 50;
     private static final Set<String> REDACT_KEYS = Set.of(
             "token", "password", "cardNumber", "cvv", "authorizationToken", "pan", "email", "phone"
     );

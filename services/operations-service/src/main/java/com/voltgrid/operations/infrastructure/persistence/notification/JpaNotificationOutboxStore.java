@@ -5,12 +5,15 @@ import com.voltgrid.operations.domain.notification.NotificationChannel;
 import com.voltgrid.operations.domain.notification.NotificationDeliveryStatus;
 import com.voltgrid.operations.domain.notification.NotificationEventType;
 import com.voltgrid.operations.domain.notification.NotificationOutboxEntry;
+import org.springframework.data.domain.Limit;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+
+import static com.voltgrid.operations.application.OperationsCollectionBounds.MAX_LIST_ROWS;
 
 /**
  * Durable OPS-03 notification outbox on Flyway V9. SENT_LOCAL is sandbox capture only.
@@ -61,7 +64,7 @@ public class JpaNotificationOutboxStore implements NotificationOutboxStore {
     @Override
     @Transactional(readOnly = true)
     public List<NotificationOutboxEntry> listByOrganization(String organizationId) {
-        return repository.findByOrganizationIdOrderByCreatedAtDesc(organizationId).stream()
+        return repository.findByOrganizationIdOrderByCreatedAtDescIdAsc(organizationId, Limit.of(MAX_LIST_ROWS)).stream()
                 .map(JpaNotificationOutboxStore::toDomain)
                 .toList();
     }

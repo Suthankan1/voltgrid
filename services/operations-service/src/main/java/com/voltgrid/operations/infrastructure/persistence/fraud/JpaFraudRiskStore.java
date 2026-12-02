@@ -96,7 +96,7 @@ public class JpaFraudRiskStore implements FraudRiskStore {
     @Transactional(readOnly = true)
     public List<FraudRiskFlag> listQueued(String organizationId, int limit) {
         int pageSize = Math.max(1, limit);
-        return flags.findByOrganizationIdAndReviewStatusOrderByCreatedAtAsc(
+        return flags.findByOrganizationIdAndReviewStatusOrderByCreatedAtAscIdAsc(
                         organizationId,
                         FraudReviewStatus.QUEUED.name(),
                         PageRequest.of(0, pageSize)
