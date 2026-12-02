@@ -36,9 +36,16 @@ and viewport overrides `DRIVER_DISCOVERY_SOUTH_LAT` / `WEST_LNG` / `NORTH_LAT` /
 OIDC (optional for shell boot): `DRIVER_WEB_ORIGIN`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`,
 `OIDC_CLIENT_SECRET`, `OIDC_AUDIENCE`, and loopback `OIDC_LOCAL_HTTP=true` for fixtures.
 
-## Test
+## Test / CI gates
 
 ```sh
 cd apps/driver-web
-node --test tests/*.test.mjs
+pnpm test
+pnpm lint
+pnpm typecheck
+pnpm build
 ```
+
+Driver Web CI runs the same four commands after a frozen `pnpm install`. Playwright E2E / a11y suites are not wired yet.
+
+

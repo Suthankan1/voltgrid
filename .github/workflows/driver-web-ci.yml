@@ -1,6 +1,7 @@
 name: Driver Web CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ["apps/driver-web/**", ".github/workflows/driver-web-ci.yml"]
@@ -22,7 +23,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: apps/driver-web
@@ -42,5 +43,11 @@ jobs:
             ${{ runner.os }}-pnpm-driver-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline --store-dir "${{ env.PNPM_STORE_DIR }}"
-      - name: Driver shell foundation tests
+      - name: Unit tests
         run: pnpm test
+      - name: Lint
+        run: pnpm lint
+      - name: TypeScript type check
+        run: pnpm typecheck
+      - name: Production build
+        run: pnpm build
