@@ -29,3 +29,5 @@ Driver Web CI previously ran only `pnpm test`. Package scripts lacked lint and t
 ## Residual (not this task)
 
 Playwright E2E / accessibility / responsive browser suites are not present under `apps/driver-web` yet. Add them as a follow-up microtask once a driver auth/browser fixture exists (do not claim those gates here).
+
+**CI retrigger:** 2026-12-02T16:30:00Z
