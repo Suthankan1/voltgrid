@@ -9,6 +9,7 @@ export type NavDestinationId =
   | "attention"
   | "tickets"
   | "gateway"
+  | "lankaqr"
   | "promotions"
   | "v2g"
   | "admin"
@@ -71,6 +72,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Licensed gateway",
     canonicalHref: "/gateway",
     href: "/gateway",
+  },
+  {
+    id: "lankaqr",
+    group: "workspace",
+    label: "LANKAQR",
+    canonicalHref: "/lankaqr",
+    href: "/lankaqr",
   },
   {
     id: "promotions",
@@ -293,6 +301,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "PAY-02",
   },
   {
+    canonical: "/lankaqr",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "PAY-03",
+  },
+  {
     canonical: "/promotions",
     legacy: null,
     activeDuringUi102: null,
@@ -442,6 +457,16 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Licensed gateway", current: true },
+      ],
+    };
+  }
+  if (cleanPath === "/lankaqr") {
+    return {
+      activeNav: "lankaqr",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "LANKAQR", current: true },
       ],
     };
   }

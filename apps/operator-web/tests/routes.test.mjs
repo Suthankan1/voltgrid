@@ -124,6 +124,10 @@ test("sanitizeInternalReturnPath prevents open redirects and preserves safe quer
   assert.equal(gatewayMeta.activeNav, "gateway");
   assert.equal(gatewayMeta.breadcrumbs[1]?.label, "Licensed gateway");
 
+  const lankaqrMeta = resolveRouteMeta("/lankaqr");
+  assert.equal(lankaqrMeta.activeNav, "lankaqr");
+  assert.equal(lankaqrMeta.breadcrumbs[1]?.label, "LANKAQR");
+
   const diagMeta = resolveRouteMeta("/diagnostics");
   assert.equal(diagMeta.activeNav, "diagnostics");
   assert.equal(diagMeta.breadcrumbs[1]?.label, "Diagnostics");
@@ -144,6 +148,7 @@ test("route compatibility plan activates operator destinations cleanly", () => {
       entry.canonical === "/v2g" ||
       entry.canonical === "/tickets" ||
       entry.canonical === "/gateway" ||
+      entry.canonical === "/lankaqr" ||
       entry.canonical === "/diagnostics" ||
       entry.canonical === "/help"
     ) {
@@ -160,6 +165,7 @@ test("route compatibility plan activates operator destinations cleanly", () => {
     "/attention",
     "/tickets",
     "/gateway",
+    "/lankaqr",
     "/promotions",
     "/v2g",
     "/diagnostics",
