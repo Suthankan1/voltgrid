@@ -75,7 +75,7 @@ export function Sidebar() {
       data-collapsed={isCompact ? "true" : "false"}
       className={`hidden border-r border-[color:var(--vg-border)] bg-[color:var(--vg-surface)] transition-[width] duration-[var(--vg-transition-normal)] md:sticky md:top-0 md:flex md:h-screen md:shrink-0 md:flex-col md:justify-between ${asideWidthClasses}`}
     >
-      <div className="flex min-w-0 flex-col gap-5 p-3">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-5 overflow-y-auto p-3">
         <div
           className={`flex items-center ${
             isCompact && collapseOverride !== null
@@ -185,7 +185,7 @@ export function Sidebar() {
         </nav>
       </div>
 
-      <div className="border-t border-[color:var(--vg-border)] p-3">
+      <div className="shrink-0 border-t border-[color:var(--vg-border)] p-3">
         <p
           className={`mb-2 px-2 font-sans text-[0.75rem] leading-[1.125rem] text-[color:var(--vg-text-secondary)] ${expandedOnlyClass}`}
         >
