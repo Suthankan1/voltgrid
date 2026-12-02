@@ -55,3 +55,24 @@ test("filters active fleet vehicles only", () => {
   ];
   assert.deepEqual(policy.filterVehiclesForFleet(assignments, "org-a", "flt-1"), ["veh-1"]);
 });
+
+test("interpretFleetPortalStatus stays fail-closed for finance and readiness claims", () => {
+  const honest = policy.interpretFleetPortalStatus({
+    financeViewMode: "DISABLED",
+    financeViewsEnabled: false,
+    readinessClaimAllowed: false,
+  });
+  assert.equal(honest.financeViewsAllowed, false);
+  assert.equal(honest.readinessClaimAllowed, false);
+  assert.equal(honest.financeModeLabel, "DISABLED");
+
+  const suspicious = policy.interpretFleetPortalStatus({
+    financeViewMode: "ENABLED",
+    financeViewsEnabled: true,
+    readinessClaimAllowed: true,
+  });
+  assert.equal(suspicious.financeViewsAllowed, false);
+  assert.equal(suspicious.readinessClaimAllowed, false);
+  assert.equal(suspicious.financeModeLabel, "DISABLED");
+  assert.match(suspicious.detail, /DISABLED/);
+});

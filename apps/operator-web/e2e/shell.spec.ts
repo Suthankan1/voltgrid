@@ -16,6 +16,7 @@ test("desktop sidebar displays approved hierarchy, active states, and collapse t
   await expect(nav.getByRole("link", { name: "Charging sessions", exact: true })).toHaveAttribute("href", "/sessions");
   await expect(nav.getByRole("link", { name: "Needs attention", exact: true })).toHaveAttribute("href", "/attention");
   await expect(nav.getByRole("link", { name: "Tickets", exact: true })).toHaveAttribute("href", "/tickets");
+  await expect(nav.getByRole("link", { name: "Fleets", exact: true })).toHaveAttribute("href", "/fleets");
   await expect(nav.getByRole("link", { name: "Diagnostics", exact: true })).toHaveAttribute("href", "/diagnostics");
   await expect(nav.getByRole("link", { name: "Help", exact: true })).toHaveAttribute("href", "/help");
 
