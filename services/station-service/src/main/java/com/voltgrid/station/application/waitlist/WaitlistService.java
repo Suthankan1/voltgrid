@@ -62,12 +62,13 @@ public class WaitlistService {
                 throw new DuplicateWaitlistException("Driver already on waitlist for EVSE");
             }
             List<WaitlistEntry> active = store.listActive(organizationId, stationId, evseId);
-            int position = active.size() + 1;
+            int lastPosition = active.stream().mapToInt(WaitlistEntry::position).max().orElse(0);
+            int position = Math.incrementExact(lastPosition);
             Instant now = clock.instant();
 
             Integer eta = null;
             if (historicalSessionSamples >= MIN_ETA_SAMPLES && medianSessionSeconds != null && medianSessionSeconds >= 0) {
-                long estimateSeconds = (long) position * medianSessionSeconds;
+                long estimateSeconds = (active.size() + 1L) * medianSessionSeconds;
                 if (estimateSeconds <= Integer.MAX_VALUE) {
                     eta = (int) estimateSeconds;
                 }
