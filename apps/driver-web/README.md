@@ -1,8 +1,8 @@
 # VoltGrid Driver Web
 
 DRV-01 / DRV-06 mobile-first PWA shell for the driver journey. Next.js App Router
-chrome covers `/discover`, `/qr`, `/session`, `/history`, `/support`, and a
-disabled `/payment` state. Live charging and licensed payments stay gated.
+chrome covers `/discover`, `/qr`, `/session`, `/history`, `/vehicles`, `/support`,
+and a disabled `/payment` state. Live charging and licensed payments stay gated.
 
 ## Gates (remain disabled)
 

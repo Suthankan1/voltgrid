@@ -17,8 +17,18 @@ export function DriverShell({
         Skip to content
       </a>
       <header className="drv-nav">
-        <p className="drv-brand">VoltGrid</p>
-        <p className="drv-muted">Driver</p>
+        <div>
+          <p className="drv-brand">VoltGrid</p>
+          <p className="drv-muted">Driver</p>
+        </div>
+        <Link
+          className="drv-muted"
+          href="/vehicles"
+          aria-current={activePath === "/vehicles" ? "page" : undefined}
+          style={{ fontWeight: 600 }}
+        >
+          Vehicles
+        </Link>
       </header>
       <main id="main-content" className="drv-main">
         {children}
