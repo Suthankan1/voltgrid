@@ -5,3 +5,5 @@ Verification evidence for **PAY-06: Refunds/disputes/reconciliation** ([Issue #2
 ## Reports
 
 - [01-refund-reconciliation-foundation.md](01-refund-reconciliation-foundation.md) — Append-only LKR ledger, local refunds with DISABLED provider payout, webhook inbox + discrepancy queue; no real funds.
+- [02-refund-graphql-surface.md](02-refund-graphql-surface.md) — GraphQL refund status/list/request; `providerPayoutStatus` DISABLED; `fundsTransferred` false.
+- [03-refunds-tip-regression.md](03-refunds-tip-regression.md) — Tip re-verification + Mac static no-live-payout gate (Refs #64).
