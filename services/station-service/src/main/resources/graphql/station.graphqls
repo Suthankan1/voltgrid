@@ -304,6 +304,8 @@ FLT-01 fleet portal gates.
     plugAndChargeStatus(organizationId: ID!): PlugAndChargeStatus!
     plugAndChargeCertificates(organizationId: ID!): [PlugAndChargeCertificate!]!
     plugAndChargeCertificate(organizationId: ID!, certificateId: ID!): PlugAndChargeCertificate
+    privacyRetentionStatus(organizationId: ID!): PrivacyRetentionStatus!
+    dryRunPublishedOutboxRetention(organizationId: ID!, retentionWindowHours: Int!): PrivacyRetentionDryRun!
 }
 
 type HostPortalStatus {
@@ -2583,5 +2585,23 @@ input RotateSandboxPlugAndChargeCertificateInput {
 input ActivatePlugAndChargeProductionInput {
     organizationId: ID!
     certificateId: ID!
+}
+
+type PrivacyRetentionStatus {
+    counselVerificationMode: String!
+    """Always false in this foundation — no PDPA purge activation."""
+    destructivePersonalDataPurgeAllowed: Boolean!
+    dryRunAllowed: Boolean!
+    inventoryDocumented: Boolean!
+}
+
+type PrivacyRetentionDryRun {
+    organizationId: ID!
+    dataset: String!
+    retentionWindowHours: Int!
+    candidateCount: Int!
+    """Always false — dry-run never deletes."""
+    rowsDeleted: Boolean!
+    note: String!
 }
 
