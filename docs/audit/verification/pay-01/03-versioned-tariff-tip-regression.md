@@ -8,7 +8,7 @@ Original cells [01-…](01-versioned-tariff-engine-foundation.md) and [02-…](0
 
 | Field | Value |
 | --- | --- |
-| Tip SHA (authoring) | `58408e19c874701706f3fbc3acf56cddbfbeb931` (current `main` tip) |
+| Tip SHA (authoring) | `22d55332c874701706f3fbc3acf56cddbfbeb931` (current `main` tip) |
 
 ## Contract under test
 
