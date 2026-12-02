@@ -273,6 +273,9 @@ FLT-01 fleet portal gates.
     fleetReimbursementClaim(organizationId: ID!, claimId: ID!): FleetReimbursementClaim
     routePlannerStatus(organizationId: ID!): RoutePlannerStatus!
     routePlan(organizationId: ID!, planId: ID!): RoutePlan
+    lankaQrStatus(organizationId: ID!): LankaQrStatus!
+    lankaQrIntent(organizationId: ID!, intentId: ID!): LankaQrPaymentIntent
+    lankaQrIntentByOrder(organizationId: ID!, orderReference: String!): LankaQrPaymentIntent
 }type HostPortalStatus {
     pilotMode: String!
     financeViewMode: String!
@@ -537,6 +540,8 @@ type Mutation {
     rejectReimbursementClaim(input: ReviewReimbursementClaimInput!): FleetReimbursementClaim!
     exportReimbursementClaim(input: ExportReimbursementClaimInput!): FleetReimbursementClaim!
     planRoute(input: PlanRouteInput!): RoutePlan!
+    createSandboxLankaQrIntent(input: CreateSandboxLankaQrIntentInput!): LankaQrPaymentIntent!
+    expireLankaQrIntent(input: LankaQrIntentIdInput!): LankaQrPaymentIntent!
 }type CommissioningActivationDecision {
     allowed: Boolean!
     reasonCode: String!
@@ -2074,4 +2079,48 @@ input PlanRouteInput {
     connectorCompatible: Boolean!
     coverageAvailable: Boolean!
     candidateFreshness: RouteStopFreshness
+}
+
+type LankaQrStatus {
+    captureMode: String!
+    """Always false while LankaQrCaptureMode is DISABLED."""
+    liveCaptureAllowed: Boolean!
+    sandboxIntentsAllowed: Boolean!
+}
+
+enum LankaQrIntentStatus {
+    CREATED_SANDBOX
+    EXPIRED
+    SUPERSEDED
+    CANCELED
+}
+
+type LankaQrPaymentIntent {
+    id: ID!
+    organizationId: ID!
+    orderReference: String!
+    sessionOrOrderId: String!
+    amountLkr: String!
+    expiresAt: String!
+    status: LankaQrIntentStatus!
+    """Always false in this foundation."""
+    liveCaptureAuthorized: Boolean!
+    disclosureNote: String!
+    version: Int!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input CreateSandboxLankaQrIntentInput {
+    organizationId: ID!
+    orderReference: String!
+    sessionOrOrderId: String!
+    amountLkr: String!
+    """Optional TTL seconds; defaults to 900 (max 7200)."""
+    ttlSeconds: Int
+}
+
+input LankaQrIntentIdInput {
+    organizationId: ID!
+    intentId: ID!
 }
