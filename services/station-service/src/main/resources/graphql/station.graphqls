@@ -294,6 +294,10 @@ FLT-01 fleet portal gates.
     micromobilityVehicleProfile(organizationId: ID!, profileId: ID!): MicromobilityVehicleProfile
     micromobilityEvseCapabilities(organizationId: ID!, stationId: ID!, evseId: Int!): [MicromobilityEvseCapability!]!
     micromobilityCompatibility(organizationId: ID!, profileId: ID!, stationId: ID!, evseId: Int!): MicromobilityCompatibilityView!
+    partnerApiStatus(organizationId: ID!): PartnerApiStatus!
+    partnerApiClients(organizationId: ID!): [PartnerApiClient!]!
+    partnerApiClient(organizationId: ID!, clientId: ID!): PartnerApiClient
+    partnerWebhookSubscriptions(organizationId: ID!): [PartnerWebhookSubscription!]!
 }
 
 type HostPortalStatus {
@@ -570,6 +574,8 @@ type Mutation {
     enrollV2gProgram(input: EnrollV2gProgramInput!): V2gProgramEnrollment!
     registerMicromobilityVehicleProfile(input: RegisterMicromobilityVehicleProfileInput!): MicromobilityVehicleProfile!
     registerMicromobilityEvseCapability(input: RegisterMicromobilityEvseCapabilityInput!): MicromobilityEvseCapability!
+    registerSandboxPartnerApiClient(input: RegisterSandboxPartnerApiClientInput!): PartnerApiClient!
+    registerSandboxPartnerWebhook(input: RegisterSandboxPartnerWebhookInput!): PartnerWebhookSubscription!
 }
 
 type CommissioningActivationDecision {
@@ -2426,5 +2432,79 @@ input RegisterMicromobilityVehicleProfileInput {
     connectorType: String!
     batteryCapacityWh: Int
     maxChargeAmps: Int
+}
+
+type PartnerApiClient {
+    id: ID!
+    organizationId: ID!
+    clientKeyId: String!
+    keyFingerprintSha256: String!
+    scopes: [String!]!
+    quotaPerMinute: Int!
+    status: PartnerClientStatus!
+    """Always false while activationMode is DISABLED."""
+    liveTrafficAuthorized: Boolean!
+    note: String!
+    version: Int!
+    createdAt: String!
+    updatedAt: String!
+}
+
+type PartnerApiStatus {
+    activationMode: String!
+    """Always false while PartnerApiActivationMode is DISABLED."""
+    livePartnerTrafficAllowed: Boolean!
+    sandboxRegistrationAllowed: Boolean!
+    maxQuotaPerMinute: Int!
+    allowedScopes: [String!]!
+    allowedEvents: [String!]!
+}
+
+enum PartnerClientStatus {
+    DRAFT
+    SANDBOX_READY
+    REVOKED
+    SUPERSEDED
+}
+
+enum PartnerWebhookStatus {
+    DRAFT
+    SANDBOX_READY
+    DISABLED
+    SUPERSEDED
+}
+
+type PartnerWebhookSubscription {
+    id: ID!
+    organizationId: ID!
+    clientId: ID!
+    targetUrl: String!
+    signingSecretFingerprintSha256: String!
+    eventTypes: [String!]!
+    status: PartnerWebhookStatus!
+    """Always false while activationMode is DISABLED."""
+    liveDeliveryAuthorized: Boolean!
+    note: String!
+    version: Int!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input RegisterSandboxPartnerApiClientInput {
+    organizationId: ID!
+    clientKeyId: String!
+    rawApiKeyMaterial: String!
+    scopes: [String!]!
+    quotaPerMinute: Int
+    idempotencyKey: String!
+}
+
+input RegisterSandboxPartnerWebhookInput {
+    organizationId: ID!
+    clientId: ID!
+    targetUrl: String!
+    rawSigningSecret: String!
+    eventTypes: [String!]!
+    idempotencyKey: String!
 }
 
