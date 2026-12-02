@@ -22,7 +22,7 @@
     "open_master_issue": 64,
     "open_implementation_pr": 509,
     "implementation_branch": "ci/full-release-candidate-verification",
-    "implementation_head": "b5b448eabcfee164425f38d08d0f5be8b58936ca",
+    "implementation_head": "c257753334e4ac45fefbe0b5201c6ac33fcc2226",
     "ci_observation": "The SHA-filtered query returned zero; the unfiltered runs list and job records confirm success on the exact main SHA. Main merge time was 18:00:35 UTC; runs were created at 18:02:29 UTC.",
     "issues_closed_by_programme": [],
     "active_task": "CI-008: verify the full hosted release candidate and fix any failing gates.",
@@ -35,7 +35,7 @@
     "release_status": "Production readiness, external acceptance, deployment and commercial activation unverified.",
     "main_branch_protected": true,
     "ruleset": "https://github.com/Suthankan1/voltgrid/rules/28591373",
-    "master_issue_update": "https://github.com/Suthankan1/voltgrid/issues/64#issuecomment-7354404900",
+    "master_issue_update": "https://github.com/Suthankan1/voltgrid/issues/64#issuecomment-7354827907",
     "pr_checks": {
       "first_full_history_security_failure": 46937449840,
       "successful_corrected_head_workflow_dispatch": [
@@ -86,6 +86,32 @@
         "passed": 123,
         "failed": 0,
         "skipped": 0
+      },
+      "authorization_flow": {
+        "commit": "c4e7ac17bc0cc7984d9b25fc7b4b9d200acf404a",
+        "command": "mvn -o -q test",
+        "cwd": "integration-tests/authorization-flow",
+        "passed": 4,
+        "skipped": 0,
+        "failed": 0
+      },
+      "rc_dependency_fix": {
+        "commit": "c257753334e4ac45fefbe0b5201c6ac33fcc2226",
+        "operations": {
+          "passed": 174,
+          "skipped": 0,
+          "failed": 0
+        },
+        "station_focused": {
+          "passed": 13,
+          "skipped": 0,
+          "failed": 0
+        },
+        "probe_offline_scan": {
+          "go_packages": 11,
+          "high_critical": 0
+        },
+        "jar": "Verified embedded pom.properties reports Guava 33.8.0-jre."
       }
     },
     "baseline_main": "5277fe04f57e9e03d6f047f7f6e0033831e18541",
@@ -107,7 +133,35 @@
       "security": 46941235561,
       "codeql": 46941235257
     },
-    "successful_hosted_jobs_on_main": 6
+    "successful_hosted_jobs_on_main": 6,
+    "release_candidate": {
+      "pr": 509,
+      "head": "c257753334e4ac45fefbe0b5201c6ac33fcc2226",
+      "candidate": null,
+      "tree": null,
+      "head_dispatch": 46943175664,
+      "native_pr_run": null,
+      "head_security": 46941928981,
+      "head_codeql": 46941937793,
+      "status": "Fixed identified components on the PR branch. Updated images and hosted candidate suites require verification.",
+      "original_head": "b5b448eabcfee164425f38d08d0f5be8b58936ca",
+      "original_candidate": "8b1634a060f60f471c99e05f425cd365e1ce598a",
+      "original_candidate_tree": "2aba18909d362609fe4d610fe3d0ca796e1b4a5e",
+      "original_head_dispatch": 46942050813,
+      "original_native_pr_run": 46942018390,
+      "original_scan_findings": {
+        "authorization": {
+          "severity": "HIGH",
+          "count": 7,
+          "target": "usr/local/bin/grpc_health_probe"
+        },
+        "operations_and_station": {
+          "severity": "HIGH",
+          "count_each": 1,
+          "target": "Guava 32.1.2-jre shaded in graphql-java-25.1.jar"
+        }
+      }
+    }
   },
   "issues": {
     "3": {
@@ -5111,12 +5165,12 @@
       "requirement": "docs/programme/recovery-2026-12-02/03-ci-and-merge-governance.md:154",
       "task": "Add a full release-candidate workflow.",
       "disposition": "IMPLEMENT",
-      "execution_status": "Candidate, recovery gate, workflow and telemetry checks passed locally. Full hosted verification required.",
+      "execution_status": "Three original image scans rejected the candidate. Updated the dependencies and reran hosted verification.",
       "affected_paths": [
         ".github/workflows/release-candidate.yml"
       ],
       "remaining_limitations": "Open the release-candidate PR after PR 508 merges and main is verified. The full candidate requires a successful hosted run.",
-      "commit": "b5b448eabcfee164425f38d08d0f5be8b58936ca",
+      "commit": "c257753334e4ac45fefbe0b5201c6ac33fcc2226",
       "branch": "ci/full-release-candidate-verification",
       "local_evidence": [
         "actionlint -shellcheck= .github/workflows/*.yml",
@@ -5124,6 +5178,11 @@
       ],
       "pull_requests": [
         509
+      ],
+      "hosted_evidence": [
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46942050813",
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46942018390",
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46943175664"
       ]
     },
     "CI-009": {
