@@ -1,8 +1,9 @@
 # VoltGrid Driver Web
 
 DRV-01 / DRV-06 mobile-first PWA shell for the driver journey. Next.js App Router
-chrome covers `/discover`, `/qr`, `/session`, `/history`, `/language`, `/support`, `/sign-in`,
+chrome covers `/discover`, `/qr`, `/session`, `/history`, `/reservations`, `/language`, `/support`, `/sign-in`,
 and a disabled `/payment` state. Live charging and licensed payments stay gated.
+Reservation chrome keeps charger-confirmed claims DISABLED.
 OIDC sign-in is fail-closed: missing `DRIVER_WEB_ORIGIN` / OIDC env yields
 unavailable chrome (shell still boots). Localization stays `UNVERIFIED_BY_NATIVE_REVIEW`.
 
