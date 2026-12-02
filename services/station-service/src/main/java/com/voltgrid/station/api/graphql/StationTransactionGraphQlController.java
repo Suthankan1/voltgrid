@@ -416,8 +416,10 @@ public class StationTransactionGraphQlController {
 
         var user = SecurityContext.get();
         String driverSubjectId = user == null ? "" : user.userId();
-        int boundedPage = page == null ? 0 : page;
-        int boundedSize = size == null ? PageBounds.DEFAULT_PAGE_SIZE : size;
+        int boundedPage = PageBounds.requirePage(page == null ? 0 : page);
+        int boundedSize = size == null
+                ? PageBounds.DEFAULT_PAGE_SIZE
+                : PageBounds.requirePageSize(size);
 
         var candidates = historyCatalogService.listCandidates(driverSubjectId, org);
         var result = historyQueryService.list(

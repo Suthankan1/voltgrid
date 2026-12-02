@@ -1,5 +1,6 @@
 package com.voltgrid.station.application.history;
 
+import com.voltgrid.station.application.PageBounds;
 import com.voltgrid.station.application.PageResult;
 import com.voltgrid.station.domain.ChargingTransaction;
 import com.voltgrid.station.domain.TransactionDataStatus;
@@ -24,7 +25,8 @@ import java.util.Optional;
 @Service
 public class DriverChargingHistoryQueryService {
 
-    public static final int MAX_PAGE_SIZE = 50;
+    /** @deprecated Prefer {@link PageBounds#MAX_PAGE_SIZE}; retained for callers. */
+    public static final int MAX_PAGE_SIZE = PageBounds.MAX_PAGE_SIZE;
     public static final DriverHistoryExportMode EXPORT_MODE = DriverHistoryExportMode.DISABLED;
 
     public DriverHistoryExportMode exportMode() {
@@ -40,12 +42,12 @@ public class DriverChargingHistoryQueryService {
         Objects.requireNonNull(candidates, "candidates");
         Objects.requireNonNull(filter, "filter");
 
-        if (isBlank(filter.driverSubjectId())) {
-            return emptyPage(page, size);
-        }
+        int boundedPage = PageBounds.requirePage(page);
+        int boundedSize = PageBounds.requirePageSize(size);
 
-        int boundedPage = Math.max(0, page);
-        int boundedSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
+        if (isBlank(filter.driverSubjectId())) {
+            return emptyPage(boundedPage, boundedSize);
+        }
 
         List<DriverChargingHistoryItem> matched = new ArrayList<>();
         for (DriverChargingHistoryCandidate candidate : candidates) {
@@ -160,9 +162,7 @@ public class DriverChargingHistoryQueryService {
     }
 
     private static PageResult<DriverChargingHistoryItem> emptyPage(int page, int size) {
-        int boundedPage = Math.max(0, page);
-        int boundedSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
-        return new PageResult<>(List.of(), boundedPage, boundedSize, 0, 0, false);
+        return new PageResult<>(List.of(), page, size, 0, 0, false);
     }
 
     private static boolean isBlank(String value) {
