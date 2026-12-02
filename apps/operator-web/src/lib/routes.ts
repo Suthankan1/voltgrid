@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "refunds"
   | "privacy"
   | "plug-and-charge"
   | "ocpi"
@@ -221,6 +222,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Privacy",
     canonicalHref: "/privacy",
     href: "/privacy",
+  },
+  {
+    id: "refunds",
+    group: "workspace",
+    label: "Refunds",
+    canonicalHref: "/refunds",
+    href: "/refunds",
   },
   {
     id: "diagnostics",
@@ -569,6 +577,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "ADM-02",
   },
   {
+    canonical: "/refunds",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "PAY-06",
+  },
+  {
     canonical: "/diagnostics",
     legacy: "/operations",
     activeDuringUi102: "/operations",
@@ -911,6 +926,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Privacy", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/refunds") {
+    return {
+      activeNav: "refunds",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Refunds", current: true },
       ],
     };
   }
