@@ -25,4 +25,8 @@ cd services/operations-service
 ./mvnw -Dtest=ProjectingStationStatusChangedHandlerIntegrationTests,StationStatusDeadLetterUnavailableE2EIntegrationTests,StationStatusTenantReceiptIntegrityE2EIntegrationTests test
 ```
 
+## Tip follow-up
+
+Post–residual-wave tip regression + static contract gate: [12-dlt-unavailable-tip-regression.md](12-dlt-unavailable-tip-regression.md).
+
 Refs [#6](https://github.com/Suthankan1/voltgrid/issues/6), [#64](https://github.com/Suthankan1/voltgrid/issues/64).
