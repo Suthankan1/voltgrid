@@ -306,6 +306,9 @@ FLT-01 fleet portal gates.
     plugAndChargeCertificate(organizationId: ID!, certificateId: ID!): PlugAndChargeCertificate
     privacyRetentionStatus(organizationId: ID!): PrivacyRetentionStatus!
     dryRunPublishedOutboxRetention(organizationId: ID!, retentionWindowHours: Int!): PrivacyRetentionDryRun!
+    localizationStatus(organizationId: ID!): LocalizationStatus!
+    localizationCatalog(organizationId: ID!, locale: String!): [LocalizationMessage!]!
+    resolveLocalizationLocale(organizationId: ID!, preferredLocale: String): String!
 }
 
 type HostPortalStatus {
@@ -2603,5 +2606,99 @@ type PrivacyRetentionDryRun {
     """Always false — dry-run never deletes."""
     rowsDeleted: Boolean!
     note: String!
+}
+
+enum V2gProgramStatus {
+    DRAFT
+    OPT_IN_RECORDED
+    REJECTED
+    SUPERSEDED
+    CANCELED
+}
+
+type V2gProgramEnrollment {
+    id: ID!
+    organizationId: ID!
+    siteId: ID!
+    stationId: ID!
+    evseId: Int!
+    vehicleId: ID!
+    utilityProgramId: String!
+    vehicleCompatible: Boolean!
+    evseCompatible: Boolean!
+    protocolSupportsBidirectional: Boolean!
+    driverOptIn: Boolean!
+    exportLimitWatts: Int!
+    plannedExportWatts: Int!
+    status: V2gProgramStatus!
+    """Always false while V2gActivationMode is DISABLED."""
+    gridExportAuthorized: Boolean!
+    rationale: String!
+    version: Int!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input EnrollV2gProgramInput {
+    organizationId: ID!
+    siteId: ID!
+    stationId: ID!
+    evseId: Int!
+    vehicleId: ID!
+    utilityProgramId: String!
+    vehicleCompatible: Boolean!
+    evseCompatible: Boolean!
+    protocolSupportsBidirectional: Boolean!
+    driverOptIn: Boolean!
+    exportLimitWatts: Int!
+    requestedExportWatts: Int
+}
+
+enum RoamingReconcileStatus {
+    DRAFT
+    MATCHED_SANDBOX
+    MISMATCH
+    SUPERSEDED
+}
+
+type RoamingCdrReconcileRecord {
+    id: ID!
+    organizationId: ID!
+    partnerPartyId: String!
+    cdrId: String!
+    tariffVersionId: String!
+    expectedAmountLkr: String!
+    partnerAmountLkr: String!
+    status: RoamingReconcileStatus!
+    """Always false while RoamingSettlementMode is DISABLED."""
+    liveSettlementAuthorized: Boolean!
+    note: String!
+    version: Int!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input ReconcileSandboxRoamingCdrInput {
+    organizationId: ID!
+    partnerPartyId: String!
+    cdrId: String!
+    tariffVersionId: String!
+    expectedAmountLkr: String!
+    partnerAmountLkr: String!
+}
+
+type LocalizationStatus {
+    translationReviewStatus: String!
+    """Always false until native-speaker review is recorded."""
+    nativeReviewClaimed: Boolean!
+    defaultLocale: String!
+    supportedLocales: [String!]!
+    catalogReadsAllowed: Boolean!
+}
+
+type LocalizationMessage {
+    key: String!
+    text: String!
+    locale: String!
 }
 
