@@ -69,6 +69,14 @@ function resolveAuthHeaders(explicit?: Record<string, string> | null): Record<st
   return { ...explicit };
 }
 
+export function parseWaitlistTarget(station: unknown, evse: unknown): WaitlistTarget | null {
+  if (typeof station !== "string" || !station.trim() || typeof evse !== "string") return null;
+  if (!/^\d+$/.test(evse.trim())) return null;
+  const evseId = Number(evse.trim());
+  if (evseId < 1 || evseId > 2_147_483_647) return null;
+  return { stationId: station.trim(), evseId };
+}
+
 export function resolveWaitlistTarget(): WaitlistTarget | null {
   const stationId =
     typeof process !== "undefined" && process.env?.DRIVER_WAITLIST_STATION_ID
@@ -78,10 +86,7 @@ export function resolveWaitlistTarget(): WaitlistTarget | null {
     typeof process !== "undefined" && process.env?.DRIVER_WAITLIST_EVSE_ID
       ? process.env.DRIVER_WAITLIST_EVSE_ID.trim()
       : "";
-  if (!stationId || !rawEvse) return null;
-  const evseId = Number(rawEvse);
-  if (!Number.isInteger(evseId) || evseId < 0) return null;
-  return { stationId, evseId };
+  return parseWaitlistTarget(stationId, rawEvse);
 }
 
 function parseGate(value: unknown): WaitlistStatusGateLike | null {
