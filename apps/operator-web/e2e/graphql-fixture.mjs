@@ -48,6 +48,15 @@ createServer(async (req,res) => {
  else if(query.includes('OperatorNetworkTransactionPage')) data={networkTransactionPage:{content:[{transaction,completeness}],page:variables.page,size:variables.size,totalElements:1,totalPages:1,hasNext:false}};
  else if(query.includes('OperatorTransactionData')) data={transactionCompleteness:completeness,transactionMeterSamples:[]};
  else if(query.includes('OperatorTransaction(')) data={transaction:['TX-1','TX%1'].includes(variables.transactionId)?{...transaction,transactionId:variables.transactionId}:null};
+ else if(query.includes('OperatorOperationalTicketsTriage')) data={
+  operationalTicketPartnerMode:{partnerIntegrationMode:'DISABLED',partnerBridgeEnabled:false,observabilityAutoIntakeEnabled:false},
+  operationalTickets:[{
+    id:'tkt-fixture-1',organizationId:'org_fixture_a',referenceCode:'OPS-2026-0001',source:'OPERATOR_REPORT',severity:'HIGH',status:'OPEN',
+    stationId:'CP-1',transactionId:null,connectorKey:null,subject:'Fixture charger offline report',details:null,
+    ownerSubjectId:'user-fixture',assigneeSubjectId:null,version:1,
+    createdAt:'2026-12-02T06:00:00Z',updatedAt:'2026-12-02T06:05:00Z',resolvedAt:null,closedAt:null,partnerIntegrationMode:'DISABLED'
+  }]
+ };
  else {res.writeHead(400);res.end('Unexpected query');return;}
  res.setHeader('Content-Type','application/json');res.end(JSON.stringify({data}));
 }).listen(4311,'127.0.0.1');
