@@ -25,3 +25,5 @@ On 2026-11-27, the R.6 slice was implemented and verified from main `1ad89364212
 | `station-service` | `./mvnw test -Dtest=MultiTenantStationGraphQlTests,AdministrativeAuditServiceTests,StationGraphQlControllerTests` | 20 tests passed (9 multi-tenant GraphQL, 6 audit service, 5 controller), 0 failures, 0 errors, 0 skipped |
 
 Related to issues #4, #13, #16.
+
+Tip regression: [18-ownership-mapping-historical-tip-regression.md](18-ownership-mapping-historical-tip-regression.md).
