@@ -298,6 +298,9 @@ FLT-01 fleet portal gates.
     partnerApiClients(organizationId: ID!): [PartnerApiClient!]!
     partnerApiClient(organizationId: ID!, clientId: ID!): PartnerApiClient
     partnerWebhookSubscriptions(organizationId: ID!): [PartnerWebhookSubscription!]!
+    roamingSettlementStatus(organizationId: ID!): RoamingSettlementStatus!
+    roamingCdrReconcileRecords(organizationId: ID!): [RoamingCdrReconcileRecord!]!
+    roamingCdrReconcileRecord(organizationId: ID!, reconcileId: ID!): RoamingCdrReconcileRecord
 }
 
 type HostPortalStatus {
@@ -576,6 +579,7 @@ type Mutation {
     registerMicromobilityEvseCapability(input: RegisterMicromobilityEvseCapabilityInput!): MicromobilityEvseCapability!
     registerSandboxPartnerApiClient(input: RegisterSandboxPartnerApiClientInput!): PartnerApiClient!
     registerSandboxPartnerWebhook(input: RegisterSandboxPartnerWebhookInput!): PartnerWebhookSubscription!
+    reconcileSandboxRoamingCdr(input: ReconcileSandboxRoamingCdrInput!): RoamingCdrReconcileRecord!
 }
 
 type CommissioningActivationDecision {
@@ -2508,3 +2512,12 @@ input RegisterSandboxPartnerWebhookInput {
     idempotencyKey: String!
 }
 
+type RoamingSettlementStatus {
+    settlementMode: String!
+    exportMode: String!
+    """Always false while RoamingSettlementMode is DISABLED."""
+    liveSettlementAllowed: Boolean!
+    """Always false while RoamingExportMode is DISABLED."""
+    partnerExportOrPayoutAllowed: Boolean!
+    sandboxReconcileAllowed: Boolean!
+}
