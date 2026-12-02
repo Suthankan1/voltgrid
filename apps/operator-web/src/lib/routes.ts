@@ -261,6 +261,13 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
       "CORE-02 optional site coordinates. Licensed map tiles stay DISABLED; unknown remains unknown.",
   },
   {
+    id: "notifications",
+    label: "Notification outbox",
+    href: "/admin/notifications",
+    description:
+      "OPS-03 redacted notification outbox. Paid providers stay DISABLED; SENT_LOCAL is not remote delivery.",
+  },
+  {
     id: "audit",
     label: "Administrative Audit Trail",
     href: "/admin/audit",
@@ -803,6 +810,8 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
         ? "Offline local list"
         : sub === "site-geospatial"
         ? "Site geospatial"
+        : sub === "notifications"
+        ? "Notification outbox"
         : sub === "audit"
         ? "Audit Trail"
         : "Administration";
