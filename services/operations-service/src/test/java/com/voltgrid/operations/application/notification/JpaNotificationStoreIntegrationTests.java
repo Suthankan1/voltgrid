@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -31,6 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         }
 )
 @Import(PostgresTestConfiguration.class)
+@ActiveProfiles("notification-sandbox")
 class JpaNotificationStoreIntegrationTests {
 
     private static final Instant NOW = Instant.parse("2026-12-01T13:30:00Z");
@@ -63,6 +65,24 @@ class JpaNotificationStoreIntegrationTests {
         assertThat(outboxStore).isInstanceOf(JpaNotificationOutboxStore.class);
         assertThat(preferenceStore).isNotInstanceOf(InMemoryNotificationPreferenceStore.class);
         assertThat(outboxStore).isNotInstanceOf(InMemoryNotificationOutboxStore.class);
+    }
+
+    @Test
+    void disabledDeliveryPersistsWithoutAnAttemptAndReplaysTheSameEntry() {
+        var service = new NotificationDispatchService(preferenceStore, outboxStore, null, Clock.fixed(NOW, ZoneOffset.UTC));
+        service.upsertPreference(new NotificationPreference(
+                "pref-disabled", "org-n", "driver-1", NotificationChannel.EMAIL,
+                NotificationEventType.SUPPORT_UPDATE, true, "en", NOW
+        ));
+        var request = new NotificationDispatchRequest("org-n", "driver-1", NotificationChannel.EMAIL,
+                NotificationEventType.SUPPORT_UPDATE, "en", null, Map.of(), "evt-disabled");
+
+        var entry = service.dispatch(request);
+        assertThat(entry.status()).isEqualTo(NotificationDeliveryStatus.SKIPPED_DISABLED);
+        assertThat(entry.attemptCount()).isZero();
+        assertThat(entry.lastError()).isEqualTo("notification delivery is disabled");
+        assertThat(service.dispatch(request)).isEqualTo(entry);
+        assertThat(deliveryAdapter.captured()).isEmpty();
     }
 
     @Test

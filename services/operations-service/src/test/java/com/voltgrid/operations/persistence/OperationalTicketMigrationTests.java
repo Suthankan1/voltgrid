@@ -36,7 +36,7 @@ class OperationalTicketMigrationTests {
             insertLegacyTicket(jdbc, "legacy-c", "!!", "VG-T--1234568");
             insertLegacyTicket(jdbc, "imported", "org-a", "VG-T-ORGA-9999999999999999999");
 
-            var flyway = Flyway.configure().dataSource(dataSource).load();
+            var flyway = Flyway.configure().dataSource(dataSource).target("13").load();
             assertThat(flyway.migrate().migrationsExecuted).isEqualTo(1);
             flyway.validate();
 
