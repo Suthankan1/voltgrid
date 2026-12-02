@@ -24,6 +24,14 @@ export function DriverShell({
         <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
           <Link
             className="drv-muted"
+            href="/reservations"
+            aria-current={activePath === "/reservations" ? "page" : undefined}
+            style={{ fontWeight: 600 }}
+          >
+            Reservations
+          </Link>
+          <Link
+            className="drv-muted"
             href="/language"
             aria-current={activePath === "/language" ? "page" : undefined}
             style={{ fontWeight: 600 }}

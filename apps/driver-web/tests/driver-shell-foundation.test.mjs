@@ -65,6 +65,7 @@ test("shell nav covers discovery through support without live actions", () => {
   assert.ok(ids.includes("qr"));
   assert.ok(ids.includes("session"));
   assert.ok(ids.includes("history"));
+  assert.ok(ids.includes("reservations"));
   assert.ok(ids.includes("language"));
   assert.ok(ids.includes("support"));
   assert.ok(ids.includes("payment"));
@@ -72,9 +73,11 @@ test("shell nav covers discovery through support without live actions", () => {
   assert.equal(routes.isPaymentRouteEnabled(), false);
   assert.equal(routes.resolveDriverRoute("/vehicles")?.id, "vehicles");
   assert.equal(routes.resolveDriverRoute("/discover")?.id, "discover");
+  assert.equal(routes.resolveDriverRoute("/reservations")?.id, "reservations");
   assert.equal(routes.resolveDriverRoute("/language")?.id, "language");
   assert.equal(routes.resolveDriverRoute("/chargers/CP-1")?.id, "charger");
   assert.ok(routes.primaryNavItems().every((item) => item.primary));
+  assert.equal(routes.resolveDriverRoute("/reservations")?.primary, false);
   assert.equal(routes.resolveDriverRoute("/language")?.primary, false);
 });
 
