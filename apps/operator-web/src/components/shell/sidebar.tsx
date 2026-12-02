@@ -69,21 +69,32 @@ export function Sidebar() {
     setCollapseOverride(isExpanded);
   }
 
+  const collapseAlignClass =
+    collapseOverride === null
+      ? "md:justify-center xl:justify-start"
+      : isCompact
+        ? "justify-center"
+        : "justify-start";
+
   return (
     <aside
       aria-label="Workspace sidebar"
       data-collapsed={isCompact ? "true" : "false"}
-      className={`hidden border-r border-[color:var(--vg-border)] bg-[color:var(--vg-surface)] transition-[width] duration-[var(--vg-transition-normal)] md:sticky md:top-0 md:flex md:h-screen md:shrink-0 md:flex-col md:justify-between ${asideWidthClasses}`}
+      className={`hidden border-r border-[color:var(--vg-border)] bg-[color:var(--vg-surface)] transition-[width] duration-[var(--vg-transition-normal)] md:sticky md:top-0 md:flex md:h-dvh md:max-h-dvh md:shrink-0 md:flex-col md:overflow-hidden ${asideWidthClasses}`}
     >
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-5 overflow-y-auto p-3">
+      {/*
+        Collapse control stays in the non-scrolling header so it remains inside the
+        viewport even when Workspace/Support nav lists exceed the available height.
+      */}
+      <div className="shrink-0 border-b border-[color:var(--vg-border)] p-3">
         <div
-          className={`flex items-center ${
+          className={`flex items-center gap-2 ${
             isCompact && collapseOverride !== null
               ? "justify-center"
               : collapseOverride === null
-                ? "md:justify-center xl:justify-between xl:px-2"
-                : "justify-between px-2"
-          } pt-1`}
+                ? "md:justify-center xl:justify-between xl:px-1"
+                : "justify-between px-1"
+          }`}
         >
           <Link
             href="/"
@@ -97,8 +108,29 @@ export function Sidebar() {
               <Voltmark variant="primary" size="md" decorative />
             </span>
           </Link>
+          <button
+            type="button"
+            onClick={handleToggleCollapse}
+            aria-expanded={isExpanded}
+            aria-label={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
+            className={`inline-flex min-h-11 min-w-11 items-center gap-2 rounded-[var(--vg-radius-md)] border border-[color:var(--vg-border)] px-3 py-2 font-sans text-[0.8125rem] font-medium text-[color:var(--vg-text-secondary)] transition-colors duration-[var(--vg-transition-fast)] hover:bg-[color:var(--vg-surface-subtle)] hover:text-[color:var(--vg-text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--vg-focus)] ${collapseAlignClass} ${
+              collapseOverride === null ? "md:px-2 xl:px-3" : ""
+            }`}
+          >
+            <CollapseIcon collapsed={isCompact} />
+            <span className={labelVisibilityClass}>
+              {isExpanded ? "Collapse sidebar" : "Expand sidebar"}
+            </span>
+          </button>
         </div>
+        <p
+          className={`mt-2 px-2 font-sans text-[0.75rem] leading-[1.125rem] text-[color:var(--vg-text-secondary)] ${expandedOnlyClass}`}
+        >
+          Operator console
+        </p>
+      </div>
 
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain p-3">
         <nav aria-label="Primary navigation" className="grid min-w-0 gap-5">
           {NAV_GROUPS.map(group => (
             <div key={group.id} className="grid min-w-0 gap-1">
@@ -183,32 +215,6 @@ export function Sidebar() {
             </div>
           ))}
         </nav>
-      </div>
-
-      <div className="shrink-0 border-t border-[color:var(--vg-border)] p-3">
-        <p
-          className={`mb-2 px-2 font-sans text-[0.75rem] leading-[1.125rem] text-[color:var(--vg-text-secondary)] ${expandedOnlyClass}`}
-        >
-          Operator console
-        </p>
-        <button
-          type="button"
-          onClick={handleToggleCollapse}
-          aria-expanded={isExpanded}
-          aria-label={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
-          className={`flex min-h-11 w-full items-center gap-2 rounded-[var(--vg-radius-md)] border border-[color:var(--vg-border)] px-3 py-2 font-sans text-[0.8125rem] font-medium text-[color:var(--vg-text-secondary)] transition-colors duration-[var(--vg-transition-fast)] hover:bg-[color:var(--vg-surface-subtle)] hover:text-[color:var(--vg-text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--vg-focus)] ${
-            collapseOverride === null
-              ? "md:justify-center xl:justify-start"
-              : isCompact
-                ? "justify-center"
-                : "justify-start"
-          }`}
-        >
-          <CollapseIcon collapsed={isCompact} />
-          <span className={labelVisibilityClass}>
-            {isExpanded ? "Collapse sidebar" : "Expand sidebar"}
-          </span>
-        </button>
       </div>
     </aside>
   );
