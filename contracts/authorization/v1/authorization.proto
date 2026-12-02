@@ -13,6 +13,13 @@ service AuthorizationService {
   rpc RevokeToken(RevokeTokenRequest) returns (RevokeTokenResponse);
   // AUTH-01 operator product surface: tenant-scoped token inventory (suffix only; never raw RFID).
   rpc ListTokens(ListTokensRequest) returns (ListTokensResponse);
+  // INT-04 Plug & Charge readiness product surface (sandbox only; activation stays DISABLED).
+  rpc GetPlugAndChargeStatus(GetPlugAndChargeStatusRequest) returns (GetPlugAndChargeStatusResponse);
+  rpc ListPlugAndChargeCertificates(ListPlugAndChargeCertificatesRequest) returns (ListPlugAndChargeCertificatesResponse);
+  rpc GetPlugAndChargeCertificate(GetPlugAndChargeCertificateRequest) returns (GetPlugAndChargeCertificateResponse);
+  rpc RegisterSandboxPlugAndChargeCertificate(RegisterSandboxPlugAndChargeCertificateRequest) returns (PlugAndChargeCertificateMessage);
+  rpc RotateSandboxPlugAndChargeCertificate(RotateSandboxPlugAndChargeCertificateRequest) returns (PlugAndChargeCertificateMessage);
+  rpc ActivatePlugAndChargeProduction(ActivatePlugAndChargeProductionRequest) returns (ActivatePlugAndChargeProductionResponse);
 }
 
 message AuthorizeRequest {
@@ -103,4 +110,83 @@ enum AuthorizationReason {
   AUTHORIZATION_REASON_INACTIVE_TOKEN = 3;
   AUTHORIZATION_REASON_STATION_NOT_ALLOWED = 4;
   AUTHORIZATION_REASON_EXPIRED_TOKEN = 5;
+}
+
+message GetPlugAndChargeStatusRequest {
+  string organization_id = 1;
+}
+
+message GetPlugAndChargeStatusResponse {
+  string activation_mode = 1;
+  bool production_activation_allowed = 2;
+  bool production_certificate_issuance_allowed = 3;
+  bool live_session_authorization_allowed = 4;
+  bool sandbox_registration_allowed = 5;
+}
+
+message ListPlugAndChargeCertificatesRequest {
+  string organization_id = 1;
+}
+
+message ListPlugAndChargeCertificatesResponse {
+  repeated PlugAndChargeCertificateMessage certificates = 1;
+}
+
+message GetPlugAndChargeCertificateRequest {
+  string organization_id = 1;
+  string certificate_id = 2;
+}
+
+message GetPlugAndChargeCertificateResponse {
+  PlugAndChargeCertificateMessage certificate = 1;
+  bool found = 2;
+}
+
+message RegisterSandboxPlugAndChargeCertificateRequest {
+  string organization_id = 1;
+  string kind = 2;
+  string subject_identity = 3;
+  string certificate_material_for_fingerprint = 4;
+  string issuer_fingerprint_sha256 = 5;
+  string not_before = 6;
+  string not_after = 7;
+  bool chain_links_to_issuer = 8;
+  bool marked_revoked = 9;
+  string expected_subject_identity = 10;
+}
+
+message RotateSandboxPlugAndChargeCertificateRequest {
+  string organization_id = 1;
+  string certificate_id = 2;
+  string new_certificate_material_for_fingerprint = 3;
+  string not_before = 4;
+  string not_after = 5;
+}
+
+message ActivatePlugAndChargeProductionRequest {
+  string organization_id = 1;
+  string certificate_id = 2;
+}
+
+message ActivatePlugAndChargeProductionResponse {
+  bool activated = 1;
+}
+
+message PlugAndChargeCertificateMessage {
+  string id = 1;
+  string organization_id = 2;
+  string kind = 3;
+  string subject_identity = 4;
+  string fingerprint_sha256 = 5;
+  string issuer_fingerprint_sha256 = 6;
+  string not_before = 7;
+  string not_after = 8;
+  string status = 9;
+  bool chain_valid = 10;
+  bool revoked = 11;
+  bool production_activated = 12;
+  string verification_note = 13;
+  int32 version = 14;
+  string created_at = 15;
+  string updated_at = 16;
 }

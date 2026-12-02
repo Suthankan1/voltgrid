@@ -301,6 +301,9 @@ FLT-01 fleet portal gates.
     roamingSettlementStatus(organizationId: ID!): RoamingSettlementStatus!
     roamingCdrReconcileRecords(organizationId: ID!): [RoamingCdrReconcileRecord!]!
     roamingCdrReconcileRecord(organizationId: ID!, reconcileId: ID!): RoamingCdrReconcileRecord
+    plugAndChargeStatus(organizationId: ID!): PlugAndChargeStatus!
+    plugAndChargeCertificates(organizationId: ID!): [PlugAndChargeCertificate!]!
+    plugAndChargeCertificate(organizationId: ID!, certificateId: ID!): PlugAndChargeCertificate
 }
 
 type HostPortalStatus {
@@ -580,6 +583,9 @@ type Mutation {
     registerSandboxPartnerApiClient(input: RegisterSandboxPartnerApiClientInput!): PartnerApiClient!
     registerSandboxPartnerWebhook(input: RegisterSandboxPartnerWebhookInput!): PartnerWebhookSubscription!
     reconcileSandboxRoamingCdr(input: ReconcileSandboxRoamingCdrInput!): RoamingCdrReconcileRecord!
+    registerSandboxPlugAndChargeCertificate(input: RegisterSandboxPlugAndChargeCertificateInput!): PlugAndChargeCertificate!
+    rotateSandboxPlugAndChargeCertificate(input: RotateSandboxPlugAndChargeCertificateInput!): PlugAndChargeCertificate!
+    activatePlugAndChargeProduction(input: ActivatePlugAndChargeProductionInput!): Boolean!
 }
 
 type CommissioningActivationDecision {
@@ -2521,3 +2527,61 @@ type RoamingSettlementStatus {
     partnerExportOrPayoutAllowed: Boolean!
     sandboxReconcileAllowed: Boolean!
 }
+
+type PlugAndChargeStatus {
+    activationMode: String!
+    """Always false while PlugAndChargeActivationMode is DISABLED."""
+    productionActivationAllowed: Boolean!
+    """Always false in this foundation."""
+    productionCertificateIssuanceAllowed: Boolean!
+    """Always false in this foundation."""
+    liveSessionAuthorizationAllowed: Boolean!
+    sandboxRegistrationAllowed: Boolean!
+}
+
+type PlugAndChargeCertificate {
+    id: ID!
+    organizationId: ID!
+    kind: String!
+    subjectIdentity: String!
+    fingerprintSha256: String!
+    issuerFingerprintSha256: String!
+    notBefore: String!
+    notAfter: String!
+    status: String!
+    chainValid: Boolean!
+    revoked: Boolean!
+    """Always false in this foundation."""
+    productionActivated: Boolean!
+    verificationNote: String!
+    version: Int!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input RegisterSandboxPlugAndChargeCertificateInput {
+    organizationId: ID!
+    kind: String!
+    subjectIdentity: String!
+    certificateMaterialForFingerprint: String!
+    issuerFingerprintSha256: String!
+    notBefore: String!
+    notAfter: String!
+    chainLinksToIssuer: Boolean
+    markedRevoked: Boolean
+    expectedSubjectIdentity: String
+}
+
+input RotateSandboxPlugAndChargeCertificateInput {
+    organizationId: ID!
+    certificateId: ID!
+    newCertificateMaterialForFingerprint: String!
+    notBefore: String!
+    notAfter: String!
+}
+
+input ActivatePlugAndChargeProductionInput {
+    organizationId: ID!
+    certificateId: ID!
+}
+
