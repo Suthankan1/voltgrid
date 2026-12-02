@@ -1,6 +1,7 @@
 package com.voltgrid.station.application;
 
 import com.voltgrid.station.domain.CommandStatus;
+import com.voltgrid.station.domain.StationStatus;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandEntity;
@@ -42,6 +43,7 @@ public class StationCommandDispatchRelay {
 
     private final StationCommandDispatchRepository dispatchRepository;
     private final StationCommandJpaRepository commandRepository;
+    private final StationReader stationReader;
     private final CommandDispatchSealer sealer;
     private final JsonMapper jsonMapper;
     private final TransactionTemplate claimTransaction;
@@ -53,6 +55,7 @@ public class StationCommandDispatchRelay {
     public StationCommandDispatchRelay(
             StationCommandDispatchRepository dispatchRepository,
             StationCommandJpaRepository commandRepository,
+            StationReader stationReader,
             CommandDispatchSealer sealer,
             JsonMapper jsonMapper,
             PlatformTransactionManager transactionManager,
@@ -61,6 +64,7 @@ public class StationCommandDispatchRelay {
     ) {
         this.dispatchRepository = dispatchRepository;
         this.commandRepository = commandRepository;
+        this.stationReader = stationReader;
         this.sealer = sealer;
         this.jsonMapper = jsonMapper;
         this.authorizationClient = authorizationClient;
@@ -187,6 +191,17 @@ public class StationCommandDispatchRelay {
             boolean sent = commandSender != null && commandSender.sendCall(
                     claimed.stationId(), claimed.messageId(), claimed.action(), claimed.wire());
             if (!sent) {
+                // Process-local session maps: another replica may own the live socket.
+                // Do not poison the command as UNCERTAIN when fencing says the station is online elsewhere.
+                if (shouldDeferToPeerSession(claimed.stationId())) {
+                    log.info(
+                            "No local OCPP session for command {} on station {}; releasing claim for peer recovery",
+                            claimed.commandId(),
+                            claimed.stationId()
+                    );
+                    recordRetry(claimed, "no_local_session");
+                    return reload(claimed.commandId());
+                }
                 // A false send result is not proof the charger rejected the command.
                 complete(claimed, CommandStatus.UNCERTAIN, UNCERTAIN_DELIVERY_RESPONSE);
                 return reload(claimed.commandId());
@@ -198,6 +213,21 @@ public class StationCommandDispatchRelay {
             recordRetry(claimed, "send_failed");
             return reload(claimed.commandId());
         }
+    }
+
+    /**
+     * True when this process has no open session but durable fencing shows an active
+     * connection generation (ONLINE) — the live socket likely lives on a peer replica.
+     */
+    private boolean shouldDeferToPeerSession(String stationId) {
+        if (commandSender != null && commandSender.isStationConnected(stationId)) {
+            // Local session present: a false send is an ambiguous local delivery outcome.
+            return false;
+        }
+        return stationReader.findById(stationId)
+                .filter(station -> station.status() == StationStatus.ONLINE)
+                .filter(station -> station.connectionGeneration() > 0)
+                .isPresent();
     }
 
     private SendGate verifyBeforeSend(Claimed claimed) {

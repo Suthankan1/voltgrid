@@ -22,6 +22,6 @@ This directory contains verification evidence for **[VG-204][P0] Distributed rel
 16. [16-equal-timestamp-unsequenced-fail-closed.md](./16-equal-timestamp-unsequenced-fail-closed.md): BUG-010 residual — reject equal wall-clock timestamps when no causal sequence is present.
 17. [17-liveness-status-sequence-emit.md](./17-liveness-status-sequence-emit.md): Liveness stale-offline preserves generation and emits positive `statusSequenceNumber`.
 18. [18-generation-frame-toctou.md](./18-generation-frame-toctou.md): Generation-check → frame-process TOCTOU — peer reconnect mid-frame fails closed with no durable `lastSeenAt` side effect.
-19. _(reserved / open tip sibling)_ dispatch peer defer (`#422` uses `19-…`).
+19. [19-dispatch-peer-session-defer.md](./19-dispatch-peer-session-defer.md): Do not UNCERTAIN-poison when fencing shows ONLINE+generation but the live socket is not local; dual-context real-handler drain when peer holds the WS.
 20. [20-fencing-causal-tip-regression.md](./20-fencing-causal-tip-regression.md): Tip re-verification of dual-context fencing + equal-timestamp causal / BUG-010 fail-closed; static Mac gate.
 21. [21-status-event-positive-sequence.md](./21-status-event-positive-sequence.md): Emit-side fail-closed — station `StationStatusChangedEvent` requires positive `sequenceNumber`.
