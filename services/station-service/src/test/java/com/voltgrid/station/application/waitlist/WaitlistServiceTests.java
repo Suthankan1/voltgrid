@@ -63,6 +63,16 @@ class WaitlistServiceTests {
     }
 
     @Test
+    void joiningAfterACancellationPreservesQueueOrderAndUsesActiveCountForEta() {
+        var first = service.join("org", "one", "ST", 1, 5, 30);
+        var second = service.join("org", "two", "ST", 1, 5, 30);
+        service.cancel(first.id(), "one");
+        var third = service.join("org", "three", "ST", 1, 5, 30);
+        assertThat(third.position()).isGreaterThan(second.position());
+        assertThat(third.etaSeconds()).isEqualTo(60);
+    }
+
+    @Test
     void rejectsDuplicateAndSupportsCancelExpire() {
         var first = service.join("org-a", "driver-1", "ST-2", 1, 10, 300);
         assertThatThrownBy(() -> service.join("org-a", "driver-1", "ST-2", 1, 10, 300))
