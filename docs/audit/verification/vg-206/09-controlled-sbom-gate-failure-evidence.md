@@ -8,7 +8,7 @@ Closes the **Mac-executable** residual called out in [03-java-advisory-remediati
 
 | Field | Value |
 | --- | --- |
-| Tip SHA (authoring) | `869ff66f` (`869ff66f7421f4e5bb3b5e4e0841e6765da5e810`) — post `#323` |
+| Tip SHA (authoring) | `775e5991` (`775e59919d37365f672de13f62b33e728e15e3d9`) — post `#325` |
 | Pinned Trivy | `aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb` (0.76.2) |
 
 ## What this cell proves
