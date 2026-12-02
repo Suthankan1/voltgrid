@@ -23,3 +23,4 @@
 - [20-simulator-auth-revoke-retry-matrix.md](20-simulator-auth-revoke-retry-matrix.md) — Live WS revoke-on-retry before CALL + late Accepted after auth-revoke ignored (dossier-08 companion after #192).
 - [21-scheduled-dispatch-peer-death-drain.md](21-scheduled-dispatch-peer-death-drain.md) — Surviving StationCommandDispatchScheduler drains after peer context death (companion to `19-…`).
 - [23-simulator-pending-late-accepted-matrix.md](23-simulator-pending-late-accepted-matrix.md) — Live WS PENDING → Accepted (not charging); duplicate/late error ignored; stale TIMED_OUT Accepted isolation.
+- [24-simulator-live-ws-credential-revoke.md](24-simulator-live-ws-credential-revoke.md) — Live WS mid-session station credential revoke → POLICY_VIOLATION + audit CREDENTIAL_REVOKED (VG-202 R.5).
