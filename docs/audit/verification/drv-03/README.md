@@ -8,3 +8,4 @@ Verification evidence for **DRV-03: Vehicle profile / compatibility** ([Issue #4
 - [02-jpa-driver-vehicle-store.md](02-jpa-driver-vehicle-store.md) — Durable JPA store on V36; verified catalogue remains gated.
 - [03-vehicle-graphql-surface.md](03-vehicle-graphql-surface.md) — GraphQL catalogue/vehicles/compatibility; claims stay false.
 - [04-vehicle-profile-tip-regression.md](04-vehicle-profile-tip-regression.md) — Tip re-verification; catalogue remains UNVERIFIED_ONLY.
+- [05-vehicle-list-ui-wire.md](05-vehicle-list-ui-wire.md) — Driver-web `/vehicles` list over `driverVehicles`; curve/range claims stay false.

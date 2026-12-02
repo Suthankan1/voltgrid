@@ -3,10 +3,12 @@ import { isDefinitiveFreeCapacity } from "./discovery-list-policy";
 import type { DriverHistorySnapshot } from "./driver-history-api";
 import { mayExportHistory } from "./driver-history-policy";
 import type { DriverShellStatusSnapshot } from "./driver-shell-status-policy";
+import type { DriverVehiclesSnapshot } from "./driver-vehicle-api";
 import type { LiveSessionSnapshot } from "./live-session-api";
 import { mayShowPaymentSuccess } from "./live-session-policy";
 import { primaryNavItems, type DriverNavItem } from "./driver-routes";
 import { DriverFeatureGates } from "./driver-feature-gates";
+import { VEHICLE_CATALOGUE_MODE } from "./vehicle-compatibility-policy";
 
 export type DriverChromeNavItem = {
   id: DriverNavItem["id"];
@@ -21,6 +23,7 @@ const NAV_LABELS: Record<string, string> = {
   "nav.history": "History",
   "nav.support": "Support",
   "nav.payment": "Payment",
+  "nav.vehicles": "Vehicles",
   "nav.charger": "Charger",
   "nav.quote": "Quote",
   "nav.signIn": "Sign in",
@@ -332,5 +335,81 @@ export function buildPaymentChromeModel(): PaymentChromeModel {
     captureEnabled: false,
     detail:
       "Licensed payment capture stays DISABLED. This route renders a disabled state only.",
+  };
+}
+
+export type VehiclesChromeModel = {
+  title: string;
+  availability: "live" | "empty" | "unavailable" | "unconfigured";
+  message: string | null;
+  catalogueMode: string;
+  verifiedCatalogueAllowed: boolean;
+  chargeCurveClaimAllowed: boolean;
+  arrivalRangeClaimAllowed: boolean;
+  detail: string;
+  items: Array<{
+    id: string;
+    displayName: string;
+    connectorStandard: string;
+    powerType: string;
+    attributeSource: string;
+    isDefault: boolean;
+    status: string;
+  }>;
+};
+
+export function buildVehiclesChromeModel(
+  snapshot: DriverVehiclesSnapshot,
+): VehiclesChromeModel {
+  const deniedClaims = {
+    verifiedCatalogueAllowed: false,
+    chargeCurveClaimAllowed: false,
+    arrivalRangeClaimAllowed: false,
+    catalogueMode: VEHICLE_CATALOGUE_MODE,
+  };
+
+  if (snapshot.state === "unconfigured") {
+    return {
+      title: "Vehicles",
+      availability: "unconfigured",
+      message: snapshot.message,
+      detail: "USER_DECLARED vehicles only; verified catalogue stays gated.",
+      items: [],
+      ...deniedClaims,
+    };
+  }
+
+  if (snapshot.state === "unavailable") {
+    return {
+      title: "Vehicles",
+      availability: "unavailable",
+      message: snapshot.message,
+      detail: "Refusing charge curve / arrival range invent while UNVERIFIED_ONLY.",
+      items: [],
+      ...deniedClaims,
+    };
+  }
+
+  const items = snapshot.vehicles.map(vehicle => ({
+    id: vehicle.id,
+    displayName: vehicle.displayName,
+    connectorStandard: vehicle.connectorStandard ?? "UNKNOWN",
+    powerType: vehicle.powerType ?? "UNKNOWN",
+    attributeSource: vehicle.attributeSource,
+    isDefault: vehicle.isDefault,
+    status: vehicle.status,
+  }));
+
+  return {
+    title: "Vehicles",
+    availability: items.length === 0 ? "empty" : "live",
+    message: null,
+    detail:
+      "Catalogue UNVERIFIED_ONLY. Charge curve and arrival range claims stay false.",
+    catalogueMode: snapshot.catalogue.catalogueMode,
+    verifiedCatalogueAllowed: false,
+    chargeCurveClaimAllowed: false,
+    arrivalRangeClaimAllowed: false,
+    items,
   };
 }

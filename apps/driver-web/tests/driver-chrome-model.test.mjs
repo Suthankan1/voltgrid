@@ -285,3 +285,54 @@ test("payment chrome stays capture-disabled", () => {
   const payment = chrome.buildPaymentChromeModel();
   assert.equal(payment.captureEnabled, false);
 });
+
+test("vehicles chrome keeps catalogue UNVERIFIED_ONLY without curve/range claims", () => {
+  const empty = chrome.buildVehiclesChromeModel({
+    state: "live",
+    catalogue: {
+      catalogueMode: "UNVERIFIED_ONLY",
+      verifiedCataloguePromotionEnabled: false,
+      chargeCurveClaimAllowed: false,
+      arrivalRangeClaimAllowed: false,
+    },
+    vehicles: [],
+    mayUseVerifiedCatalogue: false,
+    mayClaimChargeCurveOrRange: false,
+  });
+  assert.equal(empty.availability, "empty");
+  assert.equal(empty.verifiedCatalogueAllowed, false);
+  assert.equal(empty.chargeCurveClaimAllowed, false);
+  assert.equal(empty.arrivalRangeClaimAllowed, false);
+
+  const live = chrome.buildVehiclesChromeModel({
+    state: "live",
+    catalogue: {
+      catalogueMode: "UNVERIFIED_ONLY",
+      verifiedCataloguePromotionEnabled: false,
+      chargeCurveClaimAllowed: false,
+      arrivalRangeClaimAllowed: false,
+    },
+    vehicles: [
+      {
+        id: "veh-1",
+        organizationId: "org",
+        driverSubjectId: "drv",
+        displayName: "Leaf",
+        connectorStandard: "CCS2",
+        powerType: "DC",
+        catalogueEntryId: null,
+        attributeSource: "USER_DECLARED",
+        isDefault: true,
+        status: "ACTIVE",
+        createdAt: "2026-12-02T07:00:00Z",
+        updatedAt: "2026-12-02T07:00:00Z",
+      },
+    ],
+    mayUseVerifiedCatalogue: false,
+    mayClaimChargeCurveOrRange: false,
+  });
+  assert.equal(live.availability, "live");
+  assert.equal(live.catalogueMode, "UNVERIFIED_ONLY");
+  assert.equal(live.items[0].displayName, "Leaf");
+  assert.equal(live.chargeCurveClaimAllowed, false);
+});
