@@ -25,7 +25,7 @@ No Alertmanager notification delivery, paid monitoring, or production SLO claim.
 
 ## Not claimed
 
-- Production Alertmanager receivers / on-call paging delivery (catalogue + gap inventory in [05-…](05-alert-notification-route-ownership.md); local Alertmanager still OPEN)
+- Production on-call paging delivery (local null receiver in [06-…](06-local-alertmanager-null-receiver.md); production rota still OPEN)
 - Full application-outage drills for every checked-in rule
 - Trace redaction under load and measured field SLIs
 - Closure of #9

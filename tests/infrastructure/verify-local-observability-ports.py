@@ -17,6 +17,7 @@ def main():
         ("otel-collector", "127.0.0.1", 4317, 4317, "tcp"),
         ("otel-collector", "127.0.0.1", 4318, 4318, "tcp"),
         ("prometheus", "127.0.0.1", 9091, 9090, "tcp"),
+        ("alertmanager", "127.0.0.1", 9093, 9093, "tcp"),
     }
     published = {
         (service, port.get("host_ip"), int(port["published"]), int(port["target"]), port["protocol"])
@@ -25,7 +26,7 @@ def main():
     }
     if published != expected:
         raise SystemExit(f"Unexpected observability host publishes: {sorted(published, key=str)}")
-    print("All four local observability endpoints publish on IPv4 loopback.")
+    print("All five local observability endpoints publish on IPv4 loopback.")
 
 
 if __name__ == "__main__":
