@@ -90,6 +90,10 @@ class OcppWebSocketSimulatorObservedLifecycleIntegrationTests {
             }
         }, headers, URI.create("ws://127.0.0.1:" + port + "/ocpp/" + STATION_ID)).get(10, TimeUnit.SECONDS);
         assertThat(session.isOpen()).isTrue();
+        // A protocol response waits for the server to register the connection and finish recovery.
+        String heartbeatId = UUID.randomUUID().toString();
+        session.sendMessage(new TextMessage("[2,\"" + heartbeatId + "\",\"Heartbeat\",{}]"));
+        awaitCallResult(heartbeatId);
     }
 
     @AfterEach

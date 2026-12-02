@@ -43,6 +43,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -103,10 +104,14 @@ class OcppWebSocketSimulatorTimeoutReconnectIntegrationTests {
                 STATION_ID, "OCPP Timeout Simulator", StationStatus.OFFLINE, null, "org_voltgrid_default", null));
 
         inbound.clear();
+        restoreLiveSenders();
         session = openSession(STATION_ID);
         assertThat(session.isOpen()).isTrue();
-        commandService.setCommandSender(webSocketHandler);
-        dispatchRelay.setCommandSender(webSocketHandler);
+        // Finish initial connection recovery before any test installs its staged sender.
+        String heartbeatId = UUID.randomUUID().toString();
+        session.sendMessage(new TextMessage("[2,\"" + heartbeatId + "\",\"Heartbeat\",{}]"));
+        awaitFrame("Heartbeat CALLRESULT " + heartbeatId,
+                frame -> frame.get(0).asInt() == 3 && heartbeatId.equals(frame.get(1).asString()));
     }
 
     @AfterEach
@@ -296,6 +301,11 @@ class OcppWebSocketSimulatorTimeoutReconnectIntegrationTests {
     }
 
     private JsonNode awaitCall(String action) throws Exception {
+        return awaitFrame("CALL " + action,
+                frame -> frame.get(0).asInt() == 2 && action.equals(frame.get(2).asString()));
+    }
+
+    private JsonNode awaitFrame(String expected, Predicate<JsonNode> matches) throws Exception {
         long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
         List<String> seen = new ArrayList<>();
         while (System.nanoTime() < deadline) {
@@ -305,13 +315,11 @@ class OcppWebSocketSimulatorTimeoutReconnectIntegrationTests {
             }
             seen.add(payload);
             JsonNode frame = JSON.readTree(payload);
-            if (frame.isArray() && frame.size() >= 3
-                    && frame.get(0).asInt() == 2
-                    && action.equals(frame.get(2).asString())) {
+            if (frame.isArray() && frame.size() >= 3 && matches.test(frame)) {
                 return frame;
             }
         }
-        throw new AssertionError("Timed out waiting for CALL " + action + "; seen=" + seen);
+        throw new AssertionError("Timed out waiting for " + expected + "; seen=" + seen);
     }
 
 
