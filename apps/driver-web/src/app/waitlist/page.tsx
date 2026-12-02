@@ -1,17 +1,22 @@
 import { PrivateDriverPage } from "@/components/private-driver-page";
 import { DriverShell } from "@/components/driver-shell";
-import { getDriverWaitlist } from "@/lib/waitlist-api";
+import { getDriverWaitlist, parseWaitlistTarget } from "@/lib/waitlist-api";
 import { buildWaitlistChromeModel } from "@/lib/waitlist-chrome";
 import { getAuthHeaders, getSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export default async function WaitlistPage() {
+export default async function WaitlistPage({ searchParams }: {
+  searchParams: Promise<{ stationId?: string | string[]; evseId?: string | string[] }>;
+}) {
   const session = await getSession();
   if (!session.isAuthenticated) return <PrivateDriverPage path="/waitlist" title="Waitlist" />;
   const organizationId = session.user?.activeOrganizationId ?? null;
   const authHeaders = await getAuthHeaders();
-  const snapshot = await getDriverWaitlist({ organizationId, authHeaders });
+  const { stationId, evseId } = await searchParams;
+  const selected = stationId !== undefined || evseId !== undefined;
+  const target = selected ? parseWaitlistTarget(stationId, evseId) : undefined;
+  const snapshot = await getDriverWaitlist({ organizationId, authHeaders, target });
   const model = buildWaitlistChromeModel(snapshot);
 
   return (
@@ -28,6 +33,13 @@ export default async function WaitlistPage() {
         {model.gateDetail} Guaranteed start: {String(model.guaranteedStartEnabled)}. ETA uncertain:{" "}
         {String(model.etaAlwaysUncertain)}.
       </div>
+
+      <form action="/waitlist" method="get" className="drv-panel">
+        <label>Station ID <input name="stationId" required defaultValue={snapshot.target?.stationId} /></label>
+        <label>EVSE ID <input name="evseId" type="number" min="1" max="2147483647" step="1" required defaultValue={snapshot.target?.evseId} /></label>
+        <button className="drv-button" type="submit">View queue</button>
+      </form>
+      {selected && !target && <p role="alert">Enter a station ID and a positive EVSE number.</p>}
 
       {model.targetLabel ? (
         <p className="drv-mono drv-muted" style={{ marginTop: "0.75rem" }}>

@@ -59,7 +59,7 @@ export function buildWaitlistChromeModel(
       availability: "unconfigured",
       gateDetail: snapshot.gateInterpretation.detail,
       message:
-        "Set DRIVER_WAITLIST_STATION_ID and DRIVER_WAITLIST_EVSE_ID to load a station EVSE queue. Gate status still applies.",
+        "Enter a station ID and EVSE number to view its queue.",
       targetLabel: null,
       items: [],
     };

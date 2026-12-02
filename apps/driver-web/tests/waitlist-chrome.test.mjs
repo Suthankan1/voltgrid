@@ -142,3 +142,11 @@ test("chrome model live list keeps claims off", () => {
   assert.equal(model.items[0].guaranteedStartClaimed, false);
   assert.equal(model.items[0].etaUncertain, true);
 });
+
+test("station queue selection accepts only a station and a positive GraphQL integer", () => {
+  const { parseWaitlistTarget } = loadModule("lib/waitlist-api.ts");
+  assert.deepEqual(parseWaitlistTarget(" ST-1 ", "2"), { stationId: "ST-1", evseId: 2 });
+  for (const value of ["0", "-1", "1.5", "1e2", "2147483648", ["2"]]) {
+    assert.equal(parseWaitlistTarget("ST", value), null);
+  }
+});
