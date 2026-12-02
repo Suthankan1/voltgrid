@@ -276,6 +276,9 @@ FLT-01 fleet portal gates.
     lankaQrStatus(organizationId: ID!): LankaQrStatus!
     lankaQrIntent(organizationId: ID!, intentId: ID!): LankaQrPaymentIntent
     lankaQrIntentByOrder(organizationId: ID!, orderReference: String!): LankaQrPaymentIntent
+    ocpiStatus(organizationId: ID!): OcpiStatus!
+    ocpiCredentialHandshakes(organizationId: ID!): [OcpiCredentialHandshake!]!
+    ocpiCredentialHandshake(organizationId: ID!, handshakeId: ID!): OcpiCredentialHandshake
 }type HostPortalStatus {
     pilotMode: String!
     financeViewMode: String!
@@ -542,6 +545,7 @@ type Mutation {
     planRoute(input: PlanRouteInput!): RoutePlan!
     createSandboxLankaQrIntent(input: CreateSandboxLankaQrIntentInput!): LankaQrPaymentIntent!
     expireLankaQrIntent(input: LankaQrIntentIdInput!): LankaQrPaymentIntent!
+    negotiateSandboxOcpiCredentials(input: NegotiateSandboxOcpiCredentialsInput!): OcpiCredentialHandshake!
 }type CommissioningActivationDecision {
     allowed: Boolean!
     reasonCode: String!
@@ -2123,4 +2127,57 @@ input CreateSandboxLankaQrIntentInput {
 input LankaQrIntentIdInput {
     organizationId: ID!
     intentId: ID!
+}
+
+type OcpiStatus {
+    activationMode: String!
+    targetVersion: String!
+    compatVersion: String!
+    """Always false while OcpiActivationMode is DISABLED."""
+    livePartnerSyncAllowed: Boolean!
+    sandboxNegotiationAllowed: Boolean!
+    advertisedModules: [String!]!
+}
+
+enum OcpiRole {
+    CPO
+    EMSP
+}
+
+enum OcpiCredentialStatus {
+    DRAFT
+    SANDBOX_NEGOTIATED
+    REJECTED
+    REVOKED
+    SUPERSEDED
+}
+
+type OcpiCredentialHandshake {
+    id: ID!
+    organizationId: ID!
+    role: OcpiRole!
+    partnerPartyId: String!
+    targetVersion: String!
+    compat221Requested: Boolean!
+    tokenAFingerprintSha256: String!
+    tokenCFingerprintSha256: String
+    modulesAdvertised: [String!]!
+    modulesLiveEnabled: [String!]!
+    status: OcpiCredentialStatus!
+    """Always false in this foundation."""
+    liveSyncAuthorized: Boolean!
+    note: String!
+    version: Int!
+    createdAt: String!
+    updatedAt: String!
+}
+
+input NegotiateSandboxOcpiCredentialsInput {
+    organizationId: ID!
+    role: OcpiRole!
+    partnerPartyId: String!
+    """Opaque token-A material; only SHA-256 fingerprint is persisted."""
+    tokenAMaterial: String!
+    request221Compatibility: Boolean! = false
+    acceptVersionsEndpoint: Boolean! = true
 }
