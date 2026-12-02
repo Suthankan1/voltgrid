@@ -14,6 +14,10 @@ import {
   type DiscoveredSitePageLike,
 } from "./discovery-list-policy";
 import {
+  interpretDriverShellStatus,
+  type DriverShellStatusPayload,
+} from "./driver-shell-status-policy";
+import {
   interpretLiveSessionSnapshot,
   mayShowPaymentSuccess,
   type LiveSessionDecisionLike,
@@ -21,6 +25,7 @@ import {
 import { DRIVER_NAV_ITEMS, isPaymentRouteEnabled, type DriverRouteId } from "./driver-routes";
 
 export type DriverJourneyStepId =
+  | "shell"
   | "discover"
   | "charger"
   | "command"
@@ -40,11 +45,13 @@ export type DriverJourneyStepResult = {
  * Live remote start/stop, licensed payments, map tiles, and history export stay denied.
  */
 export function composeDriverJourney(input: {
+  shellStatus?: DriverShellStatusPayload | null;
   discoveryPage?: DiscoveredSitePageLike | null;
   commandDecision?: DriverCommandDecisionPayload | null;
   liveSession?: LiveSessionDecisionLike | null;
   historyPage?: DriverHistoryPageLike | null;
 }): DriverJourneyStepResult[] {
+  const shell = interpretDriverShellStatus(input.shellStatus);
   const discovery = interpretDiscoveredSitePage(input.discoveryPage);
   const command = input.commandDecision
     ? interpretDriverCommandDecision(input.commandDecision)
@@ -57,6 +64,12 @@ export function composeDriverJourney(input: {
   const history = interpretDriverHistoryPage(input.historyPage);
 
   return [
+    {
+      step: "shell",
+      routeId: "discover",
+      allowed: !shell.liveCapabilitiesEnabled && shell.shellRoutesDocumented,
+      detail: shell.detail,
+    },
     {
       step: "discover",
       routeId: "discover",
