@@ -287,6 +287,9 @@ FLT-01 fleet portal gates.
     siteImportLimit(organizationId: ID!, siteId: ID!): SiteImportLimit
     siteStaticLoadAllocations(organizationId: ID!, siteId: ID!): [StaticLoadAllocation!]!
     siteRemainingImportAmps(organizationId: ID!, siteId: ID!): Int
+    v2gStatus(organizationId: ID!): V2gStatus!
+    v2gProgramEnrollment(organizationId: ID!, enrollmentId: ID!): V2gProgramEnrollment
+    v2gProgramEnrollmentsBySite(organizationId: ID!, siteId: ID!): [V2gProgramEnrollment!]!
 }
 
 type HostPortalStatus {
@@ -560,6 +563,7 @@ type Mutation {
     planSolarBessOptimization(input: PlanSolarBessOptimizationInput!): SolarBessOptimizationPlan!
     publishSiteImportLimit(input: PublishSiteImportLimitInput!): SiteImportLimit!
     allocateStaticLoad(input: AllocateStaticLoadInput!): StaticLoadAllocation!
+    enrollV2gProgram(input: EnrollV2gProgramInput!): V2gProgramEnrollment!
 }
 
 type CommissioningActivationDecision {
@@ -2334,4 +2338,13 @@ type StaticLoadAllocation {
     evseId: Int!
     allocatedAmps: Int!
     createdAt: String!
+}
+
+type V2gStatus {
+    activationMode: String!
+    """Always false while V2gActivationMode is DISABLED."""
+    gridExportAllowed: Boolean!
+    """Always false in this foundation."""
+    bidirectionalDispatchAllowed: Boolean!
+    optInRecordingAllowed: Boolean!
 }
