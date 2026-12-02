@@ -20,3 +20,4 @@ This directory contains verification evidence for **[VG-204][P0] Distributed rel
 9. [09-scheduled-multi-instance-relay.md](./09-scheduled-multi-instance-relay.md): Dual Spring contexts with real `OutboxRelayScheduler`s — same-aggregate order under concurrent polls; surviving scheduler drains after peer death.
 10. [10-outbox-retry-quarantine-replay.md](./10-outbox-retry-quarantine-replay.md): Natural scheduler backoff under broker pause; durable quarantine; platform-admin single-event replay with administrative audit.
 11. [11-dlt-unavailable-and-tenant-receipt-integrity.md](./11-dlt-unavailable-and-tenant-receipt-integrity.md): Consumer DLT publish failure fails closed; cross-tenant updates preserve projection and do not commit receipts.
+12. [12-dlt-unavailable-tip-regression.md](./12-dlt-unavailable-tip-regression.md): Tip re-verification of DLT fail-closed + tenant receipt integrity after GraphQL/residual wave; static Mac gate.
