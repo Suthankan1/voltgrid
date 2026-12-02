@@ -1,6 +1,7 @@
 name: Operations Service CI
 
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches:
@@ -20,9 +21,8 @@ permissions:
   contents: read
 
 concurrency:
-  # PRs cancel superseded runs; main keyed by immutable SHA so verification is never cancelled by a later push.
-  group: operations-service-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: true
+  group: operations-service-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   unit:
@@ -73,6 +73,18 @@ jobs:
             sleep $((attempt * 2))
           done
           ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 -Pci-unit test
+
+      - name: Collect release test counts
+        if: always() && github.workflow == 'Release candidate verification'
+        working-directory: .
+        run: python3 tests/infrastructure/summarize-release-tests.py services/operations-service "$RUNNER_TEMP/tests.json"
+      - name: Archive release test counts
+        if: always() && github.workflow == 'Release candidate verification'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: test-results-operations-service-unit
+          path: ${{ runner.temp }}/tests.json
+          if-no-files-found: error
 
   it:
     name: Integration Tests
@@ -180,6 +192,18 @@ jobs:
             sleep $((attempt * 2))
           done
           ./mvnw -T 1C --batch-mode --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 -Daether.connector.http.retryCount=3 -Pci-it -Dtest="$TEST_LIST" test
+
+      - name: Collect release test counts
+        if: always() && github.workflow == 'Release candidate verification'
+        working-directory: .
+        run: python3 tests/infrastructure/summarize-release-tests.py services/operations-service "$RUNNER_TEMP/tests.json"
+      - name: Archive release test counts
+        if: always() && github.workflow == 'Release candidate verification'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: test-results-operations-service-it-${{ matrix.shard }}
+          path: ${{ runner.temp }}/tests.json
+          if-no-files-found: error
 
   test:
     name: Test Operations Service

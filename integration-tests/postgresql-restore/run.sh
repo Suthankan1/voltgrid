@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Flyway 12.4.0 matches the version resolved by both service builds.
+flyway_image=redgate/flyway:12.4.0@sha256:0472749995c526ef293a9d1651bc6af7e485def77fe7b9b23f223203af1cb5ac
+pull_policy=never
+if [[ $# == 1 && $1 == --pull-missing ]]; then
+    pull_policy=missing
+elif [[ $# != 0 ]]; then
+    echo "Usage: $0 [--pull-missing]" >&2
+    exit 2
+fi
+
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/voltgrid-restore.XXXXXX")
 container="voltgrid-restore-${scratch##*.}"
@@ -12,13 +22,33 @@ cleanup() {
 }
 trap cleanup EXIT
 
-docker run --detach --pull never --network none --name "$container" \
+docker run --detach --pull "$pull_policy" --network none --name "$container" \
     --env POSTGRES_HOST_AUTH_METHOD=trust postgres:18.6 >/dev/null
 
 psql_db() {
     local database=$1
     shift
     docker exec -i "$container" psql -X -U postgres -v ON_ERROR_STOP=1 -d "$database" "$@"
+}
+
+# The database has only loopback networking. The migration runner shares that
+# namespace so the rehearsal can use Flyway without publishing a database port.
+run_flyway() {
+    local service=$1 database=$2 command=$3
+    docker run --rm --pull "$pull_policy" --platform linux/amd64 --network "container:$container" \
+        --mount "type=bind,source=$repo_root/services/$service-service/src/main/resources/db/migration,target=/flyway/sql,readonly" \
+        "$flyway_image" "-url=jdbc:postgresql://127.0.0.1:5432/$database" \
+        -user=postgres -locations=filesystem:/flyway/sql "$command"
+}
+
+# pg_dump can write an array of varchar literals cast to text[] either as
+# one array cast or as an equivalent text cast on each element.
+normalize_schema() {
+    local literal="'[^']*'::character varying"
+    sed -E "/CHECK|^CREATE (UNIQUE )?INDEX .* WHERE / {
+        s/\(\(ARRAY\[($literal(, $literal)*)\]\)::text\[\]\)/(ARRAY[\1])/g
+        s/\(($literal)\)::text/\1/g
+    }"
 }
 
 ready=false
@@ -38,10 +68,7 @@ psql_db postgres -Atc 'SHOW server_version'
 for service in station authorization; do
     psql_db postgres -q -c "CREATE DATABASE ${service}_source"
     psql_db postgres -q -c "CREATE DATABASE ${service}_restored"
-    while IFS= read -r migration; do
-        psql_db "${service}_source" -q < "$migration"
-    done < <(find "$repo_root/services/$service-service/src/main/resources/db/migration" \
-        -maxdepth 1 -name 'V*.sql' | sort -V)
+    run_flyway "$service" "${service}_source" migrate
 done
 
 psql_db station_source -q <<'SQL'
@@ -72,11 +99,12 @@ FROM charging_stations WHERE id LIKE 'fixture-station-%';
 SQL
 
 psql_db authorization_source -q <<'SQL'
-INSERT INTO authorization_tokens (id, token_fingerprint, status, expires_at, created_at, updated_at, key_version)
+INSERT INTO authorization_tokens (id, token_fingerprint, status, expires_at, created_at, updated_at, key_version, organization_id)
 SELECT gen_random_uuid(), encode(sha256(convert_to('synthetic-restore-fixture-' || n, 'UTF8')), 'hex'),
        CASE WHEN n % 2 = 0 THEN 'ACTIVE' ELSE 'BLOCKED' END,
        TIMESTAMPTZ '2027-01-01 00:00:00Z', TIMESTAMPTZ '2026-01-01 00:00:00Z',
-       TIMESTAMPTZ '2026-01-01 00:00:00Z', CASE WHEN n % 2 = 0 THEN 'v2' ELSE 'v1' END
+       TIMESTAMPTZ '2026-01-01 00:00:00Z', CASE WHEN n % 2 = 0 THEN 'v2' ELSE 'v1' END,
+       CASE WHEN n % 4 < 2 THEN 'restore-org-a' ELSE 'restore-org-b' END
 FROM generate_series(1, 1000) AS n;
 SQL
 
@@ -86,12 +114,12 @@ for service in station authorization; do
     docker exec -i "$container" pg_restore -U postgres --exit-on-error --single-transaction \
         --dbname="${service}_restored" < "$scratch/$service.dump"
 
+    run_flyway "$service" "${service}_restored" validate
+
     for variant in source restored; do
         docker exec "$container" pg_dump -U postgres --schema-only --restrict-key=VoltGridRestore \
             "${service}_${variant}" |
-            # PostgreSQL can deparse an array-wide text cast as equivalent element-wise casts after restore.
-            sed -E "/CHECK/ { s/\(\(ARRAY\[(.*)\]\)::text\[\]\)/(ARRAY[\1])/g; s/\(('([^']*)'::character varying)\)::text/\1/g; }" \
-                > "$scratch/$service-$variant-schema.sql"
+            normalize_schema > "$scratch/$service-$variant-schema.sql"
         if [[ "$service" == station ]]; then
             psql_db "station_${variant}" -At > "$scratch/$service-$variant-data.txt" <<'SQL'
 SELECT row_to_json(row) FROM organizations AS row ORDER BY id;
@@ -116,6 +144,6 @@ printf 'Station rows (stations, transactions, receipts, commands, pending outbox
 psql_db station_restored -Atc 'SELECT (SELECT count(*) FROM charging_stations),
     (SELECT count(*) FROM charging_transactions), (SELECT count(*) FROM transaction_event_receipts),
     (SELECT count(*) FROM station_commands), (SELECT count(*) FROM outbox_events WHERE published_at IS NULL)'
-printf 'Authorization records by status and fingerprint key version\n'
-psql_db authorization_restored -Atc 'SELECT status, key_version, count(*) FROM authorization_tokens
-    GROUP BY status, key_version ORDER BY status, key_version'
+printf 'Authorization records by tenant, status and fingerprint key version\n'
+psql_db authorization_restored -Atc 'SELECT organization_id, status, key_version, count(*) FROM authorization_tokens
+    GROUP BY organization_id, status, key_version ORDER BY organization_id, status, key_version'

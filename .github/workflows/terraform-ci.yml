@@ -1,6 +1,7 @@
 name: Terraform configuration
 
 on:
+  workflow_call:
   workflow_dispatch:
   pull_request:
     branches: [main]
@@ -13,9 +14,8 @@ permissions:
   contents: read
 
 concurrency:
-  # PRs cancel superseded runs; main keyed by immutable SHA so verification is never cancelled by a later push.
-  group: terraform-ci-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: true
+  group: terraform-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate:

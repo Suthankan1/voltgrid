@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
@@ -35,6 +36,9 @@ import static org.mockito.Mockito.when;
 })
 @Import(PostgresTestConfiguration.class)
 class StationCommandDispatchRecoveryIntegrationTests {
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     @Autowired
     private StationCommandService commandService;
@@ -98,6 +102,37 @@ class StationCommandDispatchRecoveryIntegrationTests {
         var published = dispatchRepository.findById(command.id()).orElseThrow();
         assertThat(published.getPublishedAt()).isNotNull();
         assertThat(published.getSealedPayload()).doesNotContain(token);
+    }
+
+    @Test
+    void scheduledPollsRespectTheStoredRetryTimeAndKeepTheAttemptLimit() {
+        commandService.setCommandSender(failingSender());
+        var command = commandService.requestStartTransaction(
+                "STATION-DISPATCH-01", 1, "test-retry-token", "41009", "backoff-" + UUID.randomUUID());
+        assertThat(command.status()).isEqualTo(CommandStatus.REQUESTED);
+        assertThat(jdbc.queryForObject("""
+                SELECT next_scheduled_attempt_at > created_at
+                FROM station_command_dispatches WHERE command_id = ?
+                """, Boolean.class, command.id())).isTrue();
+
+        // Control eligibility in PostgreSQL so slow CI runners exercise the same ordering.
+        jdbc.update("""
+                UPDATE station_command_dispatches SET next_scheduled_attempt_at = NOW() + INTERVAL '1 day'
+                WHERE command_id = ?
+                """, command.id());
+        dispatchRelay.recoverNextScheduled();
+        assertThat(dispatchRepository.findById(command.id()).orElseThrow().getAttempts()).isEqualTo(1);
+
+        for (int attempts = 2; attempts <= 3; attempts++) {
+            jdbc.update("""
+                    UPDATE station_command_dispatches SET next_scheduled_attempt_at = NOW() - INTERVAL '1 second'
+                    WHERE command_id = ?
+                    """, command.id());
+            assertThat(dispatchRelay.recoverNextScheduled()).isTrue();
+            assertThat(dispatchRepository.findById(command.id()).orElseThrow().getAttempts()).isEqualTo(attempts);
+        }
+        assertThat(commandService.getCommand(command.id()).orElseThrow().status()).isEqualTo(CommandStatus.UNCERTAIN);
+        assertThat(dispatchRepository.findById(command.id()).orElseThrow().getPublishedAt()).isNotNull();
     }
 
     @Test

@@ -14,3 +14,9 @@ The comparison uses ordered row exports and schema-only exports. PostgreSQL repr
 Times cover dump, restore and comparisons for the small local fixture. These are lab timings. Shell syntax validation and ShellCheck passed. The prior Operations restore remains recorded under #7.
 
 Outstanding recovery acceptance includes application startup and authorization with restored data, Kafka replay and tenant-preserving projections from restored outbox entries, recovery on representative volumes, runtime role grants and recovery ownership.
+
+## December 2026 rehearsal update
+
+Run `./integration-tests/postgresql-restore/run.sh --pull-missing` to fetch missing test images, or omit the flag to use the local image cache. The rehearsal uses PostgreSQL 18.6 and the pinned amd64 Flyway Community 12.4.0 image. On ARM hosts the Flyway container requires amd64 emulation.
+
+Flyway migrates the source databases and validates the restored migration histories. The database and migration containers share an isolated loopback network. Authorization fixtures cover two tenants, each with 250 active v2 records and 250 blocked v1 records. Ordered row comparisons include the tenant identity. The release-candidate workflow runs the same rehearsal.
