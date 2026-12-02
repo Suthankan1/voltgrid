@@ -172,7 +172,7 @@ export async function getSessionReceipt(
       return { state: "missing", detail: "Receipt not found for tenant" };
     }
     const receipt = parseReceipt(payload.data.sessionReceipt);
-    if (!receipt) {
+    if (!receipt || receipt.organizationId !== org || receipt.id !== id) {
       return { state: "unavailable", detail: "Invalid sessionReceipt payload" };
     }
     return { state: "found", receipt };
