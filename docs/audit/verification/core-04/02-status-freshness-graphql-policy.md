@@ -22,3 +22,5 @@ cd services/station-service
 - Measured stale-rate SLOs
 - Closure of #21 / #64
 - Commercial activation enablement
+
+Tip regression: [03-status-freshness-tip-regression.md](03-status-freshness-tip-regression.md).
