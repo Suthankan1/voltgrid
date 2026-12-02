@@ -35,41 +35,58 @@ public class StationLivenessService {
     ) {
         var cutoff = now.minus(staleAfter);
 
-        var staleStations = stationReader.findAll()
+        var staleIds = stationReader.findAll()
                 .stream()
-                .filter(station ->
-                        station.status() == StationStatus.ONLINE
-                )
+                .filter(station -> station.status() == StationStatus.ONLINE)
                 .filter(station ->
                         station.lastSeenAt() == null
                                 || !station.lastSeenAt().isAfter(cutoff)
                 )
+                .map(ChargingStation::id)
                 .toList();
 
-        staleStations.forEach(station -> {
+        int marked = 0;
+        for (String stationId : staleIds) {
+            var locked = stationReader.findByIdForUpdate(stationId).orElse(null);
+            if (locked == null) {
+                continue;
+            }
+            // Re-check under row lock — peer reconnect may have refreshed the station.
+            if (locked.status() != StationStatus.ONLINE) {
+                continue;
+            }
+            if (locked.lastSeenAt() != null && locked.lastSeenAt().isAfter(cutoff)) {
+                continue;
+            }
+
+            long newSequence = locked.statusSequenceNumber() + 1;
             stationWriter.save(
                     new ChargingStation(
-                            station.id(),
-                            station.name(),
+                            locked.id(),
+                            locked.name(),
                             StationStatus.OFFLINE,
-                            station.lastSeenAt(),
-                            station.organizationId(),
-                            station.siteId()
+                            locked.lastSeenAt(),
+                            locked.organizationId(),
+                            locked.siteId(),
+                            locked.connectionGeneration(),
+                            newSequence
                     )
             );
             outboxWriter.save(
                     new StationStatusChangedEvent(
                             UUID.randomUUID(),
-                            station.id(),
+                            locked.id(),
                             StationStatus.ONLINE.name(),
                             StationStatus.OFFLINE.name(),
                             now,
-                            station.organizationId()
+                            locked.organizationId(),
+                            newSequence
                     ),
                     now
             );
-        });
+            marked++;
+        }
 
-        return staleStations.size();
+        return marked;
     }
 }
