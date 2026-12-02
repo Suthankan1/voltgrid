@@ -9,6 +9,10 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  DISABLED_RFID_TOKEN_GATE,
+  interpretRfidTokenGate,
+} from "@/lib/rfid-token-policy";
 import { revalidatePath } from "next/cache";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +22,7 @@ export default async function AuthorizationTokensPage() {
   const organizationId =
     session.user?.activeOrganizationId || "org_voltgrid_default";
   const tokens = await getAuthorizationTokens(organizationId);
+  const gate = interpretRfidTokenGate(DISABLED_RFID_TOKEN_GATE);
 
   async function handleIssue(formData: FormData) {
     "use server";
@@ -77,9 +82,19 @@ export default async function AuthorizationTokensPage() {
         </p>
       </div>
 
+      <Alert variant="info" announce="none" title="AUTH-01 authorization gates">
+        {gate.detail} liveAuthorizeMode=
+        <span className="font-mono text-[0.8125rem]">{gate.liveAuthorizeMode}</span>
+        ; liveChargerAuthorizeEnabled={String(gate.liveChargerAuthorizeEnabled)};
+        commercialActivationWired={String(gate.commercialActivationWired)};
+        physicalReaderAcceptanceEnabled=
+        {String(gate.physicalReaderAcceptanceEnabled)}.
+      </Alert>
+
       <Alert variant="info" announce="none" title="Raw tokens are not retained">
         Submitted RFID values are forwarded once to Authorization Service for
-        fingerprinting. Inventory lists suffixes and assignments only.
+        fingerprinting. Inventory lists suffixes and assignments only. This UI
+        never stores raw RFID after submit.
       </Alert>
 
       <Card className="space-y-4 p-6">

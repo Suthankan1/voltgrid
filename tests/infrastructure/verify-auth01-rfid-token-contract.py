@@ -38,6 +38,9 @@ REQUIRED = {
         "/admin/tokens",
         "tokenSuffix",
         "never stores raw RFID",
+        "interpretRfidTokenGate",
+        "commercialActivationWired",
+        "liveAuthorizeMode",
     ],
     "apps/operator-web/src/lib/admin-api.ts": [
         "tokenSuffix",
@@ -52,6 +55,20 @@ REQUIRED = {
     "docs/audit/verification/auth-01/02-operator-token-graphql-surface.md": [
         "TOKEN_MANAGE",
         "/admin/tokens",
+    ],
+    "apps/operator-web/src/lib/rfid-token-policy.ts": [
+        "RFID_LIVE_AUTHORIZE_MODE",
+        "mayAuthorizeOnLiveCharger",
+        "interpretRfidTokenGate",
+        "commercialActivationWired: false",
+    ],
+    "apps/operator-web/tests/rfid-token-policy.test.mjs": [
+        "RFID token gates refuse live authorize and commercial echoes",
+        "inventory values stay suffix-only",
+    ],
+    "docs/audit/verification/auth-01/05-operator-tokens-ui.md": [
+        "live charger authorize",
+        "CommercialActivationGate stay DISABLED",
     ],
     "docs/audit/verification/auth-01/03-rfid-token-tip-regression.md": [
         "Tip SHA",
