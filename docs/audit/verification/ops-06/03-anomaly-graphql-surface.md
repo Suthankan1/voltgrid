@@ -22,3 +22,5 @@ cd services/operations-service
 - Operator ML predictions / automated equipment shutdown
 - Closure of #60 / #64
 - Partner/OCPI/payment/CommercialActivationGate enablement
+
+Tip regression: [04-predictive-maintenance-tip-regression.md](04-predictive-maintenance-tip-regression.md).
