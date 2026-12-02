@@ -8,6 +8,7 @@ export type NavDestinationId =
   | "sessions"
   | "attention"
   | "tickets"
+  | "gateway"
   | "promotions"
   | "v2g"
   | "admin"
@@ -63,6 +64,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Tickets",
     canonicalHref: "/tickets",
     href: "/tickets",
+  },
+  {
+    id: "gateway",
+    group: "workspace",
+    label: "Licensed gateway",
+    canonicalHref: "/gateway",
+    href: "/gateway",
   },
   {
     id: "promotions",
@@ -278,6 +286,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "OPS-02",
   },
   {
+    canonical: "/gateway",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "PAY-02",
+  },
+  {
     canonical: "/promotions",
     legacy: null,
     activeDuringUi102: null,
@@ -417,6 +432,16 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Tickets", current: true },
+      ],
+    };
+  }
+  if (cleanPath === "/gateway") {
+    return {
+      activeNav: "gateway",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Licensed gateway", current: true },
       ],
     };
   }

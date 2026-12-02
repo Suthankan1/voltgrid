@@ -27,7 +27,7 @@ function loadModule(relPath) {
   });
   const mod = { exports: {} };
   cache.set(absPath, mod.exports);
-  const localRequire = (id) => {
+  const localRequire = id => {
     if (id.startsWith("./") || id.startsWith("../")) {
       return loadModule(path.relative(srcDir, resolveTs(path.resolve(path.dirname(absPath), id))));
     }
@@ -49,4 +49,19 @@ test("licensed gateway stays disabled with two options and no raw card storage",
     "HOSTED_CARD_CHECKOUT",
     "BANK_ACCOUNT_REDIRECT",
   ]);
+});
+
+test("gate interpretation refuses enabled live-capture echoes", () => {
+  const interpreted = policy.interpretGatewayStatus({
+    liveMode: "LIVE",
+    liveCaptureAllowed: true,
+    sandboxIntentsAllowed: true,
+    panCvvAccepted: true,
+    compliantPaymentOptions: ["HOSTED_CARD_CHECKOUT"],
+  });
+  assert.equal(interpreted.liveMode, "DISABLED");
+  assert.equal(interpreted.liveCaptureAllowed, false);
+  assert.equal(interpreted.panCvvAccepted, false);
+  assert.equal(interpreted.sandboxIntentsAllowed, true);
+  assert.match(interpreted.detail, /DISABLED/i);
 });
