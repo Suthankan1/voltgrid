@@ -10,7 +10,7 @@ Does **not** edit `station.graphqls`, wire open [#308](https://github.com/Suthan
 
 | Field | Value |
 | --- | --- |
-| Tip SHA (authoring) | `58408e19c874701706f3fbc3acf56cddbfbeb931` (`#315` on `main`) |
+| Tip SHA (authoring) | `22d55332c874701706f3fbc3acf56cddbfbeb931` (`#315` on `main`) |
 
 ## Contract under test
 
