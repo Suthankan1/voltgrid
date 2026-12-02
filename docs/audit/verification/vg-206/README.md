@@ -8,3 +8,4 @@ This directory contains verification evidence for Milestone **VG-206: DevSecOps 
 - [03-java-advisory-remediation.md](03-java-advisory-remediation.md) — Java dependency fixes, manifest scan results and remaining supply-chain acceptance.
 - [Development ingress and ECR verification](03-terraform-ingress-and-repository-scanning.md) covers HTTPS routing, mock-provider plans, and the Terraform findings before and after the change.
 - [04-image-and-iac-residual-gates.md](04-image-and-iac-residual-gates.md) — Egress least-privilege, Trivy IaC HIGH/CRITICAL CI gate, Station/Authorization runtime image residual scans.
+- [05-finding-disposition-register.md](05-finding-disposition-register.md) — Critical/High finding disposition register with reachability, owners, and CI run anchors (does not close #8).
