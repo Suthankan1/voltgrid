@@ -8,7 +8,8 @@ Refs [#64](https://github.com/Suthankan1/voltgrid/issues/64) only.
 Does **not** close #4–#10 / #64, waive human/security gates, or authorize live
 hardware, partner, OCPI, payments, or `CommercialActivationGate`.
 
-Main tip at authoring: `de887f01` (post GraphQL batch A #283/#284/#285 and #289).
+Main tip at original authoring: `de887f01` (post GraphQL batch A #283/#284/#285 and #289).
+**Refresh 2026-12-02 (Asia/Colombo):** tip `db91c5e8` after residual PRs `#296`–`#299` and GraphQL `#294`. VG-206 disposition (`05-…` / `#297`) and VG-207 trace/redaction smoke (`04-…` / `#298`) are **landed**. Ops dual-context membership revoke remains a **landed** VG-202 cell — do not re-land. Operator checklist: [04-production-readiness-checklist-2026-12-02.md](04-production-readiness-checklist-2026-12-02.md).
 
 ## Purpose
 
@@ -24,8 +25,8 @@ landed. Prevents re-implementing closed simulator/outbox slices.
 | VG-203 | #5 | PostgreSQL TLS lifecycle; Kafka TLS + cert expiry/rotation; gRPC cert expiry/rotation (`07`) | Live WSS/proxy cloud acceptance; ACM/MSK cutover; closure of #5 |
 | VG-204 | #6 | Outbox ack/recovery, multi-instance relay, same-aggregate ordering, scheduled multi-instance, quarantine/replay, DLT-unavailable + tenant receipt integrity | Broader poison/DLT load campaigns; #6 is closed — cite Refs only |
 | VG-205 | #7 | List bounds, GraphQL workload limits, page limits/indexes/`@Version`, restore/replay boot + retention safety | Owner/counsel purge policy; release-freeze restore drill; closure of #7 |
-| VG-206 | #8 | CI SCA/IaC/SBOM/CodeQL; Java advisory notes; image/IaC residual scans | Finding-by-finding Critical/High disposition register with reachability + owner exceptions; hosted fork-isolation/provenance |
-| VG-207 | #9 | ServiceDown fire/clear evidence | Trace propagation + redaction under load; measured SLIs; notification/paging ownership |
+| VG-206 | #8 | CI SCA/IaC/SBOM/CodeQL; Java advisory notes; image/IaC residual scans; Critical/High disposition register (`05-…`, `#297`) | Hosted fork-isolation/provenance; IdP HTTPS egress prefix-list before freeze; closure of #8 |
+| VG-207 | #9 | ServiceDown fire/clear evidence; outbox W3C trace + correlation redaction smoke (`04-…`, `#298`) | Trace under load; measured SLIs; notification/paging ownership; closure of #9 |
 | VG-208 | #10 | Durable dispatch; live WS auth/OOO/meter/revoke/observed/malformed/scheduled-drain matrices (`09`–`19`) | Approved physical hardware; RFID-on-hardware privacy; production activation |
 
 ## Accidental InMemory production stores
@@ -35,10 +36,11 @@ InMemory retained test-only. Live capture/OCPI/partner/PnC/V2G gates remain DISA
 
 ## Ranked Mac-testable next slices (no GraphQL schema contention)
 
-1. **VG-206** — Critical/High finding disposition register from CI artifacts (tip SHA).
-2. **VG-207** — Trace propagation + redaction smoke (no load/SLO claim).
-3. **Infra** — Terraform `plan`-only residual + runtime role evidence refresh (no apply).
-4. **After remaining GraphQL PRs merge** — operator/driver UI journeys over landed surfaces (gates DISABLED).
+1. ~~**VG-206** disposition register~~ — **LANDED** `#297`.
+2. ~~**VG-207** trace/redaction smoke~~ — **LANDED** `#298`.
+3. ~~**Infra** Terraform plan-only~~ — **LANDED** `#299`.
+4. **Readiness checklist / audit cell** — `04-…` (this refresh); Ops dual-context remains cite-only.
+5. **After remaining GraphQL PRs merge** (`#295`+) — operator/driver UI journeys over landed surfaces (gates DISABLED; **frontend lane / Worker C** — do not collide from residual docs/test lane).
 
 ## Explicitly do not re-land
 
