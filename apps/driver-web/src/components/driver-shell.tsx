@@ -24,6 +24,14 @@ export function DriverShell({
         <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
           <Link
             className="drv-muted"
+            href="/accessibility"
+            aria-current={activePath === "/accessibility" ? "page" : undefined}
+            style={{ fontWeight: 600 }}
+          >
+            Accessibility
+          </Link>
+          <Link
+            className="drv-muted"
             href="/waitlist"
             aria-current={activePath === "/waitlist" ? "page" : undefined}
             style={{ fontWeight: 600 }}

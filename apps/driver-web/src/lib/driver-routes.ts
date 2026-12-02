@@ -9,6 +9,7 @@ export type DriverRouteId =
   | "history"
   | "reservations"
   | "route"
+  | "accessibility"
   | "language"
   | "waitlist"
   | "micromobility"
@@ -96,6 +97,14 @@ export const DRIVER_NAV_ITEMS: readonly DriverNavItem[] = [
     liveAction: false,
     primary: false,
     requiresAuth: true,
+  },
+  {
+    id: "accessibility",
+    path: "/accessibility",
+    labelKey: "nav.accessibility",
+    liveAction: false,
+    primary: false,
+    requiresAuth: false,
   },
   {
     id: "language",
