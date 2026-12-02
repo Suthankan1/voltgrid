@@ -26,7 +26,7 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | VG-204 outbox / multi-instance | **production-engineering complete** | Ordering + scheduled multi-instance + backoff/quarantine/replay (#185–#187) and DLT-unavailable + tenant receipt integrity (#188) on main. |
 | VG-205 GraphQL/data bounds | partial | Page bounds/indexes/`@Version` (#189) + restore/replay boot + retention safety (#190) on main. Production purge still owner/counsel gated. |
 | VG-208 OCPP | partial | Software slices #191–#201 + re-lands #205/#208/#209 on main (fail-closed, live WS matrices, dual-context drain). Hardware still external. |
-| VG-202 security/sessions | partial | OIDC/RBAC/device auth gaps remain; never reopen #4 |
+| VG-202 security/sessions | partial | Durable BFF directory store + Ops dual-context revoke on main; OIDC/RBAC/device gaps remain; never reopen #4 |
 | VG-203 TLS / network | partial | Never reopen #5 |
 | VG-206 supply chain | partial | Never reopen #8 |
 | VG-207 ops/observability | partial | Never reopen #9 |
@@ -50,8 +50,8 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
    - Smallest correct DB-backed head-of-aggregate claim (`NOT EXISTS` earlier unpublished sibling + `FOR UPDATE SKIP LOCKED`)
    - ADR; index for claim path; verification note under `docs/audit/verification/vg-204/`
 2. VG-204 remainder: scheduler/multi-instance residual, failure/retry/DLT/quarantine completeness, replay/observability gaps vs acceptance on #6 body
-3. VG-205 → VG-208 OCPP → VG-202 → VG-203 → VG-206 → VG-207
-4. DB roles/Terraform plan-only; replace in-memory stores; Phase B–F real integration; frontend journeys; load/resilience; release readiness evidence
+3. VG-204/205/208 software cells + VG-202 BFF/ops-revoke + VG-203 gRPC expiry cells are on main — do not re-land (see `vg-residual/02-…`).
+4. Next Mac-testable: VG-206 finding disposition → VG-207 trace/redaction smoke → Terraform plan-only → Phase B–F/frontend journeys after remaining GraphQL PRs merge; load/resilience/VG-209 remain external.
 
 ## Safety rails
 
@@ -74,3 +74,4 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | 2026-12-01 ~20:15 | `fb94ceb` (post #234 PAY-03) | Priority Two InMemory→JPA store arc complete on main; next: CI oversize flake harden + OPS-01 operator remote-command UI |
 | 2026-12-01 ~21:00 | `a129540` (post #245/#246) | OPS-01 UI + AUTH-01 token GraphQL/UI on main; starting DRV-04 driver command GraphQL surface (fail-closed) |
 | 2026-12-01 ~21:08 | `4dbe45e` (post #247/#251) | #247 DRV-04 + #251 DRV-05 merged; rebasing #250 DRV-02 discoverSites onto main |
+| 2026-12-02 ~09:55 | `de887f01` (post #283/#284/#285/#289) | GraphQL batch A + INT-02 on main; residual inventory refresh `vg-residual/02-…`; next Mac slices: VG-206 finding disposition → VG-207 trace/redaction smoke → Terraform plan-only |
