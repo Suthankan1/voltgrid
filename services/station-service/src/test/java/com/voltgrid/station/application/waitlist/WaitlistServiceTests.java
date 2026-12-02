@@ -55,6 +55,14 @@ class WaitlistServiceTests {
     }
 
     @Test
+    void unrepresentableEstimateLeavesJoinIntact() {
+        service.join("org", "one", "ST", 1, 5, 300);
+        var next = service.join("org", "two", "ST", 1, 5, Integer.MAX_VALUE);
+        assertThat(next.etaSeconds()).isNull();
+        assertThat(next.etaUncertain()).isTrue();
+    }
+
+    @Test
     void rejectsDuplicateAndSupportsCancelExpire() {
         var first = service.join("org-a", "driver-1", "ST-2", 1, 10, 300);
         assertThatThrownBy(() -> service.join("org-a", "driver-1", "ST-2", 1, 10, 300))
