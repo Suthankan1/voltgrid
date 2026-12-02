@@ -35,6 +35,7 @@ python3 tests/infrastructure/verify-alert-paging-ownership-inventory.py
 | Item | Disposition | Owner |
 | --- | --- | --- |
 | Local Alertmanager + null receiver (this dossier) | `FIXED` (compose + static gates) | Observability / platform |
+| Local Prometheus→Alertmanager notification delivery | `FIXED` in [09-…](09-alert-notification-local-delivery.md) | Observability / platform |
 | Production paging rota / PagerDuty / Slack | `OPEN` | Owner + SRE (human) |
 | Paid SMS / email / push | DISABLED (OPS-03) | Product + counsel |
 | Measured field SLOs / error budgets under load | `OPEN` (candidate catalogue in [07-…](07-sli-candidate-inventory.md)) | Observability |

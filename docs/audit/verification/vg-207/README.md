@@ -10,3 +10,4 @@ This directory contains verification evidence for Milestone **VG-207: Observabil
 - [05-alert-notification-route-ownership.md](05-alert-notification-route-ownership.md) — Alert catalogue + ownership inventory; paid messaging DISABLED.
 - [06-local-alertmanager-null-receiver.md](06-local-alertmanager-null-receiver.md) — Local Alertmanager on loopback with `local-null` receiver (no egress paging).
 - [07-sli-candidate-inventory.md](07-sli-candidate-inventory.md) — Micrometer SLI candidates + alert hooks (no measured load/SLO claim).
+- [09-alert-notification-local-delivery.md](09-alert-notification-local-delivery.md) — Prometheus→Alertmanager local delivery drill (`local-null`; no production page).

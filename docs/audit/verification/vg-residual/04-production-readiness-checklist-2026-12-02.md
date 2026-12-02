@@ -48,6 +48,7 @@ Executed pass evidence for section B (plus Station dual-context): [06-mac-dual-c
 
 | Item | Notes | Owner posture |
 | --- | --- | --- |
+| Local alert notification delivery (AM intake) | `vg-207/09-…` + `verify-alert-notification-delivery.py`; production page still OPEN | Observability / platform |
 | Hosted fork-isolation / release provenance | YAML hygiene `06-…` + posture `08-…` (`verify-release-provenance-posture.py`); main branch protection / SLSA still `OPEN` | Security / release engineer |
 | IdP HTTPS egress prefix-list (Trivy `ACCEPTED_RESIDUAL`) | Wiring in `vg-206/07-…` + `idp_https_egress_cidrs`; supply real CIDRs before freeze | Infra |
 | Owner/counsel data-retention purge policy | Engineering posture in `vg-205/11-…`; schedule/PDPA still `OPEN` | Owner + counsel |

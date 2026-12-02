@@ -21,11 +21,11 @@ python3 tests/infrastructure/verify-service-down-alert-recovery.py
 # Local Prometheus compose mounts alerts.yml on loopback.
 ```
 
-No Alertmanager notification delivery, paid monitoring, or production SLO claim.
+Alertmanager intake for a firing alert is covered separately in [09-alert-notification-local-delivery.md](09-alert-notification-local-delivery.md). No paid monitoring or production SLO claim here.
 
 ## Not claimed
 
-- Production on-call paging delivery (local null receiver in [06-…](06-local-alertmanager-null-receiver.md); production rota still OPEN)
+- Production on-call paging delivery (local null receiver in [06-…](06-local-alertmanager-null-receiver.md); AM intake drill in [09-…](09-alert-notification-local-delivery.md); production rota still OPEN)
 - Full application-outage drills for every checked-in rule
 - Trace redaction under load and measured field SLIs
 - Closure of #9

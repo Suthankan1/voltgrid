@@ -52,6 +52,7 @@ The script asserts:
 | --- | --- | --- |
 | In-repo alert catalogue + ownership inventory (this dossier) | `FIXED` (docs + static gate) | Observability / platform |
 | Local Alertmanager + null receiver | `FIXED` in [06-…](06-local-alertmanager-null-receiver.md) | Observability / platform |
+| Local alert notification delivery into Alertmanager | `FIXED` in [09-…](09-alert-notification-local-delivery.md) | Observability / platform |
 | Production paging rota / PagerDuty / Slack | `OPEN` | Owner + SRE (human) |
 | Measured field SLIs/SLOs under load | `OPEN` | Observability (not this PR) |
 | Paid messaging enablement | `OPEN` / gated DISABLED | Product + counsel |
