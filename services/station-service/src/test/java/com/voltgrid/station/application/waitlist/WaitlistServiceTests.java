@@ -48,6 +48,13 @@ class WaitlistServiceTests {
     }
 
     @Test
+    void paddedIdentifiersReferToTheSameQueueMembership() {
+        service.join("org-a", "driver", "ST-1", 1, 0, null);
+        assertThatThrownBy(() -> service.join(" org-a ", " driver ", " ST-1 ", 1, 0, null))
+                .isInstanceOf(DuplicateWaitlistException.class);
+    }
+
+    @Test
     void rejectsDuplicateAndSupportsCancelExpire() {
         var first = service.join("org-a", "driver-1", "ST-2", 1, 10, 300);
         assertThatThrownBy(() -> service.join("org-a", "driver-1", "ST-2", 1, 10, 300))

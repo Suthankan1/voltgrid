@@ -52,6 +52,9 @@ public class WaitlistService {
             throw new IllegalArgumentException("evseId must be > 0");
         }
 
+        organizationId = organizationId.trim();
+        driverSubjectId = driverSubjectId.trim();
+        stationId = stationId.trim();
         String lockKey = organizationId + "|" + stationId + "|" + evseId;
         Object lock = locks.computeIfAbsent(lockKey, k -> new Object());
         synchronized (lock) {
@@ -70,9 +73,9 @@ public class WaitlistService {
 
             WaitlistEntry entry = new WaitlistEntry(
                     "wl_" + UUID.randomUUID().toString().replace("-", ""),
-                    organizationId.trim(),
-                    driverSubjectId.trim(),
-                    stationId.trim(),
+                    organizationId,
+                    driverSubjectId,
+                    stationId,
                     evseId,
                     position,
                     WaitlistStatus.WAITING,
