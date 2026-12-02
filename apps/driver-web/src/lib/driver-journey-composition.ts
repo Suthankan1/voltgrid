@@ -71,6 +71,7 @@ export function composeDriverJourney(input: {
     ? interpretDriverCommandDecision(input.commandDecision)
     : {
         mayObserveAsLive: false,
+        mayObserveAsSimulator: false,
         messageKey: "charging.liveHardwareDisabled",
         disposition: "DENIED_LIVE_HARDWARE_DISABLED",
       };

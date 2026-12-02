@@ -455,12 +455,16 @@ type Mutation {
 
     """
     DRV-04 driver-path start evaluation. Ownership subject comes from the authenticated caller.
-    LiveHardwareDispatchMode remains DISABLED — never enqueues OCPP outbox / WebSocket CALL.
+    Production default LiveHardwareDispatchMode remains DISABLED — never enqueues OCPP outbox / WebSocket CALL.
+    Sandbox SIMULATOR may enqueue onto the OPS-01 durable path (no physical LIVE hardware).
+    DRV-04 fail-closed decision; dispatched=false while live hardware DISABLED.
     """
     driverRequestStartTransaction(input: DriverRequestStartInput!): DriverCommandDecision!
     """
     DRV-04 driver-path stop evaluation. Requires owned session transaction id.
-    LiveHardwareDispatchMode remains DISABLED — never enqueues OCPP outbox / WebSocket CALL.
+    Production default LiveHardwareDispatchMode remains DISABLED — never enqueues OCPP outbox / WebSocket CALL.
+    Sandbox SIMULATOR may enqueue onto the OPS-01 durable path (no physical LIVE hardware).
+    DRV-04 fail-closed decision; dispatched=false while live hardware DISABLED.
     """
     driverRequestStopTransaction(input: DriverRequestStopInput!): DriverCommandDecision!
 
