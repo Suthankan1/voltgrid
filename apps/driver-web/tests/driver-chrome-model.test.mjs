@@ -109,6 +109,48 @@ test("history chrome withholds export and invents no paid invoice claims", () =>
   assert.equal(live.availability, "live");
   assert.equal(live.exportAllowed, false);
   assert.match(live.items[0].paymentLabel, /withheld|DISABLED/i);
+  assert.equal(live.items[0].canDownloadReceipt, false);
+  assert.match(live.items[0].downloadWithholdReason, /Paid-invoice claim/i);
+});
+
+test("history chrome allows estimate receipt download when claim stays false", () => {
+  const live = chrome.buildHistoryChromeModel({
+    state: "live",
+    page: 0,
+    size: 20,
+    totalElements: 1,
+    totalPages: 1,
+    hasNext: false,
+    exportMode: "DISABLED",
+    interpretation: { mayExport: false, mayClaimAnyPaidInvoice: false, detail: "export DISABLED" },
+    items: [
+      {
+        organizationId: "org",
+        stationId: "CP-2",
+        transactionId: "TX-2",
+        evseId: 1,
+        lifecycleStatus: "ENDED",
+        completenessStatus: "COMPLETE",
+        startedAt: "2026-12-02T06:00:00Z",
+        endedAt: "2026-12-02T07:00:00Z",
+        linkedAt: "2026-12-02T07:01:00Z",
+        receipt: {
+          missingReceipt: false,
+          receiptId: "rcpt-2",
+          receiptNumber: "VG-R-2",
+          lifecycleStatus: "ISSUED",
+          paymentStatus: "UNSETTLED",
+          totalLkr: 250,
+          paidInvoiceClaim: false,
+        },
+        supportReference: "VG-R-2",
+        exportAllowed: false,
+      },
+    ],
+  });
+  assert.equal(live.items[0].canDownloadReceipt, true);
+  assert.equal(live.items[0].receiptId, "rcpt-2");
+  assert.equal(live.items[0].downloadWithholdReason, null);
 });
 
 test("payment chrome stays capture-disabled", () => {

@@ -69,6 +69,49 @@ REQUIRED = {
         "paymentCaptureEnabled",
         "no live payments",
     ],
+    "docs/audit/verification/pay-05/04-session-receipt-download-ux.md": [
+        "sessionReceipt",
+        "UNSETTLED",
+        "not a paid invoice",
+        "paymentCaptureEnabled",
+    ],
+    "apps/driver-web/src/lib/session-receipt-download.ts": [
+        "unsettled-estimate-record",
+        "paidInvoiceClaim: false",
+        "paymentCaptureEnabled: false",
+        "Refusing paid-invoice claim",
+    ],
+    "apps/driver-web/src/lib/session-receipt-api.ts": [
+        "getSessionReceipt",
+        "downloadSessionReceiptJson",
+        "downloadSessionReceiptText",
+        "sessionReceipt(organizationId: $organizationId, receiptId: $receiptId)",
+    ],
+    "apps/driver-web/tests/session-receipt-download.test.mjs": [
+        "UNSETTLED receipt downloads as estimate record, never paid invoice",
+        "refuses paidInvoiceClaim payloads while capture stays disabled",
+    ],
+    "apps/driver-web/tests/session-receipt-api.test.mjs": [
+        "fetches sessionReceipt and builds download artifact",
+    ],
+    "apps/driver-web/src/lib/session-receipt-download-actions.ts": [
+        "downloadSessionReceiptAction",
+        "not a paid invoice",
+    ],
+    "apps/driver-web/src/components/history/session-receipt-download-controls.tsx": [
+        "Download JSON",
+        "Download text",
+        "not a paid invoice",
+    ],
+    "apps/driver-web/src/app/history/page.tsx": [
+        "SessionReceiptDownloadControls",
+        "not a paid invoice",
+    ],
+    "apps/driver-web/src/lib/driver-chrome-model.ts": [
+        "canDownloadReceipt",
+        "downloadWithholdReason",
+        "Paid-invoice claim download refused",
+    ],
 }
 
 
