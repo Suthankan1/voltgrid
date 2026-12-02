@@ -25,7 +25,7 @@
     "implementation_head": "e5b29a3075c872495c592c105c917f6078bc1aa7",
     "ci_observation": "The SHA-filtered query returned zero; the unfiltered runs list and job records confirm success on the exact main SHA. Main merge time was 18:00:35 UTC; runs were created at 18:02:29 UTC.",
     "issues_closed_by_programme": [],
-    "active_task": "Verify exact-head and synthetic-merge-candidate release results for PR 509 at e5b29a30. Review all failed jobs, then merge only if eligible and dispatch the aggregate on merged main.",
+    "active_task": "CI-008: add the real browser-Keycloak-Station-Operations identity acceptance gate, then rerun #509 on the head and GitHub merge candidate.",
     "next_tasks": [
       "CI-008",
       "X-GIT-004",
@@ -164,13 +164,13 @@
     "release_candidate": {
       "pr": 509,
       "head": "e5b29a3075c872495c592c105c917f6078bc1aa7",
-      "candidate": null,
-      "tree": null,
+      "candidate": "55969af988aaebd8c09656f9d4b270b45ce53f7f",
+      "tree": "eaff77d524337b60ad03a58e8c2a1249505b5ca7",
       "head_dispatch": 46944417416,
       "native_pr_run": null,
       "head_security": 46941928981,
       "head_codeql": 46941937793,
-      "status": "Scheduled retry eligibility now persists across replicas. Full hosted rerun pending.",
+      "status": "All 13 current groups passed on the PR head. Read-only coverage review found an additional live human identity test is needed for section 6.3. Parallel implementation prepared separately.",
       "original_head": "b5b448eabcfee164425f38d08d0f5be8b58936ca",
       "original_candidate": "8b1634a060f60f471c99e05f425cd365e1ce598a",
       "original_candidate_tree": "2aba18909d362609fe4d610fe3d0ca796e1b4a5e",
@@ -191,7 +191,30 @@
       "dependency_fix_head": "c257753334e4ac45fefbe0b5201c6ac33fcc2226",
       "dependency_fix_dispatch": 46943175664,
       "dependency_fix_result": "All three published runtime scan reports named the expected commit and contained zero HIGH or CRITICAL findings. Station shard 4 then failed scheduled peer-death recovery. Its aggregate checks propagated that failure.",
-      "station_failure_job": 143683471630
+      "station_failure_job": 143683471630,
+      "head_dispatch_conclusion": "success"
+    },
+    "hosted_tests_on_rc_head": {
+      "run": 46944417416,
+      "jvm": {
+        "authorization": 66,
+        "authorization_flow": 4,
+        "operations": 174,
+        "station": 801,
+        "passed": 1045,
+        "failed": 0,
+        "skipped": 0
+      },
+      "frontend_unit": {
+        "driver": 123,
+        "operator": 449
+      },
+      "frontend_browser": {
+        "driver_chromium": 6,
+        "operator_chromium": 40,
+        "operator_firefox": 18,
+        "operator_webkit": 18
+      }
     }
   },
   "issues": {
@@ -4801,7 +4824,18 @@
       "parent_issue": 64,
       "requirement": "docs/programme/recovery-2026-12-02/10-cross-cutting-engineering-tasks.md:16",
       "task": "Correct branch-name validation",
-      "required_verification": "Automated tests reject `{branch}`, whitespace and invalid refs."
+      "required_verification": "Automated tests reject `{branch}`, whitespace and invalid refs.",
+      "disposition": "IMPLEMENT",
+      "execution_status": "Implemented in isolated worktree; hosted enforcement pending current release PR.",
+      "commit": "ba7d9099ba415367aeef2a70be21320133e98390",
+      "branch": "fix/validate-pr-branch-names",
+      "affected_paths": [
+        ".github/scripts/validate-branch-name.py",
+        ".github/workflows/branch-name.yml",
+        "tests/infrastructure/test-branch-name.py"
+      ],
+      "local_evidence": "29 branch cases, 6 workflow-routing cases, actionlint and workflow fork policy passed. Only the legacy {branch} ref was rejected among 294 remote heads.",
+      "remaining_limitations": "Verify GitHub Actions on PR and main. Keep legacy branch pending authorized cleanup."
     },
     "X-GIT-005": {
       "parent_issue": 64,
@@ -5196,7 +5230,7 @@
       "requirement": "docs/programme/recovery-2026-12-02/03-ci-and-merge-governance.md:154",
       "task": "Add a full release-candidate workflow.",
       "disposition": "IMPLEMENT",
-      "execution_status": "All three original image findings groups remediated in hosted reports. Station recovery race fixed and regression-tested locally. Full hosted rerun pending.",
+      "execution_status": "Full deliberate run passed the 13 current job groups. Independent review identified that real browser-to-service identity coverage requires wiring the checked-in OIDC acceptance fixture.",
       "affected_paths": [
         ".github/workflows/release-candidate.yml"
       ],
@@ -5386,9 +5420,14 @@
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:520",
       "task": "Owner topology decision + multi-process BFF session tests",
-      "execution_status": "Awaiting architecture and independent-process verification",
+      "execution_status": "Proposed PostgreSQL topology documented, including refresh serialization and rollout acceptance. Implementation and verification pending.",
       "local_evidence": "checkpoint.local_tests.operator_sessions",
-      "remaining_limitations": "Sequential shared directory tests cover restart, logout, expiry and capacity. Refresh/persistence races across replicas, shared-store outages and Driver Web topology remain open."
+      "remaining_limitations": "Both auth stores check existence before directory rename and both refresh locks are process-local. Existing cross-process tests cover sequential use. Existing PostgreSQL is the leading production topology candidate with separate least-privileged identities and encrypted token envelopes.",
+      "commit": "e012ccd8",
+      "branch": "docs/bff-production-session-architecture",
+      "implementation_evidence": [
+        "docs/adr/0018-multi-replica-browser-sessions.md (local architecture branch)"
+      ]
     }
   }
 }
