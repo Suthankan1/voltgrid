@@ -216,6 +216,12 @@ FLT-01 fleet portal gates.
     offlineDisconnectDisposition(input: OfflineDisconnectDispositionInput!): OfflineDisconnectDisposition!
 
     """
+    AUTH-02 offline idToken / local-list gate.
+    offlineLocalListMode stays DISABLED — SendLocalList and charger offline idToken accept stay off.
+    """
+    offlineIdTokenLocalListStatus(organizationId: ID!): OfflineIdTokenLocalListStatus!
+
+    """
     DRV-09 waitlist gate.
     guaranteedStartTimeMode stays DISABLED — ETA is always uncertain; never a hard start promise.
     """
@@ -1500,6 +1506,17 @@ type OfflineResilienceStatus {
     """Always false while live dispatch / offline capability stay DISABLED."""
     remoteCommandWhileOfflineAllowed: Boolean!
     localOfflineAuthorizationAllowed: Boolean!
+}
+
+type OfflineIdTokenLocalListStatus {
+    """AUTH-02 OfflineLocalListMode — DISABLED until SendLocalList product surface is approved."""
+    offlineLocalListMode: String!
+    """Always false while OfflineLocalListMode is DISABLED."""
+    sendLocalListEnabled: Boolean!
+    localListSyncAllowed: Boolean!
+    offlineIdTokenAuthorizationAllowed: Boolean!
+    """CommercialActivationGate stays unwired on this residual."""
+    commercialActivationWired: Boolean!
 }
 
 enum DisconnectBillingPosture {
