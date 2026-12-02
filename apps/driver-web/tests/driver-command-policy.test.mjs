@@ -47,6 +47,7 @@ function loadModule(relPath) {
 
 const policy = loadModule("lib/driver-command-policy.ts");
 const gates = loadModule("lib/driver-feature-gates.ts");
+const api = loadModule("lib/driver-command-api.ts");
 
 test("live remote command submission stays blocked", () => {
   assert.equal(gates.isFeatureEnabled("liveRemoteStartStop"), false);
@@ -57,15 +58,15 @@ test("live remote command submission stays blocked", () => {
 test("denied dispositions map to charging message keys", () => {
   assert.equal(
     policy.mapDeniedDispositionMessageKey("DENIED_LIVE_HARDWARE_DISABLED"),
-    "charging.liveHardwareDisabled"
+    "charging.liveHardwareDisabled",
   );
   assert.equal(
     policy.mapDeniedDispositionMessageKey("DENIED_UNSUPPORTED_CAPABILITY"),
-    "charging.startDenied"
+    "charging.startDenied",
   );
   assert.equal(
     policy.mapDeniedDispositionMessageKey("DENIED_FOREIGN_OR_MISSING_SESSION"),
-    "charging.foreignSession"
+    "charging.foreignSession",
   );
 });
 
@@ -82,6 +83,7 @@ test("GraphQL decision payloads stay fail-closed while live gate is off", () => 
     dispatched: false,
   });
   assert.equal(denied.mayObserveAsLive, false);
+  assert.equal(denied.mayObserveAsSimulator, false);
   assert.equal(denied.messageKey, "charging.liveHardwareDisabled");
 
   const suspicious = policy.interpretDriverCommandDecision({
@@ -96,6 +98,30 @@ test("GraphQL decision payloads stay fail-closed while live gate is off", () => 
     dispatched: true,
   });
   assert.equal(suspicious.mayObserveAsLive, false);
+  assert.equal(suspicious.mayObserveAsSimulator, false);
   assert.equal(suspicious.disposition, "DENIED_LIVE_HARDWARE_DISABLED");
   assert.equal(suspicious.messageKey, "charging.liveHardwareDisabled");
+});
+
+test("SIMULATOR ACCEPTED may be observed as sandbox success without live claim", () => {
+  const sim = policy.interpretDriverCommandDecision({
+    disposition: "ACCEPTED_FOR_DISPATCH",
+    dispatchMode: "SIMULATOR",
+    action: "RequestStartTransaction",
+    stationId: "STA-1",
+    evseId: 1,
+    idempotencyKey: "k3",
+    commandId: "11111111-1111-1111-1111-111111111111",
+    detail: "SIMULATOR dispatch accepted",
+    dispatched: true,
+  });
+  assert.equal(sim.mayObserveAsLive, false);
+  assert.equal(sim.mayObserveAsSimulator, true);
+  assert.equal(sim.disposition, "ACCEPTED_FOR_DISPATCH");
+  assert.equal(sim.messageKey, "charging.acceptedForDispatch");
+});
+
+test("driver command API exports start/stop mutation helpers", () => {
+  assert.equal(typeof api.driverRequestStartTransaction, "function");
+  assert.equal(typeof api.driverRequestStopTransaction, "function");
 });

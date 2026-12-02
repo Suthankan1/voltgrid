@@ -2,48 +2,84 @@ package com.voltgrid.station.application.command;
 
 import com.voltgrid.station.application.StationConnectorReader;
 import com.voltgrid.station.application.freshness.ConnectorStatusFreshnessEvaluator;
+import com.voltgrid.station.domain.StationCommand;
 import com.voltgrid.station.domain.StationConnector;
 import com.voltgrid.station.domain.command.DriverCommandDecision;
 import com.voltgrid.station.domain.command.DriverCommandDisposition;
 import com.voltgrid.station.domain.command.LiveHardwareDispatchMode;
 import com.voltgrid.station.domain.freshness.StatusFreshness;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
- * DRV-04 driver remote start/stop foundation.
- * Validates QR/manual target, ownership markers, capability, and freshness, but never dispatches
- * live hardware while {@link LiveHardwareDispatchMode#DISABLED}.
- * Does not call {@link RemoteStationCommandService} / durable outbox in this mode.
+ * DRV-04 driver remote start/stop.
+ * Validates QR/manual target, ownership markers, capability, and freshness.
+ * Production default {@link #DISPATCH_MODE} stays {@link LiveHardwareDispatchMode#DISABLED}.
+ * Sandbox {@link LiveHardwareDispatchMode#SIMULATOR} may enqueue via
+ * {@link RemoteStationCommandService} (OPS-01 durable path) — never physical LIVE hardware.
  */
 @Service
 public class DriverRemoteCommandService {
 
+    /** Production default documented for Mac/static contracts — never LIVE. */
     public static final LiveHardwareDispatchMode DISPATCH_MODE = LiveHardwareDispatchMode.DISABLED;
 
     private final ConnectorCommandCapabilityGate capabilityGate;
     private final StationConnectorReader connectorReader;
     private final ConnectorStatusFreshnessEvaluator freshnessEvaluator;
     private final Clock clock;
+    private final RemoteStationCommandService remoteStationCommandService;
+    private final LiveHardwareDispatchMode configuredMode;
 
+    @Autowired
     public DriverRemoteCommandService(
             ConnectorCommandCapabilityGate capabilityGate,
             StationConnectorReader connectorReader,
             ConnectorStatusFreshnessEvaluator freshnessEvaluator,
-            Clock clock
+            Clock clock,
+            RemoteStationCommandService remoteStationCommandService,
+            @Value("${voltgrid.driver.live-hardware-dispatch-mode:DISABLED}") String configuredModeName
+    ) {
+        this(
+                capabilityGate,
+                connectorReader,
+                freshnessEvaluator,
+                clock,
+                remoteStationCommandService,
+                parseMode(configuredModeName)
+        );
+    }
+
+    /** Test / explicit-mode constructor. */
+    DriverRemoteCommandService(
+            ConnectorCommandCapabilityGate capabilityGate,
+            StationConnectorReader connectorReader,
+            ConnectorStatusFreshnessEvaluator freshnessEvaluator,
+            Clock clock,
+            RemoteStationCommandService remoteStationCommandService,
+            LiveHardwareDispatchMode configuredMode
     ) {
         this.capabilityGate = capabilityGate;
         this.connectorReader = connectorReader;
         this.freshnessEvaluator = freshnessEvaluator;
         this.clock = clock;
+        this.remoteStationCommandService = remoteStationCommandService;
+        this.configuredMode = Objects.requireNonNull(configuredMode, "configuredMode");
+        if (configuredMode != LiveHardwareDispatchMode.DISABLED
+                && configuredMode != LiveHardwareDispatchMode.SIMULATOR) {
+            throw new IllegalArgumentException("unsupported dispatch mode: " + configuredMode);
+        }
     }
 
     public LiveHardwareDispatchMode dispatchMode() {
-        return DISPATCH_MODE;
+        return configuredMode;
     }
 
     public DriverCommandDecision requestStart(
@@ -133,14 +169,31 @@ public class DriverRemoteCommandService {
             );
         }
 
-        // Live hardware remains disabled: never enqueue OCPP outbox / WebSocket CALL.
-        return deny(
-                DriverCommandDisposition.DENIED_LIVE_HARDWARE_DISABLED,
+        if (configuredMode != LiveHardwareDispatchMode.SIMULATOR) {
+            return deny(
+                    DriverCommandDisposition.DENIED_LIVE_HARDWARE_DISABLED,
+                    ConnectorCommandCapabilityGate.ACTION_REQUEST_START,
+                    stationId,
+                    evseId,
+                    idempotencyKey,
+                    "live hardware dispatch mode is DISABLED"
+            );
+        }
+
+        StationCommand command = remoteStationCommandService.requestStartTransaction(
+                stationId,
+                evseId,
+                driverSubjectId,
+                "drv-" + idempotencyKey,
+                idempotencyKey
+        );
+        return accept(
                 ConnectorCommandCapabilityGate.ACTION_REQUEST_START,
                 stationId,
                 evseId,
                 idempotencyKey,
-                "live hardware dispatch mode is DISABLED"
+                command.id(),
+                "SIMULATOR dispatch accepted onto OPS-01 durable path"
         );
     }
 
@@ -206,13 +259,29 @@ public class DriverRemoteCommandService {
             );
         }
 
-        return deny(
-                DriverCommandDisposition.DENIED_LIVE_HARDWARE_DISABLED,
+        if (configuredMode != LiveHardwareDispatchMode.SIMULATOR) {
+            return deny(
+                    DriverCommandDisposition.DENIED_LIVE_HARDWARE_DISABLED,
+                    ConnectorCommandCapabilityGate.ACTION_REQUEST_STOP,
+                    stationId,
+                    null,
+                    idempotencyKey,
+                    "live hardware dispatch mode is DISABLED; session=" + ownedSessionTransactionId
+            );
+        }
+
+        StationCommand command = remoteStationCommandService.requestStopTransaction(
+                stationId,
+                ownedSessionTransactionId,
+                idempotencyKey
+        );
+        return accept(
                 ConnectorCommandCapabilityGate.ACTION_REQUEST_STOP,
                 stationId,
                 null,
                 idempotencyKey,
-                "live hardware dispatch mode is DISABLED; session=" + ownedSessionTransactionId
+                command.id(),
+                "SIMULATOR stop accepted onto OPS-01 durable path; session=" + ownedSessionTransactionId
         );
     }
 
@@ -224,7 +293,7 @@ public class DriverRemoteCommandService {
                 .orElse(null);
     }
 
-    private static DriverCommandDecision deny(
+    private DriverCommandDecision deny(
             DriverCommandDisposition disposition,
             String action,
             String stationId,
@@ -234,7 +303,7 @@ public class DriverRemoteCommandService {
     ) {
         return new DriverCommandDecision(
                 disposition,
-                DISPATCH_MODE,
+                configuredMode,
                 action,
                 stationId,
                 evseId,
@@ -242,6 +311,37 @@ public class DriverRemoteCommandService {
                 null,
                 Objects.requireNonNullElse(detail, disposition.name())
         );
+    }
+
+    private DriverCommandDecision accept(
+            String action,
+            String stationId,
+            Integer evseId,
+            String idempotencyKey,
+            UUID commandId,
+            String detail
+    ) {
+        return new DriverCommandDecision(
+                DriverCommandDisposition.ACCEPTED_FOR_DISPATCH,
+                LiveHardwareDispatchMode.SIMULATOR,
+                action,
+                stationId,
+                evseId,
+                idempotencyKey,
+                commandId,
+                detail
+        );
+    }
+
+    private static LiveHardwareDispatchMode parseMode(String configuredModeName) {
+        if (configuredModeName == null || configuredModeName.isBlank()) {
+            return LiveHardwareDispatchMode.DISABLED;
+        }
+        LiveHardwareDispatchMode mode = LiveHardwareDispatchMode.valueOf(configuredModeName.trim());
+        if (mode != LiveHardwareDispatchMode.DISABLED && mode != LiveHardwareDispatchMode.SIMULATOR) {
+            throw new IllegalArgumentException("unsupported dispatch mode: " + mode);
+        }
+        return mode;
     }
 
     private static boolean isBlank(String value) {
