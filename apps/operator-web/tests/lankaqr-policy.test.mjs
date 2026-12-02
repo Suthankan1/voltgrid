@@ -45,3 +45,15 @@ test("lankaqr capture stays disabled", () => {
   assert.equal(policy.mayCallLiveAcquirer(), false);
   assert.equal(policy.mayCaptureLiveQrPayment(), false);
 });
+
+test("gate interpretation refuses enabled live-capture echoes", () => {
+  const interpreted = policy.interpretLankaQrStatus({
+    captureMode: "ENABLED",
+    liveCaptureAllowed: true,
+    sandboxIntentsAllowed: true,
+  });
+  assert.equal(interpreted.captureMode, "DISABLED");
+  assert.equal(interpreted.liveCaptureAllowed, false);
+  assert.equal(interpreted.sandboxIntentsAllowed, true);
+  assert.match(interpreted.detail, /DISABLED/i);
+});
