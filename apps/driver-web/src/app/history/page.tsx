@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AuthGateBanner } from "@/components/auth-gate";
 import { DriverShell } from "@/components/driver-shell";
 import { SessionReceiptDownloadControls } from "@/components/history/session-receipt-download-controls";
@@ -86,7 +87,9 @@ export default async function HistoryPage({ searchParams }: {
                 {item.stationId} · {item.lifecycleStatus}
               </p>
               <p className="drv-mono drv-muted" style={{ margin: "0.35rem 0 0" }}>
-                {item.transactionId}
+                <Link className="drv-button" href={{ pathname: "/session", query: {
+                  stationId: item.stationId, transactionId: item.transactionId,
+                } }}>View session {item.transactionId}</Link>
               </p>
               <p className="drv-muted" style={{ margin: "0.35rem 0 0" }}>
                 Support ref {item.supportReference}
