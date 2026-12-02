@@ -57,6 +57,10 @@ createServer(async (req,res) => {
     createdAt:'2026-12-02T06:00:00Z',updatedAt:'2026-12-02T06:05:00Z',resolvedAt:null,closedAt:null,partnerIntegrationMode:'DISABLED'
   }]
  };
+ else if(query.includes('OperatorFleetPortal')) data={
+  fleetPortalStatus:{financeViewMode:'DISABLED',financeViewsEnabled:false,readinessClaimAllowed:false},
+  fleets:[{id:'flt-fixture-1',organizationId:'org_fixture_a',name:'Colombo Depot Fleet',status:'ACTIVE',createdAt:'2026-12-01T00:00:00Z',updatedAt:'2026-12-02T00:00:00Z'}]
+ };
  else {res.writeHead(400);res.end('Unexpected query');return;}
  res.setHeader('Content-Type','application/json');res.end(JSON.stringify({data}));
 }).listen(4311,'127.0.0.1');

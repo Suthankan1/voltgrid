@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "fleets"
   | "admin"
   | "diagnostics"
   | "help";
@@ -93,6 +94,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "V2G / demand response",
     canonicalHref: "/v2g",
     href: "/v2g",
+  },
+  {
+    id: "fleets",
+    group: "workspace",
+    label: "Fleets",
+    canonicalHref: "/fleets",
+    href: "/fleets",
   },
   {
     id: "diagnostics",
@@ -322,6 +330,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "ENR-04",
   },
   {
+    canonical: "/fleets",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "FLT-01",
+  },
+  {
     canonical: "/diagnostics",
     legacy: "/operations",
     activeDuringUi102: "/operations",
@@ -488,6 +503,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "V2G / demand response", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/fleets") {
+    return {
+      activeNav: "fleets",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Fleets", current: true },
       ],
     };
   }
