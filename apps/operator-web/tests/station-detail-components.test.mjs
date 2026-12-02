@@ -34,6 +34,14 @@ function loadModule(relPath) {
         submitRemoteStop: async () => {},
       };
     }
+    if (
+      id === "@/lib/connector-capability-actions" ||
+      id === "./connector-capability-actions"
+    ) {
+      return {
+        submitConnectorCapabilityUpdate: async () => {},
+      };
+    }
     if (id.startsWith("./")) {
       const target = path.resolve(path.dirname(absPath), id);
       const file = statSync(`${target}.tsx`, { throwIfNoEntry: false }) ? `${target}.tsx` : `${target}.ts`;
@@ -186,11 +194,26 @@ test("StationRemoteCommandsSection withholds start without capability and enable
 test("StationConnectorsSection renders composite EVSE cards, offline last-reported note, empty, and error states", () => {
   const modelWithMultiEvse = buildStationDetailModel({
     state: "live",
-    station: { id: "CP-2", name: "Kandy Depot", status: "OFFLINE" },
+    station: {
+      id: "CP-2",
+      name: "Kandy Depot",
+      status: "OFFLINE",
+      organizationId: "org_voltgrid_default",
+    },
     connectors: {
       state: "live",
       items: [
-        { evseId: 1, connectorId: 1, status: "AVAILABLE", statusUpdatedAt: "2026-10-08T09:00:00Z" },
+        {
+          evseId: 1,
+          connectorId: 1,
+          status: "AVAILABLE",
+          statusUpdatedAt: "2026-10-08T09:00:00Z",
+          connectorStandard: null,
+          powerType: null,
+          ratedCurrentAmps: null,
+          ratedPowerKw: null,
+          capabilityVersion: 0,
+        },
         { evseId: 2, connectorId: 1, status: "FAULTED", statusUpdatedAt: "2026-10-08T09:01:00Z" },
       ],
     },
@@ -204,6 +227,28 @@ test("StationConnectorsSection renders composite EVSE cards, offline last-report
   assert.match(connectorsHtml, /EVSE 2 · Connector 1/);
   assert.match(connectorsHtml, /Last reported status — station currently offline/);
   assert.match(connectorsHtml, /generic visual representations/);
+  assert.match(connectorsHtml, /Connector capability metadata/);
+  assert.match(connectorsHtml, /Save capability metadata/);
+  assert.match(connectorsHtml, />Unknown</);
+  assert.match(connectorsHtml, /hardware verification stays DISABLED/i);
+  assert.doesNotMatch(connectorsHtml, /ADMIN_NAV/);
+
+  const withheldOrg = buildStationDetailModel({
+    state: "live",
+    station: { id: "CP-9", name: "No Org Depot", status: "ONLINE" },
+    connectors: {
+      state: "live",
+      items: [
+        { evseId: 1, connectorId: 1, status: "AVAILABLE", statusUpdatedAt: "2026-10-08T09:00:00Z" },
+      ],
+    },
+    transactions: { state: "live", items: [] },
+  });
+  const withheldHtml = renderToStaticMarkup(
+    React.createElement(StationConnectorsSection, { model: withheldOrg }),
+  );
+  assert.match(withheldHtml, /Capability editor withheld/);
+  assert.doesNotMatch(withheldHtml, /Save capability metadata/);
 
   const unavailableModel = buildStationDetailModel({
     state: "live",

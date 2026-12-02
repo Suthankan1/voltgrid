@@ -65,6 +65,25 @@ REQUIRED = {
         "DISABLED",
         "ConnectorCommandCapabilityGate",
     ],
+    "docs/audit/verification/core-03/04-connector-capability-operator-ui.md": [
+        "Tip SHA",
+        "a3ddb449",
+        "updateConnectorCapability",
+        "DISABLED",
+        "ADMIN_NAV",
+    ],
+    "apps/operator-web/src/lib/connector-capability-policy.ts": [
+        'HARDWARE_VERIFICATION_MODE: HardwareVerificationMode = "DISABLED"',
+        "mayInventMissingRatings",
+    ],
+    "apps/operator-web/src/lib/connector-capability-actions.ts": [
+        "submitConnectorCapabilityUpdate",
+        "expectedCapabilityVersion",
+    ],
+    "apps/operator-web/src/components/stations/connector-capability-form.tsx": [
+        "Save capability metadata",
+        "Unknown if blank",
+    ],
 }
 
 
@@ -84,8 +103,11 @@ def main() -> int:
 
     readme = root / "docs/audit/verification/core-03/README.md"
     if readme.is_file():
-        if "03-evse-capability-tip-regression.md" not in readme.read_text(encoding="utf-8"):
+        readme_text = readme.read_text(encoding="utf-8")
+        if "03-evse-capability-tip-regression.md" not in readme_text:
             errors.append("core-03/README.md: missing link to 03-evse-capability-tip-regression.md")
+        if "04-connector-capability-operator-ui.md" not in readme_text:
+            errors.append("core-03/README.md: missing link to 04-connector-capability-operator-ui.md")
     else:
         errors.append("missing core-03/README.md")
 
@@ -113,7 +135,8 @@ def main() -> int:
 
     print("CORE-03 capability foundation + GraphQL update anchors present.")
     print("Command capability gate remains fail-closed on unknown JSON.")
-    print("Still not claimed: hardware verification, UI editor, #20 closure.")
+    print("Operator capability UI anchors present (hardware verification still DISABLED).")
+    print("Still not claimed: hardware verification, #20 closure.")
     return 0
 
 
