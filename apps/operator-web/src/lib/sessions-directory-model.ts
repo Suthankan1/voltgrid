@@ -90,6 +90,7 @@ const VALID_INTEGRITY_STATUSES = new Set<TransactionDataStatus>([
   "IN_PROGRESS",
   "COMPLETE",
   "INCOMPLETE",
+  "UNBOUNDED_SEQUENCE_GAP",
   "UNKNOWN",
 ]);
 
@@ -302,6 +303,8 @@ export function formatCompletenessDetailLabel(
         .join(", ");
       return `Missing ${preview} +${missing.length - 3} more`;
     }
+    case "UNBOUNDED_SEQUENCE_GAP":
+      return "Sequence gap too large to enumerate";
     case "UNKNOWN":
       return "Insufficient receipt history";
   }

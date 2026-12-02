@@ -26,6 +26,7 @@ const COMPLETENESS_OPTIONS: ReadonlyArray<{
   { value: "IN_PROGRESS", label: "In progress" },
   { value: "COMPLETE", label: "Complete" },
   { value: "INCOMPLETE", label: "Missing data" },
+  { value: "UNBOUNDED_SEQUENCE_GAP", label: "Unbounded gap" },
   { value: "UNKNOWN", label: "Unknown" },
 ];
 

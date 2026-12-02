@@ -201,11 +201,11 @@ class TransactionIntegrityViewIntegrationTests {
         insertReceipt("TX-MASSIVE-GAP", 2, "UPDATED");
         insertReceipt("TX-MASSIVE-GAP", 25000, "ENDED");
 
-        // The old V14 view with generate_series capped at 10000 evaluated 0..10000 and falsely returned COMPLETE
-        // The V20 count/max boundary check accurately detects missing receipts 3..24999
+        // Large gaps truncate missing-sequence enumeration — fail closed as UNBOUNDED_SEQUENCE_GAP
+        // (never COMPLETE, never a precise INCOMPLETE list).
         assertIntegrity(
                 "TX-MASSIVE-GAP",
-                "INCOMPLETE"
+                "UNBOUNDED_SEQUENCE_GAP"
         );
     }
 
@@ -237,7 +237,8 @@ class TransactionIntegrityViewIntegrationTests {
         insertReceipt("TX-EXTREME-SEQUENCE", 0, "STARTED");
         insertReceipt("TX-EXTREME-SEQUENCE", Integer.MAX_VALUE, "ENDED");
 
-        assertIntegrity("TX-EXTREME-SEQUENCE", "INCOMPLETE");
+        // Integer.MAX_VALUE high-water mark truncates enumeration → UNBOUNDED_SEQUENCE_GAP.
+        assertIntegrity("TX-EXTREME-SEQUENCE", "UNBOUNDED_SEQUENCE_GAP");
     }
 
     private void insertStation() {
