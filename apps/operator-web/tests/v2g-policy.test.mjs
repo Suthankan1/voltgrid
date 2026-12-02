@@ -56,3 +56,18 @@ test("v2g activation stays disabled with eligibility rules", () => {
     true
   );
 });
+
+test("gate interpretation refuses enabled export and dispatch echoes", () => {
+  const interpreted = policy.interpretV2gStatus({
+    activationMode: "ENABLED",
+    gridExportAllowed: true,
+    bidirectionalDispatchAllowed: true,
+    optInRecordingAllowed: true,
+  });
+  assert.equal(interpreted.activationMode, "DISABLED");
+  assert.equal(interpreted.gridExportAllowed, false);
+  assert.equal(interpreted.bidirectionalDispatchAllowed, false);
+  assert.equal(interpreted.optInRecordingAllowed, true);
+  assert.match(interpreted.detail, /DISABLED/i);
+});
+

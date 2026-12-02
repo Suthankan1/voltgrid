@@ -32,3 +32,54 @@ export function enrollmentEligible(args: {
     args.protocolSupportsBidirectional
   );
 }
+
+export type V2gStatusLike = {
+  activationMode: string;
+  gridExportAllowed: boolean;
+  bidirectionalDispatchAllowed: boolean;
+  optInRecordingAllowed: boolean;
+};
+
+export type V2gGateInterpretation = {
+  activationMode: V2gActivationMode;
+  gridExportAllowed: boolean;
+  bidirectionalDispatchAllowed: boolean;
+  optInRecordingAllowed: boolean;
+  detail: string;
+};
+
+/**
+ * Fail-closed ENR-04 activation gates for operator UI.
+ * GraphQL ENABLED / true export echoes still render as DISABLED / false.
+ */
+export function interpretV2gStatus(
+  status: V2gStatusLike | null | undefined,
+): V2gGateInterpretation {
+  if (!status) {
+    return {
+      activationMode: V2G_ACTIVATION_MODE,
+      gridExportAllowed: false,
+      bidirectionalDispatchAllowed: false,
+      optInRecordingAllowed: false,
+      detail:
+        "V2G gates could not be verified — grid export and bidirectional dispatch stay DISABLED.",
+    };
+  }
+
+  const reported = status.activationMode.trim().toUpperCase();
+  const suspicious =
+    reported !== "DISABLED" ||
+    status.gridExportAllowed === true ||
+    status.bidirectionalDispatchAllowed === true;
+
+  return {
+    activationMode: V2G_ACTIVATION_MODE,
+    gridExportAllowed: false,
+    bidirectionalDispatchAllowed: false,
+    optInRecordingAllowed: status.optInRecordingAllowed === true,
+    detail: suspicious
+      ? "V2gActivationMode stays DISABLED — grid export and bidirectional dispatch remain withheld regardless of GraphQL echoes."
+      : "V2gActivationMode is DISABLED. Opt-in recording may proceed; grid export and bidirectional dispatch stay withheld.",
+  };
+}
+
