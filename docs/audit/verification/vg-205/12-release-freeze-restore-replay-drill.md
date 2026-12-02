@@ -1,7 +1,7 @@
 # VG-205 — Release-freeze restore + replay drill (executed)
 
 - **Refs**: [#7](https://github.com/Suthankan1/voltgrid/issues/7), [#64](https://github.com/Suthankan1/voltgrid/issues/64) only (non-closing; do not reopen #7 / #18)
-- **Main tip at evidence**: `f4ef4149` (`f4ef4149` tip after `#304`) — software under test unchanged from `6c8903be` (`#301`–`#303`); `#304` docs-only
+- **Main tip at evidence**: `f4ef4149` (`f4ef41499fe35a188b048520ed9269ef5a3ffcef`) — post `#304`; software under test unchanged from `6c8903be` (`#301`–`#303`); `#304` docs-only
 - **When**: 2026-12-02 10:07 Asia/Colombo (2026-12-02T04:37Z UTC)
 - **Machine**: local Mac — OpenJDK **25.0.4.1**, Testcontainers `postgres:18.6` + `apache/kafka:4.2.1`
 
