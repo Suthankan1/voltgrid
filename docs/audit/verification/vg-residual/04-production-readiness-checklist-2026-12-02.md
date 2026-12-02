@@ -48,7 +48,7 @@ Executed pass evidence for section B (plus Station dual-context): [06-mac-dual-c
 
 | Item | Notes | Owner posture |
 | --- | --- | --- |
-| Hosted fork-isolation / release provenance | YAML hygiene in `vg-206/06-…` + `verify-workflow-fork-isolation.py`; org/SLSA still `OPEN` | Security / release engineer |
+| Hosted fork-isolation / release provenance | YAML hygiene `06-…` + posture `08-…` (`verify-release-provenance-posture.py`); main branch protection / SLSA still `OPEN` | Security / release engineer |
 | IdP HTTPS egress prefix-list (Trivy `ACCEPTED_RESIDUAL`) | Wiring in `vg-206/07-…` + `idp_https_egress_cidrs`; supply real CIDRs before freeze | Infra |
 | Owner/counsel data-retention purge policy | Engineering posture in `vg-205/11-…`; schedule/PDPA still `OPEN` | Owner + counsel |
 | GraphQL product surfaces | Drain complete through `#295`; keep gates **DISABLED** | Merge lead |
