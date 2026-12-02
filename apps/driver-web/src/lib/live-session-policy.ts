@@ -38,6 +38,28 @@ export function offlineSessionStatusLabel(freshness: MeasurementFreshness): stri
   return "session.status.unknown";
 }
 
+/**
+ * DRV-05 / VG-208: OCPP Accepted (or command ACCEPTED) is not a charging claim.
+ * Live session UI must not treat Accepted as in-progress charging or payment success.
+ */
+export function acceptedCommandImpliesCharging(): boolean {
+  return false;
+}
+
+/**
+ * Observed / FRESH measurement labels are observation-only — never payment success
+ * or settled charging completion while payment display stays DISABLED.
+ */
+export function observedMeasurementImpliesChargingOrPayment(
+  freshness: MeasurementFreshness = "FRESH",
+): boolean {
+  const label = offlineSessionStatusLabel(freshness);
+  if (label === "session.status.observed") {
+    return mayShowPaymentSuccess();
+  }
+  return false;
+}
+
 export type LiveSessionDecisionLike = {
   transportMode?: string | null;
   paymentDisplayMode?: string | null;

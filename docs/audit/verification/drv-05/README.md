@@ -6,3 +6,4 @@ Verification evidence for **DRV-05: Live charging session** ([Issue #32](https:/
 
 - [01-live-session-foundation.md](01-live-session-foundation.md) — Delivered-energy projection, freshness/unknown semantics, poll-only transport; payment display disabled.
 - [02-live-session-graphql-surface.md](02-live-session-graphql-surface.md) — Station GraphQL `driverLiveSession`; payment/streaming stay DISABLED.
+- [03-live-session-tip-regression.md](03-live-session-tip-regression.md) — Tip re-verification + Accepted≠charging / Observed Mac gate (Refs #64).
