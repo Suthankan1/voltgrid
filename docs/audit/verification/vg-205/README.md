@@ -19,3 +19,4 @@ This directory contains verification evidence for Milestone **VG-205: Bounded da
 - [14-station-list-explain-plans.md](14-station-list-explain-plans.md)
 - [15-restore-replay-boot-tip-regression.md](15-restore-replay-boot-tip-regression.md)
 - [18-authorization-token-optimistic-lock.md](18-authorization-token-optimistic-lock.md) — AUTH-01 token `@Version` / `row_version` (dossier `16`/`17` reserved for open tip cells `#395`/`#397` siblings)
+- [21-charging-transaction-optimistic-lock.md](21-charging-transaction-optimistic-lock.md) — charging_transactions `@Version` / managed-load writer (dossier `19`/`20` reserved for open connector/credential cells)

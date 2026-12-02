@@ -7,6 +7,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.Instant;
 
@@ -39,6 +40,10 @@ public class ChargingTransactionEntity {
     )
     private int lastSequenceNumber;
 
+    @Version
+    @Column(name = "row_version", nullable = false)
+    private long rowVersion;
+
     protected ChargingTransactionEntity() {
     }
 
@@ -52,6 +57,22 @@ public class ChargingTransactionEntity {
             int lastSequenceNumber
     ) {
         this.id = id;
+        this.evseId = evseId;
+        this.connectorId = connectorId;
+        this.status = status;
+        this.startedAt = startedAt;
+        this.endedAt = endedAt;
+        this.lastSequenceNumber = lastSequenceNumber;
+    }
+
+    public void applyLifecycle(
+            int evseId,
+            int connectorId,
+            TransactionStatus status,
+            Instant startedAt,
+            Instant endedAt,
+            int lastSequenceNumber
+    ) {
         this.evseId = evseId;
         this.connectorId = connectorId;
         this.status = status;
@@ -86,5 +107,9 @@ public class ChargingTransactionEntity {
 
     public int getLastSequenceNumber() {
         return lastSequenceNumber;
+    }
+
+    public long getRowVersion() {
+        return rowVersion;
     }
 }
