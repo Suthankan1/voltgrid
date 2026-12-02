@@ -26,4 +26,8 @@ cd services/station-service
 ./mvnw -Dtest=OutboxScheduledBackoffIntegrationTests,OutboxQuarantineReplayIntegrationTests test
 ```
 
+## Tip follow-up
+
+Post–residual-wave tip regression + static contract gate: [13-outbox-retry-quarantine-tip-regression.md](13-outbox-retry-quarantine-tip-regression.md).
+
 Refs [#6](https://github.com/Suthankan1/voltgrid/issues/6), [#64](https://github.com/Suthankan1/voltgrid/issues/64).
