@@ -58,10 +58,33 @@ REQUIRED = {
         'LICENSED_ROUTING_PROVIDER_MODE: LicensedRoutingProviderMode = "DISABLED"',
         "mayClaimGuaranteedArrivalSoc",
         "mayClaimGuaranteedChargerAvailability",
+        "interpretRoutePlannerStatus",
+        "interpretRoutePlan",
         "return false;",
+    ],
+    "apps/driver-web/src/lib/route-planner-api.ts": [
+        "getDriverRoutePlanner",
+        "routePlannerStatus",
+        "routePlan",
+    ],
+    "apps/driver-web/src/lib/route-planner-chrome.ts": [
+        "buildRoutePlannerChromeModel",
+        "arrivalSocGuaranteed: false",
+        "chargerAvailabilityGuaranteed: false",
+    ],
+    "apps/driver-web/src/app/route/page.tsx": [
+        "getDriverRoutePlanner",
+        "buildRoutePlannerChromeModel",
+        "no arrival SoC",
     ],
     "apps/driver-web/tests/route-planner-policy.test.mjs": [
         "route-planner-policy",
+        "gate interpretation refuses live provider and guarantee claims",
+        "plan interpretation never claims SoC or charger availability",
+    ],
+    "apps/driver-web/tests/route-planner-chrome.test.mjs": [
+        "chrome empty state when gate live but no plan id",
+        "chrome live plan refuses guarantee claims",
     ],
     "docs/audit/verification/drv-07/01-route-planner-foundation.md": [
         "LicensedRoutingProviderMode.DISABLED",
@@ -75,6 +98,12 @@ REQUIRED = {
         "Tip SHA",
         "LicensedRoutingProviderMode.DISABLED",
         "No live routing provider",
+    ],
+    "docs/audit/verification/drv-07/05-driver-route-planner-ui.md": [
+        "routePlannerStatus",
+        "routePlan",
+        "DISABLED",
+        "unguaranteed",
     ],
 }
 
@@ -111,6 +140,14 @@ def main() -> int:
     ).read_text(encoding="utf-8")
     if "false,\n                false\n        )" not in status:
         errors.append("RoutePlannerStatusView must keep SoC/availability guarantees false")
+
+    readme = root / "docs/audit/verification/drv-07/README.md"
+    if readme.is_file():
+        text = readme.read_text(encoding="utf-8")
+        if "05-driver-route-planner-ui.md" not in text:
+            errors.append("drv-07/README.md: missing link to 05-driver-route-planner-ui.md")
+    else:
+        errors.append("missing drv-07/README.md")
 
     if errors:
         for err in errors:

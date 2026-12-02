@@ -8,6 +8,7 @@ export type DriverRouteId =
   | "session"
   | "history"
   | "reservations"
+  | "route"
   | "language"
   | "waitlist"
   | "support"
@@ -83,6 +84,14 @@ export const DRIVER_NAV_ITEMS: readonly DriverNavItem[] = [
     id: "reservations",
     path: "/reservations",
     labelKey: "nav.reservations",
+    liveAction: false,
+    primary: false,
+    requiresAuth: true,
+  },
+  {
+    id: "route",
+    path: "/route",
+    labelKey: "nav.route",
     liveAction: false,
     primary: false,
     requiresAuth: true,
