@@ -20,3 +20,5 @@ cd services/station-service
 
 - Live acquirer top-up / capture / payout
 - Closure of #50
+
+Tip regression: [04-wallet-tip-regression.md](04-wallet-tip-regression.md).
