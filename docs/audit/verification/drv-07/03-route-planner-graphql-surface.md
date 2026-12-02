@@ -23,4 +23,6 @@ cd services/station-service
 
 - Licensed routing/map provider enablement
 - Guaranteed arrival SoC or charger availability
+
+Tip regression: [04-route-planner-tip-regression.md](04-route-planner-tip-regression.md).
 - Closure of #55 / #64
