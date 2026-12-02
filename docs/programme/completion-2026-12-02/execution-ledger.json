@@ -1,5 +1,5 @@
 {
-  "as_of_main": "5277fe04f57e9e03d6f047f7f6e0033831e18541",
+  "as_of_main": "aa4040b80ea668d8466e3a69820cc09756b4cbca",
   "scope": "First reconciliation. Issue criteria and task registration are complete; source traces and verification are incremental. Evidence applies to the recorded commit.",
   "field_inheritance": "Each task inherits feature, dependencies, priority, acceptance criteria and external dependencies from its parent. A PR entry supplies changed paths and merge SHA. Unspecified task fields use the defaults below.",
   "task_defaults": {
@@ -20,18 +20,12 @@
     "open_issues": 44,
     "open_product_issues": 43,
     "open_master_issue": 64,
-    "open_implementation_pr": 508,
-    "implementation_branch": "chore/governance-pr-evidence-template",
-    "implementation_head": "c4e7ac17bc0cc7984d9b25fc7b4b9d200acf404a",
-    "verified_hosted_main_runs": {
-      "driver_web": 46935429454,
-      "security": 46935429422,
-      "codeql": 46935429382
-    },
-    "successful_hosted_jobs_on_main": 7,
+    "open_implementation_pr": 509,
+    "implementation_branch": "ci/full-release-candidate-verification",
+    "implementation_head": "b5b448eabcfee164425f38d08d0f5be8b58936ca",
     "ci_observation": "The SHA-filtered query returned zero; the unfiltered runs list and job records confirm success on the exact main SHA. Main merge time was 18:00:35 UTC; runs were created at 18:02:29 UTC.",
     "issues_closed_by_programme": [],
-    "active_task": "Verify PR 508 native pull-request CI and merge through its active main ruleset. Verify main after merge.",
+    "active_task": "CI-008: verify the full hosted release candidate and fix any failing gates.",
     "next_tasks": [
       "CI-008",
       "X-GIT-004",
@@ -48,7 +42,11 @@
         46938434407,
         46938444802
       ],
-      "native_pull_request_results": "Awaiting current candidate job records."
+      "native_pull_request_results": {
+        "security": 46940082310,
+        "codeql": 46940081965,
+        "result": "All six required jobs passed. Zero open PR alerts or review threads. CodeQL reported both languages on head and merge candidate."
+      }
     },
     "local_tests": {
       "operations": {
@@ -71,8 +69,45 @@
         "cwd": "apps/operator-web",
         "command": "node --test tests/auth-store-shared.test.mjs",
         "passed": 6
+      },
+      "operator_web": {
+        "cwd": "apps/operator-web",
+        "command": "pnpm test",
+        "commit": "c4e7ac17bc0cc7984d9b25fc7b4b9d200acf404a",
+        "passed": 449,
+        "failed": 0,
+        "skipped": 0,
+        "environment": "macOS with local socket access. Initial sandbox run was denied bind permission."
+      },
+      "driver_web": {
+        "cwd": "apps/driver-web",
+        "command": "pnpm test",
+        "commit": "c4e7ac17bc0cc7984d9b25fc7b4b9d200acf404a",
+        "passed": 123,
+        "failed": 0,
+        "skipped": 0
       }
-    }
+    },
+    "baseline_main": "5277fe04f57e9e03d6f047f7f6e0033831e18541",
+    "baseline_hosted_main_runs": {
+      "driver_web": 46935429454,
+      "security": 46935429422,
+      "codeql": 46935429382
+    },
+    "baseline_successful_hosted_jobs_on_main": 7,
+    "post_merge_508": {
+      "commit": "aa4040b80ea668d8466e3a69820cc09756b4cbca",
+      "candidate": "320ba6836373938b45b419fe381fb74663d1359a",
+      "tree": "52b7448366be03a16f913f5340684dad5c3b4892",
+      "security": 46941235561,
+      "codeql": 46941235257,
+      "status": "Both push workflows concluded successfully on the merged main SHA."
+    },
+    "verified_hosted_main_runs": {
+      "security": 46941235561,
+      "codeql": 46941235257
+    },
+    "successful_hosted_jobs_on_main": 6
   },
   "issues": {
     "3": {
@@ -1568,6 +1603,14 @@
         ".github/workflows/station-service-ci.yml",
         "docs/audit/current-head/evidence/AUD-NEW-005-main-ci-concurrency.md"
       ]
+    },
+    "508": {
+      "merge_commit": "aa4040b80ea668d8466e3a69820cc09756b4cbca",
+      "title": "PR evidence template and reviewed prose fingerprint",
+      "affected_paths": [
+        ".github/pull_request_template.md",
+        ".gitleaksignore"
+      ]
     }
   },
   "tasks": {
@@ -1887,7 +1930,15 @@
       "parent_issue": 7,
       "requirement": "docs/programme/recovery-2026-12-02/05-engineering-microtask-backlog.md:73",
       "task": "Verify restore and replay",
-      "required_verification": "Restore a PostgreSQL backup in an isolated environment and replay the documented event set; reconcile counts/checksums."
+      "required_verification": "Restore a PostgreSQL backup in an isolated environment and replay the documented event set; reconcile counts/checksums.",
+      "disposition": "SPLIT",
+      "execution_status": "Station and Authorization schema and data restores verified locally. Hosted release and replay evidence pending.",
+      "commit": "b5b448eabcfee164425f38d08d0f5be8b58936ca",
+      "local_evidence": "integration-tests/postgresql-restore/run.sh passed with PostgreSQL 18.6/Flyway 12.4.0. 64 Station and five Authorization migrations validated after restore. Matched 1000 stations, 1000 transactions, 2999 receipts, 1000 commands, 500 pending outbox rows, 1000 token records across two tenants.",
+      "remaining_limitations": "Representative recovery times, Operations and event replay remain separate requirements.",
+      "pull_requests": [
+        509
+      ]
     },
     "ENG-205-10": {
       "parent_issue": 7,
@@ -4672,7 +4723,7 @@
       "requirement": "docs/programme/recovery-2026-12-02/10-cross-cutting-engineering-tasks.md:17",
       "task": "Define single-agent branch protocol",
       "required_verification": "One active task, no force-push and no direct main push.",
-      "execution_status": "PR template in review; wider protocol verification remains",
+      "execution_status": "Canonical template merged. Independent governance protocol criteria remain.",
       "pull_requests": [
         508
       ],
@@ -4684,7 +4735,9 @@
       "hosted_evidence": [
         "https://github.com/Suthankan1/voltgrid/actions/runs/46937449840",
         "https://github.com/Suthankan1/voltgrid/actions/runs/46938434407",
-        "https://github.com/Suthankan1/voltgrid/actions/runs/46938444802"
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46938444802",
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46940082310",
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46940081965"
       ],
       "local_evidence": "12 sections and 11 unchecked template items validated. Full-history Gitleaks on 735 historical commits found 1 prose match before the single fingerprint exception and 0 after. A different commit containing identical prose still triggered the rule."
     },
@@ -5058,16 +5111,19 @@
       "requirement": "docs/programme/recovery-2026-12-02/03-ci-and-merge-governance.md:154",
       "task": "Add a full release-candidate workflow.",
       "disposition": "IMPLEMENT",
-      "execution_status": "Local implementation committed and workflow syntax checked. Awaiting hosted verification.",
+      "execution_status": "Candidate, recovery gate, workflow and telemetry checks passed locally. Full hosted verification required.",
       "affected_paths": [
         ".github/workflows/release-candidate.yml"
       ],
       "remaining_limitations": "Open the release-candidate PR after PR 508 merges and main is verified. The full candidate requires a successful hosted run.",
-      "commit": "77d0206d603d6d037dbb8e7eddc02049db1cf48b",
+      "commit": "b5b448eabcfee164425f38d08d0f5be8b58936ca",
       "branch": "ci/full-release-candidate-verification",
       "local_evidence": [
         "actionlint -shellcheck= .github/workflows/*.yml",
         "actionlint .github/workflows/release-candidate.yml"
+      ],
+      "pull_requests": [
+        509
       ]
     },
     "CI-009": {
@@ -5094,14 +5150,15 @@
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:509",
       "task": "Enforce operation-specific permissions on all Operations GraphQL controllers",
-      "execution_status": "Implementation merged; programme verification pending",
+      "execution_status": "33 schema fields matched to 33 guarded controller methods. Full Operations suite passed.",
       "pull_requests": [
         483
       ],
       "implementation_evidence": [
         "docs/audit/current-head/evidence/AUD-NEW-001-operations-permissions.md"
       ],
-      "local_evidence": "checkpoint.local_tests.operations"
+      "local_evidence": "checkpoint.local_tests.operations",
+      "remaining_limitations": "Independently verify milestone-level cross-service identity and deployment criteria."
     },
     "AUD-NEW-002": {
       "parent_issue": 64,
@@ -5119,14 +5176,16 @@
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:511",
       "task": "Replace AtomicLong ticket reference with durable allocator",
-      "execution_status": "Implementation merged; programme verification pending",
+      "execution_status": "Flyway V13 and database sequence are in main. Upgrade, concurrent independent intake instances and replacement-instance tests passed in the Operations suite.",
       "pull_requests": [
         484
       ],
       "implementation_evidence": [
         "docs/audit/current-head/evidence/AUD-NEW-003-durable-ticket-references.md"
       ],
-      "local_evidence": "checkpoint.local_tests.operations"
+      "local_evidence": "checkpoint.local_tests.operations",
+      "disposition": "ALREADY_VERIFIED",
+      "remaining_limitations": "Legacy writers must be drained before migration during deployment."
     },
     "AUD-NEW-004": {
       "parent_issue": 64,
@@ -5221,14 +5280,16 @@
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:519",
       "task": "Prove page maxima on every Operations collection resolver",
-      "execution_status": "Implementation merged; programme verification pending",
+      "execution_status": "Existing bounded list regressions passed. Four capped collections still expose only the first slice.",
       "pull_requests": [
         487
       ],
       "implementation_evidence": [
         "docs/audit/current-head/evidence/AUD-NEW-011-operations-collection-bounds.md"
       ],
-      "local_evidence": "checkpoint.local_tests.operations"
+      "local_evidence": "checkpoint.local_tests.operations",
+      "disposition": "SPLIT",
+      "remaining_limitations": "Implement bounded cursor traversal and frontend navigation for remaining list-only surfaces, verify tenants, ties and query plans. See ENG-205-05."
     },
     "AUD-NEW-012": {
       "parent_issue": 64,
