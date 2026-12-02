@@ -417,6 +417,7 @@ test("Needs attention, Diagnostics, Help, and all six navigation destinations sa
       "Needs attention",
       "Tickets",
       "Fleets",
+      "Risk review",
       "Diagnostics",
       "Help",
     ]) {
