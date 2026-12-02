@@ -8,7 +8,7 @@ Original cells [01-…](01-fraud-risk-foundation.md), [02-…](02-jpa-fraud-risk
 
 | Field | Value |
 | --- | --- |
-| Tip SHA (authoring) | `22d55332f9bd59be5ce7e8dc4f86c1ff125ac493` (`#357` on `main`) |
+| Tip SHA (authoring) | `8082ade4a9483377ab5412bda52106b2b507d610` (`8082ade4` on `main`) |
 
 ## Contract under test
 
