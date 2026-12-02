@@ -154,3 +154,29 @@ test("chrome model live lists verified sites without inference claims", () => {
   assert.equal(model.items[0].unknownTreatedAsNo, false);
   assert.match(model.items[0].wheelchairLabel, /VERIFIED_YES/);
 });
+
+test("verified list requires active matching evidence and respects stale opt-in", async (t) => {
+  const api = loadModule("lib/accessibility-survey-api.ts");
+  const before = process.env.STATION_GRAPHQL_URL;
+  process.env.STATION_GRAPHQL_URL = "http://localhost/graphql";
+  t.after(() => {
+    if (before === undefined) delete process.env.STATION_GRAPHQL_URL;
+    else process.env.STATION_GRAPHQL_URL = before;
+  });
+  const row = { id: "s", organizationId: "org", siteId: "site", surveyAt: "t", source: "MANUAL",
+    surveyedBy: "ops", wheelchairAccess: "VERIFIED_YES", accessibleParking: "UNKNOWN",
+    connectorReach: "UNKNOWN", approachPath: "UNKNOWN", lighting: "UNKNOWN", assistanceAvailable: "UNKNOWN",
+    notes: null, status: "ACTIVE", stale: false, createdAt: "t" };
+  const gate = { inferenceMode: "DISABLED", inferenceAllowed: false, surveyRecordingAllowed: true, unknownDistinctFromNo: true };
+  for (const [change, includeStale, expected] of [
+    [{}, false, "live"], [{ wheelchairAccess: "UNKNOWN" }, false, "unavailable"],
+    [{ status: "RETIRED" }, false, "unavailable"], [{ organizationId: "other" }, false, "unavailable"],
+    [{ stale: true }, false, "unavailable"], [{ stale: true }, true, "live"],
+  ]) {
+    const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({ data: {
+      accessibilitySurveyStatus: gate, verifiedWheelchairAccessibleSites: [{ ...row, ...change }],
+    } }));
+    assert.equal((await api.getAccessibilitySurveySnapshot({ organizationId: "org", includeStale })).state, expected);
+    fetch.mock.restore();
+  }
+});

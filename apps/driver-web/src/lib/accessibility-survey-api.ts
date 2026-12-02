@@ -151,7 +151,7 @@ export async function getAccessibilitySurveySnapshot(options: {
       ? options.includeStale
       : resolveIncludeStaleSurveys();
   const unavailableGate = interpretAccessibilitySurveyGate(null);
-  const emptyInterpretation = interpretVerifiedAccessibleSites([]);
+  const emptyInterpretation = interpretVerifiedAccessibleSites(null);
 
   if (!options.organizationId) {
     return {
@@ -241,7 +241,8 @@ export async function getAccessibilitySurveySnapshot(options: {
     const surveys: SiteAccessibilitySurveyLike[] = [];
     for (const raw of rawList) {
       const survey = parseSurvey(raw);
-      if (!survey) {
+      if (!survey || survey.organizationId !== options.organizationId || survey.status !== "ACTIVE"
+          || survey.wheelchairAccess !== "VERIFIED_YES" || (survey.stale && !includeStale)) {
         return {
           state: "unavailable",
           message: "A verified accessibility survey row was malformed.",
