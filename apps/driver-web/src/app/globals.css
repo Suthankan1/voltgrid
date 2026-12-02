@@ -203,3 +203,30 @@ a {
   background: var(--drv-surface-raised);
   color: var(--drv-text);
 }
+
+.drv-more {
+  position: relative;
+}
+
+.drv-more nav {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  display: grid;
+  width: min(16rem, calc(100vw - 2rem));
+  max-height: 60dvh;
+  overflow-y: auto;
+  padding: 0.5rem;
+  background: var(--drv-surface);
+  border: 1px solid var(--drv-border);
+  border-radius: var(--drv-radius);
+}
+
+.drv-more a {
+  padding: 0.75rem;
+}
+
+.drv-more a[aria-current="page"] {
+  color: var(--drv-brand);
+  text-decoration: underline;
+}
