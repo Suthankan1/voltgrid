@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "allowances"
   | "sla"
   | "risk"
   | "fleets"
@@ -117,6 +118,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "SLA analytics",
     canonicalHref: "/sla",
     href: "/sla",
+  },
+  {
+    id: "allowances",
+    group: "workspace",
+    label: "Allowances",
+    canonicalHref: "/allowances",
+    href: "/allowances",
   },
   {
     id: "diagnostics",
@@ -367,6 +375,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "OPS-04",
   },
   {
+    canonical: "/allowances",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "FLT-02",
+  },
+  {
     canonical: "/diagnostics",
     legacy: "/operations",
     activeDuringUi102: "/operations",
@@ -566,6 +581,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "SLA analytics", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/allowances") {
+    return {
+      activeNav: "allowances",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Allowances", current: true },
       ],
     };
   }
