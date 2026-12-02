@@ -13,6 +13,7 @@ permissions:
 
 env:
   OIDC_AUDIENCE: voltgrid-api
+  PNPM_STORE_DIR: /home/runner/.pnpm-store
 
 concurrency:
   # PRs cancel superseded runs; main/schedule keyed by immutable SHA so verification is never cancelled by a later push.
@@ -20,9 +21,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  static:
+    name: Static & Unit Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: apps/operator-web
@@ -31,51 +33,28 @@ jobs:
       - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
         with:
           node-version: "26"
-          package-manager-cache: false
       - name: Install pinned package manager
         run: npm install --global pnpm@12.4.2
+      - name: Cache pnpm store
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.PNPM_STORE_DIR }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('apps/operator-web/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline --store-dir "${{ env.PNPM_STORE_DIR }}"
       - name: Operator regression and BFF OIDC security acceptance
         run: pnpm test
       - name: Lint
         run: pnpm lint
       - name: TypeScript type check
         run: pnpm exec tsc --noEmit
-      - name: Production build
-        run: pnpm build
-      - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Start isolated OIDC provider
-        working-directory: .
-        run: |
-          VG_TEST_OIDC_CLIENT_SECRET=$(openssl rand -hex 32)
-          VG_TEST_OIDC_PASSWORD=$(openssl rand -hex 24)
-          export VG_TEST_OIDC_CLIENT_SECRET VG_TEST_OIDC_PASSWORD
-          echo "::add-mask::$VG_TEST_OIDC_CLIENT_SECRET"
-          echo "::add-mask::$VG_TEST_OIDC_PASSWORD"
-          issuer=http://127.0.0.1:8180/realms/voltgrid-test
-          {
-            echo "OIDC_ISSUER=$issuer"
-            echo "OIDC_CLIENT_ID=voltgrid-operator-web"
-            echo "OIDC_CLIENT_SECRET=$VG_TEST_OIDC_CLIENT_SECRET"
-            echo "VG_TEST_OIDC_PASSWORD=$VG_TEST_OIDC_PASSWORD"
-          } >> "$GITHUB_ENV"
-          docker compose -f compose.oidc-test.yaml up -d
-          curl -fsS --max-time 5 --retry 20 --retry-all-errors --retry-delay 2 "$issuer/.well-known/openid-configuration" >/dev/null
-      - name: Operator browser regression tests
-        run: pnpm test:e2e
-      - name: Automated accessibility tests (WCAG 2.2 AA)
-        run: pnpm test:a11y
-      - name: Stop isolated OIDC provider
-        if: ${{ always() && env.OIDC_CLIENT_SECRET != '' }}
-        working-directory: .
-        run: VG_TEST_OIDC_CLIENT_SECRET="$OIDC_CLIENT_SECRET" docker compose -f compose.oidc-test.yaml down -v
 
-  cross-browser:
+  build:
+    name: Production Build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    needs: test
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: apps/operator-web
@@ -84,16 +63,49 @@ jobs:
       - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
         with:
           node-version: "26"
-          package-manager-cache: false
       - name: Install pinned package manager
         run: npm install --global pnpm@12.4.2
+      - name: Cache pnpm store
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.PNPM_STORE_DIR }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('apps/operator-web/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline --store-dir "${{ env.PNPM_STORE_DIR }}"
+      - name: Cache Next.js build cache
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: apps/operator-web/.next/cache
+          key: ${{ runner.os }}-nextjs-operator-${{ hashFiles('apps/operator-web/pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-operator-${{ hashFiles('apps/operator-web/pnpm-lock.yaml') }}-
+            ${{ runner.os }}-nextjs-operator-
       - name: Production build
         run: pnpm build
-      - name: Install Chromium, Firefox, and WebKit
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - name: Start isolated OIDC provider
+      - name: Upload Next.js build artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.1
+        with:
+          name: operator-web-next
+          path: |
+            apps/operator-web/.next/**
+            !apps/operator-web/.next/cache/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  e2e-session-lifecycle:
+    name: E2E (Chromium Session Lifecycle)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: build
+    defaults:
+      run:
+        working-directory: apps/operator-web
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Launch isolated OIDC provider in background
         working-directory: .
         run: |
           VG_TEST_OIDC_CLIENT_SECRET=$(openssl rand -hex 32)
@@ -109,10 +121,267 @@ jobs:
             echo "VG_TEST_OIDC_PASSWORD=$VG_TEST_OIDC_PASSWORD"
           } >> "$GITHUB_ENV"
           docker compose -f compose.oidc-test.yaml up -d
-          curl -fsS --max-time 5 --retry 20 --retry-all-errors --retry-delay 2 "$issuer/.well-known/openid-configuration" >/dev/null
-      - name: Cross-browser operator matrix
-        run: pnpm test:e2e:cross-browser
+      - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
+        with:
+          node-version: "26"
+      - name: Install pinned package manager
+        run: npm install --global pnpm@12.4.2
+      - name: Cache pnpm store
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.PNPM_STORE_DIR }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('apps/operator-web/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline --store-dir "${{ env.PNPM_STORE_DIR }}"
+      - name: Download Next.js build artifact
+        uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
+        with:
+          name: operator-web-next
+          path: apps/operator-web/.next
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: /home/runner/.cache/ms-playwright
+          key: ${{ runner.os }}-pw-chromium-${{ hashFiles('apps/operator-web/pnpm-lock.yaml') }}
+      - name: Install Chromium
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            pnpm exec playwright install-deps chromium
+          else
+            pnpm exec playwright install --with-deps chromium
+          fi
+      - name: Wait for isolated OIDC provider
+        working-directory: .
+        run: curl -fsS --max-time 5 --retry 30 --retry-all-errors --retry-delay 1 "$OIDC_ISSUER/.well-known/openid-configuration" >/dev/null
+      - name: Session lifecycle and token refresh tests
+        run: pnpm exec playwright test --project=chromium e2e/session-lifecycle.spec.ts
+      - name: Upload Playwright failure traces
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.1
+        with:
+          name: operator-web-traces-session-lifecycle
+          path: |
+            apps/operator-web/test-results
+            apps/operator-web/playwright-report
+          retention-days: 7
       - name: Stop isolated OIDC provider
         if: ${{ always() && env.OIDC_CLIENT_SECRET != '' }}
         working-directory: .
         run: VG_TEST_OIDC_CLIENT_SECRET="$OIDC_CLIENT_SECRET" docker compose -f compose.oidc-test.yaml down -v
+
+  e2e-chromium:
+    name: E2E Chromium (Shard ${{ matrix.shard }}/${{ matrix.shards }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+        shards: [3]
+    defaults:
+      run:
+        working-directory: apps/operator-web
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Launch isolated OIDC provider in background
+        working-directory: .
+        run: |
+          VG_TEST_OIDC_CLIENT_SECRET=$(openssl rand -hex 32)
+          VG_TEST_OIDC_PASSWORD=$(openssl rand -hex 24)
+          export VG_TEST_OIDC_CLIENT_SECRET VG_TEST_OIDC_PASSWORD
+          echo "::add-mask::$VG_TEST_OIDC_CLIENT_SECRET"
+          echo "::add-mask::$VG_TEST_OIDC_PASSWORD"
+          issuer=http://127.0.0.1:8180/realms/voltgrid-test
+          {
+            echo "OIDC_ISSUER=$issuer"
+            echo "OIDC_CLIENT_ID=voltgrid-operator-web"
+            echo "OIDC_CLIENT_SECRET=$VG_TEST_OIDC_CLIENT_SECRET"
+            echo "VG_TEST_OIDC_PASSWORD=$VG_TEST_OIDC_PASSWORD"
+          } >> "$GITHUB_ENV"
+          docker compose -f compose.oidc-test.yaml up -d
+      - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
+        with:
+          node-version: "26"
+      - name: Install pinned package manager
+        run: npm install --global pnpm@12.4.2
+      - name: Cache pnpm store
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.PNPM_STORE_DIR }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('apps/operator-web/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline --store-dir "${{ env.PNPM_STORE_DIR }}"
+      - name: Download Next.js build artifact
+        uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
+        with:
+          name: operator-web-next
+          path: apps/operator-web/.next
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: /home/runner/.cache/ms-playwright
+          key: ${{ runner.os }}-pw-chromium-${{ hashFiles('apps/operator-web/pnpm-lock.yaml') }}
+      - name: Install Chromium
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            pnpm exec playwright install-deps chromium
+          else
+            pnpm exec playwright install --with-deps chromium
+          fi
+      - name: Wait for isolated OIDC provider
+        working-directory: .
+        run: curl -fsS --max-time 5 --retry 30 --retry-all-errors --retry-delay 1 "$OIDC_ISSUER/.well-known/openid-configuration" >/dev/null
+      - name: Operator browser regression & WCAG 2.2 AA tests (shard ${{ matrix.shard }}/${{ matrix.shards }})
+        run: |
+          set -euo pipefail
+          case "${{ matrix.shard }}" in
+            1)
+              SPECS=(
+                e2e/cross-browser.spec.ts
+                e2e/a11y.spec.ts
+              )
+              ;;
+            2)
+              SPECS=(
+                e2e/operator.spec.ts
+                e2e/shell.spec.ts
+                e2e/ui-primitives.spec.ts
+                e2e/browser-security.spec.ts
+                e2e/membership-session.spec.ts
+              )
+              ;;
+            3)
+              mapfile -t SPECS < <(find e2e -maxdepth 1 -name '*.spec.ts' \
+                ! -name 'session-lifecycle.spec.ts' \
+                ! -name 'cross-browser.spec.ts' \
+                ! -name 'a11y.spec.ts' \
+                ! -name 'operator.spec.ts' \
+                ! -name 'shell.spec.ts' \
+                ! -name 'ui-primitives.spec.ts' \
+                ! -name 'browser-security.spec.ts' \
+                ! -name 'membership-session.spec.ts' \
+                | sort)
+              ;;
+            *)
+              echo "Unexpected shard ${{ matrix.shard }}" >&2
+              exit 1
+              ;;
+          esac
+          pnpm exec playwright test --project=chromium "${SPECS[@]}"
+      - name: Upload Playwright failure traces
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.1
+        with:
+          name: operator-web-traces-chromium-${{ matrix.shard }}
+          path: |
+            apps/operator-web/test-results
+            apps/operator-web/playwright-report
+          retention-days: 7
+      - name: Stop isolated OIDC provider
+        if: ${{ always() && env.OIDC_CLIENT_SECRET != '' }}
+        working-directory: .
+        run: VG_TEST_OIDC_CLIENT_SECRET="$OIDC_CLIENT_SECRET" docker compose -f compose.oidc-test.yaml down -v
+
+  cross-browser:
+    name: Cross-Browser (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    defaults:
+      run:
+        working-directory: apps/operator-web
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Launch isolated OIDC provider in background
+        working-directory: .
+        run: |
+          VG_TEST_OIDC_CLIENT_SECRET=$(openssl rand -hex 32)
+          VG_TEST_OIDC_PASSWORD=$(openssl rand -hex 24)
+          export VG_TEST_OIDC_CLIENT_SECRET VG_TEST_OIDC_PASSWORD
+          echo "::add-mask::$VG_TEST_OIDC_CLIENT_SECRET"
+          echo "::add-mask::$VG_TEST_OIDC_PASSWORD"
+          issuer=http://127.0.0.1:8180/realms/voltgrid-test
+          {
+            echo "OIDC_ISSUER=$issuer"
+            echo "OIDC_CLIENT_ID=voltgrid-operator-web"
+            echo "OIDC_CLIENT_SECRET=$VG_TEST_OIDC_CLIENT_SECRET"
+            echo "VG_TEST_OIDC_PASSWORD=$VG_TEST_OIDC_PASSWORD"
+          } >> "$GITHUB_ENV"
+          docker compose -f compose.oidc-test.yaml up -d
+      - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
+        with:
+          node-version: "26"
+      - name: Install pinned package manager
+        run: npm install --global pnpm@12.4.2
+      - name: Cache pnpm store
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.PNPM_STORE_DIR }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('apps/operator-web/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline --store-dir "${{ env.PNPM_STORE_DIR }}"
+      - name: Download Next.js build artifact
+        uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
+        with:
+          name: operator-web-next
+          path: apps/operator-web/.next
+      - name: Cache Playwright ${{ matrix.browser }}
+        id: pw-cache
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: /home/runner/.cache/ms-playwright
+          key: ${{ runner.os }}-pw-${{ matrix.browser }}-${{ hashFiles('apps/operator-web/pnpm-lock.yaml') }}
+      - name: Install ${{ matrix.browser }} (and Chromium for globalSetup)
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            pnpm exec playwright install-deps chromium ${{ matrix.browser }}
+          else
+            pnpm exec playwright install --with-deps chromium ${{ matrix.browser }}
+          fi
+      - name: Wait for isolated OIDC provider
+        working-directory: .
+        run: curl -fsS --max-time 5 --retry 30 --retry-all-errors --retry-delay 1 "$OIDC_ISSUER/.well-known/openid-configuration" >/dev/null
+      - name: Cross-browser operator matrix (${{ matrix.browser }})
+        run: pnpm exec playwright test e2e/operator.spec.ts e2e/shell.spec.ts e2e/cross-browser.spec.ts --project=${{ matrix.browser }}
+      - name: Upload Playwright failure traces
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.1
+        with:
+          name: operator-web-traces-${{ matrix.browser }}
+          path: |
+            apps/operator-web/test-results
+            apps/operator-web/playwright-report
+          retention-days: 7
+      - name: Stop isolated OIDC provider
+        if: ${{ always() && env.OIDC_CLIENT_SECRET != '' }}
+        working-directory: .
+        run: VG_TEST_OIDC_CLIENT_SECRET="$OIDC_CLIENT_SECRET" docker compose -f compose.oidc-test.yaml down -v
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    needs: [static, build, e2e-session-lifecycle, e2e-chromium, cross-browser]
+    if: always()
+    steps:
+      - name: Require all Operator Web checks
+        run: |
+          set -euo pipefail
+          test "${{ needs.static.result }}" = "success"
+          test "${{ needs.build.result }}" = "success"
+          test "${{ needs.e2e-session-lifecycle.result }}" = "success"
+          test "${{ needs.e2e-chromium.result }}" = "success"
+          test "${{ needs.cross-browser.result }}" = "success"
+          echo "All Operator Web static, build, Chromium, a11y, and cross-browser checks passed"

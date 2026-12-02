@@ -11,6 +11,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PNPM_STORE_DIR: /home/runner/.pnpm-store
+
 concurrency:
   # PRs cancel superseded runs; main keyed by immutable SHA so verification is never cancelled by a later push.
   group: driver-web-${{ github.event.pull_request.number || github.sha }}
@@ -28,11 +31,17 @@ jobs:
       - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
         with:
           node-version: "26"
-          package-manager-cache: false
       - name: Install pinned package manager
         run: npm install --global pnpm@12.4.2
+      - name: Cache pnpm store
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ${{ env.PNPM_STORE_DIR }}
+          key: ${{ runner.os }}-pnpm-driver-${{ hashFiles('apps/driver-web/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-driver-
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline --store-dir "${{ env.PNPM_STORE_DIR }}"
       - name: Unit tests
         run: pnpm test
       - name: Lint

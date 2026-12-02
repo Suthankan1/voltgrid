@@ -2,6 +2,7 @@ package com.voltgrid.station.persistence;
 
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,6 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Testcontainers
+@Tag("integration")
 class AdministrativeAuditRuntimeRoleTests {
 
     private static final String MIGRATION_ROLE = "station_migrator_audit_role";
