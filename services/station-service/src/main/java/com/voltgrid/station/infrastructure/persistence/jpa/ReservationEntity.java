@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -30,6 +31,10 @@ public class ReservationEntity {
 
     @Column(name = "status", nullable = false, length = 32)
     private String status;
+
+    @Version
+    @Column(name = "row_version", nullable = false)
+    private long rowVersion;
 
     @Column(name = "window_start", nullable = false)
     private Instant windowStart;
@@ -117,6 +122,10 @@ public class ReservationEntity {
 
     public String getStatus() {
         return status;
+    }
+
+    public long getRowVersion() {
+        return rowVersion;
     }
 
     public Instant getWindowStart() {
