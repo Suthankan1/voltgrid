@@ -72,7 +72,7 @@ test("session capacity preserves active records and a fresh process store has no
 });
 
 test("ADMIN_NAV_ITEMS defines administrative areas including AUTH-01 tokens", () => {
-  assert.equal(ADMIN_NAV_ITEMS.length, 6);
+  assert.equal(ADMIN_NAV_ITEMS.length, 7);
 
   const ids = ADMIN_NAV_ITEMS.map(i => i.id);
   assert.deepEqual(ids, [
@@ -81,6 +81,7 @@ test("ADMIN_NAV_ITEMS defines administrative areas including AUTH-01 tokens", ()
     "credentials",
     "tokens",
     "wallet",
+    "offline-local-list",
     "audit",
   ]);
 
@@ -117,6 +118,9 @@ test("resolveRouteMeta correctly resolves admin and login breadcrumbs", () => {
 
   const walletMeta = resolveRouteMeta("/admin/wallet");
   assert.equal(walletMeta.breadcrumbs[2].label, "Wallet");
+
+  const offlineMeta = resolveRouteMeta("/admin/offline-local-list");
+  assert.equal(offlineMeta.breadcrumbs[2].label, "Offline local list");
 
   const auditMeta = resolveRouteMeta("/admin/audit");
   assert.equal(auditMeta.breadcrumbs[2].label, "Audit Trail");

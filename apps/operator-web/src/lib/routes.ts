@@ -143,6 +143,13 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
       "PAY-04 sandbox wallet ledger. Live top-up/capture/payout stay DISABLED.",
   },
   {
+    id: "offline-local-list",
+    label: "Offline local list",
+    href: "/admin/offline-local-list",
+    description:
+      "AUTH-02 OfflineLocalListMode gate. SendLocalList and offline idToken authorize stay DISABLED.",
+  },
+  {
     id: "audit",
     label: "Administrative Audit Trail",
     href: "/admin/audit",
@@ -450,6 +457,8 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
         ? "RFID / Authorization Tokens"
         : sub === "wallet"
         ? "Wallet"
+        : sub === "offline-local-list"
+        ? "Offline local list"
         : sub === "audit"
         ? "Audit Trail"
         : "Administration";
