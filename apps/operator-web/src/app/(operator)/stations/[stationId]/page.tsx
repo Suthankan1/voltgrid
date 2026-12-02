@@ -11,7 +11,7 @@ import { StationSessionsSection } from "@/components/stations/station-sessions-s
 import { getSession } from "@/lib/auth";
 import { decodePathIdentifier } from "@/lib/path-identifier";
 import { getRemoteCommandCapabilityStatus } from "@/lib/remote-command-capability-api";
-import { sanitizeStationsReturnPath } from "@/lib/routes";
+import { sanitizeStationsReturnPath, stationReturnLabel } from "@/lib/routes";
 import { getStationPageData } from "@/lib/station-api";
 import {
   buildStationDetailModel,
@@ -55,10 +55,7 @@ export default async function StationPage({
 
   if (pageData.state === "unavailable") {
     const backHref = returnPath ?? "/stations";
-    const backLabel =
-      backHref === "/attention"
-        ? "Back to Needs attention"
-        : "Back to charging stations";
+    const backLabel = stationReturnLabel(backHref);
     return (
       <div className="space-y-6">
         <div>

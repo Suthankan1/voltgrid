@@ -6,6 +6,8 @@ import type { OperationalTicketsPresentationModel } from "@/lib/operational-tick
 
 export interface TicketsTriageViewProps {
   model: OperationalTicketsPresentationModel;
+  continuation?: boolean;
+  limited?: boolean;
 }
 
 function formatStatus(status: string): string {
@@ -15,13 +17,19 @@ function formatStatus(status: string): string {
 /**
  * OPS-02 operational ticket triage queue — partner bridge and auto-intake stay DISABLED.
  */
-export function TicketsTriageView({ model }: TicketsTriageViewProps) {
+export function TicketsTriageView({ model, continuation, limited }: TicketsTriageViewProps) {
   return (
     <div className="space-y-6">
       <PageHeader
         title="Tickets"
-        description="Triage up to 50 tickets for the active organization, most recently updated first."
+        description="Tickets for the active organization, most recently updated first."
       />
+
+      {limited && (
+        <Alert variant="info" announce="polite" title="Limited ticket list">
+          Pagination is unavailable. This list shows up to 50 recent tickets.
+        </Alert>
+      )}
 
       <Alert variant="info" announce="none" title="Partner and auto-intake gates">
         {model.partnerGate.detail} Reported mode:{" "}
@@ -41,7 +49,7 @@ export function TicketsTriageView({ model }: TicketsTriageViewProps) {
           description={
             model.availability === "unavailable"
               ? "Ticket queue could not be loaded"
-              : "Tickets awaiting assignment in this list"
+              : "Tickets awaiting assignment on this page"
           }
         />
         <MetricCard
@@ -50,7 +58,7 @@ export function TicketsTriageView({ model }: TicketsTriageViewProps) {
           description={
             model.availability === "unavailable"
               ? "Ticket queue could not be loaded"
-              : "Tickets with an assignee in this list"
+              : "Tickets with an assignee on this page"
           }
         />
       </section>
@@ -66,8 +74,8 @@ export function TicketsTriageView({ model }: TicketsTriageViewProps) {
         <EmptyState
           headingAs="h2"
           kind="empty"
-          title="No operational tickets"
-          description="Operations Service returned an empty triage queue for this organization. Partner bridges and Alertmanager auto-intake stay DISABLED — create tickets only through verified intake surfaces."
+          title={continuation ? "No more tickets on this page" : "No operational tickets"}
+          description={continuation ? "Return to an earlier page to see recent tickets." : "Operations Service returned an empty triage queue for this organization."}
         />
       ) : null}
 

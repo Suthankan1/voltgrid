@@ -42,7 +42,7 @@ function countByStatus(
   return tickets.filter((ticket) => ticket.status === status).length;
 }
 
-function toListItem(ticket: OperationalTicket): TicketListItemPresentation {
+function toListItem(ticket: OperationalTicket, returnPath: string): TicketListItemPresentation {
   return {
     id: ticket.id,
     referenceCode: ticket.referenceCode,
@@ -53,7 +53,7 @@ function toListItem(ticket: OperationalTicket): TicketListItemPresentation {
     updatedAt: ticket.updatedAt,
     stationId: ticket.stationId,
     stationHref: ticket.stationId
-      ? `${buildStationHref(ticket.stationId)}?returnTo=${encodeURIComponent("/tickets")}`
+      ? `${buildStationHref(ticket.stationId)}?returnTo=${encodeURIComponent(returnPath)}`
       : null,
     transactionId: ticket.transactionId,
     assigneeSubjectId: ticket.assigneeSubjectId,
@@ -67,6 +67,7 @@ function toListItem(ticket: OperationalTicket): TicketListItemPresentation {
  */
 export function buildOperationalTicketsModel(
   snapshot: OperationalTicketsSnapshot,
+  returnPath = "/tickets",
 ): OperationalTicketsPresentationModel {
   if (snapshot.state === "unavailable") {
     return {
@@ -97,6 +98,6 @@ export function buildOperationalTicketsModel(
     partnerGate,
     openCount: countByStatus(snapshot.tickets, "OPEN"),
     assignedCount: countByStatus(snapshot.tickets, "ASSIGNED"),
-    items: snapshot.tickets.map(toListItem),
+    items: snapshot.tickets.map(ticket => toListItem(ticket, returnPath)),
   };
 }
