@@ -1,11 +1,24 @@
 import { createServer } from 'node:http';
 const registered = new Map();
 let membership = "ORG_OWNER";
+let ticketPagingConfigured = true;
+const fixtureTickets = Array.from({ length: 61 }, (_, index) => ({
+ id:`tkt-fixture-${index+1}`, organizationId:'org_fixture_a', referenceCode:`OPS-2026-${String(index+1).padStart(4,"0")}`,
+ source:'OPERATOR_REPORT', severity:'HIGH', status:'OPEN', stationId:'CP-1', transactionId:null, connectorKey:null,
+ subject:'Fixture charger offline report', details:null, ownerSubjectId:'user-fixture', assigneeSubjectId:null,
+ version:1, createdAt:'2026-12-01T06:00:00Z', updatedAt:new Date(Date.UTC(2026,11,2,6,5) - index*1000).toISOString(),
+ resolvedAt:null, closedAt:null, partnerIntegrationMode:'DISABLED'
+}));
 const station = {id:'CP-1',name:'Colombo Central',status:'ONLINE'};
 const transaction = {stationId:'CP-1',transactionId:'TX-1',evseId:1,connectorId:1,status:'ENDED',startedAt:'2026-10-08T08:00:00Z',endedAt:'2026-10-08T09:00:00Z',lastSequenceNumber:2};
 const completeness = {status:'COMPLETE',firstSequenceNumber:0,lastSequenceNumber:2,missingSequenceNumbers:[]};
 createServer(async (req,res) => {
  const url = new URL(req.url, "http://127.0.0.1");
+ if (url.pathname === "/__ticket-pagination" && req.method === "POST") {
+  ticketPagingConfigured = url.searchParams.get("configured") !== "false";
+  res.writeHead(204).end();
+  return;
+ }
  if (url.pathname === "/__membership" && req.method === "POST") {
   const state = url.searchParams.get("state");
   if (!["ORG_OWNER", "SUPPORT", "REVOKED", "UNAVAILABLE"].includes(state)) {
@@ -48,15 +61,30 @@ createServer(async (req,res) => {
  else if(query.includes('OperatorNetworkTransactionPage')) data={networkTransactionPage:{content:[{transaction,completeness}],page:variables.page,size:variables.size,totalElements:1,totalPages:1,hasNext:false}};
  else if(query.includes('OperatorTransactionData')) data={transactionCompleteness:completeness,transactionMeterSamples:[]};
  else if(query.includes('OperatorTransaction(')) data={transaction:['TX-1','TX%1'].includes(variables.transactionId)?{...transaction,transactionId:variables.transactionId}:null};
- else if(query.includes('OperatorOperationalTicketsTriage')) data={
-  operationalTicketPartnerMode:{partnerIntegrationMode:'DISABLED',partnerBridgeEnabled:false,observabilityAutoIntakeEnabled:false},
-  operationalTickets:[{
-    id:'tkt-fixture-1',organizationId:'org_fixture_a',referenceCode:'OPS-2026-0001',source:'OPERATOR_REPORT',severity:'HIGH',status:'OPEN',
-    stationId:'CP-1',transactionId:null,connectorKey:null,subject:'Fixture charger offline report',details:null,
-    ownerSubjectId:'user-fixture',assigneeSubjectId:null,version:1,
-    createdAt:'2026-12-02T06:00:00Z',updatedAt:'2026-12-02T06:05:00Z',resolvedAt:null,closedAt:null,partnerIntegrationMode:'DISABLED'
-  }]
- };
+ else if(query.includes('OperatorOperationalTickets')) {
+  if (variables.organizationId !== 'org_fixture_a' || !req.headers.authorization?.startsWith('Bearer ')) {
+   res.writeHead(403).end();return;
+  }
+  const operationalTicketPartnerMode = {partnerIntegrationMode:'DISABLED',partnerBridgeEnabled:false,observabilityAutoIntakeEnabled:false};
+  if (query.includes('OperatorOperationalTicketsLegacy')) {
+   data = { operationalTicketPartnerMode, operationalTickets: fixtureTickets.slice(0, 50) };
+  } else if (!ticketPagingConfigured) {
+   res.setHeader('Content-Type','application/json');
+   res.end(JSON.stringify({errors:[{extensions:{code:'TICKET_CURSOR_UNCONFIGURED'}}]}));return;
+  } else {
+   const pageStarts = [null, 'cursor-two', 'cursor-three', 'cursor-four'];
+   const page = pageStarts.indexOf(variables.after);
+   if (page === -1) {
+    res.setHeader('Content-Type','application/json');
+    res.end(JSON.stringify({errors:[{message:'Invalid operational ticket cursor',extensions:{code:'BAD_REQUEST'}}]}));return;
+   }
+   const offset = page * 20;
+   data = { operationalTicketPartnerMode, operationalTicketConnection:{
+    nodes:fixtureTickets.slice(offset, offset+20),
+    pageInfo:{hasNextPage:offset+20<fixtureTickets.length,endCursor:pageStarts[page+1]??'last-cursor'}
+   } };
+  }
+ }
  else if(query.includes('OperatorFleetPortal')) data={
   fleetPortalStatus:{financeViewMode:'DISABLED',financeViewsEnabled:false,readinessClaimAllowed:false},
   fleets:[{id:'flt-fixture-1',organizationId:'org_fixture_a',name:'Colombo Depot Fleet',status:'ACTIVE',createdAt:'2026-12-01T00:00:00Z',updatedAt:'2026-12-02T00:00:00Z'}]

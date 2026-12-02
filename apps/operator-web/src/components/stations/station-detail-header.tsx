@@ -1,3 +1,4 @@
+import { stationReturnLabel } from "@/lib/routes";
 import Link from "next/link";
 import { Alert } from "@/components/ui/alert";
 import { StationStatusIndicator } from "@/components/ui/status-indicator";
@@ -28,10 +29,7 @@ const SECTION_LINKS: Array<{
  */
 export function StationDetailHeader({ model }: StationDetailHeaderProps) {
   const backHref = model.returnPath ?? "/stations";
-  const backLabel =
-    backHref === "/attention"
-      ? "Back to Needs attention"
-      : "Back to charging stations";
+  const backLabel = stationReturnLabel(backHref);
 
   return (
     <header className="space-y-5">
