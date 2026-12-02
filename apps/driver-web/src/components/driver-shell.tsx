@@ -56,6 +56,14 @@ export function DriverShell({
           </Link>
           <Link
             className="drv-muted"
+            href="/micromobility"
+            aria-current={activePath === "/micromobility" ? "page" : undefined}
+            style={{ fontWeight: 600 }}
+          >
+            Micromobility
+          </Link>
+          <Link
+            className="drv-muted"
             href="/sign-in"
             aria-current={activePath === "/sign-in" ? "page" : undefined}
             style={{ fontWeight: 600 }}

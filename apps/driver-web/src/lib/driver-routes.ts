@@ -11,6 +11,7 @@ export type DriverRouteId =
   | "route"
   | "language"
   | "waitlist"
+  | "micromobility"
   | "support"
   | "payment"
   | "vehicles"
@@ -111,6 +112,14 @@ export const DRIVER_NAV_ITEMS: readonly DriverNavItem[] = [
     liveAction: false,
     primary: false,
     requiresAuth: true,
+  },
+  {
+    id: "micromobility",
+    path: "/micromobility",
+    labelKey: "nav.micromobility",
+    liveAction: false,
+    primary: false,
+    requiresAuth: false,
   },
   {
     id: "support",
