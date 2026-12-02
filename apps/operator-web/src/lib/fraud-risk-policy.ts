@@ -27,3 +27,55 @@ export function redactEvidence(evidence: Record<string, string>): Record<string,
   }
   return out;
 }
+
+
+export type FraudRiskStatusLike = {
+  adverseActionMode: string;
+  adverseActionAllowed: boolean;
+  manualReviewRequired: boolean;
+};
+
+export type FraudRiskGateInterpretation = {
+  adverseActionAllowed: boolean;
+  manualReviewRequired: boolean;
+  adverseModeLabel: string;
+  detail: string;
+};
+
+/**
+ * Fail-closed ADM-04 adverse-action interpretation for operator UI.
+ * GraphQL ENABLED claims still render as DISABLED.
+ */
+export function interpretFraudRiskStatus(
+  status: FraudRiskStatusLike | null | undefined,
+): FraudRiskGateInterpretation {
+  if (!status) {
+    return {
+      adverseActionAllowed: false,
+      manualReviewRequired: true,
+      adverseModeLabel: "DISABLED",
+      detail:
+        "Fraud risk gates could not be verified — automatic adverse actions stay DISABLED; manual review remains required.",
+    };
+  }
+
+  const reported = status.adverseActionMode.trim().toUpperCase();
+  const honestDisabled = reported === "DISABLED";
+  if (!honestDisabled || status.adverseActionAllowed) {
+    return {
+      adverseActionAllowed: false,
+      manualReviewRequired: true,
+      adverseModeLabel: "DISABLED",
+      detail:
+        "AdverseActionMode stays DISABLED — automatic adverse actions remain withheld regardless of GraphQL claims; flags queue for manual review only.",
+    };
+  }
+
+  return {
+    adverseActionAllowed: false,
+    manualReviewRequired: true,
+    adverseModeLabel: "DISABLED",
+    detail:
+      "AdverseActionMode is DISABLED. Queued flags require human review; automatic account/session adverse actions stay withheld.",
+  };
+}

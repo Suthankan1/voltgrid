@@ -61,6 +61,14 @@ createServer(async (req,res) => {
   fleetPortalStatus:{financeViewMode:'DISABLED',financeViewsEnabled:false,readinessClaimAllowed:false},
   fleets:[{id:'flt-fixture-1',organizationId:'org_fixture_a',name:'Colombo Depot Fleet',status:'ACTIVE',createdAt:'2026-12-01T00:00:00Z',updatedAt:'2026-12-02T00:00:00Z'}]
  };
+ else if(query.includes('OperatorFraudRiskQueue')) data={
+  fraudRiskStatus:{adverseActionMode:'DISABLED',adverseActionAllowed:false,manualReviewRequired:true},
+  fraudRiskQueue:[{
+    id:'frf-fixture-1',organizationId:'org_fixture_a',ruleId:'rule-1',signalType:'DUPLICATE_START',
+    severity:'HIGH',status:'OPEN',subjectRef:'sub-1',stationId:'CP-1',transactionId:null,
+    reasonSummary:'Fixture risk flag',createdAt:'2026-12-02T06:00:00Z',reviewedAt:null,reviewerSubjectId:null,adverseActionMode:'DISABLED'
+  }]
+ };
  else {res.writeHead(400);res.end('Unexpected query');return;}
  res.setHeader('Content-Type','application/json');res.end(JSON.stringify({data}));
 }).listen(4311,'127.0.0.1');

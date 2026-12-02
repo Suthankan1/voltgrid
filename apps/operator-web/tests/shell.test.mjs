@@ -87,6 +87,7 @@ test("Sidebar renders approved Workspace and Support destinations without disabl
   assert.match(html, /href="\/gateway"[^>]*>.*Licensed\ gateway/);
   assert.match(html, /href="\/lankaqr"[^>]*>.*LANKAQR/);
   assert.match(html, /href="\/fleets"[^>]*>.*Fleets/);
+  assert.match(html, /href="\/risk"[^>]*>.*Risk\ review/);
   assert.match(html, /href="\/diagnostics"[^>]*>.*Diagnostics/);
   assert.match(html, /href="\/help"[^>]*>.*Help/);
   assert.doesNotMatch(html, />Soon<\/span>/);

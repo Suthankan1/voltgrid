@@ -23,6 +23,7 @@ const PRIMARY_NAV_ROUTES = [
   ["/attention", "Needs attention"],
   ["/tickets", "Tickets"],
   ["/fleets", "Fleets"],
+  ["/risk", "Risk review"],
   ["/diagnostics", "Diagnostics"],
   ["/help", "Help"],
 ] as const;
