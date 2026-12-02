@@ -40,7 +40,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Live OCPP WebSocket: Accepted CALLRESULT is acknowledgement only (not charging);
- * matching TransactionEvent with remoteStartId advances the command to OBSERVED.
+ * matching TransactionEvent (Started via remoteStartId / Ended via transactionId)
+ * advances the command to OBSERVED.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "voltgrid.security.require-auth=false",
@@ -178,6 +179,126 @@ class OcppWebSocketSimulatorObservedLifecycleIntegrationTests {
         assertThat(session.isOpen()).isTrue();
     }
 
+    @Test
+    void stopAcceptedCallResultIsNotObservedUntilMatchingEndedTransactionEvent() throws Exception {
+        int remoteStartId = 61003;
+        String txId = UUID.randomUUID().toString();
+
+        var start = commandService.requestStartTransaction(
+                STATION_ID, 1, "RFID-OBSERVED-STOP", String.valueOf(remoteStartId),
+                "obs-stop-start-" + UUID.randomUUID());
+        JsonNode startCall = awaitOutboundCall("RequestStartTransaction");
+        session.sendMessage(new TextMessage("""
+                [3,"%s",{"status":"Accepted"}]
+                """.formatted(startCall.get(1).asString()).trim()));
+        awaitCommandStatus(start.id(), CommandStatus.ACCEPTED);
+
+        session.sendMessage(new TextMessage("""
+                [2,"tx-started-for-stop","TransactionEvent",{
+                  "eventType":"Started",
+                  "timestamp":"2026-12-02T04:50:00Z",
+                  "triggerReason":"Authorized",
+                  "seqNo":0,
+                  "transactionInfo":{"transactionId":"%s","remoteStartId":%d},
+                  "evse":{"id":1,"connectorId":1}
+                }]
+                """.formatted(txId, remoteStartId).replace("\n", "").trim()));
+        awaitCallResult("tx-started-for-stop");
+        awaitCommandStatus(start.id(), CommandStatus.OBSERVED);
+
+        var stop = commandService.requestStopTransaction(
+                STATION_ID, txId, "obs-stop-" + UUID.randomUUID());
+        JsonNode stopCall = awaitOutboundCall("RequestStopTransaction");
+        String stopMessageId = stopCall.get(1).asString();
+        assertThat(stopMessageId).isEqualTo(stop.messageId());
+
+        session.sendMessage(new TextMessage("""
+                [3,"%s",{"status":"Accepted"}]
+                """.formatted(stopMessageId).trim()));
+
+        awaitCommandStatus(stop.id(), CommandStatus.ACCEPTED);
+        var acceptedStop = commandService.getCommand(stop.id()).orElseThrow();
+        assertThat(acceptedStop.status()).isEqualTo(CommandStatus.ACCEPTED);
+        assertThat(acceptedStop.observedAt())
+                .as("Accepted RequestStop CALLRESULT must not claim Ended observation")
+                .isNull();
+
+        session.sendMessage(new TextMessage("""
+                [2,"tx-ended-obs","TransactionEvent",{
+                  "eventType":"Ended",
+                  "timestamp":"2026-12-02T04:55:00Z",
+                  "triggerReason":"RemoteStop",
+                  "seqNo":1,
+                  "transactionInfo":{"transactionId":"%s"},
+                  "evse":{"id":1,"connectorId":1}
+                }]
+                """.formatted(txId).replace("\n", "").trim()));
+        awaitCallResult("tx-ended-obs");
+
+        awaitCommandStatus(stop.id(), CommandStatus.OBSERVED);
+        var observedStop = commandService.getCommand(stop.id()).orElseThrow();
+        assertThat(observedStop.status()).isEqualTo(CommandStatus.OBSERVED);
+        assertThat(observedStop.observedAt()).isNotNull();
+        assertThat(observedStop.transactionId()).isEqualTo(txId);
+        assertThat(session.isOpen()).isTrue();
+    }
+
+    @Test
+    void unmatchedTransactionIdEndedEventDoesNotObserveStop() throws Exception {
+        int remoteStartId = 61004;
+        String ownedTx = UUID.randomUUID().toString();
+        String foreignTx = UUID.randomUUID().toString();
+
+        var start = commandService.requestStartTransaction(
+                STATION_ID, 1, "RFID-OBSERVED-STOP-2", String.valueOf(remoteStartId),
+                "obs-stop-unmatch-start-" + UUID.randomUUID());
+        JsonNode startCall = awaitOutboundCall("RequestStartTransaction");
+        session.sendMessage(new TextMessage("""
+                [3,"%s",{"status":"Accepted"}]
+                """.formatted(startCall.get(1).asString()).trim()));
+        awaitCommandStatus(start.id(), CommandStatus.ACCEPTED);
+
+        session.sendMessage(new TextMessage("""
+                [2,"tx-started-unmatch-stop","TransactionEvent",{
+                  "eventType":"Started",
+                  "timestamp":"2026-12-02T04:56:00Z",
+                  "triggerReason":"Authorized",
+                  "seqNo":0,
+                  "transactionInfo":{"transactionId":"%s","remoteStartId":%d},
+                  "evse":{"id":1,"connectorId":1}
+                }]
+                """.formatted(ownedTx, remoteStartId).replace("\n", "").trim()));
+        awaitCallResult("tx-started-unmatch-stop");
+        awaitCommandStatus(start.id(), CommandStatus.OBSERVED);
+
+        var stop = commandService.requestStopTransaction(
+                STATION_ID, ownedTx, "obs-stop-unmatch-" + UUID.randomUUID());
+        JsonNode stopCall = awaitOutboundCall("RequestStopTransaction");
+        session.sendMessage(new TextMessage("""
+                [3,"%s",{"status":"Accepted"}]
+                """.formatted(stopCall.get(1).asString()).trim()));
+        awaitCommandStatus(stop.id(), CommandStatus.ACCEPTED);
+
+        // Ended for a never-started foreign txId must not correlate the stop command.
+        // Processor may CALLRESULT or CALLERROR; either way the Accepted stop stays unobserved.
+        session.sendMessage(new TextMessage("""
+                [2,"tx-ended-foreign","TransactionEvent",{
+                  "eventType":"Ended",
+                  "timestamp":"2026-12-02T04:57:00Z",
+                  "triggerReason":"RemoteStop",
+                  "seqNo":1,
+                  "transactionInfo":{"transactionId":"%s"},
+                  "evse":{"id":1,"connectorId":1}
+                }]
+                """.formatted(foreignTx).replace("\n", "").trim()));
+        drainInboundBriefly(Duration.ofSeconds(2));
+
+        var stillAccepted = commandService.getCommand(stop.id()).orElseThrow();
+        assertThat(stillAccepted.status()).isEqualTo(CommandStatus.ACCEPTED);
+        assertThat(stillAccepted.observedAt()).isNull();
+        assertThat(session.isOpen()).isTrue();
+    }
+
     private JsonNode awaitOutboundCall(String action) throws Exception {
         long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
         while (System.nanoTime() < deadline) {
@@ -223,5 +344,12 @@ class OcppWebSocketSimulatorObservedLifecycleIntegrationTests {
         }
         throw new AssertionError("Timed out waiting for command " + commandId + " status " + expected
                 + " (was " + commandService.getCommand(commandId).map(c -> c.status()).orElse(null) + ")");
+    }
+
+    private void drainInboundBriefly(Duration budget) throws Exception {
+        long deadline = System.nanoTime() + budget.toNanos();
+        while (System.nanoTime() < deadline) {
+            inbound.poll(50, TimeUnit.MILLISECONDS);
+        }
     }
 }
