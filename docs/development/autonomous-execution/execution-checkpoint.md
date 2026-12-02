@@ -32,7 +32,8 @@ Dated **2026-12-02 ~12:50 Asia/Colombo**.
 | #413 | `52e02cba` | VG-204 generation→frame TOCTOU | Unit + IT (replaces #411) |
 | #395 | `d421293a` | VG-205 UNBOUNDED_SEQUENCE_GAP | Unit + IT |
 | #402 | `c9c380a4` | VG-204 peer-session dispatch defer | Unit fail + CONFLICTING — rebase/fix |
-| #403 | `087d4c0b` | DRV-04 SIMULATOR dispatch path | Unit + IT in flight |
+| #403 | `087d4c0b` | DRV-04 SIMULATOR dispatch path (retipped) | Unit + IT in flight |
+| #414 | `72cffb91` | DRV-05 poll-only live session UI | FE `test` + docs_core |
 
 ## Explicit non-goals
 

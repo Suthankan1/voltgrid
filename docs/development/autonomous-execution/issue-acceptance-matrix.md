@@ -23,7 +23,7 @@ Classification legend: **FOUNDATION** = technical foundation + GraphQL/tip evide
 | --- | --- | --- | --- |
 | A security/core | SEC-01..04, CORE-01, ADM-01/02 | FOUNDATION | PDPA purge counsel **HUMAN**; ADM-02 retention |
 | B station ops | CORE-02..04, AUTH-01, OPS-01 | OPS-01 capability UI landed; CORE-04 trust labels optional | OPS-01 extended commands stay **DISABLED** |
-| C driver/pay | DRV-01..06/10, PAY-01/05/06, OPS-05 | **LANDED_UI**: DRV-01 `#407`, DRV-02 `#409`, PAY-05 `#410` | Map tiles / payment capture **DISABLED** |
+| C driver/pay | DRV-01..06/10, PAY-01/05/06, OPS-05 | **LANDED_UI**: DRV-01 `#407`, DRV-02 `#409`, PAY-05 `#410`; **UI_GAP open**: DRV-05 `#414`, DRV-04 `#403` | Map tiles / payment capture **DISABLED** |
 | D portals | OPS-02/03, ADM-03..05, HOST-01/02, FLT-01..03, PAY-02..04/07, DRV-08, INT-01..03 | **UI_GAP open PRs**: OPS-02 `#398`, ADM-04 `#404`, ADM-03 `#406`, FLT-01 `#401` | Partner/OCPI/live money **DISABLED** |
 | E energy/micro | ENR-01/02, OPS-04, DRV-07/09/11, MIC-01 | **UI_GAP open**: OPS-04 SLA `#412` (public claims DISABLED) | Dynamic/dispatch **DISABLED** |
 | F advanced | ENR-03/04, OPS-06, INT-04 | FOUNDATION | V2G/PnC/solar dispatch **DISABLED** + partner **HUMAN** |
