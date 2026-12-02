@@ -1,0 +1,532 @@
+task_id,source,summary,targets,disposition
+ENG-201-01,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-201-02,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-201-03,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-201-04,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-201-05,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-201-06,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-201-07,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-201-08,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-202-01,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-202-02,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-202-03,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-202-04,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-202-05,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-202-06,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-202-07,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-202-08,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-202-09,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-202-10,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-202-11,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-202-12,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-202-13,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-202-14,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-203-01,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-203-02,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-203-03,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-203-04,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-203-05,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-203-06,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-203-07,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-203-08,programme/05,VERIFY,Preserve; audit-first against current SHA,BLOCKED_EXTERNAL
+ENG-203-09,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-203-10,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-203-11,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-204-01,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-204-02,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-204-03,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-204-04,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-204-05,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-204-06,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-204-07,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-204-08,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-204-09,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-204-10,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-204-11,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-205-01,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-205-02,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-205-03,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-205-04,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-205-05,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-205-06,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-205-07,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-205-08,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-205-09,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-205-10,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-205-11,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-205-12,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-206-01,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-206-02,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-206-03,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-206-04,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-206-05,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-206-06,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-206-07,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-206-08,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-206-09,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-207-01,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-207-02,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-207-03,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-207-04,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-207-05,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-207-06,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-207-07,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-207-08,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-207-09,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-208-01,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-208-02,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-208-03,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-208-04,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-208-05,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-208-06,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-208-07,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-208-08,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-208-09,programme/05,VERIFY,Preserve; audit-first against current SHA,VERIFY
+ENG-209-01,programme/05,VERIFY,Preserve; audit-first against current SHA,BLOCKED_EXTERNAL
+ENG-209-02,programme/05,VERIFY,Preserve; audit-first against current SHA,BLOCKED_EXTERNAL
+ENG-209-03,programme/05,VERIFY,Preserve; audit-first against current SHA,BLOCKED_EXTERNAL
+ENG-209-04,programme/05,VERIFY,Preserve; audit-first against current SHA,BLOCKED_EXTERNAL
+ENG-209-05,programme/05,VERIFY,Preserve; audit-first against current SHA,BLOCKED_EXTERNAL
+ENG-209-06,programme/05,VERIFY,Preserve; audit-first against current SHA,BLOCKED_EXTERNAL
+ENG-209-07,programme/05,VERIFY,Preserve; audit-first against current SHA,BLOCKED_EXTERNAL
+ENG-209-08,programme/05,VERIFY,Preserve; audit-first against current SHA,BLOCKED_EXTERNAL
+A-B-SEC01-01,06-product-backlog-phase-a-b.md,Audit the current implementation and acceptance trace.,,VERIFY
+A-B-SEC01-02,06-product-backlog-phase-a-b.md,Define and verify domain invariants.,,VERIFY
+A-B-SEC01-03,06-product-backlog-phase-a-b.md,Verify persistence and migration safety.,,VERIFY
+A-B-SEC01-04,06-product-backlog-phase-a-b.md,Complete the application use case.,,VERIFY
+A-B-SEC01-05,06-product-backlog-phase-a-b.md,Complete the API and authorization boundary.,,VERIFY
+A-B-SEC01-06,06-product-backlog-phase-a-b.md,Complete the user workflow.,,VERIFY
+A-B-SEC01-07,06-product-backlog-phase-a-b.md,"Prove failure, security and recovery behavior.",,VERIFY
+A-B-SEC01-08,06-product-backlog-phase-a-b.md,"Add observability, operational notes and gate handling.",,VERIFY
+A-B-SEC02-01,06-product-backlog-phase-a-b.md,Audit the current implementation and acceptance trace.,,VERIFY
+A-B-SEC02-02,06-product-backlog-phase-a-b.md,Define and verify domain invariants.,,VERIFY
+A-B-SEC02-03,06-product-backlog-phase-a-b.md,Verify persistence and migration safety.,,VERIFY
+A-B-SEC02-04,06-product-backlog-phase-a-b.md,Complete the application use case.,,VERIFY
+A-B-SEC02-05,06-product-backlog-phase-a-b.md,Complete the API and authorization boundary.,,VERIFY
+A-B-SEC02-06,06-product-backlog-phase-a-b.md,Complete the user workflow.,,VERIFY
+A-B-SEC02-07,06-product-backlog-phase-a-b.md,"Prove failure, security and recovery behavior.",,VERIFY
+A-B-SEC02-08,06-product-backlog-phase-a-b.md,"Add observability, operational notes and gate handling.",,VERIFY
+A-B-SEC03-01,06-product-backlog-phase-a-b.md,Audit the current implementation and acceptance trace.,,VERIFY
+A-B-SEC03-02,06-product-backlog-phase-a-b.md,Define and verify domain invariants.,,VERIFY
+A-B-SEC03-03,06-product-backlog-phase-a-b.md,Verify persistence and migration safety.,,VERIFY
+A-B-SEC03-04,06-product-backlog-phase-a-b.md,Complete the application use case.,,VERIFY
+A-B-SEC03-05,06-product-backlog-phase-a-b.md,Complete the API and authorization boundary.,,VERIFY
+A-B-SEC03-06,06-product-backlog-phase-a-b.md,Complete the user workflow.,,VERIFY
+A-B-SEC03-07,06-product-backlog-phase-a-b.md,"Prove failure, security and recovery behavior.",,VERIFY
+A-B-SEC03-08,06-product-backlog-phase-a-b.md,"Add observability, operational notes and gate handling.",,VERIFY
+A-B-SEC04-01,06-product-backlog-phase-a-b.md,Audit the current implementation and acceptance trace.,,VERIFY
+A-B-SEC04-02,06-product-backlog-phase-a-b.md,Define and verify domain invariants.,,VERIFY
+A-B-SEC04-03,06-product-backlog-phase-a-b.md,Verify persistence and migration safety.,,VERIFY
+A-B-SEC04-04,06-product-backlog-phase-a-b.md,Complete the application use case.,,VERIFY
+A-B-SEC04-05,06-product-backlog-phase-a-b.md,Complete the API and authorization boundary.,,VERIFY
+A-B-SEC04-06,06-product-backlog-phase-a-b.md,Complete the user workflow.,,VERIFY
+A-B-SEC04-07,06-product-backlog-phase-a-b.md,"Prove failure, security and recovery behavior.",,VERIFY
+A-B-SEC04-08,06-product-backlog-phase-a-b.md,"Add observability, operational notes and gate handling.",,VERIFY
+A-B-CORE01-01,06-product-backlog-phase-a-b.md,Audit the current implementation and acceptance trace.,,VERIFY
+A-B-CORE01-02,06-product-backlog-phase-a-b.md,Define and verify domain invariants.,,VERIFY
+A-B-CORE01-03,06-product-backlog-phase-a-b.md,Verify persistence and migration safety.,,VERIFY
+A-B-CORE01-04,06-product-backlog-phase-a-b.md,Complete the application use case.,,VERIFY
+A-B-CORE01-05,06-product-backlog-phase-a-b.md,Complete the API and authorization boundary.,,VERIFY
+A-B-CORE01-06,06-product-backlog-phase-a-b.md,Complete the user workflow.,,VERIFY
+A-B-CORE01-07,06-product-backlog-phase-a-b.md,"Prove failure, security and recovery behavior.",,VERIFY
+A-B-CORE01-08,06-product-backlog-phase-a-b.md,"Add observability, operational notes and gate handling.",,VERIFY
+A-B-ADM01-01,06-product-backlog-phase-a-b.md,Audit the current implementation and acceptance trace.,,VERIFY
+A-B-ADM01-02,06-product-backlog-phase-a-b.md,Define and verify domain invariants.,,VERIFY
+A-B-ADM01-03,06-product-backlog-phase-a-b.md,Verify persistence and migration safety.,,VERIFY
+A-B-ADM01-04,06-product-backlog-phase-a-b.md,Complete the application use case.,,VERIFY
+A-B-ADM01-05,06-product-backlog-phase-a-b.md,Complete the API and authorization boundary.,,VERIFY
+A-B-ADM01-06,06-product-backlog-phase-a-b.md,Complete the user workflow.,,VERIFY
+A-B-ADM01-07,06-product-backlog-phase-a-b.md,"Prove failure, security and recovery behavior.",,VERIFY
+A-B-ADM01-08,06-product-backlog-phase-a-b.md,"Add observability, operational notes and gate handling.",,VERIFY
+A-B-ADM02-01,06-product-backlog-phase-a-b.md,Audit the current implementation and acceptance trace.,,VERIFY
+A-B-ADM02-02,06-product-backlog-phase-a-b.md,Define and verify domain invariants.,,VERIFY
+A-B-ADM02-03,06-product-backlog-phase-a-b.md,Verify persistence and migration safety.,,VERIFY
+A-B-ADM02-04,06-product-backlog-phase-a-b.md,Complete the application use case.,,VERIFY
+A-B-ADM02-05,06-product-backlog-phase-a-b.md,Complete the API and authorization boundary.,,VERIFY
+A-B-ADM02-06,06-product-backlog-phase-a-b.md,Complete the user workflow.,,VERIFY
+A-B-ADM02-07,06-product-backlog-phase-a-b.md,"Prove failure, security and recovery behavior.",,VERIFY
+A-B-ADM02-08,06-product-backlog-phase-a-b.md,"Add observability, operational notes and gate handling.",,VERIFY
+A-B-CORE02-01,06-product-backlog-phase-a-b.md,Audit the current implementation and acceptance trace.,,VERIFY
+A-B-CORE02-02,06-product-backlog-phase-a-b.md,Define and verify domain invariants.,,VERIFY
+A-B-CORE02-03,06-product-backlog-phase-a-b.md,Verify persistence and migration safety.,,VERIFY
+A-B-CORE02-04,06-product-backlog-phase-a-b.md,Complete the application use case.,,VERIFY
+A-B-CORE02-05,06-product-backlog-phase-a-b.md,Complete the API and authorization boundary.,,VERIFY
+A-B-CORE02-06,06-product-backlog-phase-a-b.md,Complete the user workflow.,,VERIFY
+A-B-CORE02-07,06-product-backlog-phase-a-b.md,"Prove failure, security and recovery behavior.",,VERIFY
+A-B-CORE02-08,06-product-backlog-phase-a-b.md,"Add observability, operational notes and gate handling.",,VERIFY
+A-B-CORE03-01,06-product-backlog-phase-a-b.md,Audit the current implementation and acceptance trace.,,VERIFY
+A-B-CORE03-02,06-product-backlog-phase-a-b.md,Define and verify domain invariants.,,VERIFY
+A-B-CORE03-03,06-product-backlog-phase-a-b.md,Verify persistence and migration safety.,,VERIFY
+A-B-CORE03-04,06-product-backlog-phase-a-b.md,Complete the application use case.,,VERIFY
+A-B-CORE03-05,06-product-backlog-phase-a-b.md,Complete the API and authorization boundary.,,VERIFY
+A-B-CORE03-06,06-product-backlog-phase-a-b.md,Complete the user workflow.,,VERIFY
+A-B-CORE03-07,06-product-backlog-phase-a-b.md,"Prove failure, security and recovery behavior.",,VERIFY
+A-B-CORE03-08,06-product-backlog-phase-a-b.md,"Add observability, operational notes and gate handling.",,VERIFY
+A-B-CORE04-01,06-product-backlog-phase-a-b.md,Audit the current implementation and acceptance trace.,,VERIFY
+A-B-CORE04-02,06-product-backlog-phase-a-b.md,Define and verify domain invariants.,,VERIFY
+A-B-CORE04-03,06-product-backlog-phase-a-b.md,Verify persistence and migration safety.,,VERIFY
+A-B-CORE04-04,06-product-backlog-phase-a-b.md,Complete the application use case.,,VERIFY
+A-B-CORE04-05,06-product-backlog-phase-a-b.md,Complete the API and authorization boundary.,,VERIFY
+A-B-CORE04-06,06-product-backlog-phase-a-b.md,Complete the user workflow.,,VERIFY
+A-B-CORE04-07,06-product-backlog-phase-a-b.md,"Prove failure, security and recovery behavior.",,VERIFY
+A-B-CORE04-08,06-product-backlog-phase-a-b.md,"Add observability, operational notes and gate handling.",,VERIFY
+A-B-AUTH01-01,06-product-backlog-phase-a-b.md,Audit the current implementation and acceptance trace.,,VERIFY
+A-B-AUTH01-02,06-product-backlog-phase-a-b.md,Define and verify domain invariants.,,VERIFY
+A-B-AUTH01-03,06-product-backlog-phase-a-b.md,Verify persistence and migration safety.,,VERIFY
+A-B-AUTH01-04,06-product-backlog-phase-a-b.md,Complete the application use case.,,VERIFY
+A-B-AUTH01-05,06-product-backlog-phase-a-b.md,Complete the API and authorization boundary.,,VERIFY
+A-B-AUTH01-06,06-product-backlog-phase-a-b.md,Complete the user workflow.,,VERIFY
+A-B-AUTH01-07,06-product-backlog-phase-a-b.md,"Prove failure, security and recovery behavior.",,VERIFY
+A-B-AUTH01-08,06-product-backlog-phase-a-b.md,"Add observability, operational notes and gate handling.",,VERIFY
+A-B-OPS01-01,06-product-backlog-phase-a-b.md,Audit the current implementation and acceptance trace.,,VERIFY
+A-B-OPS01-02,06-product-backlog-phase-a-b.md,Define and verify domain invariants.,,VERIFY
+A-B-OPS01-03,06-product-backlog-phase-a-b.md,Verify persistence and migration safety.,,VERIFY
+A-B-OPS01-04,06-product-backlog-phase-a-b.md,Complete the application use case.,,VERIFY
+A-B-OPS01-05,06-product-backlog-phase-a-b.md,Complete the API and authorization boundary.,,VERIFY
+A-B-OPS01-06,06-product-backlog-phase-a-b.md,Complete the user workflow.,,VERIFY
+A-B-OPS01-07,06-product-backlog-phase-a-b.md,"Prove failure, security and recovery behavior.",,VERIFY
+A-B-OPS01-08,06-product-backlog-phase-a-b.md,"Add observability, operational notes and gate handling.",,VERIFY
+C-DRV01-01,07-product-backlog-phase-c.md,Map existing implementation.,,VERIFY
+C-DRV01-02,07-product-backlog-phase-c.md,Define domain invariants and lifecycle.,,VERIFY
+C-DRV01-03,07-product-backlog-phase-c.md,Implement or verify durable data contract.,,VERIFY
+C-DRV01-04,07-product-backlog-phase-c.md,Implement application behavior.,,VERIFY
+C-DRV01-05,07-product-backlog-phase-c.md,Wire secure API and integrations.,,VERIFY
+C-DRV01-06,07-product-backlog-phase-c.md,Complete user-facing workflow.,,VERIFY
+C-DRV01-07,07-product-backlog-phase-c.md,Test edge cases and failure recovery.,,VERIFY
+C-DRV01-08,07-product-backlog-phase-c.md,Add observability and acceptance evidence.,,VERIFY
+C-DRV02-01,07-product-backlog-phase-c.md,Map existing implementation.,,VERIFY
+C-DRV02-02,07-product-backlog-phase-c.md,Define domain invariants and lifecycle.,,VERIFY
+C-DRV02-03,07-product-backlog-phase-c.md,Implement or verify durable data contract.,,VERIFY
+C-DRV02-04,07-product-backlog-phase-c.md,Implement application behavior.,,VERIFY
+C-DRV02-05,07-product-backlog-phase-c.md,Wire secure API and integrations.,,VERIFY
+C-DRV02-06,07-product-backlog-phase-c.md,Complete user-facing workflow.,,VERIFY
+C-DRV02-07,07-product-backlog-phase-c.md,Test edge cases and failure recovery.,,VERIFY
+C-DRV02-08,07-product-backlog-phase-c.md,Add observability and acceptance evidence.,,VERIFY
+C-DRV04-01,07-product-backlog-phase-c.md,Map existing implementation.,,VERIFY
+C-DRV04-02,07-product-backlog-phase-c.md,Define domain invariants and lifecycle.,,VERIFY
+C-DRV04-03,07-product-backlog-phase-c.md,Implement or verify durable data contract.,,VERIFY
+C-DRV04-04,07-product-backlog-phase-c.md,Implement application behavior.,,VERIFY
+C-DRV04-05,07-product-backlog-phase-c.md,Wire secure API and integrations.,,VERIFY
+C-DRV04-06,07-product-backlog-phase-c.md,Complete user-facing workflow.,,VERIFY
+C-DRV04-07,07-product-backlog-phase-c.md,Test edge cases and failure recovery.,,VERIFY
+C-DRV04-08,07-product-backlog-phase-c.md,Add observability and acceptance evidence.,,VERIFY
+C-DRV05-01,07-product-backlog-phase-c.md,Map existing implementation.,,VERIFY
+C-DRV05-02,07-product-backlog-phase-c.md,Define domain invariants and lifecycle.,,VERIFY
+C-DRV05-03,07-product-backlog-phase-c.md,Implement or verify durable data contract.,,VERIFY
+C-DRV05-04,07-product-backlog-phase-c.md,Implement application behavior.,,VERIFY
+C-DRV05-05,07-product-backlog-phase-c.md,Wire secure API and integrations.,,VERIFY
+C-DRV05-06,07-product-backlog-phase-c.md,Complete user-facing workflow.,,VERIFY
+C-DRV05-07,07-product-backlog-phase-c.md,Test edge cases and failure recovery.,,VERIFY
+C-DRV05-08,07-product-backlog-phase-c.md,Add observability and acceptance evidence.,,VERIFY
+C-DRV06-01,07-product-backlog-phase-c.md,Map existing implementation.,,VERIFY
+C-DRV06-02,07-product-backlog-phase-c.md,Define domain invariants and lifecycle.,,VERIFY
+C-DRV06-03,07-product-backlog-phase-c.md,Implement or verify durable data contract.,,VERIFY
+C-DRV06-04,07-product-backlog-phase-c.md,Implement application behavior.,,VERIFY
+C-DRV06-05,07-product-backlog-phase-c.md,Wire secure API and integrations.,,VERIFY
+C-DRV06-06,07-product-backlog-phase-c.md,Complete user-facing workflow.,,VERIFY
+C-DRV06-07,07-product-backlog-phase-c.md,Test edge cases and failure recovery.,,VERIFY
+C-DRV06-08,07-product-backlog-phase-c.md,Add observability and acceptance evidence.,,VERIFY
+C-DRV10-01,07-product-backlog-phase-c.md,Map existing implementation.,,VERIFY
+C-DRV10-02,07-product-backlog-phase-c.md,Define domain invariants and lifecycle.,,VERIFY
+C-DRV10-03,07-product-backlog-phase-c.md,Implement or verify durable data contract.,,VERIFY
+C-DRV10-04,07-product-backlog-phase-c.md,Implement application behavior.,,VERIFY
+C-DRV10-05,07-product-backlog-phase-c.md,Wire secure API and integrations.,,VERIFY
+C-DRV10-06,07-product-backlog-phase-c.md,Complete user-facing workflow.,,VERIFY
+C-DRV10-07,07-product-backlog-phase-c.md,Test edge cases and failure recovery.,,VERIFY
+C-DRV10-08,07-product-backlog-phase-c.md,Add observability and acceptance evidence.,,VERIFY
+C-PAY01-01,07-product-backlog-phase-c.md,Map existing implementation.,,VERIFY
+C-PAY01-02,07-product-backlog-phase-c.md,Define domain invariants and lifecycle.,,VERIFY
+C-PAY01-03,07-product-backlog-phase-c.md,Implement or verify durable data contract.,,VERIFY
+C-PAY01-04,07-product-backlog-phase-c.md,Implement application behavior.,,VERIFY
+C-PAY01-05,07-product-backlog-phase-c.md,Wire secure API and integrations.,,VERIFY
+C-PAY01-06,07-product-backlog-phase-c.md,Complete user-facing workflow.,,VERIFY
+C-PAY01-07,07-product-backlog-phase-c.md,Test edge cases and failure recovery.,,VERIFY
+C-PAY01-08,07-product-backlog-phase-c.md,Add observability and acceptance evidence.,,VERIFY
+C-PAY02-01,07-product-backlog-phase-c.md,Map existing implementation.,,VERIFY
+C-PAY02-02,07-product-backlog-phase-c.md,Define domain invariants and lifecycle.,,VERIFY
+C-PAY02-03,07-product-backlog-phase-c.md,Implement or verify durable data contract.,,VERIFY
+C-PAY02-04,07-product-backlog-phase-c.md,Implement application behavior.,,VERIFY
+C-PAY02-05,07-product-backlog-phase-c.md,Wire secure API and integrations.,,VERIFY
+C-PAY02-06,07-product-backlog-phase-c.md,Complete user-facing workflow.,,VERIFY
+C-PAY02-07,07-product-backlog-phase-c.md,Test edge cases and failure recovery.,,VERIFY
+C-PAY02-08,07-product-backlog-phase-c.md,Add observability and acceptance evidence.,,VERIFY
+C-PAY05-01,07-product-backlog-phase-c.md,Map existing implementation.,,VERIFY
+C-PAY05-02,07-product-backlog-phase-c.md,Define domain invariants and lifecycle.,,VERIFY
+C-PAY05-03,07-product-backlog-phase-c.md,Implement or verify durable data contract.,,VERIFY
+C-PAY05-04,07-product-backlog-phase-c.md,Implement application behavior.,,VERIFY
+C-PAY05-05,07-product-backlog-phase-c.md,Wire secure API and integrations.,,VERIFY
+C-PAY05-06,07-product-backlog-phase-c.md,Complete user-facing workflow.,,VERIFY
+C-PAY05-07,07-product-backlog-phase-c.md,Test edge cases and failure recovery.,,VERIFY
+C-PAY05-08,07-product-backlog-phase-c.md,Add observability and acceptance evidence.,,VERIFY
+C-PAY06-01,07-product-backlog-phase-c.md,Map existing implementation.,,VERIFY
+C-PAY06-02,07-product-backlog-phase-c.md,Define domain invariants and lifecycle.,,VERIFY
+C-PAY06-03,07-product-backlog-phase-c.md,Implement or verify durable data contract.,,VERIFY
+C-PAY06-04,07-product-backlog-phase-c.md,Implement application behavior.,,VERIFY
+C-PAY06-05,07-product-backlog-phase-c.md,Wire secure API and integrations.,,VERIFY
+C-PAY06-06,07-product-backlog-phase-c.md,Complete user-facing workflow.,,VERIFY
+C-PAY06-07,07-product-backlog-phase-c.md,Test edge cases and failure recovery.,,VERIFY
+C-PAY06-08,07-product-backlog-phase-c.md,Add observability and acceptance evidence.,,VERIFY
+C-OPS05-01,07-product-backlog-phase-c.md,Map existing implementation.,,VERIFY
+C-OPS05-02,07-product-backlog-phase-c.md,Define domain invariants and lifecycle.,,VERIFY
+C-OPS05-03,07-product-backlog-phase-c.md,Implement or verify durable data contract.,,VERIFY
+C-OPS05-04,07-product-backlog-phase-c.md,Implement application behavior.,,VERIFY
+C-OPS05-05,07-product-backlog-phase-c.md,Wire secure API and integrations.,,VERIFY
+C-OPS05-06,07-product-backlog-phase-c.md,Complete user-facing workflow.,,VERIFY
+C-OPS05-07,07-product-backlog-phase-c.md,Test edge cases and failure recovery.,,VERIFY
+C-OPS05-08,07-product-backlog-phase-c.md,Add observability and acceptance evidence.,,VERIFY
+D-DRV03-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-DRV03-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-DRV03-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-DRV03-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-DRV03-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-DRV03-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-DRV03-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-DRV03-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-DRV08-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-DRV08-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-DRV08-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-DRV08-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-DRV08-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-DRV08-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-DRV08-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-DRV08-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-PAY03-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-PAY03-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-PAY03-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-PAY03-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-PAY03-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-PAY03-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-PAY03-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-PAY03-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-PAY04-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-PAY04-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-PAY04-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-PAY04-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-PAY04-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-PAY04-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-PAY04-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-PAY04-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-PAY07-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-PAY07-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-PAY07-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-PAY07-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-PAY07-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-PAY07-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-PAY07-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-PAY07-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-OPS02-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-OPS02-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-OPS02-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-OPS02-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-OPS02-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-OPS02-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-OPS02-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-OPS02-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-OPS03-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-OPS03-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-OPS03-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-OPS03-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-OPS03-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-OPS03-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-OPS03-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-OPS03-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-HOST01-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-HOST01-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-HOST01-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-HOST01-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-HOST01-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-HOST01-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-HOST01-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-HOST01-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-HOST02-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-HOST02-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-HOST02-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-HOST02-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-HOST02-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-HOST02-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-HOST02-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-HOST02-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-FLT01-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-FLT01-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-FLT01-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-FLT01-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-FLT01-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-FLT01-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-FLT01-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-FLT01-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-FLT02-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-FLT02-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-FLT02-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-FLT02-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-FLT02-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-FLT02-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-FLT02-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-FLT02-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-FLT03-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-FLT03-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-FLT03-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-FLT03-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-FLT03-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-FLT03-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-FLT03-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-FLT03-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-INT03-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-INT03-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-INT03-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-INT03-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-INT03-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-INT03-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-INT03-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-INT03-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-INT01-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-INT01-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-INT01-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-INT01-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-INT01-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-INT01-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-INT01-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-INT01-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-INT02-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-INT02-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-INT02-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-INT02-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-INT02-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-INT02-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-INT02-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-INT02-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-ADM03-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-ADM03-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-ADM03-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-ADM03-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-ADM03-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-ADM03-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-ADM03-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-ADM03-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-ADM04-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-ADM04-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-ADM04-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-ADM04-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-ADM04-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-ADM04-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-ADM04-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-ADM04-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+D-ADM05-01,08-product-backlog-phase-d.md,Map existing implementation.,,VERIFY
+D-ADM05-02,08-product-backlog-phase-d.md,Define domain invariants and lifecycle.,,VERIFY
+D-ADM05-03,08-product-backlog-phase-d.md,Implement or verify durable data contract.,,VERIFY
+D-ADM05-04,08-product-backlog-phase-d.md,Implement application behavior.,,VERIFY
+D-ADM05-05,08-product-backlog-phase-d.md,Wire secure API and integrations.,,VERIFY
+D-ADM05-06,08-product-backlog-phase-d.md,Complete user-facing workflow.,,VERIFY
+D-ADM05-07,08-product-backlog-phase-d.md,Test edge cases and failure recovery.,,VERIFY
+D-ADM05-08,08-product-backlog-phase-d.md,Add observability and acceptance evidence.,,VERIFY
+EF-DRV07-01,09-product-backlog-phase-e-f.md,Map current foundation and missing acceptance.,,VERIFY
+EF-DRV07-02,09-product-backlog-phase-e-f.md,Define domain contract and safety constraints.,,VERIFY
+EF-DRV07-03,09-product-backlog-phase-e-f.md,Implement durable data and provenance.,,VERIFY
+EF-DRV07-04,09-product-backlog-phase-e-f.md,Implement bounded application logic.,,VERIFY
+EF-DRV07-05,09-product-backlog-phase-e-f.md,"Wire API, tenant policy and capability gates.",,VERIFY
+EF-DRV07-06,09-product-backlog-phase-e-f.md,Complete operator/driver workflow.,,VERIFY
+EF-DRV07-07,09-product-backlog-phase-e-f.md,Validate against representative evidence.,,VERIFY
+EF-DRV07-08,09-product-backlog-phase-e-f.md,Keep activation external-gated and observable.,,VERIFY
+EF-DRV09-01,09-product-backlog-phase-e-f.md,Map current foundation and missing acceptance.,,VERIFY
+EF-DRV09-02,09-product-backlog-phase-e-f.md,Define domain contract and safety constraints.,,VERIFY
+EF-DRV09-03,09-product-backlog-phase-e-f.md,Implement durable data and provenance.,,VERIFY
+EF-DRV09-04,09-product-backlog-phase-e-f.md,Implement bounded application logic.,,VERIFY
+EF-DRV09-05,09-product-backlog-phase-e-f.md,"Wire API, tenant policy and capability gates.",,VERIFY
+EF-DRV09-06,09-product-backlog-phase-e-f.md,Complete operator/driver workflow.,,VERIFY
+EF-DRV09-07,09-product-backlog-phase-e-f.md,Validate against representative evidence.,,VERIFY
+EF-DRV09-08,09-product-backlog-phase-e-f.md,Keep activation external-gated and observable.,,VERIFY
+EF-DRV11-01,09-product-backlog-phase-e-f.md,Map current foundation and missing acceptance.,,VERIFY
+EF-DRV11-02,09-product-backlog-phase-e-f.md,Define domain contract and safety constraints.,,VERIFY
+EF-DRV11-03,09-product-backlog-phase-e-f.md,Implement durable data and provenance.,,VERIFY
+EF-DRV11-04,09-product-backlog-phase-e-f.md,Implement bounded application logic.,,VERIFY
+EF-DRV11-05,09-product-backlog-phase-e-f.md,"Wire API, tenant policy and capability gates.",,VERIFY
+EF-DRV11-06,09-product-backlog-phase-e-f.md,Complete operator/driver workflow.,,VERIFY
+EF-DRV11-07,09-product-backlog-phase-e-f.md,Validate against representative evidence.,,VERIFY
+EF-DRV11-08,09-product-backlog-phase-e-f.md,Keep activation external-gated and observable.,,VERIFY
+EF-OPS04-01,09-product-backlog-phase-e-f.md,Map current foundation and missing acceptance.,,VERIFY
+EF-OPS04-02,09-product-backlog-phase-e-f.md,Define domain contract and safety constraints.,,VERIFY
+EF-OPS04-03,09-product-backlog-phase-e-f.md,Implement durable data and provenance.,,VERIFY
+EF-OPS04-04,09-product-backlog-phase-e-f.md,Implement bounded application logic.,,VERIFY
+EF-OPS04-05,09-product-backlog-phase-e-f.md,"Wire API, tenant policy and capability gates.",,VERIFY
+EF-OPS04-06,09-product-backlog-phase-e-f.md,Complete operator/driver workflow.,,VERIFY
+EF-OPS04-07,09-product-backlog-phase-e-f.md,Validate against representative evidence.,,VERIFY
+EF-OPS04-08,09-product-backlog-phase-e-f.md,Keep activation external-gated and observable.,,VERIFY
+EF-ENR01-01,09-product-backlog-phase-e-f.md,Map current foundation and missing acceptance.,,VERIFY
+EF-ENR01-02,09-product-backlog-phase-e-f.md,Define domain contract and safety constraints.,,VERIFY
+EF-ENR01-03,09-product-backlog-phase-e-f.md,Implement durable data and provenance.,,VERIFY
+EF-ENR01-04,09-product-backlog-phase-e-f.md,Implement bounded application logic.,,VERIFY
+EF-ENR01-05,09-product-backlog-phase-e-f.md,"Wire API, tenant policy and capability gates.",,VERIFY
+EF-ENR01-06,09-product-backlog-phase-e-f.md,Complete operator/driver workflow.,,VERIFY
+EF-ENR01-07,09-product-backlog-phase-e-f.md,Validate against representative evidence.,,VERIFY
+EF-ENR01-08,09-product-backlog-phase-e-f.md,Keep activation external-gated and observable.,,VERIFY
+EF-ENR02-01,09-product-backlog-phase-e-f.md,Map current foundation and missing acceptance.,,VERIFY
+EF-ENR02-02,09-product-backlog-phase-e-f.md,Define domain contract and safety constraints.,,VERIFY
+EF-ENR02-03,09-product-backlog-phase-e-f.md,Implement durable data and provenance.,,VERIFY
+EF-ENR02-04,09-product-backlog-phase-e-f.md,Implement bounded application logic.,,VERIFY
+EF-ENR02-05,09-product-backlog-phase-e-f.md,"Wire API, tenant policy and capability gates.",,VERIFY
+EF-ENR02-06,09-product-backlog-phase-e-f.md,Complete operator/driver workflow.,,VERIFY
+EF-ENR02-07,09-product-backlog-phase-e-f.md,Validate against representative evidence.,,VERIFY
+EF-ENR02-08,09-product-backlog-phase-e-f.md,Keep activation external-gated and observable.,,VERIFY
+EF-MIC01-01,09-product-backlog-phase-e-f.md,Map current foundation and missing acceptance.,,VERIFY
+EF-MIC01-02,09-product-backlog-phase-e-f.md,Define domain contract and safety constraints.,,VERIFY
+EF-MIC01-03,09-product-backlog-phase-e-f.md,Implement durable data and provenance.,,VERIFY
+EF-MIC01-04,09-product-backlog-phase-e-f.md,Implement bounded application logic.,,VERIFY
+EF-MIC01-05,09-product-backlog-phase-e-f.md,"Wire API, tenant policy and capability gates.",,VERIFY
+EF-MIC01-06,09-product-backlog-phase-e-f.md,Complete operator/driver workflow.,,VERIFY
+EF-MIC01-07,09-product-backlog-phase-e-f.md,Validate against representative evidence.,,VERIFY
+EF-MIC01-08,09-product-backlog-phase-e-f.md,Keep activation external-gated and observable.,,VERIFY
+EF-OPS06-01,09-product-backlog-phase-e-f.md,Map current foundation and missing acceptance.,,VERIFY
+EF-OPS06-02,09-product-backlog-phase-e-f.md,Define domain contract and safety constraints.,,VERIFY
+EF-OPS06-03,09-product-backlog-phase-e-f.md,Implement durable data and provenance.,,VERIFY
+EF-OPS06-04,09-product-backlog-phase-e-f.md,Implement bounded application logic.,,VERIFY
+EF-OPS06-05,09-product-backlog-phase-e-f.md,"Wire API, tenant policy and capability gates.",,VERIFY
+EF-OPS06-06,09-product-backlog-phase-e-f.md,Complete operator/driver workflow.,,VERIFY
+EF-OPS06-07,09-product-backlog-phase-e-f.md,Validate against representative evidence.,,VERIFY
+EF-OPS06-08,09-product-backlog-phase-e-f.md,Keep activation external-gated and observable.,,VERIFY
+EF-INT04-01,09-product-backlog-phase-e-f.md,Map current foundation and missing acceptance.,,VERIFY
+EF-INT04-02,09-product-backlog-phase-e-f.md,Define domain contract and safety constraints.,,VERIFY
+EF-INT04-03,09-product-backlog-phase-e-f.md,Implement durable data and provenance.,,VERIFY
+EF-INT04-04,09-product-backlog-phase-e-f.md,Implement bounded application logic.,,VERIFY
+EF-INT04-05,09-product-backlog-phase-e-f.md,"Wire API, tenant policy and capability gates.",,VERIFY
+EF-INT04-06,09-product-backlog-phase-e-f.md,Complete operator/driver workflow.,,VERIFY
+EF-INT04-07,09-product-backlog-phase-e-f.md,Validate against representative evidence.,,VERIFY
+EF-INT04-08,09-product-backlog-phase-e-f.md,Keep activation external-gated and observable.,,VERIFY
+EF-ENR03-01,09-product-backlog-phase-e-f.md,Map current foundation and missing acceptance.,,VERIFY
+EF-ENR03-02,09-product-backlog-phase-e-f.md,Define domain contract and safety constraints.,,VERIFY
+EF-ENR03-03,09-product-backlog-phase-e-f.md,Implement durable data and provenance.,,VERIFY
+EF-ENR03-04,09-product-backlog-phase-e-f.md,Implement bounded application logic.,,VERIFY
+EF-ENR03-05,09-product-backlog-phase-e-f.md,"Wire API, tenant policy and capability gates.",,VERIFY
+EF-ENR03-06,09-product-backlog-phase-e-f.md,Complete operator/driver workflow.,,VERIFY
+EF-ENR03-07,09-product-backlog-phase-e-f.md,Validate against representative evidence.,,VERIFY
+EF-ENR03-08,09-product-backlog-phase-e-f.md,Keep activation external-gated and observable.,,VERIFY
+EF-ENR04-01,09-product-backlog-phase-e-f.md,Map current foundation and missing acceptance.,,VERIFY
+EF-ENR04-02,09-product-backlog-phase-e-f.md,Define domain contract and safety constraints.,,VERIFY
+EF-ENR04-03,09-product-backlog-phase-e-f.md,Implement durable data and provenance.,,VERIFY
+EF-ENR04-04,09-product-backlog-phase-e-f.md,Implement bounded application logic.,,VERIFY
+EF-ENR04-05,09-product-backlog-phase-e-f.md,"Wire API, tenant policy and capability gates.",,VERIFY
+EF-ENR04-06,09-product-backlog-phase-e-f.md,Complete operator/driver workflow.,,VERIFY
+EF-ENR04-07,09-product-backlog-phase-e-f.md,Validate against representative evidence.,,VERIFY
+EF-ENR04-08,09-product-backlog-phase-e-f.md,Keep activation external-gated and observable.,,VERIFY
+AUD-NEW-001,F-SEC-001,IMPLEMENT: Enforce operation-specific permissions on all Operations GraphQL controllers,services/operations-service/.../api/graphql/*,IMPLEMENT
+AUD-NEW-002,F-SEC-002,IMPLEMENT: Remove driver env Bearer/org fallback from private request paths,apps/driver-web/src/lib/auth.ts and *-api.ts,IMPLEMENT
+AUD-NEW-003,F-DATA-001,IMPLEMENT: Replace AtomicLong ticket reference with durable allocator,OperationalTicketIntakeService.java + Flyway additive,IMPLEMENT
+AUD-NEW-004,F-CI-004,IMPLEMENT: Expand Driver Web CI and package scripts,driver-web-ci.yml + package.json,IMPLEMENT
+AUD-NEW-005,F-CI-003,IMPLEMENT: Stop cancelling main SHA verification,all workflows concurrency,IMPLEMENT
+AUD-NEW-006,F-CI-001,IMPLEMENT: Fix Operator Web viewport/navigation Playwright failures,apps/operator-web layout/nav + e2e,IMPLEMENT
+AUD-NEW-007,F-GOV-001,BLOCKED_EXTERNAL: Owner enables branch protection/rulesets,GitHub settings,BLOCKED_EXTERNAL
+AUD-NEW-008,F-GIT-001,VERIFY: Reconcile #474 unique e2e diffs then propose branch deletion,PR #474 vs main e2e,VERIFY
+AUD-NEW-009,F-FEAT-001,IMPLEMENT: Profile-gate NoOp/LocalCapture adapters; explicit DISABLED messaging,operations-service notification/ticket ports,IMPLEMENT
+AUD-NEW-010,F-DOC-001,IMPLEMENT: Mark autonomous-execution checkpoint historical; link this audit,docs/development/autonomous-execution/*,IMPLEMENT
+AUD-NEW-011,R-010,VERIFY: Prove page maxima on every Operations collection resolver,operations GraphQL + stores,VERIFY
+AUD-NEW-012,F-SEC-003,VERIFY: Owner topology decision + multi-process BFF session tests,auth-store.ts,VERIFY
+CI-001,03-ci-and-merge-governance.md,CI governance action from programme,.github/workflows,VERIFY
+CI-002,03-ci-and-merge-governance.md,CI governance action from programme,.github/workflows,VERIFY
+CI-003,03-ci-and-merge-governance.md,CI governance action from programme,.github/workflows,VERIFY
+CI-004,03-ci-and-merge-governance.md,CI governance action from programme,.github/workflows,IMPLEMENT
+CI-005,03-ci-and-merge-governance.md,CI governance action from programme,.github/workflows,IMPLEMENT
+CI-006,03-ci-and-merge-governance.md,CI governance action from programme,.github/workflows,IMPLEMENT
+CI-007,03-ci-and-merge-governance.md,CI governance action from programme,.github/workflows,IMPLEMENT
+CI-008,03-ci-and-merge-governance.md,CI governance action from programme,.github/workflows,IMPLEMENT
+CI-009,03-ci-and-merge-governance.md,CI governance action from programme,.github/workflows,IMPLEMENT
+CI-010,03-ci-and-merge-governance.md,CI governance action from programme,.github/workflows,VERIFY
+CI-011,03-ci-and-merge-governance.md,CI governance action from programme,.github/workflows,VERIFY
+CI-012,03-ci-and-merge-governance.md,CI governance action from programme,.github/workflows,VERIFY

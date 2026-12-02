@@ -1,0 +1,12 @@
+apps/driver-web/README.md
+apps/driver-web/src/app/vehicles/page.tsx
+apps/driver-web/src/components/driver-shell.tsx
+apps/driver-web/src/lib/driver-chrome-model.ts
+apps/driver-web/src/lib/driver-routes.ts
+apps/driver-web/src/lib/vehicle-api.ts
+apps/driver-web/src/lib/vehicle-profile-chrome.ts
+apps/driver-web/src/lib/vehicle-profile-policy.ts
+apps/driver-web/tests/driver-shell-foundation.test.mjs
+apps/driver-web/tests/vehicle-profile-policy.test.mjs
+docs/audit/verification/drv-03/05-driver-vehicle-profile-ui.md
+docs/audit/verification/drv-03/README.md

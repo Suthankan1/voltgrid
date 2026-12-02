@@ -1,0 +1,17 @@
+DIFF apps/operator-web/e2e/attention-diagnostics-help.spec.ts
+DIFF apps/operator-web/e2e/cross-browser.spec.ts
+DIFF apps/operator-web/e2e/graphql-fixture.mjs
+DIFF apps/operator-web/e2e/shell.spec.ts
+SAME apps/operator-web/src/app/(operator)/tickets/page.tsx
+SAME apps/operator-web/src/components/tickets/tickets-triage-view.tsx
+SAME apps/operator-web/src/lib/operational-tickets-api.ts
+SAME apps/operator-web/src/lib/operational-tickets-model.ts
+SAME apps/operator-web/src/lib/operational-tickets-policy.ts
+DIFF apps/operator-web/src/lib/routes.ts
+SAME apps/operator-web/tests/operational-tickets-components.test.mjs
+SAME apps/operator-web/tests/operational-tickets-model.test.mjs
+DIFF apps/operator-web/tests/routes.test.mjs
+DIFF apps/operator-web/tests/shell.test.mjs
+SAME docs/audit/verification/ops-02/05-operator-tickets-triage-ui.md
+SAME docs/audit/verification/ops-02/README.md
+SAME docs/audit/verification/pay-07/README.md

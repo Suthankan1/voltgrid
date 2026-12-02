@@ -1,0 +1,7 @@
+{
+  "audited_sha": "e1fbe99c9da9a0f6aa38d3e9e7ecfffcd883271e",
+  "tracked_files": 2709,
+  "deep_reviewed_count": 543,
+  "method": "Every tracked file has a disposition. FULLY_REVIEWED = deep read of security-critical/config/auth/API-client/migration/workflow paths. SPECIALIZED_REVIEWED = structural inventory + repository-wide pattern scan (TODO/FIXME/NoOp/AtomicLong/permitAll/env auth fallbacks/etc). HISTORICAL_DOC_RECONCILED = docs inventory. BINARY_ASSET_RECORDED = assets. No unexplained NOT_REVIEWED.",
+  "limitation": "SPECIALIZED_REVIEWED does not claim every statement was line-read. Residual statement-level review remains as tasks where findings require it."
+}

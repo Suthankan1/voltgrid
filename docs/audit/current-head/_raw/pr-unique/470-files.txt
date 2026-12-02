@@ -1,0 +1,9 @@
+apps/driver-web/src/app/session/page.tsx
+apps/driver-web/src/components/session/simulator-command-panel.tsx
+apps/driver-web/src/lib/driver-command-actions.ts
+apps/driver-web/src/lib/driver-command-api.ts
+apps/driver-web/src/lib/driver-command-model.ts
+apps/driver-web/tests/driver-command-model.test.mjs
+docs/audit/verification/drv-04/05-driver-simulator-command-chrome.md
+docs/audit/verification/drv-04/README.md
+tests/infrastructure/verify-drv-04-remote-start-contract.py
