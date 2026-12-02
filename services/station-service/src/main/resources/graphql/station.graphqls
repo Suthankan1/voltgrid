@@ -271,6 +271,8 @@ FLT-01 fleet portal gates.
     fleetReimbursementPolicy(organizationId: ID!, fleetId: ID!, chargingType: ReimbursementChargingType!): FleetReimbursementPolicy
     fleetReimbursementClaims(organizationId: ID!, fleetId: ID!): [FleetReimbursementClaim!]!
     fleetReimbursementClaim(organizationId: ID!, claimId: ID!): FleetReimbursementClaim
+    routePlannerStatus(organizationId: ID!): RoutePlannerStatus!
+    routePlan(organizationId: ID!, planId: ID!): RoutePlan
 }type HostPortalStatus {
     pilotMode: String!
     financeViewMode: String!
@@ -534,8 +536,8 @@ type Mutation {
     approveReimbursementClaim(input: ApproveReimbursementClaimInput!): FleetReimbursementClaim!
     rejectReimbursementClaim(input: ReviewReimbursementClaimInput!): FleetReimbursementClaim!
     exportReimbursementClaim(input: ExportReimbursementClaimInput!): FleetReimbursementClaim!
-}
-type CommissioningActivationDecision {
+    planRoute(input: PlanRouteInput!): RoutePlan!
+}type CommissioningActivationDecision {
     allowed: Boolean!
     reasonCode: String!
     detail: String
@@ -2000,4 +2002,76 @@ input ApproveReimbursementClaimInput {
 input ExportReimbursementClaimInput {
     organizationId: ID!
     claimId: ID!
+}
+
+type RoutePlannerStatus {
+    licensedRoutingProviderMode: String!
+    """Always false while LicensedRoutingProviderMode is DISABLED."""
+    liveProviderAllowed: Boolean!
+    syntheticPlansAllowed: Boolean!
+    """Always false — arrival SoC is never a hard claim in this surface."""
+    arrivalSocGuaranteed: Boolean!
+    """Always false — charger availability is never a hard claim in this surface."""
+    chargerAvailabilityGuaranteed: Boolean!
+}
+
+enum RoutePlanStatus {
+    REJECTED_NO_CONSENT
+    REJECTED_INCOMPATIBLE
+    REJECTED_NO_COVERAGE
+    REJECTED_PROVIDER_DISABLED
+    PLANNED_SYNTHETIC
+    FAILED_PROVIDER
+}
+
+enum RouteStopFreshness {
+    FRESH
+    STALE
+    UNKNOWN
+    UNAVAILABLE
+}
+
+type RoutePlanStop {
+    id: ID!
+    sequenceNo: Int!
+    stationId: String
+    stopLat: String!
+    stopLon: String!
+    freshnessStatus: RouteStopFreshness!
+    estimatedStopMinutes: Int
+}
+
+type RoutePlan {
+    id: ID!
+    organizationId: ID!
+    driverSubjectId: String!
+    originLat: String!
+    originLon: String!
+    destLat: String!
+    destLon: String!
+    vehicleId: ID
+    connectorType: String
+    locationConsent: Boolean!
+    status: RoutePlanStatus!
+    uncertaintyNote: String!
+    stops: [RoutePlanStop!]!
+    """Always false in this foundation."""
+    arrivalSocGuaranteed: Boolean!
+    """Always false in this foundation."""
+    chargerAvailabilityGuaranteed: Boolean!
+    createdAt: String!
+}
+
+input PlanRouteInput {
+    organizationId: ID!
+    originLat: String!
+    originLon: String!
+    destLat: String!
+    destLon: String!
+    vehicleId: ID
+    connectorType: String
+    locationConsent: Boolean!
+    connectorCompatible: Boolean!
+    coverageAvailable: Boolean!
+    candidateFreshness: RouteStopFreshness
 }
