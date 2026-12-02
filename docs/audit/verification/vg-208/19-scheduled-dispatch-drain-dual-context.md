@@ -22,3 +22,5 @@ cd services/station-service
 - Exactly-once wire delivery.
 - Sustained multi-process load.
 - Closure of #10 / #64.
+
+Peer-death companion: [21-scheduled-dispatch-peer-death-drain.md](21-scheduled-dispatch-peer-death-drain.md).

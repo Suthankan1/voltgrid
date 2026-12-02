@@ -24,4 +24,8 @@ This directory contains verification evidence for Milestone **VG-208: OCPP 2.0.1
 - [17-simulator-observed-lifecycle.md](17-simulator-observed-lifecycle.md) — Live WS: Accepted CALLRESULT is not charging; matching Started/Ended TransactionEvent → OBSERVED (start + stop).
 - [18-simulator-malformed-oversize-matrix.md](18-simulator-malformed-oversize-matrix.md) — Live WS malformed/invalid close; FormatViolation keeps session; oversize reject.
 - [19-scheduled-dispatch-drain-dual-context.md](19-scheduled-dispatch-drain-dual-context.md) — Dual-context StationCommandDispatchScheduler drain (no manual recoverNext).
+<<<<<<< HEAD
 - [20-simulator-auth-revoke-retry-matrix.md](20-simulator-auth-revoke-retry-matrix.md) — Live WS revoke-on-retry before CALL + late Accepted after auth-revoke ignored (dossier-08 companion after #192).
+=======
+- [21-scheduled-dispatch-peer-death-drain.md](21-scheduled-dispatch-peer-death-drain.md) — Surviving StationCommandDispatchScheduler drains after peer context death (companion to `19-…`).
+>>>>>>> bc5905a7 (test(vg-208): surviving scheduler drains after peer death)
