@@ -22,3 +22,5 @@ cd services/station-service
 ## Not claimed
 
 - Live profile dispatch; readiness guarantees; closure of #64
+
+Tip regression: [04-smart-charging-tip-regression.md](04-smart-charging-tip-regression.md).
