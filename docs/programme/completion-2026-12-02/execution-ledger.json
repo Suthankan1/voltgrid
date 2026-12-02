@@ -25,7 +25,7 @@
     "implementation_head": "ff86239e8e782d81251957aa6a8efdf393109d12",
     "ci_observation": "The SHA-filtered query returned zero; the unfiltered runs list and job records confirm success on the exact main SHA. Main merge time was 18:00:35 UTC; runs were created at 18:02:29 UTC.",
     "issues_closed_by_programme": [],
-    "active_task": "Verify live identity PR #510 on both head and merge candidate. Merge through the restored six-check ruleset once eligible.",
+    "active_task": "Verify #510 and merge during the owner-controlled ruleset pause. Continue independent work while GitHub Actions recovers.",
     "next_tasks": [
       "CI-008 live identity gate",
       "X-GIT-004",
@@ -33,7 +33,7 @@
       "AUD-NEW-012"
     ],
     "release_status": "Production readiness, external acceptance, deployment and commercial activation unverified.",
-    "main_branch_protected": true,
+    "main_branch_protected": false,
     "ruleset": "https://github.com/Suthankan1/voltgrid/rules/28591373",
     "master_issue_update": "https://github.com/Suthankan1/voltgrid/issues/64#issuecomment-7355462460",
     "pr_checks": {
@@ -169,7 +169,7 @@
       "native_pr_run": null,
       "head_security": 46941928981,
       "head_codeql": 46941937793,
-      "status": "Merged main release verification confirmed all 36 hosted jobs and 13 groups. Live identity gate is a separate PR.",
+      "status": "Merged main release verification confirmed all 36 hosted jobs and 13 groups.",
       "original_head": "b5b448eabcfee164425f38d08d0f5be8b58936ca",
       "original_candidate": "8b1634a060f60f471c99e05f425cd365e1ce598a",
       "original_candidate_tree": "2aba18909d362609fe4d610fe3d0ca796e1b4a5e",
@@ -226,8 +226,17 @@
       "pr": 510,
       "head": "ff86239e8e782d81251957aa6a8efdf393109d12",
       "candidate": "9a3a9905ddc2901e5c7a7a5c7d4d6b58cfb0cc48",
-      "dispatch": 46947182501
-    }
+      "dispatch": 46947182501,
+      "local_evidence": {
+        "command": "bash integration-tests/oidc/run-membership-lifecycle.sh",
+        "result": "passed using the checked-in Dockerfiles and production BFF artifact",
+        "browser_downgrade_ms": 10,
+        "browser_revoke_ms": 15,
+        "operations_revoke_ms": 17,
+        "environment": "Isolated macOS Docker and Playwright Chromium. Maven Central timeout recovered on retry."
+      }
+    },
+    "ruleset_current_state": "Disabled by the repository owner during the GitHub Actions incident. Reactivation belongs to the owner."
   },
   "issues": {
     "3": {
@@ -5318,12 +5327,17 @@
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:510",
       "task": "Remove driver env Bearer/org fallback from private request paths",
-      "execution_status": "Implementation merged; programme verification pending",
+      "execution_status": "Existing private fetch and source regression tests passed, including env values with missing session headers.",
       "pull_requests": [
         481
       ],
       "implementation_evidence": [
         "docs/audit/current-head/evidence/AUD-NEW-002-driver-auth-fail-closed.md"
+      ],
+      "disposition": "ALREADY_VERIFIED",
+      "local_evidence": "node --test tests/aud-new-002-auth-fail-closed.test.mjs in apps/driver-web: 4 passed.",
+      "hosted_evidence": [
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46946016759/job/143694445775"
       ]
     },
     "AUD-NEW-003": {
@@ -5345,37 +5359,54 @@
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:512",
       "task": "Expand Driver Web CI and package scripts",
-      "execution_status": "Implementation merged; programme verification pending",
+      "execution_status": "Production build, lint, typecheck, unit, browser and accessibility steps succeeded on merged main.",
       "pull_requests": [
         480,
         507
       ],
       "implementation_evidence": [
         "docs/audit/current-head/evidence/AUD-NEW-004-driver-web-ci.md"
+      ],
+      "disposition": "ALREADY_VERIFIED",
+      "hosted_evidence": [
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46946016759/job/143694445775"
       ]
     },
     "AUD-NEW-005": {
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:513",
       "task": "Stop cancelling main SHA verification",
-      "execution_status": "Implementation merged; programme verification pending",
+      "execution_status": "Main and deliberate runs use unique run IDs. PR concurrency has separate workflow and PR scopes. No whole-candidate concurrency group can cancel a later main run.",
       "pull_requests": [
         477
       ],
       "implementation_evidence": [
-        "docs/audit/current-head/evidence/AUD-NEW-005-main-ci-concurrency.md"
+        "docs/audit/current-head/evidence/AUD-NEW-005-main-ci-concurrency.md",
+        ".github/workflows/release-candidate.yml"
+      ],
+      "disposition": "ALREADY_VERIFIED",
+      "hosted_evidence": [
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46946016759"
       ]
     },
     "AUD-NEW-006": {
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:514",
       "task": "Fix Operator Web viewport/navigation Playwright failures",
-      "execution_status": "Implementation merged; programme verification pending",
+      "execution_status": "Existing targeted Playwright navigation, viewport and overflow tests passed in hosted Chromium, Firefox and WebKit runs on main.",
       "pull_requests": [
         478
       ],
       "implementation_evidence": [
         "docs/audit/current-head/evidence/AUD-NEW-006-operator-sidebar-viewport.md"
+      ],
+      "disposition": "ALREADY_VERIFIED",
+      "hosted_evidence": [
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46946016759/job/143694943354",
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46946016759/job/143694943403",
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46946016759/job/143694943495",
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46946016759/job/143694943273",
+        "https://github.com/Suthankan1/voltgrid/actions/runs/46946016759/job/143694943753"
       ]
     },
     "AUD-NEW-007": {
@@ -5383,7 +5414,7 @@
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:515",
       "task": "Owner enables branch protection/rulesets",
       "disposition": "ALREADY_VERIFIED",
-      "execution_status": "Active on main. Effective branch rules and ruleset details verified through GitHub.",
+      "execution_status": "Policy configured and independently verified previously. Enforcement is temporarily paused by the owner.",
       "remaining_limitations": "Six strict GitHub Actions checks, resolved conversations, zero required reviewer approvals, deletion and non-fast-forward restrictions, and zero bypass actors.",
       "hosted_evidence": [
         "https://github.com/Suthankan1/voltgrid/rules/28591373",
@@ -5421,14 +5452,15 @@
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:518",
       "task": "Mark autonomous-execution checkpoint historical; link this audit",
-      "execution_status": "Implementation merged; programme verification pending",
+      "execution_status": "Historical checkpoint is labeled with observation date, requires checking current GitHub state and links the recovery audit.",
       "pull_requests": [
         485
       ],
       "implementation_evidence": [
         "docs/development/autonomous-execution/execution-checkpoint.md",
-        "docs/development/autonomous-execution/programme-status.md"
-      ]
+        "https://github.com/Suthankan1/voltgrid/pull/485"
+      ],
+      "disposition": "ALREADY_VERIFIED"
     },
     "AUD-NEW-011": {
       "parent_issue": 64,
