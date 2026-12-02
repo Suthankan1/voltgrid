@@ -1,0 +1,23 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:00000000-0000-4000-8000-0000000000bad",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "voltgrid-controlled-bad-fixture",
+      "version": "0.0.0"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@11.0.24",
+      "group": "org.apache.tomcat.embed",
+      "name": "tomcat-embed-core",
+      "version": "11.0.24",
+      "purl": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@11.0.24"
+    }
+  ]
+}

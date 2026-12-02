@@ -46,3 +46,5 @@ override.tf.json
 # Terraform plan files
 *.tfplan
 tfplan
+# Local Trivy DB cache for VG-206 controlled gate evidence
+.cache/trivy-vg206-gate/
