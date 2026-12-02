@@ -1,3 +1,4 @@
+import { PrivateDriverPage } from "@/components/private-driver-page";
 import { DriverShell } from "@/components/driver-shell";
 import { getAuthHeaders, getSession } from "@/lib/auth";
 import { getDriverRoutePlanner } from "@/lib/route-planner-api";
@@ -14,6 +15,7 @@ export default async function RoutePlannerPage({
   const planIdParam = params.planId;
   const planId = Array.isArray(planIdParam) ? planIdParam[0] : planIdParam;
   const session = await getSession();
+  if (!session.isAuthenticated) return <PrivateDriverPage path="/route" title="Route planner" />;
   const organizationId = session.user?.activeOrganizationId ?? null;
   const authHeaders = await getAuthHeaders();
   const snapshot = await getDriverRoutePlanner({
