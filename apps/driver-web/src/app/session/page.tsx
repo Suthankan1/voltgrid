@@ -1,4 +1,7 @@
+import { AuthGateBanner } from "@/components/auth-gate";
 import { DriverShell } from "@/components/driver-shell";
+import { getSession } from "@/lib/auth";
+import { buildAuthGateModel } from "@/lib/driver-auth-chrome";
 import { buildSessionChromeModel } from "@/lib/driver-chrome-model";
 import { getDriverLiveSession } from "@/lib/live-session-api";
 import { getDriverShellStatus } from "@/lib/driver-shell-status-api";
@@ -6,7 +9,30 @@ import { getDriverShellStatus } from "@/lib/driver-shell-status-api";
 export const dynamic = "force-dynamic";
 
 export default async function SessionPage() {
-  const organizationId = process.env.DRIVER_ORGANIZATION_ID ?? null;
+  const session = await getSession();
+  const gate = buildAuthGateModel({
+    requiresAuth: true,
+    authenticated: session.isAuthenticated,
+    routeLabel: "Session",
+  });
+
+  if (!session.isAuthenticated) {
+    return (
+      <DriverShell activePath="/session">
+        <h1 style={{ margin: "0 0 0.75rem", fontSize: "1.75rem", letterSpacing: "-0.02em" }}>
+          Session
+        </h1>
+        <p className="drv-muted" style={{ marginTop: 0 }}>
+          Poll-only live session projection. Accepted≠charging; Observed≠payment. Live remote
+          start/stop stays DISABLED.
+        </p>
+        <AuthGateBanner model={gate} />
+      </DriverShell>
+    );
+  }
+
+  const organizationId =
+    session.user?.activeOrganizationId ?? process.env.DRIVER_ORGANIZATION_ID ?? null;
   const [shell, liveSession] = await Promise.all([
     getDriverShellStatus(organizationId),
     getDriverLiveSession({ organizationId }),

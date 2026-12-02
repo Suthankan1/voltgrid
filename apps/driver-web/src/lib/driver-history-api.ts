@@ -158,6 +158,7 @@ export async function getDriverChargingHistory(input?: {
   organizationId?: string | null;
   page?: number;
   size?: number;
+  authHeaders?: Record<string, string>;
 }): Promise<DriverHistorySnapshot> {
   const endpoint =
     typeof process !== "undefined" && process.env?.STATION_GRAPHQL_URL
@@ -176,7 +177,9 @@ export async function getDriverChargingHistory(input?: {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...authHeaders(),
+        ...(input?.authHeaders && Object.keys(input.authHeaders).length > 0
+          ? input.authHeaders
+          : authHeaders()),
       },
       body: JSON.stringify({
         query: HISTORY_QUERY,

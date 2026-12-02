@@ -1,13 +1,41 @@
+import { AuthGateBanner } from "@/components/auth-gate";
 import { DriverShell } from "@/components/driver-shell";
 import { SessionReceiptDownloadControls } from "@/components/history/session-receipt-download-controls";
+import { getAuthHeaders, getSession } from "@/lib/auth";
+import { buildAuthGateModel } from "@/lib/driver-auth-chrome";
 import { buildHistoryChromeModel } from "@/lib/driver-chrome-model";
 import { getDriverChargingHistory } from "@/lib/driver-history-api";
 
 export const dynamic = "force-dynamic";
 
 export default async function HistoryPage() {
-  const organizationId = process.env.DRIVER_ORGANIZATION_ID ?? null;
-  const snapshot = await getDriverChargingHistory({ organizationId });
+  const session = await getSession();
+  const gate = buildAuthGateModel({
+    requiresAuth: true,
+    authenticated: session.isAuthenticated,
+    routeLabel: "History",
+  });
+
+  if (!session.isAuthenticated) {
+    return (
+      <DriverShell activePath="/history">
+        <h1 style={{ margin: "0 0 0.75rem", fontSize: "1.75rem", letterSpacing: "-0.02em" }}>
+          History
+        </h1>
+        <p className="drv-muted" style={{ marginTop: 0 }}>
+          Your charging history. Export and paid-invoice claims stay gated.
+        </p>
+        <AuthGateBanner model={gate} />
+      </DriverShell>
+    );
+  }
+
+  const organizationId =
+    session.user?.activeOrganizationId ?? process.env.DRIVER_ORGANIZATION_ID ?? null;
+  const snapshot = await getDriverChargingHistory({
+    organizationId,
+    authHeaders: await getAuthHeaders(),
+  });
   const model = buildHistoryChromeModel(snapshot);
 
   return (
