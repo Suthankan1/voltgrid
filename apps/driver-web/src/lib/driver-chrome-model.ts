@@ -23,6 +23,7 @@ const NAV_LABELS: Record<string, string> = {
   "nav.history": "History",
   "nav.reservations": "Reservations",
   "nav.route": "Route",
+  "nav.accessibility": "Accessibility",
   "nav.language": "Language",
   "nav.waitlist": "Waitlist",
   "nav.micromobility": "Micromobility",

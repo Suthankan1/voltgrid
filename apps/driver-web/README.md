@@ -1,11 +1,12 @@
 # VoltGrid Driver Web
 
 DRV-01 / DRV-06 mobile-first PWA shell for the driver journey. Next.js App Router
-chrome covers `/discover`, `/qr`, `/session`, `/history`, `/reservations`, `/waitlist`, `/route`, `/language`, `/support`, `/sign-in`,
+chrome covers `/discover`, `/qr`, `/session`, `/history`, `/reservations`, `/waitlist`, `/route`, `/accessibility`, `/language`, `/support`, `/sign-in`,
 and a disabled `/payment` state. Live charging and licensed payments stay gated.
 Reservation chrome keeps charger-confirmed claims DISABLED.
 OIDC sign-in is fail-closed: missing `DRIVER_WEB_ORIGIN` / OIDC env yields
 unavailable chrome (shell still boots). Localization stays `UNVERIFIED_BY_NATIVE_REVIEW`. Waitlist chrome keeps guaranteed start DISABLED.
+Accessibility chrome keeps inference DISABLED and never treats UNKNOWN as no.
 
 ## Gates (remain disabled)
 
@@ -29,7 +30,7 @@ pnpm install
 pnpm dev
 ```
 
-Optional: `DRIVER_WAITLIST_STATION_ID` / `DRIVER_WAITLIST_EVSE_ID`, `STATION_GRAPHQL_URL`, `STATION_GRAPHQL_AUTHORIZATION`, `DRIVER_ORGANIZATION_ID`,
+Optional: `DRIVER_WAITLIST_STATION_ID` / `DRIVER_WAITLIST_EVSE_ID`, `DRIVER_ACCESSIBILITY_INCLUDE_STALE`, `STATION_GRAPHQL_URL`, `STATION_GRAPHQL_AUTHORIZATION`, `DRIVER_ORGANIZATION_ID`,
 and viewport overrides `DRIVER_DISCOVERY_SOUTH_LAT` / `WEST_LNG` / `NORTH_LAT` / `EAST_LNG`.
 
 OIDC (optional for shell boot): `DRIVER_WEB_ORIGIN`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`,

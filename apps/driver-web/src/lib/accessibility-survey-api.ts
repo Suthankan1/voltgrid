@@ -1,0 +1,274 @@
+import {
+  interpretAccessibilitySurveyGate,
+  interpretVerifiedAccessibleSites,
+  type AccessibilitySurveyStatusGateLike,
+  type SiteAccessibilitySurveyLike,
+} from "./accessibility-survey-profile-policy";
+import type { AccessibilityAttributeValue } from "./accessibility-discovery-policy";
+
+export type AccessibilitySurveySnapshot =
+  | {
+      state: "live";
+      gate: AccessibilitySurveyStatusGateLike;
+      surveys: SiteAccessibilitySurveyLike[];
+      includeStale: boolean;
+      gateInterpretation: ReturnType<typeof interpretAccessibilitySurveyGate>;
+      interpretation: ReturnType<typeof interpretVerifiedAccessibleSites>;
+    }
+  | {
+      state: "unavailable";
+      message: string;
+      includeStale: boolean;
+      gateInterpretation: ReturnType<typeof interpretAccessibilitySurveyGate>;
+      interpretation: ReturnType<typeof interpretVerifiedAccessibleSites>;
+    };
+
+const ACCESSIBILITY_QUERY = `
+  query DriverAccessibilityDiscovery($organizationId: ID!, $includeStale: Boolean!) {
+    accessibilitySurveyStatus(organizationId: $organizationId) {
+      inferenceMode
+      inferenceAllowed
+      surveyRecordingAllowed
+      unknownDistinctFromNo
+    }
+    verifiedWheelchairAccessibleSites(organizationId: $organizationId, includeStale: $includeStale) {
+      id
+      organizationId
+      siteId
+      surveyAt
+      source
+      surveyedBy
+      wheelchairAccess
+      accessibleParking
+      connectorReach
+      approachPath
+      lighting
+      assistanceAvailable
+      notes
+      status
+      stale
+      createdAt
+    }
+  }
+`;
+
+function envAuthHeaders(): Record<string, string> {
+  const token =
+    typeof process !== "undefined" && process.env?.STATION_GRAPHQL_AUTHORIZATION
+      ? process.env.STATION_GRAPHQL_AUTHORIZATION.trim()
+      : "";
+  if (!token) return {};
+  return { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` };
+}
+
+export function resolveIncludeStaleSurveys(): boolean {
+  const raw =
+    typeof process !== "undefined" && process.env?.DRIVER_ACCESSIBILITY_INCLUDE_STALE
+      ? process.env.DRIVER_ACCESSIBILITY_INCLUDE_STALE.trim().toLowerCase()
+      : "";
+  return raw === "1" || raw === "true" || raw === "yes";
+}
+
+function parseAttribute(value: unknown): AccessibilityAttributeValue | null {
+  if (value === "UNKNOWN" || value === "VERIFIED_YES" || value === "VERIFIED_NO") {
+    return value;
+  }
+  return null;
+}
+
+function parseGate(value: unknown): AccessibilitySurveyStatusGateLike | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+  const node = value as Record<string, unknown>;
+  if (
+    typeof node.inferenceMode !== "string" ||
+    typeof node.inferenceAllowed !== "boolean" ||
+    typeof node.surveyRecordingAllowed !== "boolean" ||
+    typeof node.unknownDistinctFromNo !== "boolean"
+  ) {
+    return null;
+  }
+  return {
+    inferenceMode: node.inferenceMode,
+    inferenceAllowed: node.inferenceAllowed,
+    surveyRecordingAllowed: node.surveyRecordingAllowed,
+    unknownDistinctFromNo: node.unknownDistinctFromNo,
+  };
+}
+
+function parseSurvey(value: unknown): SiteAccessibilitySurveyLike | null {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+  const node = value as Record<string, unknown>;
+  const wheelchairAccess = parseAttribute(node.wheelchairAccess);
+  const accessibleParking = parseAttribute(node.accessibleParking);
+  const connectorReach = parseAttribute(node.connectorReach);
+  const approachPath = parseAttribute(node.approachPath);
+  const lighting = parseAttribute(node.lighting);
+  const assistanceAvailable = parseAttribute(node.assistanceAvailable);
+  if (
+    typeof node.id !== "string" ||
+    typeof node.organizationId !== "string" ||
+    typeof node.siteId !== "string" ||
+    typeof node.surveyAt !== "string" ||
+    typeof node.source !== "string" ||
+    typeof node.surveyedBy !== "string" ||
+    wheelchairAccess == null ||
+    accessibleParking == null ||
+    connectorReach == null ||
+    approachPath == null ||
+    lighting == null ||
+    assistanceAvailable == null ||
+    typeof node.status !== "string" ||
+    typeof node.stale !== "boolean" ||
+    typeof node.createdAt !== "string" ||
+    (node.notes !== null && node.notes !== undefined && typeof node.notes !== "string")
+  ) {
+    return null;
+  }
+  return {
+    id: node.id,
+    organizationId: node.organizationId,
+    siteId: node.siteId,
+    surveyAt: node.surveyAt,
+    source: node.source,
+    surveyedBy: node.surveyedBy,
+    wheelchairAccess,
+    accessibleParking,
+    connectorReach,
+    approachPath,
+    lighting,
+    assistanceAvailable,
+    notes: typeof node.notes === "string" ? node.notes : null,
+    status: node.status,
+    stale: node.stale,
+    createdAt: node.createdAt,
+  };
+}
+
+export async function getAccessibilitySurveySnapshot(options: {
+  organizationId: string | null;
+  includeStale?: boolean;
+}): Promise<AccessibilitySurveySnapshot> {
+  const includeStale =
+    typeof options.includeStale === "boolean"
+      ? options.includeStale
+      : resolveIncludeStaleSurveys();
+  const unavailableGate = interpretAccessibilitySurveyGate(null);
+  const emptyInterpretation = interpretVerifiedAccessibleSites([]);
+
+  if (!options.organizationId) {
+    return {
+      state: "unavailable",
+      message: "Set DRIVER_ORGANIZATION_ID to load verified accessibility surveys.",
+      includeStale,
+      gateInterpretation: unavailableGate,
+      interpretation: emptyInterpretation,
+    };
+  }
+
+  const endpoint =
+    typeof process !== "undefined" && process.env?.STATION_GRAPHQL_URL
+      ? process.env.STATION_GRAPHQL_URL.trim()
+      : "";
+  if (!endpoint) {
+    return {
+      state: "unavailable",
+      message: "STATION_GRAPHQL_URL is not configured.",
+      includeStale,
+      gateInterpretation: unavailableGate,
+      interpretation: emptyInterpretation,
+    };
+  }
+
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...envAuthHeaders(),
+      },
+      body: JSON.stringify({
+        query: ACCESSIBILITY_QUERY,
+        variables: {
+          organizationId: options.organizationId,
+          includeStale,
+        },
+      }),
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      return {
+        state: "unavailable",
+        message: `Accessibility GraphQL HTTP ${response.status}.`,
+        includeStale,
+        gateInterpretation: unavailableGate,
+        interpretation: emptyInterpretation,
+      };
+    }
+    const payload = (await response.json()) as {
+      data?: {
+        accessibilitySurveyStatus?: unknown;
+        verifiedWheelchairAccessibleSites?: unknown;
+      };
+      errors?: Array<{ message?: string }>;
+    };
+    if (payload.errors?.length) {
+      return {
+        state: "unavailable",
+        message: payload.errors[0]?.message ?? "Accessibility GraphQL error.",
+        includeStale,
+        gateInterpretation: unavailableGate,
+        interpretation: emptyInterpretation,
+      };
+    }
+    const gate = parseGate(payload.data?.accessibilitySurveyStatus);
+    if (!gate) {
+      return {
+        state: "unavailable",
+        message: "Accessibility survey status payload was malformed.",
+        includeStale,
+        gateInterpretation: unavailableGate,
+        interpretation: emptyInterpretation,
+      };
+    }
+    const rawList = payload.data?.verifiedWheelchairAccessibleSites;
+    if (!Array.isArray(rawList)) {
+      return {
+        state: "unavailable",
+        message: "Verified accessibility list payload was malformed.",
+        includeStale,
+        gateInterpretation: interpretAccessibilitySurveyGate(gate),
+        interpretation: emptyInterpretation,
+      };
+    }
+    const surveys: SiteAccessibilitySurveyLike[] = [];
+    for (const raw of rawList) {
+      const survey = parseSurvey(raw);
+      if (!survey) {
+        return {
+          state: "unavailable",
+          message: "A verified accessibility survey row was malformed.",
+          includeStale,
+          gateInterpretation: interpretAccessibilitySurveyGate(gate),
+          interpretation: emptyInterpretation,
+        };
+      }
+      surveys.push(survey);
+    }
+    return {
+      state: "live",
+      gate,
+      surveys,
+      includeStale,
+      gateInterpretation: interpretAccessibilitySurveyGate(gate),
+      interpretation: interpretVerifiedAccessibleSites(surveys),
+    };
+  } catch (error) {
+    return {
+      state: "unavailable",
+      message: error instanceof Error ? error.message : "Accessibility fetch failed.",
+      includeStale,
+      gateInterpretation: unavailableGate,
+      interpretation: emptyInterpretation,
+    };
+  }
+}
