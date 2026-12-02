@@ -1,13 +1,17 @@
 import { DriverShell } from "@/components/driver-shell";
 import { buildDiscoverChromeModel } from "@/lib/driver-chrome-model";
+import { getDiscoverSites } from "@/lib/discovery-api";
 import { getDriverShellStatus } from "@/lib/driver-shell-status-api";
 
 export const dynamic = "force-dynamic";
 
 export default async function DiscoverPage() {
   const organizationId = process.env.DRIVER_ORGANIZATION_ID ?? null;
-  const shell = await getDriverShellStatus(organizationId);
-  const model = buildDiscoverChromeModel(shell);
+  const [shell, discovery] = await Promise.all([
+    getDriverShellStatus(organizationId),
+    getDiscoverSites({ organizationId }),
+  ]);
+  const model = buildDiscoverChromeModel(shell, discovery);
 
   return (
     <DriverShell activePath="/discover">
@@ -21,15 +25,55 @@ export default async function DiscoverPage() {
       <div className="drv-alert" style={{ marginTop: "1rem" }} role="status">
         <strong>Shell gates</strong>
         {model.gateDetail} Map tiles allowed: {String(model.mapTilesAllowed)}. Live remote
-        allowed: {String(model.liveRemoteAllowed)}.
+        allowed: {String(model.liveRemoteAllowed)}. Definitive free:{" "}
+        {model.definitiveFreeCount}.
       </div>
 
-      <section className="drv-panel" style={{ marginTop: "1rem" }} aria-label="Discovery results">
-        <h2 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>{model.emptyTitle}</h2>
-        <p className="drv-muted" style={{ margin: 0 }}>
-          {model.emptyDescription}
-        </p>
-      </section>
+      {model.availability === "unavailable" ? (
+        <div className="drv-alert" style={{ marginTop: "1rem" }} role="alert">
+          <strong>Unable to load discovery</strong>
+          {model.message}
+        </div>
+      ) : null}
+
+      {model.availability === "empty" ? (
+        <section className="drv-panel" style={{ marginTop: "1rem" }} aria-label="Discovery results">
+          <h2 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>{model.emptyTitle}</h2>
+          <p className="drv-muted" style={{ margin: 0 }}>
+            {model.emptyDescription}
+          </p>
+        </section>
+      ) : null}
+
+      {model.availability === "live" ? (
+        <ul className="drv-list" style={{ marginTop: "1rem" }} aria-label="Discovered sites">
+          {model.items.map((item) => (
+            <li key={item.siteId}>
+              <p style={{ margin: 0, fontWeight: 600 }}>{item.name}</p>
+              <p className="drv-mono drv-muted" style={{ margin: "0.35rem 0 0" }}>
+                {item.siteId}
+              </p>
+              <p className="drv-muted" style={{ margin: "0.35rem 0 0" }}>
+                Availability {item.availability}
+                {item.definitiveFree ? " · definitive free" : " · not definitive free"}
+              </p>
+              <p className="drv-muted" style={{ margin: "0.35rem 0 0" }}>
+                Accessibility {item.accessibilityStatus} · {item.connectorCount} connector
+                {item.connectorCount === 1 ? "" : "s"}
+              </p>
+              {item.latitude !== null && item.longitude !== null ? (
+                <p className="drv-mono drv-muted" style={{ margin: "0.35rem 0 0" }}>
+                  Catalog {item.latitude}, {item.longitude} (list only — map tiles DISABLED)
+                </p>
+              ) : (
+                <p className="drv-muted" style={{ margin: "0.35rem 0 0" }}>
+                  Coordinates unknown
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </DriverShell>
   );
 }

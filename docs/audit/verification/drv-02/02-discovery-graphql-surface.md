@@ -20,8 +20,7 @@ cd services/station-service
 
 ## Not claimed
 
-- Licensed map tiles / geocoder / directions handoff
-- Driver PWA discover UI chrome
+- Licensed map tiles / geocoder / directions handoff (PWA list chrome: see [05-discover-sites-list-ui-wire.md](05-discover-sites-list-ui-wire.md))
 - Cross-tenant public marketplace listing without organization scope
 - Closure of #29 / #64
 - Any live payment / partner / OCPI / CommercialActivationGate enablement

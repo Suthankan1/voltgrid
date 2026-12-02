@@ -1,3 +1,5 @@
+import type { DiscoverSitesSnapshot } from "./discovery-api";
+import { isDefinitiveFreeCapacity } from "./discovery-list-policy";
 import type { DriverHistorySnapshot } from "./driver-history-api";
 import { mayExportHistory } from "./driver-history-policy";
 import type { DriverShellStatusSnapshot } from "./driver-shell-status-policy";
@@ -35,23 +37,82 @@ export type DiscoverChromeModel = {
   gateDetail: string;
   mapTilesAllowed: boolean;
   liveRemoteAllowed: boolean;
-  availability: "ready" | "gated";
+  availability: "live" | "empty" | "unavailable";
+  message: string | null;
+  definitiveFreeCount: number;
   emptyTitle: string;
   emptyDescription: string;
+  items: Array<{
+    siteId: string;
+    name: string;
+    availability: string;
+    definitiveFree: boolean;
+    accessibilityStatus: string;
+    connectorCount: number;
+    latitude: number | null;
+    longitude: number | null;
+  }>;
 };
 
 export function buildDiscoverChromeModel(
   shell: DriverShellStatusSnapshot,
+  discovery?: DiscoverSitesSnapshot | null,
 ): DiscoverChromeModel {
-  return {
+  const base = {
     title: "Discover",
-    gateDetail: shell.detail,
+    gateDetail: `${shell.detail} ${discovery?.interpretation.detail ?? "discovery pending"}`.trim(),
     mapTilesAllowed: false,
     liveRemoteAllowed: false,
-    availability: "gated",
-    emptyTitle: "List discovery only",
-    emptyDescription:
-      "Licensed map tiles stay DISABLED. Connect Station GraphQL discoverSites for list results — STALE/UNKNOWN never count as definitive free capacity.",
+  };
+
+  if (!discovery || discovery.state === "unavailable") {
+    return {
+      ...base,
+      availability: "unavailable",
+      message: discovery?.message ?? "Discovery list could not be loaded.",
+      definitiveFreeCount: 0,
+      emptyTitle: "Discovery unavailable",
+      emptyDescription:
+        "List discovery requires Station GraphQL discoverSites. Licensed map tiles stay DISABLED.",
+      items: [],
+    };
+  }
+
+  const interpreted = discovery.interpretation;
+  const items = interpreted.sites.map((site) => ({
+    siteId: site.siteId,
+    name: site.name,
+    availability: site.availability ?? "UNKNOWN",
+    definitiveFree: isDefinitiveFreeCapacity(site.availability),
+    accessibilityStatus: site.accessibilityStatus ?? "UNKNOWN",
+    connectorCount: Array.isArray(site.connectors) ? site.connectors.length : 0,
+    latitude: typeof site.latitude === "number" ? site.latitude : null,
+    longitude: typeof site.longitude === "number" ? site.longitude : null,
+  }));
+
+  if (items.length === 0) {
+    return {
+      ...base,
+      availability: "empty",
+      message: null,
+      definitiveFreeCount: 0,
+      mapTilesAllowed: interpreted.mayShowMapTiles,
+      emptyTitle: "No sites in viewport",
+      emptyDescription:
+        "Station Service returned an empty discoverSites page for this organization viewport. STALE/UNKNOWN never count as definitive free capacity; map tiles stay DISABLED.",
+      items: [],
+    };
+  }
+
+  return {
+    ...base,
+    availability: "live",
+    message: null,
+    definitiveFreeCount: interpreted.definitiveFreeCount,
+    mapTilesAllowed: interpreted.mayShowMapTiles,
+    emptyTitle: "Sites",
+    emptyDescription: "",
+    items,
   };
 }
 

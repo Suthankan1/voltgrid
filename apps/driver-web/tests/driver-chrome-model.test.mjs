@@ -58,9 +58,86 @@ test("discover and session chrome keep live gates off", () => {
   const discover = chrome.buildDiscoverChromeModel(shell);
   assert.equal(discover.mapTilesAllowed, false);
   assert.equal(discover.liveRemoteAllowed, false);
+  assert.equal(discover.availability, "unavailable");
 
   const session = chrome.buildSessionChromeModel(shell);
   assert.equal(session.liveActionsAllowed, false);
+});
+
+test("discover chrome lists sites without enabling map tiles or inventing free capacity", () => {
+  const shell = {
+    state: "live",
+    status: { ...DISABLED_DRIVER_SHELL_STATUS },
+    detail: "all live capabilities DISABLED",
+  };
+  const live = chrome.buildDiscoverChromeModel(shell, {
+    state: "live",
+    page: 0,
+    size: 20,
+    totalElements: 2,
+    totalPages: 1,
+    hasNext: false,
+    mapProviderMode: "DISABLED",
+    viewport: { southLat: 6.8, westLng: 79.7, northLat: 7.0, eastLng: 80.0 },
+    sites: [],
+    interpretation: {
+      sites: [
+        {
+          siteId: "site-1",
+          name: "Colombo Hub",
+          latitude: 6.9,
+          longitude: 79.85,
+          availability: "AVAILABLE",
+          accessibilityStatus: "UNKNOWN",
+          connectors: [{ stationId: "CP-1", evseId: 1, connectorId: 1, status: "AVAILABLE" }],
+        },
+        {
+          siteId: "site-2",
+          name: "Stale Depot",
+          latitude: 6.91,
+          longitude: 79.86,
+          availability: "STALE",
+          accessibilityStatus: "UNKNOWN",
+          connectors: [],
+        },
+      ],
+      mayShowMapTiles: false,
+      definitiveFreeCount: 1,
+      detail: "discovery list interpreted fail-closed",
+    },
+  });
+  assert.equal(live.availability, "live");
+  assert.equal(live.mapTilesAllowed, false);
+  assert.equal(live.definitiveFreeCount, 1);
+  assert.equal(live.items[0].definitiveFree, true);
+  assert.equal(live.items[1].definitiveFree, false);
+
+  const suspicious = chrome.buildDiscoverChromeModel(shell, {
+    state: "live",
+    page: 0,
+    size: 20,
+    totalElements: 1,
+    totalPages: 1,
+    hasNext: false,
+    mapProviderMode: "ENABLED",
+    viewport: { southLat: 6.8, westLng: 79.7, northLat: 7.0, eastLng: 80.0 },
+    sites: [],
+    interpretation: {
+      sites: [
+        {
+          siteId: "site-1",
+          name: "Colombo Hub",
+          availability: "AVAILABLE",
+          connectors: [],
+        },
+      ],
+      mayShowMapTiles: false,
+      definitiveFreeCount: 0,
+      detail: "map provider claimed enabled while product gate stays DISABLED",
+    },
+  });
+  assert.equal(suspicious.mapTilesAllowed, false);
+  assert.equal(suspicious.definitiveFreeCount, 0);
 });
 
 test("history chrome withholds export and invents no paid invoice claims", () => {
