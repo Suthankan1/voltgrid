@@ -30,7 +30,7 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | VG-203 TLS / network | partial | Never reopen #5 |
 | VG-206 supply chain | partial | Never reopen #8 |
 | VG-207 ops/observability | partial | Never reopen #9 |
-| DB roles / Terraform | foundation / plan-only | No live apply |
+| DB roles / Terraform | partial (plan-only verified) | Offline fmt/validate/terraform test on tip; runtime role migrations on main; no live apply (`vg-residual/03-…`) |
 | Accidental in-memory production stores | **production-engineering complete** (gated domains) | All former production `@Component` InMemory* stores replaced by JPA on main through #234/#243; InMemory retained test-only. Live capture/OCPI/partner/PnC/V2G gates remain DISABLED. |
 | Phase B–F product capabilities | foundation → partial | Prefer real integration over foundation-only claims; keep activation gates DISABLED |
 | Frontend real journeys | partial | OPS-01/AUTH-01/DRV-04/DRV-05 on main; DRV-02 discoverSites GraphQL rebasing; driver/operator journeys still incomplete vs catalogue |
@@ -75,3 +75,4 @@ This plan does **not** claim commercial production readiness, VG-209 closure, or
 | 2026-12-01 ~21:00 | `a129540` (post #245/#246) | OPS-01 UI + AUTH-01 token GraphQL/UI on main; starting DRV-04 driver command GraphQL surface (fail-closed) |
 | 2026-12-01 ~21:08 | `4dbe45e` (post #247/#251) | #247 DRV-04 + #251 DRV-05 merged; rebasing #250 DRV-02 discoverSites onto main |
 | 2026-12-02 ~09:55 | `de887f01` (post #283/#284/#285/#289) | GraphQL batch A + INT-02 on main; residual inventory refresh `vg-residual/02-…`; next Mac slices: VG-206 finding disposition → VG-207 trace/redaction smoke → Terraform plan-only |
+| 2026-12-02 ~10:00 | `40c5116c` | Infra Terraform plan-only residual: offline verify script + `vg-residual/03-…`; no apply |

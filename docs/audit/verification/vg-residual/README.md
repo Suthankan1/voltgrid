@@ -4,3 +4,4 @@ Locally verifiable consolidation for VG-202–208 without claiming issue closure
 
 - [01-locally-verifiable-acceptance-inventory-2026-12-01.md](01-locally-verifiable-acceptance-inventory-2026-12-01.md) — initial evidence map and residual smoke commands (Refs #4–#10).
 - [02-locally-verifiable-acceptance-inventory-2026-12-02.md](02-locally-verifiable-acceptance-inventory-2026-12-02.md) — refresh after GraphQL drain A; records landed VG software cells and next Mac-testable slices (Refs #64).
+- [03-terraform-plan-only-and-runtime-roles.md](03-terraform-plan-only-and-runtime-roles.md) — offline Terraform fmt/validate/test + runtime DB role evidence refresh (Refs #64).
