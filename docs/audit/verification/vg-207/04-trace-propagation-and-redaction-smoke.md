@@ -33,6 +33,6 @@ cd ../operations-service
 ## Not claimed
 
 - Trace redaction **under load** or multi-service fan-out SLIs
-- Measured field SLOs / production paging / notification delivery ownership
+- Measured field SLOs / production paging delivery (ownership inventory: [05-…](05-alert-notification-route-ownership.md))
 - Closure of [#9](https://github.com/Suthankan1/voltgrid/issues/9) or [#64](https://github.com/Suthankan1/voltgrid/issues/64)
 - Enablement of live commercial / hardware gates

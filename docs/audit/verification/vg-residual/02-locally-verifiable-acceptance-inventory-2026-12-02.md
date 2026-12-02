@@ -26,7 +26,7 @@ landed. Prevents re-implementing closed simulator/outbox slices.
 | VG-204 | #6 | Outbox ack/recovery, multi-instance relay, same-aggregate ordering, scheduled multi-instance, quarantine/replay, DLT-unavailable + tenant receipt integrity | Broader poison/DLT load campaigns; #6 is closed — cite Refs only |
 | VG-205 | #7 | List bounds, GraphQL workload limits, page limits/indexes/`@Version`, restore/replay boot + retention safety | Owner/counsel purge policy; release-freeze restore drill; closure of #7 |
 | VG-206 | #8 | CI SCA/IaC/SBOM/CodeQL; Java advisory notes; image/IaC residual scans; Critical/High disposition register (`05-…`, `#297`) | Hosted fork-isolation/provenance; IdP HTTPS egress prefix-list before freeze; closure of #8 |
-| VG-207 | #9 | ServiceDown fire/clear evidence; outbox W3C trace + correlation redaction smoke (`04-…`, `#298`) | Trace under load; measured SLIs; notification/paging ownership; closure of #9 |
+| VG-207 | #9 | ServiceDown fire/clear evidence; outbox W3C trace + correlation redaction smoke (`04-…`, `#298`); alert route ownership inventory (`05-…`) | Trace under load; measured SLIs; local Alertmanager + production paging rota; closure of #9 |
 | VG-208 | #10 | Durable dispatch; live WS auth/OOO/meter/revoke/observed/malformed/scheduled-drain matrices (`09`–`19`) | Approved physical hardware; RFID-on-hardware privacy; production activation |
 
 ## Accidental InMemory production stores
