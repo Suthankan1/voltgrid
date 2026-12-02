@@ -1,7 +1,7 @@
 # VG-208 — Live WS auth revoke-on-retry before CALL
 
 - **Refs**: [#64](https://github.com/Suthankan1/voltgrid/issues/64), [#10](https://github.com/Suthankan1/voltgrid/issues/10) only (non-closing; do not reopen #10)
-- **Main tip at evidence**:  () — post /
+- **Main tip at evidence**: `f5465836` (`f5465836f164651fd71b4a228fa1c3c845df12ac`) — post `#311`/`#312`
 - **When**: 2026-12-02 10:15 Asia/Colombo (2026-12-02T04:45Z UTC)
 - **Companion to**: [10-simulator-auth-out-of-order-matrix.md](10-simulator-auth-out-of-order-matrix.md) (#192 reject cell) and [16-auth01-token-idempotency-revocation.md](16-auth01-token-idempotency-revocation.md)
 
