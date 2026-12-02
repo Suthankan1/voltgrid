@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 
 import java.util.Map;
 import java.util.stream.Collectors;
+import com.voltgrid.station.application.fleet.DuplicateReimbursementException;
 
 @ControllerAdvice
 public class StationGraphQlExceptionHandler {
@@ -147,6 +148,18 @@ public class StationGraphQlExceptionHandler {
                 .errorType(ErrorType.BAD_REQUEST)
                 .message(exception.getMessage())
                 .extensions(Map.of("code", "INSUFFICIENT_ALLOWANCE"))
+                .build();
+    }
+
+    @GraphQlExceptionHandler
+    public GraphQLError handleDuplicateReimbursement(
+            GraphqlErrorBuilder<?> errorBuilder,
+            DuplicateReimbursementException exception
+    ) {
+        return errorBuilder
+                .errorType(ErrorType.BAD_REQUEST)
+                .message(exception.getMessage())
+                .extensions(Map.of("code", "DUPLICATE_REIMBURSEMENT"))
                 .build();
     }
 
