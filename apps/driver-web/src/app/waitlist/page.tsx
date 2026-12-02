@@ -1,3 +1,4 @@
+import { PrivateDriverPage } from "@/components/private-driver-page";
 import { DriverShell } from "@/components/driver-shell";
 import { getDriverWaitlist } from "@/lib/waitlist-api";
 import { buildWaitlistChromeModel } from "@/lib/waitlist-chrome";
@@ -7,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function WaitlistPage() {
   const session = await getSession();
+  if (!session.isAuthenticated) return <PrivateDriverPage path="/waitlist" title="Waitlist" />;
   const organizationId = session.user?.activeOrganizationId ?? null;
   const authHeaders = await getAuthHeaders();
   const snapshot = await getDriverWaitlist({ organizationId, authHeaders });

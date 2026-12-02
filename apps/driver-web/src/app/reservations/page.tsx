@@ -1,3 +1,4 @@
+import { PrivateDriverPage } from "@/components/private-driver-page";
 import { DriverShell } from "@/components/driver-shell";
 import { getDriverReservations } from "@/lib/reservation-api";
 import { buildReservationChromeModel } from "@/lib/reservation-chrome";
@@ -7,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ReservationsPage() {
   const session = await getSession();
+  if (!session.isAuthenticated) return <PrivateDriverPage path="/reservations" title="Reservations" />;
   const organizationId = session.user?.activeOrganizationId ?? null;
   const authHeaders = await getAuthHeaders();
   const snapshot = await getDriverReservations({ organizationId, authHeaders });

@@ -1,3 +1,4 @@
+import { PrivateDriverPage } from "@/components/private-driver-page";
 import { DriverShell } from "@/components/driver-shell";
 import { buildVehiclesChromeModel } from "@/lib/driver-chrome-model";
 import { getDriverVehicles } from "@/lib/driver-vehicle-api";
@@ -7,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function VehiclesPage() {
   const session = await getSession();
+  if (!session.isAuthenticated) return <PrivateDriverPage path="/vehicles" title="Vehicles" />;
   const organizationId = session.user?.activeOrganizationId ?? null;
   const authHeaders = await getAuthHeaders();
   const snapshot = await getDriverVehicles({ organizationId, authHeaders });
