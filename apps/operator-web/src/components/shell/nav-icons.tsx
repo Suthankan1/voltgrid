@@ -59,6 +59,13 @@ export function NavDestinationIcon({
           <path d="M3.5 6.5h3M13.5 6.5h3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       );
+    case "plug-and-charge":
+      return (
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" className={classes}>
+          <rect x="4.5" y="3.5" width="11" height="13" rx="1.5" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M8 7.5h4M8 10.5h4M10 13.5v2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
     case "diagnostics":
       return (
         <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" className={classes}>
