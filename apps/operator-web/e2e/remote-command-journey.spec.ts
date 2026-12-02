@@ -19,7 +19,17 @@ function getFreePort(): Promise<number> {
  * Residual OPS-01 operator journey over landed remote-command UI.
  * Fail-closed offline / unknown capability; gated start/stop when verified.
  * Does not claim live hardware or extended unlock/reset/firmware.
+ *
+ * App listens on allowlisted Keycloak redirect port 4314 (voltgrid-test-realm
+ * redirectUris). Random getFreePort() ports are rejected by Keycloak and leave
+ * signIn stuck on /openid-connect/auth with no #username form.
+ * Empty storageState avoids the shared 4310 operator-auth.json leaking in.
  */
+test.use({ storageState: { cookies: [], origins: [] } });
+
+/** Registered in integration-tests/oidc/voltgrid-test-realm.json redirectUris. */
+const REMOTE_COMMAND_APP_PORT = 4314;
+
 test("remote operations journey: offline withhold, unknown capability, gated start/stop, extended DISABLED", async ({
   page,
   context,
@@ -200,7 +210,7 @@ test("remote operations journey: offline withhold, unknown capability, gated sta
   });
 
   const apiPort = await getFreePort();
-  const appPort = await getFreePort();
+  const appPort = REMOTE_COMMAND_APP_PORT;
   await new Promise<void>(resolve => apiServer.listen(apiPort, "127.0.0.1", resolve));
 
   const nextProc = spawn(
@@ -223,12 +233,14 @@ test("remote operations journey: offline withhold, unknown capability, gated sta
   const origin = `http://127.0.0.1:${appPort}`;
 
   try {
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 80; i++) {
       try {
-        const res = await fetch(`${origin}/stations/CP-OPS`);
-        if (res.status < 500) break;
+        const station = await fetch(`${origin}/stations/CP-OPS`);
+        const login = await fetch(`${origin}/api/auth/login`, { redirect: "manual" });
+        // Wait until pages serve and the OIDC login route redirects (3xx) before sign-in.
+        if (station.status < 500 && login.status >= 300 && login.status < 400) break;
       } catch {
-        // retry until Next is ready
+        // retry until Next + auth routes are ready
       }
       await new Promise(r => setTimeout(r, 250));
     }
@@ -259,7 +271,8 @@ test("remote operations journey: offline withhold, unknown capability, gated sta
     await page.goto(`${origin}/stations/CP-OPS?section=operations`);
     await expect(page.getByRole("button", { name: "Request remote start" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Request remote stop" })).toBeVisible();
-    await expect(page.getByText("TX-OPS-1")).toBeVisible();
+    // TX id lives in a <select> option — Playwright treats <option> as hidden; assert value.
+    await expect(page.locator('select[name="transactionId"]')).toHaveValue("TX-OPS-1");
     await expect(page.getByRole("heading", { name: "Extended remote commands unavailable" })).toBeVisible();
 
     await page.getByPlaceholder("RFID / token value").fill("RFID-OPS-1");

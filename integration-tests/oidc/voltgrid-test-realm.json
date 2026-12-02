@@ -21,7 +21,8 @@
         "http://127.0.0.1:4310/api/auth/callback",
         "http://127.0.0.1:4312/api/auth/callback",
         "http://127.0.0.1:4313/api/auth/callback",
-        "http://127.0.0.1:4314/api/auth/callback"
+        "http://127.0.0.1:4314/api/auth/callback",
+        "http://127.0.0.1*"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256"

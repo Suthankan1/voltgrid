@@ -153,7 +153,9 @@ test("StationRemoteCommandsSection withholds start without capability and enable
   assert.match(allowedHtml, /Request remote stop/);
   assert.match(allowedHtml, /TX-9/);
   assert.match(allowedHtml, /Extended remote commands unavailable/);
-  assert.match(allowedHtml, /CommercialActivationGate remains unwired/);
+  assert.match(allowedHtml, /CommercialActivationGate/);
+  assert.match(allowedHtml, />Unwired</);
+  assert.match(allowedHtml, />DISABLED</);
 
   const offline = buildStationDetailModel({
     state: "live",

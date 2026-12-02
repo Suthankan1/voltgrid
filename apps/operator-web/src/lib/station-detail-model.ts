@@ -1,4 +1,9 @@
 import {
+  interpretRemoteCommandCapabilityStatus,
+  type RemoteCommandCapabilityStatusPayload,
+  type RemoteCommandCapabilityStatusSnapshot,
+} from "./remote-command-capability-policy";
+import {
   evaluateRemoteStop,
   listStartEligibleConnectors,
   type RemoteCommandDecision,
@@ -76,6 +81,10 @@ export interface RemoteOperationsPresentation {
   stopOptions: RemoteStopOption[];
   stopDecision: RemoteCommandDecision;
   organizationId: string | null;
+  capabilityStatus: RemoteCommandCapabilityStatusPayload;
+  capabilityAvailability: "live" | "unavailable" | "missing";
+  capabilityDetail: string;
+  capabilityError: string | null;
 }
 
 export interface StationDetailPresentationModel {
@@ -297,6 +306,7 @@ export function buildStationDetailModel(
     retrievedAtIso?: string | null;
     connectorPreviewLimit?: number;
     sessionPreviewLimit?: number;
+    capabilityStatus?: RemoteCommandCapabilityStatusSnapshot | null;
   } = {},
 ): StationDetailPresentationModel {
   const { station, connectors, transactions } = snapshot;
@@ -460,13 +470,26 @@ export function buildStationDetailModel(
     href: session.href,
   }));
 
+  const capabilitySnapshot = options.capabilityStatus ?? null;
+  const capabilityInterpreted = interpretRemoteCommandCapabilityStatus(
+    capabilitySnapshot?.status,
+  );
+  const organizationId =
+    typeof station.organizationId === "string" && station.organizationId.trim() !== ""
+      ? station.organizationId
+      : null;
+
   const remoteOperations: RemoteOperationsPresentation = {
     startOptions,
     stopOptions,
     stopDecision,
-    organizationId:
-      typeof station.organizationId === "string" && station.organizationId.trim() !== ""
-        ? station.organizationId
+    organizationId,
+    capabilityStatus: capabilityInterpreted.status,
+    capabilityAvailability: capabilitySnapshot?.state ?? "missing",
+    capabilityDetail: capabilityInterpreted.detail,
+    capabilityError:
+      capabilitySnapshot && capabilitySnapshot.state !== "live"
+        ? capabilitySnapshot.message
         : null,
   };
 
