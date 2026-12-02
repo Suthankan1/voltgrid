@@ -4,11 +4,14 @@ import com.voltgrid.station.application.AuthorizationClient;
 import com.voltgrid.station.application.AuthorizationOutcome;
 import com.voltgrid.station.application.AuthorizationReasonCode;
 import com.voltgrid.station.application.AuthorizationResult;
+import com.voltgrid.station.application.OcppCommandSender;
+import com.voltgrid.station.application.StationCommandDispatchRelay;
 import com.voltgrid.station.application.StationCommandService;
 import com.voltgrid.station.domain.CommandStatus;
 import com.voltgrid.station.domain.StationStatus;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandJpaRepository;
 import com.voltgrid.station.support.PostgresTestConfiguration;
@@ -39,15 +42,16 @@ import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 /**
- * Live OCPP WebSocket simulator coverage for timeout → TIMED_OUT (late Accepted ignored)
- * and disconnect → UNCERTAIN for PENDING commands. Complements fixture-only
- * {@code StationCommandTimeoutReconnectIntegrationTests}.
+ * Live OCPP WebSocket simulator coverage for timeout → TIMED_OUT (late Accepted ignored),
+ * disconnect → UNCERTAIN for PENDING, and REQUESTED reconnect/abandon cells that were
+ * previously fixture-only in {@code StationCommandTimeoutReconnectIntegrationTests}.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "voltgrid.security.require-auth=false",
@@ -71,6 +75,15 @@ class OcppWebSocketSimulatorTimeoutReconnectIntegrationTests {
     private StationCommandService commandService;
 
     @Autowired
+    private StationCommandDispatchRelay dispatchRelay;
+
+    @Autowired
+    private StationCommandDispatchRepository dispatchRepository;
+
+    @Autowired
+    private OcppWebSocketHandler webSocketHandler;
+
+    @Autowired
     private ChargingStationJpaRepository stations;
 
     @Autowired
@@ -92,6 +105,8 @@ class OcppWebSocketSimulatorTimeoutReconnectIntegrationTests {
         inbound.clear();
         session = openSession(STATION_ID);
         assertThat(session.isOpen()).isTrue();
+        commandService.setCommandSender(webSocketHandler);
+        dispatchRelay.setCommandSender(webSocketHandler);
     }
 
     @AfterEach
@@ -145,6 +160,123 @@ class OcppWebSocketSimulatorTimeoutReconnectIntegrationTests {
                 [3,"%s",{"status":"Accepted","transactionId":"sim-stale-tx"}]
                 """.formatted(start.messageId()).trim()));
         awaitCommandStatus(start.id(), CommandStatus.UNCERTAIN);
+    }
+
+    @Test
+    void expiredRequestedCommandIsAbandonedSoLiveReconnectDoesNotSend() throws Exception {
+        forceRecoverableRequested();
+
+        var command = commandService.requestStartTransaction(
+                STATION_ID, 1, "SIM-RFID-REQ-ABANDON", "9103", "sim-req-abandon-" + UUID.randomUUID());
+        assertThat(command.status()).isEqualTo(CommandStatus.REQUESTED);
+        assertThat(dispatchRepository.findById(command.id()).orElseThrow().getPublishedAt()).isNull();
+
+        expire(command.id());
+        assertThat(commandService.checkTimeouts()).isGreaterThanOrEqualTo(1);
+        awaitCommandStatus(command.id(), CommandStatus.TIMED_OUT);
+        assertThat(dispatchRepository.findById(command.id()).orElseThrow().getPublishedAt()).isNotNull();
+        assertThat(dispatchRepository.findById(command.id()).orElseThrow().getSealedPayload()).isEmpty();
+
+        restoreLiveSenders();
+        inbound.clear();
+        assertThat(commandService.recoverOutstandingDispatches(STATION_ID)).isZero();
+        assertThat(dispatchRelay.recoverNext()).isFalse();
+
+        String stray = inbound.poll(500, TimeUnit.MILLISECONDS);
+        if (stray != null) {
+            assertThat(JSON.readTree(stray).get(2).asString()).isNotEqualTo("RequestStartTransaction");
+        }
+        assertThat(commands.findById(command.id()).orElseThrow().getStatus()).isEqualTo(CommandStatus.TIMED_OUT);
+        assertThat(session.isOpen()).isTrue();
+    }
+
+    @Test
+    void requestedCommandRecoversOnLiveReconnectBeforeTimeout() throws Exception {
+        forceRecoverableRequested();
+
+        var command = commandService.requestStartTransaction(
+                STATION_ID, 1, "SIM-RFID-REQ-RECOVER", "9104", "sim-req-recover-" + UUID.randomUUID());
+        assertThat(command.status()).isEqualTo(CommandStatus.REQUESTED);
+
+        // Disconnect must leave unpublished REQUESTED recoverable (not UNCERTAIN).
+        session.close();
+        assertThat(commands.findById(command.id()).orElseThrow().getStatus()).isEqualTo(CommandStatus.REQUESTED);
+
+        session = openSession(STATION_ID);
+        restoreLiveSenders();
+        inbound.clear();
+
+        assertThat(commandService.recoverOutstandingDispatches(STATION_ID)).isEqualTo(1);
+        awaitCommandStatus(command.id(), CommandStatus.PENDING);
+        JsonNode call = awaitCall("RequestStartTransaction");
+        assertThat(call.get(1).asString()).isEqualTo(command.messageId());
+        assertThat(session.isOpen()).isTrue();
+    }
+
+    @Test
+    void expiryDuringAuthorizationMarksUncertainWithoutLiveCall() throws Exception {
+        forceRecoverableRequested();
+
+        var command = commandService.requestStartTransaction(
+                STATION_ID, 1, "SIM-RFID-EXPIRE-AUTH", "9105", "sim-expire-auth-" + UUID.randomUUID());
+        assertThat(command.status()).isEqualTo(CommandStatus.REQUESTED);
+
+        when(authorizationClient.authorize(anyString(), anyString())).thenAnswer(invocation -> {
+            expire(command.id());
+            return new AuthorizationResult(AuthorizationOutcome.ACCEPTED, AuthorizationReasonCode.ALLOWED);
+        });
+
+        restoreLiveSenders();
+        inbound.clear();
+        AtomicInteger sends = new AtomicInteger();
+        OcppCommandSender counting = new OcppCommandSender() {
+            @Override
+            public boolean sendCall(String stationId, String messageId, String action, String payloadJson) {
+                sends.incrementAndGet();
+                return webSocketHandler.sendCall(stationId, messageId, action, payloadJson);
+            }
+
+            @Override
+            public boolean isStationConnected(String stationId) {
+                return webSocketHandler.isStationConnected(stationId);
+            }
+        };
+        commandService.setCommandSender(counting);
+        dispatchRelay.setCommandSender(counting);
+
+        assertThat(dispatchRelay.recoverNext()).isTrue();
+        awaitCommandStatus(command.id(), CommandStatus.UNCERTAIN);
+        assertThat(sends.get()).isZero();
+        assertThat(commands.findById(command.id()).orElseThrow().getResponsePayload())
+                .contains("expired before transmission")
+                .doesNotContain("\"status\":\"Rejected\"");
+
+        String stray = inbound.poll(500, TimeUnit.MILLISECONDS);
+        if (stray != null) {
+            assertThat(JSON.readTree(stray).get(2).asString()).isNotEqualTo("RequestStartTransaction");
+        }
+        assertThat(session.isOpen()).isTrue();
+    }
+
+    private void forceRecoverableRequested() {
+        OcppCommandSender throwing = new OcppCommandSender() {
+            @Override
+            public boolean sendCall(String stationId, String messageId, String action, String payloadJson) {
+                throw new IllegalStateException("connection dropped before the call was written");
+            }
+
+            @Override
+            public boolean isStationConnected(String stationId) {
+                return false;
+            }
+        };
+        commandService.setCommandSender(throwing);
+        dispatchRelay.setCommandSender(throwing);
+    }
+
+    private void restoreLiveSenders() {
+        commandService.setCommandSender(webSocketHandler);
+        dispatchRelay.setCommandSender(webSocketHandler);
     }
 
     private WebSocketSession openSession(String stationId) throws Exception {
