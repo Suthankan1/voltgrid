@@ -8,6 +8,8 @@ on:
       - '.github/workflows/release-candidate.yml'
       - 'integration-tests/oidc/run-membership-lifecycle.sh'
       - 'integration-tests/oidc/test-membership-build-retry.py'
+      - 'integration-tests/browser-sessions/**'
+      - 'infrastructure/postgresql/browser-sessions/**'
 
 permissions:
   contents: read
@@ -115,6 +117,8 @@ jobs:
           persist-credentials: false
       - name: Migrate, restore and compare isolated PostgreSQL fixtures
         run: ./integration-tests/postgresql-restore/run.sh --pull-missing
+      - name: Verify the PostgreSQL browser-session contract
+        run: python3 integration-tests/browser-sessions/test-postgres-store.py -v
 
   telemetry:
     name: Check Prometheus discovery of the local Alertmanager

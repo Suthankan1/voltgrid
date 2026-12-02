@@ -1,15 +1,15 @@
 # Execution checkpoint
 
-Verified remote main: `79d9de21c176d9bfe75ad588ddcf75584a9937dc` (#515).
+Verified remote main: `f1b19e7c89e02d9713b2854071da541d352502c9` (#516).
 
-Active task: CI-005-MEMBERSHIP under VG-206. Branch: `ci/retry-membership-maven-bootstrap`. Active implementation PR: none.
+Active task: AUD-NEW-012-DB under AUD-NEW-012. Branch: `feat/postgres-browser-session-storage`. Discover the PR and its current head with `gh pr view feat/postgres-browser-session-storage --json number,url,state,headRefOid,statusCheckRollup`.
 
-CI-008, X-CI-006 and AUD-NEW-008 have verified evidence. AUD-NEW-007 remains blocked by the owner-paused ruleset. The existing release workflow was dispatched on current main in [run 46962865521](https://github.com/Suthankan1/voltgrid/actions/runs/46962865521). Two historical runs failed different Station simulator tests. See [the evidence index](EVIDENCE.md).
+AUD-NEW-013 and CI-005-MEMBERSHIP were owner-merged in [#515](https://github.com/Suthankan1/voltgrid/pull/515) and [#516](https://github.com/Suthankan1/voltgrid/pull/516). The checked candidate trees match their respective main merges. All applicable native post-merge workflows succeeded. See [the evidence index](EVIDENCE.md).
 
-The repository owner merged AUD-NEW-013 in [#515](https://github.com/Suthankan1/voltgrid/pull/515). The PR head, checked merge candidate and resulting main tree are identical. The focused nine tests, full 801-test Station suite, 17 PR checks and five post-merge workflows passed. GitHub still reports no effective rules on main. See [evidence](EVIDENCE.md).
+AUD-NEW-012-DB implements the shared PostgreSQL grant and envelope contract. The five PostgreSQL 18.6 tests exercise independent clients, including a blocked logout-envelope fetch that receives the rotated revision while the grant remains revoked. ADR 0018 records the topology and transaction contracts.
 
-Release attempt 1 on `6409cf12` failed on a Maven Wrapper fetch and a Firefox deadline. The rerun passed both checks, then the membership job failed before assertions because Maven Central returned HTTP 429 during the Operations image build. The targeted retry fix passed five local command-fixture tests. The local real-stack test is running with `bash integration-tests/oidc/run-membership-lifecycle.sh`. Verify results and the hosted release candidate before counting this task as verified.
+The owner requested a stop after pushing this task and opening its PR. Hosted checks remain to be verified on resume. The owner will restore the main ruleset separately. Do not merge without verified governance and applicable review.
 
-Next implementation after this repair is AUD-NEW-012 (shared sessions, with #512 partial work and the proposed PostgreSQL ADR on local branch `docs/bff-production-session-architecture`), followed by AUD-NEW-011 (remaining collection pagination and query plans, with #513 partial work). Authenticated driver journeys remain pending.
+After this delivery, AUD-NEW-012-RUNTIME covers app wiring and authenticated encryption on both BFFs. Provider rotation, outage, capacity and startup checks remain open under AUD-NEW-012. AUD-NEW-011 and authenticated driver journeys remain queued.
 
 At interruption record active task, branch, PR, tested SHA, uncommitted paths, blockers and next safe command. At each merge verify main and record actual merge/check evidence. No new work while another task/PR is active.

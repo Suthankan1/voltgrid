@@ -28,3 +28,4 @@ An ADR documents an important architectural decision, including:
 - [0015: Observability, SRE Baseline, Metrics Cardinality, and Alerting Topology](0015-observability-sre-and-recovery-readiness.md)
 - [0016: OCPP 2.0.1 Standalone MeterValues Ingestion and Outbound Command Lifecycle](0016-ocpp-meter-values-and-command-lifecycle.md)
 - [0017: Same-Aggregate Outbox Claim Ordering Under SKIP LOCKED](0017-same-aggregate-outbox-claim-ordering.md)
+- [0018: Multi-replica browser sessions](0018-multi-replica-browser-sessions.md)
