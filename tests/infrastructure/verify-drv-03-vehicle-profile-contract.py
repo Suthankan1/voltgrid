@@ -72,6 +72,31 @@ REQUIRED = {
         "VehicleCatalogueMode.UNVERIFIED_ONLY",
         "charge curve / arrival range claims always false",
     ],
+    "docs/audit/verification/drv-03/05-vehicle-list-ui-wire.md": [
+        "driverVehicles",
+        "vehicleCatalogueStatus",
+        "UNVERIFIED_ONLY",
+        "Charge curve and arrival range claims stay **false**",
+    ],
+    "apps/driver-web/src/lib/driver-vehicle-api.ts": [
+        "getDriverVehicles",
+        "driverVehicles(organizationId: $organizationId)",
+        "UNVERIFIED_ONLY",
+    ],
+    "apps/driver-web/src/app/vehicles/page.tsx": [
+        "getDriverVehicles",
+        "UNVERIFIED_ONLY",
+        "Charge curve / arrival range claims withheld",
+    ],
+    "apps/driver-web/src/lib/driver-chrome-model.ts": [
+        "buildVehiclesChromeModel",
+        "chargeCurveClaimAllowed: false",
+        "arrivalRangeClaimAllowed: false",
+    ],
+    "apps/driver-web/tests/driver-vehicle-api.test.mjs": [
+        "fetches driverVehicles under UNVERIFIED_ONLY catalogue",
+        "refuses suspicious verified catalogue enablement",
+    ],
 }
 
 

@@ -9,6 +9,7 @@ export type DriverRouteId =
   | "history"
   | "support"
   | "payment"
+  | "vehicles"
   | "sign-in";
 
 export type DriverNavItem = {
@@ -87,6 +88,14 @@ export const DRIVER_NAV_ITEMS: readonly DriverNavItem[] = [
     id: "payment",
     path: "/payment",
     labelKey: "nav.payment",
+    liveAction: false,
+    primary: false,
+    requiresAuth: true,
+  },
+  {
+    id: "vehicles",
+    path: "/vehicles",
+    labelKey: "nav.vehicles",
     liveAction: false,
     primary: false,
     requiresAuth: true,
