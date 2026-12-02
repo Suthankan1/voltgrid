@@ -106,3 +106,12 @@ test("Accepted≠charging and Observed≠payment/charging claims while gates DIS
   assert.equal(observed.mayShowSettledCost, false);
   assert.equal(observed.mayClaimDefinitiveMeasurement, true);
 });
+
+test("unknown transport or payment modes cannot publish definitive readings", () => {
+  for (const [transportMode, paymentDisplayMode] of [["PUSH", "DISABLED"], ["POLL_ONLY", "PENDING"], ["POLL_ONLY", ""]]) {
+    const view = policy.interpretLiveSessionSnapshot({ transportMode, paymentDisplayMode,
+      deliveredEnergyStatus: "KNOWN", measurementFreshness: "FRESH", estimateStatus: "UNAVAILABLE" });
+    assert.equal(view.mayClaimDefinitiveMeasurement, false);
+    assert.equal(view.mayPoll, false);
+  }
+});
