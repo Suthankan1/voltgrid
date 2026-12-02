@@ -8,7 +8,7 @@ Original cells [01-…](01-site-host-portal-foundation.md), [02-…](02-jpa-site
 
 | Field | Value |
 | --- | --- |
-| Tip SHA (authoring) | `dc3812c4f0e719984e667ea324129d08c5351a73` (`#316` on `main`) |
+| Tip SHA (authoring) | `22d55332f0e719984e667ea324129d08c5351a73` (`#316` on `main`) |
 
 ## Contract under test
 

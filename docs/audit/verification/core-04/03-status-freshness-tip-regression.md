@@ -8,7 +8,7 @@ Original cells [01-…](01-status-freshness-foundation.md) and [02-…](02-statu
 
 | Field | Value |
 | --- | --- |
-| Tip SHA (authoring) | `4bd9e31067271fe6bfb47681f09183780e2cef5b` (`#335`+`#348` on `main`) |
+| Tip SHA (authoring) | `22d5533267271fe6bfb47681f09183780e2cef5b` (`#335`+`#348` on `main`) |
 
 ## Contract under test
 
