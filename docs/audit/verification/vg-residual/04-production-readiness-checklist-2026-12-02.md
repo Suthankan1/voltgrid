@@ -41,7 +41,8 @@ cd ../..
 ./infrastructure/terraform/environments/dev/scripts/verify-plan-only.sh
 ```
 
-Optional broader residual smoke remains listed in `01-…` / `02-…`.
+Optional broader residual smoke remains listed in `01-…` / `02-…`.  
+Executed pass evidence for section B (plus Station dual-context): [06-mac-dual-context-and-terraform-smoke.md](06-mac-dual-context-and-terraform-smoke.md); wrapper [scripts/run-mac-residual-smoke.sh](scripts/run-mac-residual-smoke.sh).
 
 ## C — Still open on main (software-adjacent, not frontend)
 
@@ -50,7 +51,7 @@ Optional broader residual smoke remains listed in `01-…` / `02-…`.
 | Hosted fork-isolation / release provenance | Called out in VG-206 register `OPEN` | Security / release engineer |
 | IdP HTTPS egress prefix-list (Trivy `ACCEPTED_RESIDUAL`) | Replace `#trivy:ignore` before freeze | Infra |
 | Owner/counsel data-retention purge policy | VG-205 Not-claim | Owner + counsel |
-| Remaining GraphQL product PRs | `#295` (and peers) — keep gates DISABLED | Merge lead / GraphQL workers |
+| GraphQL product surfaces | Drain complete through `#295`; keep gates **DISABLED** | Merge lead |
 | Frontend real journeys | Operator/driver UX over landed GraphQL — **Worker C / frontend lane** | Do not collide from this residual lane |
 
 ## D — Externally blocked (VG-209 / #11)
