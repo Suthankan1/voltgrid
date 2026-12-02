@@ -47,8 +47,18 @@ function loadModule(relPath) {
 
 const journey = loadModule("lib/driver-journey-composition.ts");
 
-test("composed driver journey keeps discover→payment fail-closed over landed surfaces", () => {
+test("composed driver journey keeps shell→payment fail-closed over landed surfaces", () => {
   const steps = journey.composeDriverJourney({
+    shellStatus: {
+      liveRemoteStartStop: false,
+      licensedPaymentCapture: false,
+      licensedMapTiles: false,
+      offlineSensitiveFinancialCache: false,
+      nativeTranslationReviewComplete: false,
+      chargerOfflineAuthorization: false,
+      universalOfflineStart: false,
+      shellRoutesDocumented: true,
+    },
     discoveryPage: {
       mapProviderMode: "DISABLED",
       content: [
@@ -87,7 +97,7 @@ test("composed driver journey keeps discover→payment fail-closed over landed s
 
   assert.deepEqual(
     steps.map((step) => step.step),
-    ["discover", "charger", "command", "session", "history", "payment"],
+    ["shell", "discover", "charger", "command", "session", "history", "payment"],
   );
   assert.ok(steps.every((step) => step.allowed));
   assert.doesNotThrow(() => journey.assertDriverJourneyFailClosed(steps));
