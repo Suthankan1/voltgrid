@@ -3,6 +3,7 @@ package com.voltgrid.station.api.graphql;
 import com.voltgrid.station.api.security.SecurityContext;
 import com.voltgrid.station.application.InvalidPageSizeException;
 import com.voltgrid.station.application.StationAlreadyExistsException;
+import com.voltgrid.station.application.PlugAndChargeActivationDisabledException;
 import com.voltgrid.station.application.command.UnsupportedStationCommandException;
 import com.voltgrid.station.application.fleet.FleetAccessDeniedException;
 import com.voltgrid.station.application.fleet.FleetFinanceDisabledException;
@@ -160,6 +161,21 @@ public class StationGraphQlExceptionHandler {
                 .errorType(ErrorType.BAD_REQUEST)
                 .message(exception.getMessage())
                 .extensions(Map.of("code", "DUPLICATE_REIMBURSEMENT"))
+                .build();
+    }
+
+@GraphQlExceptionHandler
+    public GraphQLError handlePlugAndChargeActivationDisabled(
+            GraphqlErrorBuilder<?> errorBuilder,
+            PlugAndChargeActivationDisabledException exception
+    ) {
+        return errorBuilder
+                .errorType(ErrorType.FORBIDDEN)
+                .message(exception.getMessage())
+                .extensions(Map.of(
+                        "code", "PLUG_AND_CHARGE_ACTIVATION_DISABLED",
+                        "activationMode", "DISABLED"
+                ))
                 .build();
     }
 

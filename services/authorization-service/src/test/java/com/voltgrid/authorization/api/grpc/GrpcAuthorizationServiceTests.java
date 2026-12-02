@@ -38,7 +38,9 @@ class GrpcAuthorizationServiceTests {
         grpcService =
                 new GrpcAuthorizationService(
                         authorizationDecisionService,
-                        lifecycleService
+                        lifecycleService,
+                        org.mockito.Mockito.mock(com.voltgrid.authorization.application.pnc.PlugAndChargeReadinessService.class),
+                        org.mockito.Mockito.mock(com.voltgrid.authorization.application.pnc.PlugAndChargeStore.class)
                 );
     }
 

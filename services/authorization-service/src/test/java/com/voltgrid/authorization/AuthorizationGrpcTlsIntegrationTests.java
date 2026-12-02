@@ -49,7 +49,12 @@ class AuthorizationGrpcTlsIntegrationTests {
                 .thenReturn(TokenAuthorizationDecision.ALLOWED);
 
         var lifecycleService = mock(com.voltgrid.authorization.application.token.AuthorizationTokenLifecycleService.class);
-        var grpcService = new GrpcAuthorizationService(decisionService, lifecycleService);
+        var grpcService = new GrpcAuthorizationService(
+                decisionService,
+                lifecycleService,
+                org.mockito.Mockito.mock(com.voltgrid.authorization.application.pnc.PlugAndChargeReadinessService.class),
+                org.mockito.Mockito.mock(com.voltgrid.authorization.application.pnc.PlugAndChargeStore.class)
+        );
         var authInterceptor = new ServiceAuthenticationInterceptor(true, SERVICE_KEY);
 
         SslContext serverSslContext = GrpcSslContexts.forServer(serverCert.certificate(), serverCert.privateKey()).build();
