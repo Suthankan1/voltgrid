@@ -64,6 +64,7 @@ bindStores();
 export const logins = {
   create: (record: Login) => (bindStores(), stores.voltgridDriverLogins!.create(record)),
   get: (id: string) => (bindStores(), stores.voltgridDriverLogins!.get(id)),
+  take: (id: string) => (bindStores(), stores.voltgridDriverLogins!.take(id)),
   save: (id: string, record: Login) => (bindStores(), stores.voltgridDriverLogins!.save(id, record)),
   delete: (id: string) => (bindStores(), stores.voltgridDriverLogins!.delete(id)),
 };

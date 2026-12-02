@@ -383,6 +383,15 @@ test("BFF OIDC provider acceptance", { timeout: 30_000 }, async t => {
       if (hadCookie) assert.equal(response.cookies.get("voltgrid_oidc").value, "");
     }
 
+    await t.test("a failed transaction read returns a private sign-in failure", async t => {
+      const txn = await begin();
+      t.after(() => logins.delete(txn.id));
+      t.mock.method(logins, "take", () => { throw new Error("Storage unavailable"); });
+      const before = tokenRequests;
+      await denied(await complete(txn));
+      assert.equal(tokenRequests, before);
+    });
+
     await t.test("PROVIDER-01 / OIDC-01 creates a verified initial session", async () => {
       const prior = await begin();
       const txn = await begin(undefined, prior.id);

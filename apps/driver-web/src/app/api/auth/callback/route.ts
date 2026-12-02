@@ -22,10 +22,8 @@ export async function GET(request: NextRequest) {
   }
 
   const id = request.cookies.get(LOGIN_COOKIE_NAME)?.value;
-  const login = id && logins.get(id);
-  if (id) logins.delete(id);
-
   try {
+    const login = id && logins.take(id);
     if (!login || !login.verifier || !login.state || !login.nonce) {
       throw new Error("Invalid login transaction");
     }
