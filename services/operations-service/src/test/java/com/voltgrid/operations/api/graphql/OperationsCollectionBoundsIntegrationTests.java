@@ -110,7 +110,7 @@ class OperationsCollectionBoundsIntegrationTests {
     }
 
     @Test
-    void capsTheFourUnpaginatedCollectionsAndKeepsTenantScope() {
+    void capsTheFourLegacyCollectionsAndKeepsTenantScope() {
         String query = """
                 query($org: String!) {
                   tickets: operationalTickets(organizationId: $org) { id }
@@ -184,6 +184,7 @@ class OperationsCollectionBoundsIntegrationTests {
 
     private static final String TICKETS = "operationalTicketConnection";
     private static final String NOTICES = "notificationOutboxConnection";
+    private static final String METRICS = "slaMetricConnection";
     private static final String ALERTS = "maintenanceAnomalyAlertConnection";
 
     private static String pageQuery(String field) {
@@ -201,7 +202,8 @@ class OperationsCollectionBoundsIntegrationTests {
     @CsvSource({
             "operationalTicketConnection,ticket-,operational ticket",
             "notificationOutboxConnection,notice-,notification outbox",
-            "maintenanceAnomalyAlertConnection,alert-,maintenance alert"
+            "maintenanceAnomalyAlertConnection,alert-,maintenance alert",
+            "slaMetricConnection,metric-,sla metric"
     })
     void pagesAllTiedRowsAndRejectsInvalidOrForeignCursors(String field, String prefix, String label) {
         String query = pageQuery(field);
@@ -223,7 +225,7 @@ class OperationsCollectionBoundsIntegrationTests {
         String errorMessage = "Invalid " + label + " cursor";
         graphQlTester.document(query).variable("org", "bounds-b").variable("after", cursor)
                 .execute().errors().expect(error -> error.getMessage().equals(errorMessage)).verify();
-        for (String otherField : List.of(TICKETS, NOTICES, ALERTS)) {
+        for (String otherField : List.of(TICKETS, NOTICES, ALERTS, METRICS)) {
             if (otherField.equals(field)) continue;
             String otherCursor = graphQlTester.document(pageQuery(otherField)).variable("org", "bounds-a")
                     .execute().path("page.pageInfo.endCursor").entity(String.class).get();
@@ -240,7 +242,8 @@ class OperationsCollectionBoundsIntegrationTests {
     @CsvSource({
             "operationalTicketConnection,Ticket",
             "notificationOutboxConnection,Notification outbox",
-            "maintenanceAnomalyAlertConnection,Maintenance alert"
+            "maintenanceAnomalyAlertConnection,Maintenance alert",
+            "slaMetricConnection,SLA metric"
     })
     void connectionsEnforcePageSizeAndComplexity(String field, String label) {
         graphQlTester.document("{ page: " + field + "(organizationId: \"bounds-a\") { nodes { id } } }")
@@ -322,6 +325,47 @@ class OperationsCollectionBoundsIntegrationTests {
         page.path("page.nodes[*].reviewStatus").entityList(String.class).containsExactly("CONFIRMED", "PENDING");
         page.path("page.nodes[*].automatedShutdownAllowed").entityList(Boolean.class).containsExactly(false, false);
         page.path("page.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(false);
+    }
+
+    @Test
+    void liveMetricsUseTheOriginalCursorWhenASeenMetricIsRecomputed(@Autowired JdbcTemplate jdbc) {
+        jdbc.update("""
+                INSERT INTO sla_observation_windows(id,organization_id,scope_type,window_start,window_end)
+                VALUES ('moving-window-a','recomputed-metrics','TENANT','2000-01-01','2000-01-02'),
+                       ('moving-window-b','recomputed-metrics','TENANT','2000-01-01','2000-01-02')
+                """);
+        jdbc.update("""
+                INSERT INTO sla_metric_snapshots(id,organization_id,window_id,metric_type,provenance,computed_at)
+                VALUES ('metric-anchor','recomputed-metrics','moving-window-a','AVAILABILITY','empty','2000-01-02T00:00:00.000001Z'),
+                       ('metric-other','recomputed-metrics','moving-window-b','AVAILABILITY','empty','2000-01-02T00:00:00.000002Z')
+                """);
+        var first = graphQlTester.document(pageQuery(METRICS)).variable("org", "recomputed-metrics")
+                .variable("count", 1).execute();
+        first.path("page.nodes[*].id").entityList(String.class).containsExactly("metric-anchor");
+        String cursor = first.path("page.pageInfo.endCursor").entity(String.class).get();
+
+        graphQlTester.document("""
+                mutation { computeSlaRatioMetric(input: {
+                    organizationId: "recomputed-metrics", windowId: "moving-window-a", metricType: AVAILABILITY,
+                    numerator: 2, denominator: 3, provenance: "verified synthetic samples"
+                }) { id } }
+                """).execute().path("computeSlaRatioMetric.id").entity(String.class).isEqualTo("metric-anchor");
+
+        var next = graphQlTester.document("""
+                query($after: String!) {
+                    page: slaMetricConnection(organizationId: "recomputed-metrics", after: $after) {
+                        nodes { id ratioBps insufficientData provenance publicUptimeClaimAllowed }
+                        pageInfo { hasNextPage }
+                    }
+                }
+                """).variable("after", cursor).execute();
+        next.path("page.nodes[*].id").entityList(String.class).containsExactly("metric-other", "metric-anchor");
+        next.path("page.nodes[0].ratioBps").valueIsNull();
+        next.path("page.nodes[0].insufficientData").entity(Boolean.class).isEqualTo(true);
+        next.path("page.nodes[1].ratioBps").entity(Integer.class).isEqualTo(6667);
+        next.path("page.nodes[1].provenance").entity(String.class).isEqualTo("verified synthetic samples");
+        next.path("page.nodes[*].publicUptimeClaimAllowed").entityList(Boolean.class).containsExactly(false, false);
+        next.path("page.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(false);
     }
 
     @Test

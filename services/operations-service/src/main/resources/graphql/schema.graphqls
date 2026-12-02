@@ -53,6 +53,9 @@ type Query {
     """OPS-04 metric snapshots for the active tenant (up to 50, oldest computed first)."""
     slaMetrics(organizationId: String): [SlaMetricSnapshot!]!
 
+    """Live traversal by computation time and ID ascending. A recomputed metric can reappear at its new position."""
+    slaMetricConnection(organizationId: String, first: Int! = 20, after: String): SlaMetricPage!
+
     """
     OPS-06 automated shutdown gate.
     automatedShutdownMode stays DISABLED; SHADOW alerts never actuate equipment.
@@ -410,6 +413,16 @@ type SlaObservationWindow {
     windowEnd: String!
     timezone: String!
     createdAt: String!
+}
+
+type SlaMetricPage {
+    nodes: [SlaMetricSnapshot!]!
+    pageInfo: SlaMetricPageInfo!
+}
+
+type SlaMetricPageInfo {
+    hasNextPage: Boolean!
+    endCursor: String
 }
 
 type SlaMetricSnapshot {

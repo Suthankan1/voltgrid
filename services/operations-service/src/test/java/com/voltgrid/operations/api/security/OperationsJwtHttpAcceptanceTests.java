@@ -302,6 +302,11 @@ class OperationsJwtHttpAcceptanceTests {
                 "MAINTENANCE_ALERT_CURSOR_UNCONFIGURED");
     }
 
+    @Test
+    void slaConnectionRequiresSlaReadPermissionBeforeExposingConfiguration() throws Exception {
+        assertPermissionBeforeCursorConfiguration("slaMetricConnection", "SITE_HOST", "FINANCE", "SLA_METRIC_CURSOR_UNCONFIGURED");
+    }
+
     private void assertPermissionBeforeCursorConfiguration(String field, String disallowedRole, String allowedRole,
                                                            String expectedCode) throws Exception {
         String token = signed(claims().build());

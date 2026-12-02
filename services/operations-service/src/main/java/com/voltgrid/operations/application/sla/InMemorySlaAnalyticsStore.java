@@ -1,17 +1,15 @@
 package com.voltgrid.operations.application.sla;
 
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.domain.sla.SlaMetricSnapshot;
 import com.voltgrid.operations.domain.sla.SlaMetricType;
 import com.voltgrid.operations.domain.sla.SlaObservationWindow;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-
-import static com.voltgrid.operations.application.OperationsCollectionBounds.MAX_LIST_ROWS;
 
 /**
  * Unit-test / local-fixture store only. Production uses {@code JpaSlaAnalyticsStore}.
@@ -34,8 +32,11 @@ public class InMemorySlaAnalyticsStore implements SlaAnalyticsStore {
 
     @Override
     public SlaMetricSnapshot saveMetric(SlaMetricSnapshot snapshot) {
-        metrics.put(snapshot.windowId() + "|" + snapshot.metricType(), snapshot);
-        return snapshot;
+        return metrics.compute(snapshot.windowId() + "|" + snapshot.metricType(), (key, previous) ->
+                previous == null ? snapshot : new SlaMetricSnapshot(
+                        previous.id(), previous.organizationId(), previous.windowId(), previous.metricType(),
+                        snapshot.numerator(), snapshot.denominator(), snapshot.ratioBps(), snapshot.sampleSize(),
+                        snapshot.insufficientData(), snapshot.provenance(), snapshot.computedAt()));
     }
 
     @Override
@@ -44,14 +45,12 @@ public class InMemorySlaAnalyticsStore implements SlaAnalyticsStore {
     }
 
     @Override
-    public List<SlaMetricSnapshot> listMetrics(String organizationId) {
-        List<SlaMetricSnapshot> result = new ArrayList<>();
-        for (SlaMetricSnapshot snapshot : metrics.values()) {
-            if (snapshot.organizationId().equals(organizationId)) {
-                result.add(snapshot);
-            }
-        }
-        result.sort(Comparator.comparing(SlaMetricSnapshot::computedAt).thenComparing(SlaMetricSnapshot::id));
-        return List.copyOf(result.subList(0, Math.min(result.size(), MAX_LIST_ROWS)));
+    public List<SlaMetricSnapshot> listMetricPage(String organizationId, CollectionPosition after, int limit) {
+        return metrics.values().stream()
+                .filter(metric -> metric.organizationId().equals(organizationId))
+                .filter(metric -> after == null || after.isFollowedByAscendingTime(metric.computedAt(), metric.id()))
+                .sorted(Comparator.comparing(SlaMetricSnapshot::computedAt).thenComparing(SlaMetricSnapshot::id))
+                .limit(limit)
+                .toList();
     }
 }

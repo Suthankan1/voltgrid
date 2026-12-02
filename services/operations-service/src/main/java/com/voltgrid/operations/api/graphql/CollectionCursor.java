@@ -18,7 +18,8 @@ final class CollectionCursor {
     enum Field {
         TICKET("operational-ticket", "Ticket"),
         NOTIFICATION_OUTBOX("notification-outbox", "Notification outbox"),
-        MAINTENANCE_ALERT("maintenance-alert", "Maintenance alert");
+        MAINTENANCE_ALERT("maintenance-alert", "Maintenance alert"),
+        SLA_METRIC("sla-metric", "SLA metric");
 
         final String domain;
         final String label;
