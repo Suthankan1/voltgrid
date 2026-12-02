@@ -189,6 +189,24 @@ export function StationRemoteCommandsSection({
           )}
         </CardContent>
       </Card>
+
+      <Card padding="md">
+        <CardHeader>
+          <CardTitle>Extended commands</CardTitle>
+          <CardDescription>
+            Unlock, reset, ChangeAvailability, and firmware update stay DISABLED in
+            this residual. CommercialActivationGate remains unwired.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <EmptyState
+            kind="empty"
+            headingAs="h3"
+            title="Extended remote commands unavailable"
+            description="These actions are not offered in the operator UI until a verified product gate enables them."
+          />
+        </CardContent>
+      </Card>
     </section>
   );
 }

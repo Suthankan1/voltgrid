@@ -6,3 +6,4 @@ Locally verifiable consolidation for VG-202–208 without claiming issue closure
 - [02-locally-verifiable-acceptance-inventory-2026-12-02.md](02-locally-verifiable-acceptance-inventory-2026-12-02.md) — refresh after GraphQL drain A; records landed VG software cells and next Mac-testable slices (Refs #64).
 - [03-terraform-plan-only-and-runtime-roles.md](03-terraform-plan-only-and-runtime-roles.md) — offline Terraform fmt/validate/test + runtime DB role evidence refresh (Refs #64).
 - [04-production-readiness-checklist-2026-12-02.md](04-production-readiness-checklist-2026-12-02.md) — post `#296`–`#299` Mac readiness checklist; Ops dual-context as landed audit cell; VG-209 external blockers.
+- [05-frontend-journeys-landed-surfaces.md](05-frontend-journeys-landed-surfaces.md) — operator remote-ops + driver discover→payment journey residual over landed surfaces (Refs #64).

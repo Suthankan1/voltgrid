@@ -105,6 +105,7 @@ test("StationRemoteCommandsSection withholds start without capability and enable
   );
   assert.match(deniedHtml, /No start-capable connectors/);
   assert.match(deniedHtml, /Remote stop unavailable/);
+  assert.match(deniedHtml, /Extended remote commands unavailable/);
   assert.doesNotMatch(deniedHtml, /Request remote start/);
 
   const allowed = buildStationDetailModel({
@@ -151,6 +152,33 @@ test("StationRemoteCommandsSection withholds start without capability and enable
   assert.match(allowedHtml, /Request remote start/);
   assert.match(allowedHtml, /Request remote stop/);
   assert.match(allowedHtml, /TX-9/);
+  assert.match(allowedHtml, /Extended remote commands unavailable/);
+  assert.match(allowedHtml, /CommercialActivationGate remains unwired/);
+
+  const offline = buildStationDetailModel({
+    state: "live",
+    station: { id: "CP-3", name: "Offline Hub", status: "OFFLINE" },
+    connectors: {
+      state: "live",
+      items: [
+        {
+          evseId: 1,
+          connectorId: 1,
+          status: "AVAILABLE",
+          statusUpdatedAt: "2026-12-01T12:00:00Z",
+          supportedCommandsJson: '["RequestStartTransaction"]',
+          definitivelyAvailable: true,
+          statusFreshness: "FRESH",
+        },
+      ],
+    },
+    transactions: { state: "live", items: [] },
+  });
+  const offlineHtml = renderToStaticMarkup(
+    React.createElement(StationRemoteCommandsSection, { model: offline }),
+  );
+  assert.match(offlineHtml, /Remote commands withheld/);
+  assert.doesNotMatch(offlineHtml, /Request remote start/);
 });
 
 test("StationConnectorsSection renders composite EVSE cards, offline last-reported note, empty, and error states", () => {
