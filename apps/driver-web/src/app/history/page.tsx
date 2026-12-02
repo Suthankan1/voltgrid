@@ -30,8 +30,7 @@ export default async function HistoryPage() {
     );
   }
 
-  const organizationId =
-    session.user?.activeOrganizationId ?? process.env.DRIVER_ORGANIZATION_ID ?? null;
+  const organizationId = session.user?.activeOrganizationId ?? null;
   const snapshot = await getDriverChargingHistory({
     organizationId,
     authHeaders: await getAuthHeaders(),

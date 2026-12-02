@@ -1,12 +1,15 @@
 import { DriverShell } from "@/components/driver-shell";
 import { getDriverReservations } from "@/lib/reservation-api";
 import { buildReservationChromeModel } from "@/lib/reservation-chrome";
+import { getAuthHeaders, getSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function ReservationsPage() {
-  const organizationId = process.env.DRIVER_ORGANIZATION_ID ?? null;
-  const snapshot = await getDriverReservations({ organizationId });
+  const session = await getSession();
+  const organizationId = session.user?.activeOrganizationId ?? null;
+  const authHeaders = await getAuthHeaders();
+  const snapshot = await getDriverReservations({ organizationId, authHeaders });
   const model = buildReservationChromeModel(snapshot);
 
   return (

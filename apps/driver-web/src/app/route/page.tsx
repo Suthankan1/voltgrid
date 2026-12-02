@@ -1,4 +1,5 @@
 import { DriverShell } from "@/components/driver-shell";
+import { getAuthHeaders, getSession } from "@/lib/auth";
 import { getDriverRoutePlanner } from "@/lib/route-planner-api";
 import { buildRoutePlannerChromeModel } from "@/lib/route-planner-chrome";
 
@@ -12,10 +13,13 @@ export default async function RoutePlannerPage({
   const params = searchParams ? await searchParams : {};
   const planIdParam = params.planId;
   const planId = Array.isArray(planIdParam) ? planIdParam[0] : planIdParam;
-  const organizationId = process.env.DRIVER_ORGANIZATION_ID ?? null;
+  const session = await getSession();
+  const organizationId = session.user?.activeOrganizationId ?? null;
+  const authHeaders = await getAuthHeaders();
   const snapshot = await getDriverRoutePlanner({
     organizationId,
     planId: planId ?? process.env.DRIVER_ROUTE_PLAN_ID ?? null,
+    authHeaders,
   });
   const model = buildRoutePlannerChromeModel(snapshot);
 

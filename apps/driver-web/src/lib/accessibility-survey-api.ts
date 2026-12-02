@@ -52,13 +52,10 @@ const ACCESSIBILITY_QUERY = `
   }
 `;
 
-function envAuthHeaders(): Record<string, string> {
-  const token =
-    typeof process !== "undefined" && process.env?.STATION_GRAPHQL_AUTHORIZATION
-      ? process.env.STATION_GRAPHQL_AUTHORIZATION.trim()
-      : "";
-  if (!token) return {};
-  return { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` };
+/** Session-derived headers only — never STATION_GRAPHQL_AUTHORIZATION (AUD-NEW-002). */
+function resolveAuthHeaders(explicit?: Record<string, string> | null): Record<string, string> {
+  if (!explicit || Object.keys(explicit).length === 0) return {};
+  return { ...explicit };
 }
 
 export function resolveIncludeStaleSurveys(): boolean {
@@ -147,6 +144,7 @@ function parseSurvey(value: unknown): SiteAccessibilitySurveyLike | null {
 export async function getAccessibilitySurveySnapshot(options: {
   organizationId: string | null;
   includeStale?: boolean;
+  authHeaders?: Record<string, string>;
 }): Promise<AccessibilitySurveySnapshot> {
   const includeStale =
     typeof options.includeStale === "boolean"
@@ -158,7 +156,7 @@ export async function getAccessibilitySurveySnapshot(options: {
   if (!options.organizationId) {
     return {
       state: "unavailable",
-      message: "Set DRIVER_ORGANIZATION_ID to load verified accessibility surveys.",
+      message: "Active organization is required to load verified accessibility surveys.",
       includeStale,
       gateInterpretation: unavailableGate,
       interpretation: emptyInterpretation,
@@ -184,7 +182,7 @@ export async function getAccessibilitySurveySnapshot(options: {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        ...envAuthHeaders(),
+        ...resolveAuthHeaders(options.authHeaders),
       },
       body: JSON.stringify({
         query: ACCESSIBILITY_QUERY,

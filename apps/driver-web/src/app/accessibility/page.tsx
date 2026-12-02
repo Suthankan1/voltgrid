@@ -1,12 +1,15 @@
 import { DriverShell } from "@/components/driver-shell";
 import { getAccessibilitySurveySnapshot } from "@/lib/accessibility-survey-api";
 import { buildAccessibilitySurveyChromeModel } from "@/lib/accessibility-survey-chrome";
+import { getAuthHeaders, getSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function AccessibilityPage() {
-  const organizationId = process.env.DRIVER_ORGANIZATION_ID ?? null;
-  const snapshot = await getAccessibilitySurveySnapshot({ organizationId });
+  const session = await getSession();
+  const organizationId = session.user?.activeOrganizationId ?? null;
+  const authHeaders = await getAuthHeaders();
+  const snapshot = await getAccessibilitySurveySnapshot({ organizationId, authHeaders });
   const model = buildAccessibilitySurveyChromeModel(snapshot);
 
   return (

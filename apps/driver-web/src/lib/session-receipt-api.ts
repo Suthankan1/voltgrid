@@ -51,13 +51,10 @@ const SESSION_RECEIPT_QUERY = `
   }
 `;
 
-function authHeaders(): Record<string, string> {
-  const token =
-    typeof process !== "undefined" && process.env?.STATION_GRAPHQL_AUTHORIZATION
-      ? process.env.STATION_GRAPHQL_AUTHORIZATION.trim()
-      : "";
-  if (!token) return {};
-  return { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` };
+/** Session-derived headers only — never STATION_GRAPHQL_AUTHORIZATION (AUD-NEW-002). */
+function resolveAuthHeaders(explicit?: Record<string, string> | null): Record<string, string> {
+  if (!explicit || Object.keys(explicit).length === 0) return {};
+  return { ...explicit };
 }
 
 function parseReceipt(value: unknown): SessionReceiptDownloadSource | null {
@@ -127,6 +124,7 @@ function parseReceipt(value: unknown): SessionReceiptDownloadSource | null {
 export async function getSessionReceipt(
   organizationId: string | null | undefined,
   receiptId: string | null | undefined,
+  authHeaders?: Record<string, string> | null,
 ): Promise<SessionReceiptSnapshot> {
   const org = typeof organizationId === "string" ? organizationId.trim() : "";
   const id = typeof receiptId === "string" ? receiptId.trim() : "";
@@ -148,7 +146,7 @@ export async function getSessionReceipt(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...authHeaders(),
+        ...resolveAuthHeaders(authHeaders),
       },
       body: JSON.stringify({
         query: SESSION_RECEIPT_QUERY,
@@ -189,11 +187,12 @@ export async function getSessionReceipt(
 export async function downloadSessionReceiptJson(
   organizationId: string,
   receiptId: string,
+  authHeaders?: Record<string, string> | null,
 ): Promise<
   | { state: "ready"; artifact: SessionReceiptDownloadArtifact }
   | { state: "unavailable"; detail: string }
 > {
-  const snapshot = await getSessionReceipt(organizationId, receiptId);
+  const snapshot = await getSessionReceipt(organizationId, receiptId, authHeaders);
   if (snapshot.state !== "found") {
     return { state: "unavailable", detail: snapshot.detail };
   }
@@ -213,11 +212,12 @@ export async function downloadSessionReceiptJson(
 export async function downloadSessionReceiptText(
   organizationId: string,
   receiptId: string,
+  authHeaders?: Record<string, string> | null,
 ): Promise<
   | { state: "ready"; artifact: SessionReceiptDownloadArtifact }
   | { state: "unavailable"; detail: string }
 > {
-  const snapshot = await getSessionReceipt(organizationId, receiptId);
+  const snapshot = await getSessionReceipt(organizationId, receiptId, authHeaders);
   if (snapshot.state !== "found") {
     return { state: "unavailable", detail: snapshot.detail };
   }

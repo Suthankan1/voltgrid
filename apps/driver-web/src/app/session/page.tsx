@@ -1,7 +1,7 @@
 import { AuthGateBanner } from "@/components/auth-gate";
 import { DriverShell } from "@/components/driver-shell";
 import { SimulatorCommandPanel } from "@/components/session/simulator-command-panel";
-import { getSession } from "@/lib/auth";
+import { getAuthHeaders, getSession } from "@/lib/auth";
 import { buildAuthGateModel } from "@/lib/driver-auth-chrome";
 import { buildSessionChromeModel } from "@/lib/driver-chrome-model";
 import { buildDriverCommandChromeModel } from "@/lib/driver-command-model";
@@ -33,11 +33,11 @@ export default async function SessionPage() {
     );
   }
 
-  const organizationId =
-    session.user?.activeOrganizationId ?? process.env.DRIVER_ORGANIZATION_ID ?? null;
+  const organizationId = session.user?.activeOrganizationId ?? null;
+  const authHeaders = await getAuthHeaders();
   const [shell, liveSession] = await Promise.all([
-    getDriverShellStatus(organizationId),
-    getDriverLiveSession({ organizationId }),
+    getDriverShellStatus(organizationId, authHeaders),
+    getDriverLiveSession({ organizationId, authHeaders }),
   ]);
   const model = buildSessionChromeModel(shell, liveSession);
   const commandChrome = buildDriverCommandChromeModel({

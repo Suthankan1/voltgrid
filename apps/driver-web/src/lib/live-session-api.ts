@@ -85,13 +85,10 @@ const LIVE_SESSION_QUERY = `
   }
 `;
 
-function authHeaders(): Record<string, string> {
-  const token =
-    typeof process !== "undefined" && process.env?.STATION_GRAPHQL_AUTHORIZATION
-      ? process.env.STATION_GRAPHQL_AUTHORIZATION.trim()
-      : "";
-  if (!token) return {};
-  return { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` };
+/** Session-derived headers only — never STATION_GRAPHQL_AUTHORIZATION (AUD-NEW-002). */
+function resolveAuthHeaders(explicit?: Record<string, string> | null): Record<string, string> {
+  if (!explicit || Object.keys(explicit).length === 0) return {};
+  return { ...explicit };
 }
 
 function envTrim(name: string): string {
@@ -107,9 +104,9 @@ export function resolveLiveSessionTarget(input?: {
   transactionId?: string | null;
 }): LiveSessionTarget | null {
   const organizationId =
-    (typeof input?.organizationId === "string" ? input.organizationId.trim() : "") ||
-    envTrim("DRIVER_ORGANIZATION_ID") ||
-    null;
+    typeof input?.organizationId === "string" && input.organizationId.trim()
+      ? input.organizationId.trim()
+      : null;
   const stationId =
     (typeof input?.stationId === "string" ? input.stationId.trim() : "") ||
     envTrim("DRIVER_SESSION_STATION_ID");
@@ -175,6 +172,7 @@ export async function getDriverLiveSession(input?: {
   organizationId?: string | null;
   stationId?: string | null;
   transactionId?: string | null;
+  authHeaders?: Record<string, string>;
 }): Promise<LiveSessionSnapshot> {
   const target = resolveLiveSessionTarget(input);
   if (!target) {
@@ -203,7 +201,7 @@ export async function getDriverLiveSession(input?: {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...authHeaders(),
+        ...resolveAuthHeaders(input?.authHeaders),
       },
       body: JSON.stringify({
         query: LIVE_SESSION_QUERY,

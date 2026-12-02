@@ -1,4 +1,5 @@
 import { DriverShell } from "@/components/driver-shell";
+import { getAuthHeaders, getSession } from "@/lib/auth";
 import { buildDiscoverChromeModel } from "@/lib/driver-chrome-model";
 import { getDiscoverSites } from "@/lib/discovery-api";
 import { getDriverShellStatus } from "@/lib/driver-shell-status-api";
@@ -6,10 +7,12 @@ import { getDriverShellStatus } from "@/lib/driver-shell-status-api";
 export const dynamic = "force-dynamic";
 
 export default async function DiscoverPage() {
-  const organizationId = process.env.DRIVER_ORGANIZATION_ID ?? null;
+  const session = await getSession();
+  const organizationId = session.user?.activeOrganizationId ?? null;
+  const authHeaders = await getAuthHeaders();
   const [shell, discovery] = await Promise.all([
-    getDriverShellStatus(organizationId),
-    getDiscoverSites({ organizationId }),
+    getDriverShellStatus(organizationId, authHeaders),
+    getDiscoverSites({ organizationId, authHeaders }),
   ]);
   const model = buildDiscoverChromeModel(shell, discovery);
 
