@@ -21,3 +21,5 @@ cd services/station-service
 - Finance-approved statement reconciliation
 - Roaming/OCPI settlement
 - Closure of #47
+
+Tip regression: [04-settlement-export-tip-regression.md](04-settlement-export-tip-regression.md).
