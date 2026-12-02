@@ -96,10 +96,8 @@ export function interpretLiveSessionSnapshot(snapshot: LiveSessionDecisionLike |
   const estimate = (snapshot.estimateStatus ?? "").toUpperCase();
 
   const suspiciousLive =
-    transport.includes("STREAM") ||
-    transport.includes("ENABLED") ||
-    payment.includes("ENABLED") ||
-    payment.includes("LIVE") ||
+    transport !== LiveSessionTransportMode.POLL_ONLY ||
+    payment !== LiveSessionPaymentDisplayMode.DISABLED ||
     estimate.includes("SETTLED");
 
   // Product gates keep payment/settlement closed; only honest POLL_ONLY may continue polling.
