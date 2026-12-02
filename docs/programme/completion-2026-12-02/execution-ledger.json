@@ -1,5 +1,5 @@
 {
-  "as_of_main": "4c30aa9b5cb1bf89f5694bce334525b440cc88ef",
+  "as_of_main": "5bd882ca406dbfe5adc935a892c3f6c8e88f14d9",
   "scope": "First reconciliation. Issue criteria and task registration are complete; source traces and verification are incremental. Evidence applies to the recorded commit.",
   "field_inheritance": "Each task inherits feature, dependencies, priority, acceptance criteria and external dependencies from its parent. A PR entry supplies changed paths and merge SHA. Unspecified task fields use the defaults below.",
   "task_defaults": {
@@ -21,21 +21,23 @@
     "open_product_issues": 43,
     "open_master_issue": 64,
     "open_implementation_pr": null,
-    "implementation_branch": "feat/operator-ticket-cursor-navigation",
-    "implementation_head": "dc7054cc92ff37f929058d3f630e7c69450be790",
+    "implementation_branch": "ci/operator-browser-setup-budget",
+    "implementation_head": "f6fc392864e9131e264a726d99342eb6d70aa8ef",
     "ci_observation": "The SHA-filtered query returned zero; the unfiltered runs list and job records confirm success on the exact main SHA. Main merge time was 18:00:35 UTC; runs were created at 18:02:29 UTC.",
     "issues_closed_by_programme": [],
-    "active_task": "Verify all hosted jobs on the ticket pagination branch before opening its PR.",
+    "active_task": "Verify the browser dependency-setup budget fix on the exact remote branch before opening its PR.",
     "next_tasks": [
-      "AUD-NEW-012 atomic login consumption",
-      "AUD-NEW-011 ticket connection",
-      "CORE-01 station mapping integrity",
-      "SEC-04 audit reporting"
+      "Operator browser CI reliability",
+      "SEC-03 outbound credential verification",
+      "SEC-02 site-host authorization and membership context",
+      "AUD-NEW-011 outbox/maintenance/SLA/fraud pagination",
+      "CORE-01 mapping integrity",
+      "SEC-04 audit provenance and search"
     ],
     "release_status": "Production readiness, external acceptance, deployment and commercial activation unverified.",
     "main_branch_protected": false,
     "ruleset": "https://github.com/Suthankan1/voltgrid/rules/28591373",
-    "master_issue_update": "https://github.com/Suthankan1/voltgrid/issues/64#issuecomment-7356652369",
+    "master_issue_update": "https://github.com/Suthankan1/voltgrid/issues/64#issuecomment-7357013391",
     "pr_checks": {
       "first_full_history_security_failure": 46937449840,
       "successful_corrected_head_workflow_dispatch": [
@@ -274,7 +276,8 @@
         "codeql": 46953025266
       },
       "post_merge_release_attempt": 2,
-      "post_merge_first_attempt": "WebKit cancelled after browser installation used 7m26s of the 10m job budget. Only the affected jobs were retried."
+      "post_merge_first_attempt": "WebKit cancelled after browser installation used 7m26s of the 10m job budget. Only the affected jobs were retried.",
+      "post_merge_release_result": "success on retry"
     },
     "pre_pr_login_consumption": {
       "head": "442330ae360ebfc23a0ebb0c0d0191b230c68beb",
@@ -287,14 +290,29 @@
       "tree": "7eabffecf43dea8403ed99eb8c49692031620575",
       "merged_main": "4c30aa9b5cb1bf89f5694bce334525b440cc88ef",
       "post_merge_run": 46955242273,
-      "native_at_merge": "Native PR jobs queued or running; no failure reported. Full pre-PR evidence passed on the identical tree."
+      "native_at_merge": "Native PR jobs queued or running; no failure reported. Full pre-PR evidence passed on the identical tree.",
+      "post_merge_attempt": 2,
+      "post_merge_first_attempt": "Firefox package installation exceeded the ten-minute job budget. The browser assertions did not start. Retrying failed and dependent jobs."
     },
     "pre_pr_ticket_pagination": {
       "head": "dc7054cc92ff37f929058d3f630e7c69450be790",
       "release_run": 46955554037,
       "superseded_release_run": 46955378384,
       "reason": "Final documentation names the deployed cursor API, fallback and rollout order. Superseded pre-PR run cancelled to conserve runners.",
-      "branch_validation_result": "Exact branch naming run must be checked before PR creation."
+      "branch_validation_result": "success",
+      "branch_validation_run": 46955527397,
+      "release_result": "success",
+      "pr": 513,
+      "merge_candidate": "bd761af867678efb1cd110fd8488f170e1cafebc",
+      "tree": "ae267edd3266976ab3acb4ec936a66d17f1590b6",
+      "merged_main": "5bd882ca406dbfe5adc935a892c3f6c8e88f14d9",
+      "post_merge_run": 46957943129,
+      "native_at_merge": "Native PR jobs queued or running. No reported failures or unresolved threads. Full pre-PR and naming checks passed on the identical candidate tree."
+    },
+    "pre_pr_operator_browser_setup": {
+      "head": "f6fc392864e9131e264a726d99342eb6d70aa8ef",
+      "release_run": 46957985000,
+      "reason": "Two post-merge job attempts exhausted the ten-minute budget during browser dependencies. Workflow reserves a bounded setup window and leaves the test commands unchanged. Actionlint passed."
     }
   },
   "issues": {
@@ -1858,6 +1876,44 @@
         46952507650,
         46952529164
       ]
+    },
+    "513": {
+      "merge_commit": "5bd882ca406dbfe5adc935a892c3f6c8e88f14d9",
+      "title": "Tenant-scoped ticket pagination and navigation",
+      "affected_paths": [
+        "apps/operator-web/README.md",
+        "apps/operator-web/e2e/graphql-fixture.mjs",
+        "apps/operator-web/e2e/ticket-pagination.spec.ts",
+        "apps/operator-web/src/app/(operator)/stations/[stationId]/page.tsx",
+        "apps/operator-web/src/app/(operator)/tickets/page.tsx",
+        "apps/operator-web/src/components/stations/station-detail-header.tsx",
+        "apps/operator-web/src/components/tickets/ticket-pagination.tsx",
+        "apps/operator-web/src/components/tickets/tickets-triage-view.tsx",
+        "apps/operator-web/src/lib/operational-tickets-api.ts",
+        "apps/operator-web/src/lib/operational-tickets-model.ts",
+        "apps/operator-web/src/lib/routes.ts",
+        "apps/operator-web/src/lib/ticket-pagination.ts",
+        "apps/operator-web/tests/operational-tickets-model.test.mjs",
+        "compose.yaml",
+        "docs/audit/verification/vg-205/24-operational-ticket-cursor.md",
+        "services/operations-service/src/main/java/com/voltgrid/operations/api/graphql/OperationalTicketCursor.java",
+        "services/operations-service/src/main/java/com/voltgrid/operations/api/graphql/OperationalTicketGraphQlController.java",
+        "services/operations-service/src/main/java/com/voltgrid/operations/api/graphql/OperationsGraphQlExceptionHandler.java",
+        "services/operations-service/src/main/java/com/voltgrid/operations/application/ticket/InMemoryOperationalTicketStore.java",
+        "services/operations-service/src/main/java/com/voltgrid/operations/application/ticket/OperationalTicketStore.java",
+        "services/operations-service/src/main/java/com/voltgrid/operations/infrastructure/graphql/GraphQlSecurityConfiguration.java",
+        "services/operations-service/src/main/java/com/voltgrid/operations/infrastructure/persistence/ticket/JpaOperationalTicketStore.java",
+        "services/operations-service/src/main/java/com/voltgrid/operations/infrastructure/persistence/ticket/OperationalTicketJpaRepository.java",
+        "services/operations-service/src/main/resources/application.properties",
+        "services/operations-service/src/main/resources/db/migration/V15__operational_ticket_triage_cursor_index.sql",
+        "services/operations-service/src/main/resources/graphql/schema.graphqls",
+        "services/operations-service/src/test/java/com/voltgrid/operations/api/graphql/OperationsCollectionBoundsIntegrationTests.java",
+        "services/operations-service/src/test/java/com/voltgrid/operations/api/security/OperationsJwtHttpAcceptanceTests.java"
+      ],
+      "hosted_verification": [
+        46955527397,
+        46955554037
+      ]
     }
   },
   "tasks": {
@@ -2510,6 +2566,12 @@
           "commit": "df89d4ad61ad426e27ce76878c40d52ddc1791c0",
           "branch": "fix/station-assigned-host-authorization",
           "execution_status": "Local 51 Station and 11 Operator tests passed, plus Host Portal UI contract. Hosted verification pending."
+        },
+        "real-membership-picker-pages": {
+          "frontend": "a77d5f0fd2a11142a1bf8e221804069848009534",
+          "initial_failure_state": "bfccebfe07f87503c07f5f42478da49e01eb8966",
+          "backend": "da6fe01b30268b56be94e5f7b0c964285d2869c1",
+          "execution_status": "Local implementation awaited branch CI. Real signed browser flow listed 107 authorized memberships across two pages and switched to the second page. Query cost 401 under the unchanged 1500 limit. 456 Operator and 49 focused Station tests passed."
         }
       }
     },
@@ -2517,7 +2579,15 @@
       "parent_issue": 14,
       "requirement": "docs/programme/recovery-2026-12-02/06-product-backlog-phase-a-b.md:35",
       "task": "Complete the user workflow.",
-      "required_verification": "Browser tests cover the complete user action and all relevant responsive/accessibility states; if no UI is justified, document the reason."
+      "required_verification": "Browser tests cover the complete user action and all relevant responsive/accessibility states; if no UI is justified, document the reason.",
+      "child_tasks": {
+        "real-membership-picker-pages": {
+          "frontend": "a77d5f0fd2a11142a1bf8e221804069848009534",
+          "initial_failure_state": "bfccebfe07f87503c07f5f42478da49e01eb8966",
+          "backend": "da6fe01b30268b56be94e5f7b0c964285d2869c1",
+          "execution_status": "Local implementation awaited branch CI. Real signed browser flow listed 107 authorized memberships across two pages and switched to the second page. Query cost 401 under the unchanged 1500 limit. 456 Operator and 49 focused Station tests passed."
+        }
+      }
     },
     "A-B-SEC02-07": {
       "parent_issue": 14,
@@ -2553,13 +2623,27 @@
       "parent_issue": 15,
       "requirement": "docs/programme/recovery-2026-12-02/06-product-backlog-phase-a-b.md:49",
       "task": "Complete the application use case.",
-      "required_verification": "Focused application tests prove normal behavior, invalid inputs, retries and concurrent execution."
+      "required_verification": "Focused application tests prove normal behavior, invalid inputs, retries and concurrent execution.",
+      "child_tasks": {
+        "outbound-device-credential-check": {
+          "commit": "017c7f97f4fdbc2e40b63ffea91ee60e6f91016c",
+          "branch": "fix/station-outbound-credential-state",
+          "execution_status": "Local 504 Station units and six dual-context PostgreSQL scenarios passed. Hosted verification pending. Hardware acceptance remains external."
+        }
+      }
     },
     "A-B-SEC03-05": {
       "parent_issue": 15,
       "requirement": "docs/programme/recovery-2026-12-02/06-product-backlog-phase-a-b.md:50",
       "task": "Complete the API and authorization boundary.",
-      "required_verification": "Real HTTP/GraphQL/gRPC integration tests prove allowed and denied calls, wrong tenant, expired/revoked identity and bounded requests."
+      "required_verification": "Real HTTP/GraphQL/gRPC integration tests prove allowed and denied calls, wrong tenant, expired/revoked identity and bounded requests.",
+      "child_tasks": {
+        "outbound-device-credential-check": {
+          "commit": "017c7f97f4fdbc2e40b63ffea91ee60e6f91016c",
+          "branch": "fix/station-outbound-credential-state",
+          "execution_status": "Local 504 Station units and six dual-context PostgreSQL scenarios passed. Hosted verification pending. Hardware acceptance remains external."
+        }
+      }
     },
     "A-B-SEC03-06": {
       "parent_issue": 15,
@@ -5666,16 +5750,17 @@
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:519",
       "task": "Prove page maxima on every Operations collection resolver",
-      "execution_status": "Ticket connection and Operator UI passed the exact integrated 455-test local Operator suite. Hosted pre-PR release is pending.",
+      "execution_status": "Ticket connection and navigation merged after full exact pre-PR CI. Four further Operations connections and Operator navigation slices locally implemented, verified and queued.",
       "pull_requests": [
-        487
+        487,
+        513
       ],
       "implementation_evidence": [
         "docs/audit/current-head/evidence/AUD-NEW-011-operations-collection-bounds.md"
       ],
       "local_evidence": "44 focused backend tests passed. PostgreSQL 18.6 fixture of 200,000 tickets across four tenants measured 4,123 to nine shared buffers for the first page and 427 to 12 for the deep seek with V15. Full Operations regression passed 178 tests across 57 suites with no skips. Operator production build and typecheck passed. 451 unit and four Chromium tests passed, covering 61 tickets, backward navigation after reload, station return, shared link and legacy fallback.",
       "disposition": "SPLIT",
-      "remaining_limitations": "Ticket connection requires a shared signing key in Operations. A shared deep link can retrace the immediate predecessor and reach the first page. Other bounded Operations lists still require cursor work.",
+      "remaining_limitations": "Verify merged ticket main; verify and merge outbox, maintenance, SLA and fraud navigation sequentially. Operations replicas need a configured cursor key to enable navigation.",
       "commit": "e6c3226a79f5afc404abc7ddda57a1bfcc2e979d",
       "branch": "feat/ops-ticket-cursor-paging",
       "integration_commit": "dc7054cc92ff37f929058d3f630e7c69450be790",
@@ -5720,6 +5805,11 @@
         "fraud-queue-connection": {
           "commit": "bd863586513114751c10c71d55bb902cde9dc916",
           "execution_status": "Local 197 Operations tests passed with zero failures or skips. Local UI and hosted evidence pending."
+        },
+        "fraud-queue-navigation": {
+          "branch": "feat/operator-risk-queue-navigation",
+          "commit": "b54896ca711a90625db49012b2ac96bf19490fde",
+          "execution_status": "Local 460 Operator tests, production build, typecheck and 12 Chromium scenarios across all five collection pages passed. Hosted verification pending."
         }
       }
     },
