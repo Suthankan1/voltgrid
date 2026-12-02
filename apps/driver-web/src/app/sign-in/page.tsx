@@ -61,6 +61,7 @@ export default async function SignInPage({
             {model.detail}
           </p>
           <form action="/api/auth/login" method="get">
+            <input type="hidden" name="returnTo" value={model.returnPath} />
             <button className="drv-button" type="submit" disabled={!model.continueAllowed}>
               Continue to sign in
             </button>

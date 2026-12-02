@@ -7,6 +7,7 @@ import {
   logins,
   PRIVATE_HEADERS,
 } from "@/lib/auth";
+import { driverReturnPath } from "@/lib/driver-auth-chrome";
 import { appOrigin, getProvider, oidc } from "@/lib/oidc";
 
 export async function GET(request: NextRequest) {
@@ -32,6 +33,7 @@ export async function GET(request: NextRequest) {
     const previous = request.cookies.get(LOGIN_COOKIE_NAME)?.value;
     if (previous) logins.delete(previous);
     const id = logins.create({
+      returnPath: driverReturnPath(request.nextUrl.searchParams.get("returnTo")),
       verifier,
       state,
       nonce,

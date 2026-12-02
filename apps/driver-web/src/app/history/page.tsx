@@ -20,6 +20,7 @@ export default async function HistoryPage({ searchParams }: {
     requiresAuth: true,
     authenticated: session.isAuthenticated,
     routeLabel: "History",
+    returnPath: "/history",
   });
 
   if (!session.isAuthenticated) {

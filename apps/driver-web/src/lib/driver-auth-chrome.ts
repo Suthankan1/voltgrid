@@ -3,6 +3,14 @@
  * Live remote start/stop and payment capture stay DISABLED regardless of session.
  */
 
+import { DRIVER_NAV_ITEMS } from "./driver-routes";
+
+export function driverReturnPath(value: unknown): string {
+  const destination = DRIVER_NAV_ITEMS.find(item => item.path === value && item.id !== "sign-in"
+    && item.id !== "quote" && item.id !== "charger");
+  return destination?.path ?? "/discover";
+}
+
 export type DriverSignInAvailability = "ready" | "unavailable" | "signed-in";
 
 export type DriverSignInChromeModel = {
@@ -29,10 +37,7 @@ export function buildSignInChromeModel(input: {
   displayName?: string | null;
   returnPath?: string | null;
 }): DriverSignInChromeModel {
-  const returnPath =
-    typeof input.returnPath === "string" && input.returnPath.startsWith("/")
-      ? input.returnPath
-      : "/discover";
+  const returnPath = driverReturnPath(input.returnPath);
 
   if (input.authenticated) {
     return {
@@ -76,6 +81,7 @@ export function buildAuthGateModel(input: {
   requiresAuth: boolean;
   authenticated: boolean;
   routeLabel: string;
+  returnPath?: string;
 }): DriverAuthGateModel {
   if (!input.requiresAuth || input.authenticated) {
     return {
@@ -91,6 +97,8 @@ export function buildAuthGateModel(input: {
     authenticated: false,
     title: "Sign in required",
     detail: `${input.routeLabel} needs a signed-in driver session. Live remote start/stop stays DISABLED.`,
-    signInHref: "/sign-in",
+    signInHref: input.returnPath
+      ? `/sign-in?returnTo=${encodeURIComponent(driverReturnPath(input.returnPath))}`
+      : "/sign-in",
   };
 }
