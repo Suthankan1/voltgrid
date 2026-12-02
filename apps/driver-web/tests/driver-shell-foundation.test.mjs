@@ -112,3 +112,11 @@ test("installable manifest starts at discover and stays standalone", () => {
   assert.equal(onDisk.start_url, model.start_url);
   assert.equal(onDisk.display, model.display);
 });
+
+test("list routes accept only nonnegative GraphQL integer page numbers", () => {
+  const { driverPageIndex } = loadModule("lib/driver-page-index.ts");
+  for (const invalid of [undefined, ["2", "3"], "-1", "1.5", "2147483648"]) {
+    assert.equal(driverPageIndex(invalid), 0);
+  }
+  assert.equal(driverPageIndex("2"), 2);
+});

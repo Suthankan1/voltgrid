@@ -4,15 +4,21 @@ import { buildDiscoverChromeModel } from "@/lib/driver-chrome-model";
 import { getDiscoverSites } from "@/lib/discovery-api";
 import { getDriverShellStatus } from "@/lib/driver-shell-status-api";
 
+import { DriverPageLinks } from "@/components/driver-page-links";
+import { driverPageIndex } from "@/lib/driver-page-index";
+
 export const dynamic = "force-dynamic";
 
-export default async function DiscoverPage() {
+export default async function DiscoverPage({ searchParams }: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
+  const page = driverPageIndex((await searchParams).page);
   const session = await getSession();
   const organizationId = session.user?.activeOrganizationId ?? null;
   const authHeaders = await getAuthHeaders();
   const [shell, discovery] = await Promise.all([
     getDriverShellStatus(organizationId, authHeaders),
-    getDiscoverSites({ organizationId, authHeaders }),
+    getDiscoverSites({ organizationId, authHeaders, page }),
   ]);
   const model = buildDiscoverChromeModel(shell, discovery);
 
@@ -77,6 +83,9 @@ export default async function DiscoverPage() {
           ))}
         </ul>
       ) : null}
+      {discovery.state === "live" && (
+        <DriverPageLinks path="/discover" page={discovery.page} hasNext={discovery.hasNext} />
+      )}
     </DriverShell>
   );
 }

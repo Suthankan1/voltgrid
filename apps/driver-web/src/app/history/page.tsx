@@ -6,9 +6,15 @@ import { buildAuthGateModel } from "@/lib/driver-auth-chrome";
 import { buildHistoryChromeModel } from "@/lib/driver-chrome-model";
 import { getDriverChargingHistory } from "@/lib/driver-history-api";
 
+import { DriverPageLinks } from "@/components/driver-page-links";
+import { driverPageIndex } from "@/lib/driver-page-index";
+
 export const dynamic = "force-dynamic";
 
-export default async function HistoryPage() {
+export default async function HistoryPage({ searchParams }: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
+  const page = driverPageIndex((await searchParams).page);
   const session = await getSession();
   const gate = buildAuthGateModel({
     requiresAuth: true,
@@ -33,6 +39,7 @@ export default async function HistoryPage() {
   const organizationId = session.user?.activeOrganizationId ?? null;
   const snapshot = await getDriverChargingHistory({
     organizationId,
+    page,
     authHeaders: await getAuthHeaders(),
   });
   const model = buildHistoryChromeModel(snapshot);
@@ -103,6 +110,9 @@ export default async function HistoryPage() {
           ))}
         </ul>
       ) : null}
+      {snapshot.state === "live" && (
+        <DriverPageLinks path="/history" page={snapshot.page} hasNext={snapshot.hasNext} />
+      )}
     </DriverShell>
   );
 }
