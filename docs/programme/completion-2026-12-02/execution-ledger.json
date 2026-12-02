@@ -1,5 +1,5 @@
 {
-  "as_of_main": "230876aac3a7f458033d0f181fe81e7aacf32987",
+  "as_of_main": "4c30aa9b5cb1bf89f5694bce334525b440cc88ef",
   "scope": "First reconciliation. Issue criteria and task registration are complete; source traces and verification are incremental. Evidence applies to the recorded commit.",
   "field_inheritance": "Each task inherits feature, dependencies, priority, acceptance criteria and external dependencies from its parent. A PR entry supplies changed paths and merge SHA. Unspecified task fields use the defaults below.",
   "task_defaults": {
@@ -21,11 +21,11 @@
     "open_product_issues": 43,
     "open_master_issue": 64,
     "open_implementation_pr": null,
-    "implementation_branch": "fix/oidc-login-consumption",
-    "implementation_head": "442330ae360ebfc23a0ebb0c0d0191b230c68beb",
+    "implementation_branch": "feat/operator-ticket-cursor-navigation",
+    "implementation_head": "dc7054cc92ff37f929058d3f630e7c69450be790",
     "ci_observation": "The SHA-filtered query returned zero; the unfiltered runs list and job records confirm success on the exact main SHA. Main merge time was 18:00:35 UTC; runs were created at 18:02:29 UTC.",
     "issues_closed_by_programme": [],
-    "active_task": "Verify all hosted checks on the login-consumption branch before opening its PR.",
+    "active_task": "Verify all hosted jobs on the ticket pagination branch before opening its PR.",
     "next_tasks": [
       "AUD-NEW-012 atomic login consumption",
       "AUD-NEW-011 ticket connection",
@@ -35,7 +35,7 @@
     "release_status": "Production readiness, external acceptance, deployment and commercial activation unverified.",
     "main_branch_protected": false,
     "ruleset": "https://github.com/Suthankan1/voltgrid/rules/28591373",
-    "master_issue_update": "https://github.com/Suthankan1/voltgrid/issues/64#issuecomment-7356286491",
+    "master_issue_update": "https://github.com/Suthankan1/voltgrid/issues/64#issuecomment-7356652369",
     "pr_checks": {
       "first_full_history_security_failure": 46937449840,
       "successful_corrected_head_workflow_dispatch": [
@@ -272,13 +272,28 @@
         "branch_validation": 46953024944,
         "security": 46953024882,
         "codeql": 46953025266
-      }
+      },
+      "post_merge_release_attempt": 2,
+      "post_merge_first_attempt": "WebKit cancelled after browser installation used 7m26s of the 10m job budget. Only the affected jobs were retried."
     },
     "pre_pr_login_consumption": {
       "head": "442330ae360ebfc23a0ebb0c0d0191b230c68beb",
       "release_run": 46952529164,
       "branch_validation_run": 46952507650,
-      "branch_validation_result": "success"
+      "branch_validation_result": "success",
+      "release_result": "success",
+      "pr": 512,
+      "merge_candidate": "b025a4d503536aacfb4406d0bfebbc23525943b1",
+      "tree": "7eabffecf43dea8403ed99eb8c49692031620575",
+      "merged_main": "4c30aa9b5cb1bf89f5694bce334525b440cc88ef",
+      "post_merge_run": 46955242273,
+      "native_at_merge": "Native PR jobs queued or running; no failure reported. Full pre-PR evidence passed on the identical tree."
+    },
+    "pre_pr_ticket_pagination": {
+      "head": "dc7054cc92ff37f929058d3f630e7c69450be790",
+      "release_run": 46955554037,
+      "superseded_release_run": 46955378384,
+      "reason": "Final documentation names the deployed cursor API, fallback and rollout order. Superseded pre-PR run cancelled to conserve runners."
     }
   },
   "issues": {
@@ -1822,6 +1837,26 @@
         46949553203,
         46949257169
       ]
+    },
+    "512": {
+      "merge_commit": "4c30aa9b5cb1bf89f5694bce334525b440cc88ef",
+      "title": "Consume each OIDC login transaction once",
+      "affected_paths": [
+        "apps/driver-web/src/app/api/auth/callback/route.ts",
+        "apps/driver-web/src/lib/auth-store.ts",
+        "apps/driver-web/src/lib/auth.ts",
+        "apps/driver-web/tests/login-store.test.mjs",
+        "apps/operator-web/src/app/api/auth/callback/route.ts",
+        "apps/operator-web/src/lib/auth-store.ts",
+        "apps/operator-web/src/lib/auth.ts",
+        "apps/operator-web/tests/login-store.test.mjs",
+        "apps/operator-web/tests/oidc-provider.test.mjs",
+        "integration-tests/oidc/login-store-contract.mjs"
+      ],
+      "hosted_verification": [
+        46952507650,
+        46952529164
+      ]
     }
   },
   "tasks": {
@@ -2455,13 +2490,27 @@
       "parent_issue": 14,
       "requirement": "docs/programme/recovery-2026-12-02/06-product-backlog-phase-a-b.md:33",
       "task": "Complete the application use case.",
-      "required_verification": "Focused application tests prove normal behavior, invalid inputs, retries and concurrent execution."
+      "required_verification": "Focused application tests prove normal behavior, invalid inputs, retries and concurrent execution.",
+      "child_tasks": {
+        "assigned-site-host-scope": {
+          "commit": "df89d4ad61ad426e27ce76878c40d52ddc1791c0",
+          "branch": "fix/station-assigned-host-authorization",
+          "execution_status": "Local 51 Station and 11 Operator tests passed, plus Host Portal UI contract. Hosted verification pending."
+        }
+      }
     },
     "A-B-SEC02-05": {
       "parent_issue": 14,
       "requirement": "docs/programme/recovery-2026-12-02/06-product-backlog-phase-a-b.md:34",
       "task": "Complete the API and authorization boundary.",
-      "required_verification": "Real HTTP/GraphQL/gRPC integration tests prove allowed and denied calls, wrong tenant, expired/revoked identity and bounded requests."
+      "required_verification": "Real HTTP/GraphQL/gRPC integration tests prove allowed and denied calls, wrong tenant, expired/revoked identity and bounded requests.",
+      "child_tasks": {
+        "assigned-site-host-scope": {
+          "commit": "df89d4ad61ad426e27ce76878c40d52ddc1791c0",
+          "branch": "fix/station-assigned-host-authorization",
+          "execution_status": "Local 51 Station and 11 Operator tests passed, plus Host Portal UI contract. Hosted verification pending."
+        }
+      }
     },
     "A-B-SEC02-06": {
       "parent_issue": 14,
@@ -2581,7 +2630,7 @@
           "commit": "ff6b88a0dd917ee445278ac4aeddf13e70eca1a6",
           "backend_commit": "04999c6e6d1632658ecd591855e08ef2ba8f502f",
           "frontend_commit": "cbca70ba5e92ef7cc63deec1f95ec30b13a0aceb",
-          "execution_status": "Local Station focused and Operator regression passed. Full Station suite running.",
+          "execution_status": "Combined audit branch passed 803 Station tests and 449 Operator tests, zero skips, three Chromium checks, build and targeted lint.",
           "evidence": "65 focused Station tests. 449 Operator tests, three Chromium cases and production build passed. PostgreSQL 18.6 query plans measured at 200,000 synthetic rows. V67 requires a migration window for audit writes."
         }
       }
@@ -2602,7 +2651,7 @@
           "commit": "ff6b88a0dd917ee445278ac4aeddf13e70eca1a6",
           "backend_commit": "04999c6e6d1632658ecd591855e08ef2ba8f502f",
           "frontend_commit": "cbca70ba5e92ef7cc63deec1f95ec30b13a0aceb",
-          "execution_status": "Local Station focused and Operator regression passed. Full Station suite running.",
+          "execution_status": "Combined audit branch passed 803 Station tests and 449 Operator tests, zero skips, three Chromium checks, build and targeted lint.",
           "evidence": "65 focused Station tests. 449 Operator tests, three Chromium cases and production build passed. PostgreSQL 18.6 query plans measured at 200,000 synthetic rows. V67 requires a migration window for audit writes."
         }
       }
@@ -5612,7 +5661,7 @@
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:519",
       "task": "Prove page maxima on every Operations collection resolver",
-      "execution_status": "Combined ticket cursor API and Operator navigation implemented and tested locally. Hosted verification remains.",
+      "execution_status": "Ticket connection and Operator UI passed the exact integrated 455-test local Operator suite. Hosted pre-PR release is pending.",
       "pull_requests": [
         487
       ],
@@ -5624,7 +5673,7 @@
       "remaining_limitations": "Ticket connection requires a shared signing key in Operations. A shared deep link can retrace the immediate predecessor and reach the first page. Other bounded Operations lists still require cursor work.",
       "commit": "e6c3226a79f5afc404abc7ddda57a1bfcc2e979d",
       "branch": "feat/ops-ticket-cursor-paging",
-      "integration_commit": "752be886234f5020f039e778207179c23a8b73f2",
+      "integration_commit": "dc7054cc92ff37f929058d3f630e7c69450be790",
       "integration_branch": "feat/operator-ticket-cursor-navigation",
       "child_tasks": {
         "notification-outbox-connection": {
@@ -5648,6 +5697,15 @@
           "dependency": "Notification outbox and shared cursor base",
           "execution_status": "Local backend exact full verification passed",
           "tests_passed": 187
+        },
+        "maintenance-alert-navigation": {
+          "branch": "feat/operator-maintenance-alert-navigation",
+          "commit": "c1dc66e3e862b0f5f7b1dec5d5d9ce977527d0af",
+          "execution_status": "Local 455 Operator tests, eight Chromium cases, build and typecheck passed. Hosted evidence pending."
+        },
+        "sla-metric-connection": {
+          "commit": "1bfdbd90341cda75488d39b371a3be0f5a7381c1",
+          "execution_status": "Local 192 Operations tests passed with zero skips. UI and hosted evidence pending."
         }
       }
     },
@@ -5655,7 +5713,7 @@
       "parent_issue": 64,
       "requirement": "docs/audit/current-head/11-refined-microtask-backlog.csv:520",
       "task": "Owner topology decision + multi-process BFF session tests",
-      "execution_status": "Architecture proposal and atomic callback slice implemented locally. Distributed session and refresh coordination remain.",
+      "execution_status": "Atomic OIDC callback consumption merged after all pre-PR CI passed. Production shared sessions and distributed refresh remain.",
       "local_evidence": "Atomic callback slice passed 453 Operator tests and 126 Driver tests, no skips. Two independent Node processes per app returned the eligible login record once. Local Keycloak/Chromium replacement-process sign-in passed for both production builds. After merging main, 77 targeted store and callback tests and both TypeScript checks passed.",
       "remaining_limitations": "Both auth stores check existence before directory rename and both refresh locks are process-local. Existing cross-process tests cover sequential use. Existing PostgreSQL is the leading production topology candidate with separate least-privileged identities and encrypted token envelopes.",
       "commit": "e012ccd8",
@@ -5664,7 +5722,10 @@
         "docs/adr/0018-multi-replica-browser-sessions.md (local architecture branch)"
       ],
       "login_consumption_commit": "442330ae360ebfc23a0ebb0c0d0191b230c68beb",
-      "login_consumption_branch": "fix/oidc-login-consumption"
+      "login_consumption_branch": "fix/oidc-login-consumption",
+      "pull_requests": [
+        512
+      ]
     }
   }
 }
