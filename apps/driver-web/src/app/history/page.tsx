@@ -1,0 +1,70 @@
+import { DriverShell } from "@/components/driver-shell";
+import { buildHistoryChromeModel } from "@/lib/driver-chrome-model";
+import { getDriverChargingHistory } from "@/lib/driver-history-api";
+
+export const dynamic = "force-dynamic";
+
+export default async function HistoryPage() {
+  const organizationId = process.env.DRIVER_ORGANIZATION_ID ?? null;
+  const snapshot = await getDriverChargingHistory({ organizationId });
+  const model = buildHistoryChromeModel(snapshot);
+
+  return (
+    <DriverShell activePath="/history">
+      <h1 style={{ margin: "0 0 0.75rem", fontSize: "1.75rem", letterSpacing: "-0.02em" }}>
+        {model.title}
+      </h1>
+      <p className="drv-muted" style={{ marginTop: 0 }}>
+        Your charging history. Export and paid-invoice claims stay gated.
+      </p>
+
+      <div className="drv-alert" style={{ marginTop: "1rem" }} role="status">
+        <strong>History gates</strong>
+        {model.gateDetail} Export allowed: {String(model.exportAllowed)}.
+      </div>
+
+      {model.availability === "unavailable" ? (
+        <div className="drv-alert" style={{ marginTop: "1rem" }} role="alert">
+          <strong>Unable to load history</strong>
+          {model.message}
+        </div>
+      ) : null}
+
+      {model.availability === "empty" ? (
+        <section className="drv-panel" style={{ marginTop: "1rem" }}>
+          <h2 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>No sessions yet</h2>
+          <p className="drv-muted" style={{ margin: 0 }}>
+            Station Service returned an empty history page for this subject. Missing receipts stay
+            missing — totals are never invented.
+          </p>
+        </section>
+      ) : null}
+
+      {model.availability === "live" ? (
+        <ul className="drv-list" style={{ marginTop: "1rem" }} aria-label="Charging history">
+          {model.items.map((item) => (
+            <li key={`${item.stationId}:${item.transactionId}`}>
+              <p style={{ margin: 0, fontWeight: 600 }}>
+                {item.stationId} · {item.lifecycleStatus}
+              </p>
+              <p className="drv-mono drv-muted" style={{ margin: "0.35rem 0 0" }}>
+                {item.transactionId}
+              </p>
+              <p className="drv-muted" style={{ margin: "0.35rem 0 0" }}>
+                Support ref {item.supportReference}
+              </p>
+              <p className="drv-muted" style={{ margin: "0.35rem 0 0" }}>
+                {item.paymentLabel}
+              </p>
+              {item.startedAt ? (
+                <p className="drv-mono drv-muted" style={{ margin: "0.35rem 0 0" }}>
+                  Started {item.startedAt}
+                </p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </DriverShell>
+  );
+}
