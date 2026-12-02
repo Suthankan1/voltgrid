@@ -4,7 +4,7 @@ Dated 2026-12-02 (Asia/Colombo). Programme tracking Refs [#64](https://github.co
 
 Does **not** close #4–#11 / #64, claim commercial readiness, waive VG-209 human/security gates, or enable live partner/OCPI/payments/`CommercialActivationGate`/hardware/V2G/PnC.
 
-Main tip at authoring: `db91c5e8` (includes residual PRs `#296`–`#299` and GraphQL `#294`). Refresh after `#301`–`#303`: tip `6c8903be`.
+Main tip at authoring: `db91c5e8` (includes residual PRs `#296`–`#299` and GraphQL `#294`). Refresh after `#301`–`#303`: tip `6c8903be`. Later tip `66953a33` includes `#304`–`#307` + `#309` (`#308` frontend capability UI may still be open).
 
 ## Purpose
 

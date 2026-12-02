@@ -9,7 +9,7 @@ Does **not** close #4–#10 / #64, waive human/security gates, or authorize live
 hardware, partner, OCPI, payments, or `CommercialActivationGate`.
 
 Main tip at original authoring: `de887f01` (post GraphQL batch A #283/#284/#285 and #289).
-**Refresh 2026-12-02 (Asia/Colombo):** tip `db91c5e8` after residual PRs `#296`–`#299` and GraphQL `#294`. VG-206 disposition (`05-…` / `#297`) and VG-207 trace/redaction smoke (`04-…` / `#298`) are **landed**. Ops dual-context membership revoke remains a **landed** VG-202 cell — do not re-land. Operator checklist: [04-production-readiness-checklist-2026-12-02.md](04-production-readiness-checklist-2026-12-02.md).
+**Refresh 2026-12-02 (Asia/Colombo):** tip `f5465836` after residual `#296`–`#309` (GraphQL drain through `#295`; residual through `#312`; `#308` may still be open).
 **Refresh 2026-12-02 later (Asia/Colombo):** tip `6c8903be` after `#301`–`#303`. Mac release-freeze restore+replay evidence: [vg-205/12-release-freeze-restore-replay-drill.md](../vg-205/12-release-freeze-restore-replay-drill.md). Leave IdP HTTPS egress Trivy to infra/Worker C; leave owner/counsel retention posture to `#304` lane; leave VG-207 paging inventory to `#305` lane.
 
 ## Purpose
@@ -40,13 +40,12 @@ InMemory retained test-only. Live capture/OCPI/partner/PnC/V2G gates remain DISA
 1. ~~**VG-206** disposition register~~ — **LANDED** `#297`.
 2. ~~**VG-207** trace/redaction smoke~~ — **LANDED** `#298`.
 3. ~~**Infra** Terraform plan-only~~ — **LANDED** `#299`.
-4. ~~**Readiness checklist / frontend / Mac smoke / fork-isolation / retention posture~~ — **LANDED** `#300`–`#304`.
-5. ~~**VG-207 alert route ownership~~ — **LANDED** `#305`.
-6. ~~**VG-205 release-freeze restore drill**~~ — **LANDED** `#307`.
-7. ~~**IdP HTTPS egress prefix-list**~~ — **LANDED** `#306` (CIDRs still owner-supplied).
-8. ~~**VG-207 local Alertmanager null receiver**~~ — **LANDED** `#309`.
-9. **VG-207 SLI candidate inventory** — this cell (`07-…`).
-10. **Externally blocked:** VG-209 pen-test / 5k load / G1–G8 / commercial READY.
+4. ~~**Readiness / frontend journeys / Mac smoke / fork-isolation / retention / IdP wiring / alert ownership / restore drill / Alertmanager null-receiver~~ — **LANDED** `#300`–`#307`, `#309`.
+5. ~~**VG-207 SLI candidate inventory~~ — **LANDED** `#310`.
+6. ~~**DRV-01 driver shell status wire~~ — **LANDED** `#311`.
+7. ~~**VG-206 org/SLSA provenance posture~~ — **LANDED** `#312` (org settings / signed releases still OPEN).
+8. **Frontend residual** — OPS-01 remote-command capability UI wire (`#308`); further driver journeys over landed GraphQL (gates **DISABLED**).
+9. **Still OPEN (not Mac-closable alone):** production IdP CIDRs; owner/counsel PDPA purge schedule; org UI / signed-release evidence; VG-209 external gates.
 
 ## Explicitly do not re-land
 
