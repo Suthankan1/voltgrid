@@ -14,7 +14,7 @@ type Query {
     """
     operationalTicketPartnerMode(organizationId: String): OperationalTicketPartnerMode!
 
-    """OPS-02 tenant-scoped ticket triage list (newest updated first)."""
+    """OPS-02 tenant-scoped ticket triage list (up to 50, newest updated first)."""
     operationalTickets(organizationId: String): [OperationalTicket!]!
 
     """OPS-02 ticket by id within the active tenant."""
@@ -26,7 +26,7 @@ type Query {
     """
     notificationProviderStatus(organizationId: String): NotificationProviderStatus!
 
-    """OPS-03 outbox rows for the active tenant (redacted payloads only)."""
+    """OPS-03 outbox rows for the active tenant (up to 50, newest first, redacted payloads only)."""
     notificationOutbox(organizationId: String): [NotificationOutboxEntry!]!
 
     """
@@ -44,7 +44,7 @@ type Query {
     """OPS-04 observation window by id within the active tenant."""
     slaObservationWindow(windowId: ID!, organizationId: String): SlaObservationWindow
 
-    """OPS-04 metric snapshots for the active tenant (oldest computed first)."""
+    """OPS-04 metric snapshots for the active tenant (up to 50, oldest computed first)."""
     slaMetrics(organizationId: String): [SlaMetricSnapshot!]!
 
     """
@@ -53,7 +53,7 @@ type Query {
     """
     predictiveMaintenanceStatus(organizationId: String): PredictiveMaintenanceStatus!
 
-    """OPS-06 shadow anomaly alerts for the active tenant."""
+    """OPS-06 shadow anomaly alerts for the active tenant (up to 50, oldest first)."""
     maintenanceAnomalyAlerts(organizationId: String): [MaintenanceAnomalyAlert!]!
 
     """OPS-06 single anomaly alert by id within the active tenant."""

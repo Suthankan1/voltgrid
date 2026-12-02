@@ -11,6 +11,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static com.voltgrid.operations.application.OperationsCollectionBounds.MAX_LIST_ROWS;
+
 /**
  * Unit-test / local-fixture store only. Production uses {@code JpaSlaAnalyticsStore}.
  */
@@ -49,7 +51,7 @@ public class InMemorySlaAnalyticsStore implements SlaAnalyticsStore {
                 result.add(snapshot);
             }
         }
-        result.sort(Comparator.comparing(SlaMetricSnapshot::computedAt));
-        return result;
+        result.sort(Comparator.comparing(SlaMetricSnapshot::computedAt).thenComparing(SlaMetricSnapshot::id));
+        return List.copyOf(result.subList(0, Math.min(result.size(), MAX_LIST_ROWS)));
     }
 }

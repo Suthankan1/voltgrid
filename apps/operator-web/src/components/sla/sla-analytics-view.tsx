@@ -20,7 +20,7 @@ export function SlaAnalyticsView({ model }: SlaAnalyticsViewProps) {
     <div className="space-y-6">
       <PageHeader
         title="SLA analytics"
-        description="Internal observation metrics for the active organization."
+        description="Up to 50 internal metric snapshots for the active organization, oldest first."
       />
 
       <Alert variant="info" announce="none" title="Public uptime claim gate">
@@ -35,7 +35,7 @@ export function SlaAnalyticsView({ model }: SlaAnalyticsViewProps) {
           description={
             model.availability === "unavailable"
               ? "SLA analytics could not be loaded"
-              : "Computed snapshots for open windows"
+              : "Computed snapshots in this list"
           }
         />
         <MetricCard

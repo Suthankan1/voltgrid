@@ -19,8 +19,8 @@ export default async function NotificationOutboxPage() {
           Notification outbox
         </h1>
         <p className="mt-1 text-sm text-[color:var(--vg-text-secondary)]">
-          OPS-03 redacted outbox for {organizationLabel}. Paid email/SMS/push stay
-          DISABLED; SENT_LOCAL is sandbox capture only.
+          Up to 50 redacted outbox entries for {organizationLabel}, newest first.
+          Paid email, SMS, and push are disabled. SENT_LOCAL indicates sandbox capture.
         </p>
       </div>
 

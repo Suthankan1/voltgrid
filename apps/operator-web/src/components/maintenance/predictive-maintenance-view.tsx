@@ -20,7 +20,7 @@ export function PredictiveMaintenanceView({ model }: PredictiveMaintenanceViewPr
     <div className="space-y-6">
       <PageHeader
         title="Maintenance anomalies"
-        description="Shadow advisory alerts for the active organization. Automated equipment shutdown stays DISABLED."
+        description="Up to 50 shadow alerts for the active organization, oldest first. Automated equipment shutdown stays disabled."
       />
 
       <Alert variant="info" announce="none" title="Predictive maintenance gates">

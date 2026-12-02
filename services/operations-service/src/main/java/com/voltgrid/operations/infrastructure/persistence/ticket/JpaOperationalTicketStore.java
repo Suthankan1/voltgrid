@@ -7,12 +7,15 @@ import com.voltgrid.operations.domain.ticket.OperationalTicketSeverity;
 import com.voltgrid.operations.domain.ticket.OperationalTicketSource;
 import com.voltgrid.operations.domain.ticket.OperationalTicketStatus;
 import com.voltgrid.operations.domain.ticket.OperationalTicketTransition;
+import org.springframework.data.domain.Limit;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+
+import static com.voltgrid.operations.application.OperationsCollectionBounds.MAX_LIST_ROWS;
 
 /**
  * Durable OPS-02 ticket store backed by PostgreSQL.
@@ -100,7 +103,7 @@ public class JpaOperationalTicketStore implements OperationalTicketStore {
     @Override
     @Transactional(readOnly = true)
     public List<OperationalTicket> listByOrganization(String organizationId) {
-        return tickets.findByOrganizationIdOrderByUpdatedAtDesc(organizationId).stream()
+        return tickets.findByOrganizationIdOrderByUpdatedAtDescIdAsc(organizationId, Limit.of(MAX_LIST_ROWS)).stream()
                 .map(JpaOperationalTicketStore::toDomain)
                 .toList();
     }

@@ -11,6 +11,8 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
+import static com.voltgrid.operations.application.OperationsCollectionBounds.MAX_LIST_ROWS;
+
 /**
  * In-process OPS-02 store for unit tests only. Production wiring uses
  * {@link com.voltgrid.operations.infrastructure.persistence.ticket.JpaOperationalTicketStore}.
@@ -81,7 +83,8 @@ public class InMemoryOperationalTicketStore implements OperationalTicketStore {
     public List<OperationalTicket> listByOrganization(String organizationId) {
         return byId.values().stream()
                 .filter(ticket -> ticket.organizationId().equals(organizationId))
-                .sorted(Comparator.comparing(OperationalTicket::updatedAt).reversed())
+                .sorted(Comparator.comparing(OperationalTicket::updatedAt).reversed().thenComparing(OperationalTicket::id))
+                .limit(MAX_LIST_ROWS)
                 .toList();
     }
 

@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static com.voltgrid.operations.application.OperationsCollectionBounds.MAX_LIST_ROWS;
+
 /**
  * Unit-test / local-fixture store only. Production uses {@code JpaAnomalyAlertStore}.
  */
@@ -35,7 +37,7 @@ public class InMemoryAnomalyAlertStore implements AnomalyAlertStore {
                 result.add(alert);
             }
         }
-        result.sort(Comparator.comparing(MaintenanceAnomalyAlert::createdAt));
-        return result;
+        result.sort(Comparator.comparing(MaintenanceAnomalyAlert::createdAt).thenComparing(MaintenanceAnomalyAlert::id));
+        return List.copyOf(result.subList(0, Math.min(result.size(), MAX_LIST_ROWS)));
     }
 }

@@ -67,7 +67,7 @@ public class InMemoryFraudRiskStore implements FraudRiskStore {
                 result.add(flag);
             }
         }
-        result.sort(Comparator.comparing(FraudRiskFlag::createdAt));
+        result.sort(Comparator.comparing(FraudRiskFlag::createdAt).thenComparing(FraudRiskFlag::id));
         if (result.size() > limit) {
             return List.copyOf(result.subList(0, limit));
         }

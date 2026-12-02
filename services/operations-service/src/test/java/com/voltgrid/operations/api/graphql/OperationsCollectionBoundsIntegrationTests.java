@@ -1,0 +1,175 @@
+package com.voltgrid.operations.api.graphql;
+
+import com.voltgrid.operations.PostgresTestConfiguration;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.graphql.test.autoconfigure.tester.AutoConfigureHttpGraphQlTester;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.graphql.test.tester.HttpGraphQlTester;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+
+@SpringBootTest(webEnvironment = RANDOM_PORT, properties = {
+        "spring.kafka.listener.auto-startup=false",
+        "voltgrid.security.require-auth=false"
+})
+@AutoConfigureHttpGraphQlTester
+@Import(PostgresTestConfiguration.class)
+class OperationsCollectionBoundsIntegrationTests {
+
+    @Autowired
+    private HttpGraphQlTester graphQlTester;
+
+    @BeforeAll
+    static void seed(@Autowired JdbcTemplate jdbc) {
+        // All rows tie on the primary sort timestamp. Two tenants share the tables.
+        String rows = """
+                SELECT lpad(n::text, 2, '0') AS key,
+                       CASE WHEN n <= 55 THEN 'bounds-a' ELSE 'bounds-b' END AS org
+                FROM generate_series(1, 56) AS series(n)
+                """;
+        jdbc.update("""
+                INSERT INTO station_status_projections
+                    (station_id, organization_id, current_status, last_event_id, status_changed_at, updated_at)
+                SELECT 'bounds-station-' || lpad(n::text, 3, '0'), 'bounds-a', 'ONLINE',
+                       md5('bounds-station-' || n)::uuid, '2026-01-01', '2026-01-01'
+                FROM generate_series(1, 102) AS series(n)
+                """);
+        jdbc.update("""
+                INSERT INTO operational_tickets
+                    (id, organization_id, reference_code, source, severity, status, subject,
+                     owner_subject_id, idempotency_key, created_at, updated_at)
+                SELECT 'ticket-' || key, org, key, 'OPERATOR_REPORT', 'LOW', 'OPEN', 'test',
+                       'owner', key, '2026-01-01', '2026-01-01'
+                FROM (%s) AS fixture
+                """.formatted(rows));
+        jdbc.update("""
+                INSERT INTO notification_outbox
+                    (id, organization_id, recipient_subject_id, channel, event_type, idempotency_key,
+                     locale, template_key, payload_redacted, status, created_at, updated_at)
+                SELECT 'notice-' || key, org, 'recipient', 'EMAIL', 'SUPPORT_UPDATE', key,
+                       'en', 'support', '{}', 'SKIPPED_OPT_OUT', '2026-01-01', '2026-01-01'
+                FROM (%s) AS fixture
+                """.formatted(rows));
+        jdbc.update("""
+                INSERT INTO sla_observation_windows
+                    (id, organization_id, scope_type, window_start, window_end)
+                SELECT 'window-' || key, org, 'TENANT', '2026-01-01', '2026-01-02'
+                FROM (%s) AS fixture
+                """.formatted(rows));
+        jdbc.update("""
+                INSERT INTO sla_metric_snapshots
+                    (id, organization_id, window_id, metric_type, provenance, computed_at)
+                SELECT 'metric-' || key, org, 'window-' || key, 'AVAILABILITY', '{}', '2026-01-01'
+                FROM (%s) AS fixture
+                """.formatted(rows));
+        jdbc.update("""
+                INSERT INTO maintenance_anomaly_alerts
+                    (id, organization_id, station_id, rule_code, severity, evidence, created_at)
+                SELECT 'alert-' || key, org, 'station', 'STALE_TELEMETRY', 'LOW', '{}', '2026-01-01'
+                FROM (%s) AS fixture
+                """.formatted(rows));
+        jdbc.update("""
+                INSERT INTO fraud_risk_rules
+                    (id, organization_id, rule_key, version, signal_type, explanation_template)
+                VALUES ('rule-a', 'bounds-a', 'rule', 1, 'DUPLICATE_PAYMENT', 'inspect'),
+                       ('rule-b', 'bounds-b', 'rule', 1, 'DUPLICATE_PAYMENT', 'inspect')
+                """);
+        jdbc.update("""
+                INSERT INTO fraud_risk_flags
+                    (id, organization_id, rule_id, signal_type, subject_type, subject_id, operation_ref,
+                     explanation, evidence_redacted, created_at)
+                SELECT 'flag-' || key, org, CASE WHEN org = 'bounds-a' THEN 'rule-a' ELSE 'rule-b' END,
+                       'DUPLICATE_PAYMENT', 'PAYMENT', key, key, 'test', '{}', '2026-01-01'
+                FROM (%s) AS fixture
+                """.formatted(rows));
+    }
+
+    @Test
+    void capsTheFourUnpaginatedCollectionsAndKeepsTenantScope() {
+        String query = """
+                query($org: String!) {
+                  tickets: operationalTickets(organizationId: $org) { id }
+                  notices: notificationOutbox(organizationId: $org) { id }
+                  metrics: slaMetrics(organizationId: $org) { id }
+                  alerts: maintenanceAnomalyAlerts(organizationId: $org) { id }
+                }
+                """;
+        var firstTenant = graphQlTester.document(query).variable("org", "bounds-a").execute();
+        var secondTenant = graphQlTester.document(query).variable("org", "bounds-b").execute();
+        List<String> fields = List.of("tickets", "notices", "metrics", "alerts");
+        List<String> prefixes = List.of("ticket-", "notice-", "metric-", "alert-");
+        for (int i = 0; i < fields.size(); i++) {
+            String field = fields.get(i);
+            String prefix = prefixes.get(i);
+            assertThat(firstTenant.path(field + "[*].id").entityList(String.class).get())
+                    .containsExactlyElementsOf(expectedIds(prefix, 50));
+            assertThat(secondTenant.path(field + "[*].id").entityList(String.class).get())
+                    .containsExactly(prefix + "56");
+        }
+    }
+
+    @Test
+    void fraudQueueKeepsExistingDefaultAndClampBehavior() {
+        var result = graphQlTester.document("""
+                query {
+                  defaults: fraudRiskQueue(organizationId: "bounds-a") { id }
+                  minimum: fraudRiskQueue(organizationId: "bounds-a", first: 0) { id }
+                  negative: fraudRiskQueue(organizationId: "bounds-a", first: -5) { id }
+                  maximum: fraudRiskQueue(organizationId: "bounds-a", first: 2147483647) { id }
+                }
+                """).execute();
+        assertThat(result.path("defaults[*].id").entityList(String.class).get())
+                .containsExactlyElementsOf(expectedIds("flag-", 20));
+        assertThat(result.path("maximum[*].id").entityList(String.class).get())
+                .containsExactlyElementsOf(expectedIds("flag-", 50));
+        for (String field : List.of("minimum", "negative")) {
+            assertThat(result.path(field + "[*].id").entityList(String.class).get()).containsExactly("flag-01");
+        }
+    }
+
+    @Test
+    void stationConnectionKeepsItsDefaultAndMaximumWithMoreRowsAvailable() {
+        var result = graphQlTester.document("""
+                query {
+                  defaults: stationStatuses(organizationId: "bounds-a") {
+                    edges { node { stationId } }
+                    pageInfo { hasNextPage }
+                  }
+                  maximum: stationStatuses(organizationId: "bounds-a", first: 100) {
+                    edges { node { stationId } }
+                    pageInfo { hasNextPage }
+                  }
+                }
+                """).execute();
+        result.path("defaults.edges").entityList(Object.class).hasSize(20);
+        result.path("maximum.edges").entityList(Object.class).hasSize(100);
+        result.path("defaults.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(true);
+        result.path("maximum.pageInfo.hasNextPage").entity(Boolean.class).isEqualTo(true);
+    }
+
+    @Test
+    void rejectsCombinedListWorkBeforeReachingTheAliasLimit() {
+        String fields = IntStream.range(0, 16)
+                .mapToObj(i -> "list" + i + ": operationalTickets(organizationId: \"bounds-a\") { id }")
+                .collect(Collectors.joining("\n"));
+        graphQlTester.document("query { " + fields + " }").execute().errors()
+                .expect(error -> error.getMessage().contains("maximum query complexity exceeded"))
+                .verify();
+    }
+
+    private static List<String> expectedIds(String prefix, int count) {
+        return IntStream.rangeClosed(1, count)
+                .mapToObj(i -> prefix + String.format(Locale.ROOT, "%02d", i))
+                .toList();
+    }
+}

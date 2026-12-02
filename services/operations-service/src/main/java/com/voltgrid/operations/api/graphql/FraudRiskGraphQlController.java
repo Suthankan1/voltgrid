@@ -53,7 +53,7 @@ public class FraudRiskGraphQlController {
             @Argument Integer first
     ) {
         String org = authorizedOrganization(organizationId, OperationsPermission.FRAUD_READ);
-        int limit = first == null ? 20 : first;
+        int limit = first == null ? FraudRiskService.QUEUE_DEFAULT_PAGE_SIZE : first;
         return fraudRiskService.queue(org, limit).stream()
                 .map(FraudRiskFlagView::from)
                 .toList();

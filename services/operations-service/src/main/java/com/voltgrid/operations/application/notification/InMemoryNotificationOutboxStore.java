@@ -8,6 +8,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static com.voltgrid.operations.application.OperationsCollectionBounds.MAX_LIST_ROWS;
+
 /**
  * Unit-test store only. Production wiring uses
  * {@link com.voltgrid.operations.infrastructure.persistence.notification.JpaNotificationOutboxStore}.
@@ -41,7 +43,8 @@ public class InMemoryNotificationOutboxStore implements NotificationOutboxStore 
     public List<NotificationOutboxEntry> listByOrganization(String organizationId) {
         return byId.values().stream()
                 .filter(entry -> entry.organizationId().equals(organizationId))
-                .sorted(Comparator.comparing(NotificationOutboxEntry::createdAt).reversed())
+                .sorted(Comparator.comparing(NotificationOutboxEntry::createdAt).reversed().thenComparing(NotificationOutboxEntry::id))
+                .limit(MAX_LIST_ROWS)
                 .toList();
     }
 }

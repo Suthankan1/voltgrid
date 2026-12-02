@@ -20,7 +20,7 @@ export function TicketsTriageView({ model }: TicketsTriageViewProps) {
     <div className="space-y-6">
       <PageHeader
         title="Tickets"
-        description="Triage operational incident tickets for the active organization."
+        description="Triage up to 50 tickets for the active organization, most recently updated first."
       />
 
       <Alert variant="info" announce="none" title="Partner and auto-intake gates">
@@ -41,7 +41,7 @@ export function TicketsTriageView({ model }: TicketsTriageViewProps) {
           description={
             model.availability === "unavailable"
               ? "Ticket queue could not be loaded"
-              : "Tickets awaiting assignment"
+              : "Tickets awaiting assignment in this list"
           }
         />
         <MetricCard
@@ -50,7 +50,7 @@ export function TicketsTriageView({ model }: TicketsTriageViewProps) {
           description={
             model.availability === "unavailable"
               ? "Ticket queue could not be loaded"
-              : "Tickets with an assignee"
+              : "Tickets with an assignee in this list"
           }
         />
       </section>

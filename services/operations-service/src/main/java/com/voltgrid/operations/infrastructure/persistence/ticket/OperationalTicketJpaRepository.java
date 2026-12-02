@@ -1,5 +1,6 @@
 package com.voltgrid.operations.infrastructure.persistence.ticket;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -26,7 +27,7 @@ public interface OperationalTicketJpaRepository extends JpaRepository<Operationa
             String referenceCode
     );
 
-    List<OperationalTicketEntity> findByOrganizationIdOrderByUpdatedAtDesc(String organizationId);
+    List<OperationalTicketEntity> findByOrganizationIdOrderByUpdatedAtDescIdAsc(String organizationId, Limit limit);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""

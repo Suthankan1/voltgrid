@@ -1,5 +1,6 @@
 package com.voltgrid.operations.infrastructure.persistence.sla;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -9,5 +10,5 @@ public interface SlaMetricSnapshotJpaRepository extends JpaRepository<SlaMetricS
 
     Optional<SlaMetricSnapshotEntity> findByWindowIdAndMetricType(String windowId, String metricType);
 
-    List<SlaMetricSnapshotEntity> findByOrganizationIdOrderByComputedAtAsc(String organizationId);
+    List<SlaMetricSnapshotEntity> findByOrganizationIdOrderByComputedAtAscIdAsc(String organizationId, Limit limit);
 }

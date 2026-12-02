@@ -10,7 +10,7 @@ public interface FraudRiskFlagJpaRepository extends JpaRepository<FraudRiskFlagE
 
     Optional<FraudRiskFlagEntity> findByOrganizationIdAndOperationRef(String organizationId, String operationRef);
 
-    List<FraudRiskFlagEntity> findByOrganizationIdAndReviewStatusOrderByCreatedAtAsc(
+    List<FraudRiskFlagEntity> findByOrganizationIdAndReviewStatusOrderByCreatedAtAscIdAsc(
             String organizationId,
             String reviewStatus,
             Pageable pageable
