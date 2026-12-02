@@ -1,5 +1,21 @@
 import type { DriverCommandDecisionPayload } from "./driver-command-policy";
 
+function authHeaders(): Record<string, string> {
+  const token =
+    typeof process !== "undefined" && process.env?.STATION_GRAPHQL_AUTHORIZATION
+      ? process.env.STATION_GRAPHQL_AUTHORIZATION.trim()
+      : "";
+  if (!token) return {};
+  return { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` };
+}
+
+/** Resolve Station GraphQL endpoint; empty means evaluate chrome stays unavailable. */
+export function resolveStationGraphQlEndpoint(): string {
+  return typeof process !== "undefined" && process.env?.STATION_GRAPHQL_URL
+    ? process.env.STATION_GRAPHQL_URL.trim()
+    : "";
+}
+
 const DRIVER_START_MUTATION = `
 mutation DriverRequestStartTransaction($input: DriverRequestStartInput!) {
   driverRequestStartTransaction(input: $input) {
@@ -100,4 +116,29 @@ export async function driverRequestStopTransaction(
     driverRequestStopTransaction: DriverCommandDecisionPayload;
   }>(endpoint, DRIVER_STOP_MUTATION, { input }, headers);
   return data.driverRequestStopTransaction;
+}
+
+/**
+ * Env-wired start evaluate. Uses STATION_GRAPHQL_URL + optional bearer.
+ * Presentation must still refuse LIVE claims via interpretDriverCommandDecision.
+ */
+export async function evaluateDriverStartTransaction(
+  input: DriverRequestStartInput,
+): Promise<DriverCommandDecisionPayload> {
+  const endpoint = resolveStationGraphQlEndpoint();
+  if (!endpoint) {
+    throw new Error("Station API is not configured.");
+  }
+  return driverRequestStartTransaction(endpoint, input, authHeaders());
+}
+
+/** Env-wired stop evaluate — same fail-closed presentation rules as start. */
+export async function evaluateDriverStopTransaction(
+  input: DriverRequestStopInput,
+): Promise<DriverCommandDecisionPayload> {
+  const endpoint = resolveStationGraphQlEndpoint();
+  if (!endpoint) {
+    throw new Error("Station API is not configured.");
+  }
+  return driverRequestStopTransaction(endpoint, input, authHeaders());
 }

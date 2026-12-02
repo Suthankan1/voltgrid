@@ -1,8 +1,10 @@
 import { AuthGateBanner } from "@/components/auth-gate";
 import { DriverShell } from "@/components/driver-shell";
+import { SimulatorCommandPanel } from "@/components/session/simulator-command-panel";
 import { getSession } from "@/lib/auth";
 import { buildAuthGateModel } from "@/lib/driver-auth-chrome";
 import { buildSessionChromeModel } from "@/lib/driver-chrome-model";
+import { buildDriverCommandChromeModel } from "@/lib/driver-command-model";
 import { getDriverLiveSession } from "@/lib/live-session-api";
 import { getDriverShellStatus } from "@/lib/driver-shell-status-api";
 
@@ -38,6 +40,11 @@ export default async function SessionPage() {
     getDriverLiveSession({ organizationId }),
   ]);
   const model = buildSessionChromeModel(shell, liveSession);
+  const commandChrome = buildDriverCommandChromeModel({
+    stationId: model.session?.stationId,
+    evseId: model.session?.evseId,
+    ownedSessionTransactionId: model.session?.transactionId,
+  });
 
   return (
     <DriverShell activePath="/session">
@@ -46,7 +53,7 @@ export default async function SessionPage() {
       </h1>
       <p className="drv-muted" style={{ marginTop: 0 }}>
         Poll-only live session projection. Accepted≠charging; Observed≠payment. Live remote
-        start/stop stays DISABLED.
+        start/stop stays DISABLED. SIMULATOR evaluate is sandbox observe only.
       </p>
 
       <div className="drv-alert" style={{ marginTop: "1rem" }} role="status">
@@ -117,6 +124,18 @@ export default async function SessionPage() {
           </p>
         </section>
       ) : null}
+
+      {organizationId ? (
+        <SimulatorCommandPanel organizationId={organizationId} chrome={commandChrome} />
+      ) : (
+        <section className="drv-panel" style={{ marginTop: "1rem" }}>
+          <h2 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Remote start/stop</h2>
+          <p className="drv-muted" style={{ margin: 0 }}>
+            Set an active organization to evaluate sandbox start/stop. Live hardware stays
+            DISABLED.
+          </p>
+        </section>
+      )}
     </DriverShell>
   );
 }
