@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "load-management"
   | "host-sites"
   | "refunds"
   | "privacy"
@@ -237,6 +238,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Host sites",
     canonicalHref: "/host-sites",
     href: "/host-sites",
+  },
+  {
+    id: "load-management",
+    group: "workspace",
+    label: "Load management",
+    canonicalHref: "/load-management",
+    href: "/load-management",
   },
   {
     id: "diagnostics",
@@ -597,6 +605,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     activeDuringUi102: null,
     redirectActive: true,
     targetMilestone: "HOST-01",
+  },
+  {
+    canonical: "/load-management",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "ENR-01",
   },
   {
     canonical: "/diagnostics",
@@ -963,6 +978,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Host sites", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/load-management") {
+    return {
+      activeNav: "load-management",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Load management", current: true },
       ],
     };
   }

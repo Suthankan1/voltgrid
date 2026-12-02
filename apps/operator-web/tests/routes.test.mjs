@@ -200,6 +200,10 @@ test("sanitizeInternalReturnPath prevents open redirects and preserves safe quer
   assert.equal(hostsitesMeta.activeNav, "host-sites");
   assert.equal(hostsitesMeta.breadcrumbs[1]?.label, "Host sites");
 
+  const loadmanagementMeta = resolveRouteMeta("/load-management");
+  assert.equal(loadmanagementMeta.activeNav, "load-management");
+  assert.equal(loadmanagementMeta.breadcrumbs[1]?.label, "Load management");
+
   const diagMeta = resolveRouteMeta("/diagnostics");
   assert.equal(diagMeta.activeNav, "diagnostics");
   assert.equal(diagMeta.breadcrumbs[1]?.label, "Diagnostics");
@@ -239,6 +243,7 @@ test("route compatibility plan activates operator destinations cleanly", () => {
       entry.canonical === "/privacy" ||
       entry.canonical === "/refunds" ||
       entry.canonical === "/host-sites" ||
+      entry.canonical === "/load-management" ||
       entry.canonical === "/diagnostics" ||
       entry.canonical === "/help"
     ) {
@@ -276,6 +281,7 @@ test("route compatibility plan activates operator destinations cleanly", () => {
     "/privacy",
     "/refunds",
     "/host-sites",
+    "/load-management",
     "/diagnostics",
     "/help",
   ]);
