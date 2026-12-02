@@ -3,12 +3,15 @@ import { notFound } from "next/navigation";
 import { SessionDetailRetryState } from "@/components/sessions/session-detail-states";
 import { SessionDetailView } from "@/components/sessions/session-detail-view";
 import { PageHeader } from "@/components/shell/page-header";
+import { getSession } from "@/lib/auth";
 import { decodePathIdentifier } from "@/lib/path-identifier";
 import { buildStationHref } from "@/lib/routes";
 import {
   buildSessionDetailModel,
   sanitizeSessionDetailReturnPath,
 } from "@/lib/session-detail-model";
+import { getOperatorSessionReceipt } from "@/lib/session-receipt-api";
+import { buildSessionReceiptModel } from "@/lib/session-receipt-model";
 import { getSessionPageData } from "@/lib/station-api";
 
 export const dynamic = "force-dynamic";
@@ -24,10 +27,15 @@ export default async function SessionDetailPage({
   searchParams?: Promise<{
     section?: string | string[];
     returnTo?: string | string[];
+    receiptId?: string | string[];
   }>;
 }) {
   const { stationId, sessionId } = await params;
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
+  const receiptIdRaw = resolvedSearchParams?.receiptId;
+  const receiptIdParam = Array.isArray(receiptIdRaw)
+    ? receiptIdRaw[0] ?? null
+    : receiptIdRaw ?? null;
 
   const decodedStationId = decodePathIdentifier(stationId);
   const decodedSessionId = decodePathIdentifier(sessionId);
@@ -86,5 +94,19 @@ export default async function SessionDetailPage({
     returnTo: resolvedSearchParams?.returnTo,
   });
 
-  return <SessionDetailView model={model} />;
+  const session = await getSession();
+  const organizationId = session.user?.activeOrganizationId ?? null;
+  const receiptSnapshot = receiptIdParam
+    ? await getOperatorSessionReceipt({
+        organizationId,
+        receiptId: receiptIdParam,
+      })
+    : null;
+  const receipt = buildSessionReceiptModel({
+    snapshot: receiptSnapshot,
+    expectedTransactionId: decodedSessionId,
+    receiptIdParam,
+  });
+
+  return <SessionDetailView model={model} receipt={receipt} />;
 }
