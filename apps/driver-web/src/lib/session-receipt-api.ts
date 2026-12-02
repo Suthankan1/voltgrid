@@ -165,7 +165,7 @@ export async function getSessionReceipt(
     if (payload.errors?.length) {
       return {
         state: "unavailable",
-        detail: payload.errors.map(e => e.message ?? "GraphQL error").join("; "),
+        detail: "Receipt could not be loaded.",
       };
     }
     if (payload.data?.sessionReceipt == null) {
@@ -176,10 +176,10 @@ export async function getSessionReceipt(
       return { state: "unavailable", detail: "Invalid sessionReceipt payload" };
     }
     return { state: "found", receipt };
-  } catch (error) {
+  } catch {
     return {
       state: "unavailable",
-      detail: error instanceof Error ? error.message : "Station GraphQL unreachable",
+      detail: "Station API could not be reached.",
     };
   }
 }
