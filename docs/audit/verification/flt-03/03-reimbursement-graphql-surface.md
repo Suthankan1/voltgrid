@@ -21,3 +21,5 @@ cd services/station-service
 - Bank/payroll payout
 - Closure of #43
 - CommercialActivationGate / live settlement
+
+Tip regression: [04-reimbursement-tip-regression.md](04-reimbursement-tip-regression.md).
