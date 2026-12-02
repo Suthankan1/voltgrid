@@ -35,7 +35,8 @@ public class StationConnectorStatusService {
                 .findFirst();
 
         if (existing.isPresent() && existing.get().statusUpdatedAt() != null) {
-            if (statusUpdatedAt.isBefore(existing.get().statusUpdatedAt())) {
+            // Fail closed on equal/older timestamps without a separate causal sequence.
+            if (!statusUpdatedAt.isAfter(existing.get().statusUpdatedAt())) {
                 return;
             }
         }
