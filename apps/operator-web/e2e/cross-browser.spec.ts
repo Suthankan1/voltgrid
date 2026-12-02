@@ -16,11 +16,12 @@ const VIEWPORT_MATRIX = [
   [1920, 1080],
 ] as const;
 
-const ALL_SIX_ROUTES = [
+const PRIMARY_NAV_ROUTES = [
   ["/", "Overview"],
   ["/stations", "Charging stations"],
   ["/sessions", "Charging sessions"],
   ["/attention", "Needs attention"],
+  ["/tickets", "Tickets"],
   ["/diagnostics", "Diagnostics"],
   ["/help", "Help"],
 ] as const;
@@ -54,7 +55,7 @@ test("cross-browser responsive matrix across all 8 viewports, navigation modes, 
   for (const [width, height] of VIEWPORT_MATRIX) {
     await page.setViewportSize({ width, height });
 
-    for (const [route, heading] of ALL_SIX_ROUTES) {
+    for (const [route, heading] of PRIMARY_NAV_ROUTES) {
       await page.goto(route, { waitUntil: "networkidle" });
       await expect(page.locator("main h1")).toHaveText(heading);
       await expect(page.locator("main#main-content")).toHaveCount(1);

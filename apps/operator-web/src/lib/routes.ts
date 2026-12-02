@@ -7,6 +7,7 @@ export type NavDestinationId =
   | "stations"
   | "sessions"
   | "attention"
+  | "tickets"
   | "promotions"
   | "v2g"
   | "admin"
@@ -55,6 +56,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Needs attention",
     canonicalHref: "/attention",
     href: "/attention",
+  },
+  {
+    id: "tickets",
+    group: "workspace",
+    label: "Tickets",
+    canonicalHref: "/tickets",
+    href: "/tickets",
   },
   {
     id: "promotions",
@@ -256,6 +264,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "UI-109",
   },
   {
+    canonical: "/tickets",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "OPS-02",
+  },
+  {
     canonical: "/promotions",
     legacy: null,
     activeDuringUi102: null,
@@ -388,6 +403,16 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
     };
   }
 
+  if (cleanPath === "/tickets") {
+    return {
+      activeNav: "tickets",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Tickets", current: true },
+      ],
+    };
+  }
   if (cleanPath === "/promotions") {
     return {
       activeNav: "promotions",

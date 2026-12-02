@@ -69,7 +69,7 @@ test("AppShell renders skip link, sidebar, top bar, and single main landmark", (
   assert.match(html, />Overview<\/h1>/);
 });
 
-test("Sidebar renders all six approved Workspace and Support destinations without disabled Soon placeholders", () => {
+test("Sidebar renders approved Workspace and Support destinations without disabled Soon placeholders", () => {
   const { Sidebar } = loadTsx("components/shell/sidebar.tsx", "/");
   const html = renderToStaticMarkup(React.createElement(Sidebar));
 
@@ -83,6 +83,7 @@ test("Sidebar renders all six approved Workspace and Support destinations withou
   assert.match(html, /href="\/attention"[^>]*>.*Needs attention/);
   assert.match(html, /href="\/promotions"[^>]*>.*Promotions/);
   assert.match(html, /href="\/v2g"[^>]*>.*V2G \/ demand response/);
+  assert.match(html, /href="\/tickets"[^>]*>.*Tickets/);
   assert.match(html, /href="\/diagnostics"[^>]*>.*Diagnostics/);
   assert.match(html, /href="\/help"[^>]*>.*Help/);
   assert.doesNotMatch(html, />Soon<\/span>/);

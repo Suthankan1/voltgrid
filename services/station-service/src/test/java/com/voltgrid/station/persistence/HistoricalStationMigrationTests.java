@@ -37,7 +37,7 @@ class HistoricalStationMigrationTests {
                  - 'capability_version'
                  ORDER BY station_id
                ) FROM station_connectors c),
-              (SELECT jsonb_agg(to_jsonb(t) - 'row_version' ORDER BY station_id) FROM charging_transactions t),
+              (SELECT jsonb_agg(to_jsonb(t) ORDER BY station_id) FROM charging_transactions t),
               (SELECT jsonb_agg(to_jsonb(m) ORDER BY id) FROM transaction_meter_samples m),
               (SELECT jsonb_agg(to_jsonb(r) ORDER BY station_id) FROM transaction_event_receipts r),
               (SELECT jsonb_agg(to_jsonb(o) ORDER BY id) FROM outbox_events o)
