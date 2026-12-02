@@ -1,6 +1,6 @@
 # Human / external gates (do not fake)
 
-Dated **2026-12-02 ~12:35 Asia/Colombo**. Tip `03885056`. Agents **must not** invent signatures, counsel approvals, partner contracts, or hardware evidence.
+Dated **2026-12-02 ~12:50 Asia/Colombo**. Tip `904cf084`. Agents **must not** invent signatures, counsel approvals, partner contracts, or hardware evidence.
 
 | Gate | Owner | Evidence path | Status |
 | --- | --- | --- | --- |
@@ -16,5 +16,6 @@ Dated **2026-12-02 ~12:35 Asia/Colombo**. Tip `03885056`. Agents **must not** in
 | Map tile / geocoder license | Product | DRV-02 `mapProviderMode=DISABLED` | **OPEN** |
 | Trilingual legal/safety copy sign-off | Native reviewers | DRV-10; commercial-readiness safety languages | **OPEN** |
 | CommercialActivationGate enablement | Owner | HOST-02 / OPS-01 UI notes | **OPEN** — **unwired** |
+| Public SLA / uptime claims | Product + counsel | OPS-04 UI fail-closed (`#412`) | **OPEN** — claims stay **DISABLED** |
 
 Software agents continue draining **UI_GAP** and test/docs residuals until only this list remains. Never mark these CLOSED from CI green alone.
