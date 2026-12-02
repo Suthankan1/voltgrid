@@ -22,3 +22,5 @@ cd services/station-service
 - Hardware local-list / offline start
 - Automated PAY-06 billing on reconnect
 - Closure of #34 / #64
+
+Tip regression: [03-offline-resilience-tip-regression.md](03-offline-resilience-tip-regression.md).
