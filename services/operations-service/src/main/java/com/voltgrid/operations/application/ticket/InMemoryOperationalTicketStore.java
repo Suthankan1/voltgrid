@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * In-process OPS-02 store for unit tests only. Production wiring uses
@@ -16,10 +17,16 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class InMemoryOperationalTicketStore implements OperationalTicketStore {
 
+    private final AtomicLong referenceSequence = new AtomicLong(1);
     private final Map<String, OperationalTicket> byId = new ConcurrentHashMap<>();
     private final Map<String, String> idempotencyIndex = new ConcurrentHashMap<>();
     private final Map<String, String> referenceIndex = new ConcurrentHashMap<>();
     private final List<OperationalTicketTransition> transitions = new ArrayList<>();
+
+    @Override
+    public long nextReferenceNumber() {
+        return referenceSequence.getAndIncrement();
+    }
 
     @Override
     public Optional<OperationalTicket> findByIdempotencyKey(String organizationId, String idempotencyKey) {

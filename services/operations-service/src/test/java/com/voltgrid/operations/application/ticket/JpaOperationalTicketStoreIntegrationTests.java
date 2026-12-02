@@ -17,6 +17,9 @@ import org.springframework.context.annotation.Import;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -83,8 +86,43 @@ class JpaOperationalTicketStoreIntegrationTests {
 
         OperationalTicket replay = fixedClockIntake.intake(complaint("org-persist", "idem-persist", "STATION-9"));
         assertThat(replay.id()).isEqualTo(created.id());
+        assertThat(replay.referenceCode()).isEqualTo(created.referenceCode());
         assertThat(store.listByOrganization("org-persist")).hasSize(1);
         assertThat(transitionRepository.findByTicketIdOrderByCreatedAtAsc(created.id())).hasSize(1);
+    }
+
+    @Test
+    void concurrentIntakeServicesAndReplacementShareDatabaseSequence() throws Exception {
+        String organization = "org-shared";
+        var firstService = new OperationalTicketIntakeService(store, new NoOpOperationalTicketNotificationPort(), clock);
+        var secondService = new OperationalTicketIntakeService(store, new NoOpOperationalTicketNotificationPort(), clock);
+        var ready = new CountDownLatch(2);
+        var start = new CountDownLatch(1);
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            var first = executor.submit(() -> {
+                ready.countDown();
+                assertThat(start.await(10, TimeUnit.SECONDS)).isTrue();
+                return firstService.intake(complaint(organization, "first", null));
+            });
+            var second = executor.submit(() -> {
+                ready.countDown();
+                assertThat(start.await(10, TimeUnit.SECONDS)).isTrue();
+                return secondService.intake(complaint(organization, "second", null));
+            });
+            assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+
+            var firstTicket = first.get(10, TimeUnit.SECONDS);
+            var secondTicket = second.get(10, TimeUnit.SECONDS);
+            var replacement = new OperationalTicketIntakeService(
+                    store, new NoOpOperationalTicketNotificationPort(), clock);
+            var thirdTicket = replacement.intake(complaint(organization, "third", null));
+            assertThat(store.listByOrganization(organization)).extracting(OperationalTicket::referenceCode)
+                    .containsExactlyInAnyOrder(firstTicket.referenceCode(), secondTicket.referenceCode(),
+                            thirdTicket.referenceCode())
+                    .doesNotHaveDuplicates()
+                    .allMatch(reference -> reference.matches("VG-T-ORGSHARE-[0-9]{6,19}"));
+        }
     }
 
     @Test
