@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "smart-charging"
   | "settlement"
   | "compliance"
   | "offline"
@@ -173,6 +174,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Settlement",
     canonicalHref: "/settlement",
     href: "/settlement",
+  },
+  {
+    id: "smart-charging",
+    group: "workspace",
+    label: "Smart charging",
+    canonicalHref: "/smart-charging",
+    href: "/smart-charging",
   },
   {
     id: "diagnostics",
@@ -479,6 +487,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     targetMilestone: "ADM-05",
   },
   {
+    canonical: "/smart-charging",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "ENR-02",
+  },
+  {
     canonical: "/diagnostics",
     legacy: "/operations",
     activeDuringUi102: "/operations",
@@ -755,6 +770,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Settlement", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/smart-charging") {
+    return {
+      activeNav: "smart-charging",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Smart charging", current: true },
       ],
     };
   }

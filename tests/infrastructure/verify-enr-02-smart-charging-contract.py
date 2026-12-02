@@ -56,10 +56,36 @@ REQUIRED = {
         'SMART_CHARGING_DISPATCH_MODE: SmartChargingDispatchMode = "DISABLED"',
         "mayDispatchLiveSmartChargingProfile",
         "mayClaimReadinessGuarantee",
+        "interpretSmartChargingStatus",
         "return false;",
+    ],
+    "apps/operator-web/src/lib/smart-charging-api.ts": [
+        "getSmartChargingSnapshot",
+        "smartChargingStatus",
+        "smartChargingSchedulesBySite",
+    ],
+    "apps/operator-web/src/lib/smart-charging-model.ts": [
+        "buildSmartChargingModel",
+        "needs-site",
+    ],
+    "apps/operator-web/src/app/(operator)/smart-charging/page.tsx": [
+        "getSmartChargingSnapshot",
+        "SmartChargingView",
+    ],
+    "apps/operator-web/src/components/energy/smart-charging-view.tsx": [
+        "SmartChargingView",
+        "SmartChargingDispatchMode stays DISABLED",
     ],
     "apps/operator-web/tests/smart-charging-policy.test.mjs": [
         "smart-charging-policy",
+        "gate interpretation refuses enabled dispatch and readiness echoes",
+    ],
+    "apps/operator-web/tests/smart-charging-model.test.mjs": [
+        "needs-site when status loads without siteId",
+        "live schedules keep dispatch disabled and readiness false",
+    ],
+    "apps/operator-web/tests/smart-charging-components.test.mjs": [
+        "SmartChargingView renders live schedules with dispatch disabled banner",
     ],
     "docs/audit/verification/enr-02/01-smart-charging-foundation.md": [
         "SmartChargingDispatchMode.DISABLED",
@@ -73,6 +99,11 @@ REQUIRED = {
         "Tip SHA",
         "SmartChargingDispatchMode.DISABLED",
         "No live SetChargingProfile",
+    ],
+    "docs/audit/verification/enr-02/05-operator-smart-charging-ui.md": [
+        "smartChargingStatus",
+        "smartChargingSchedulesBySite",
+        "DISABLED",
     ],
 }
 
@@ -110,6 +141,17 @@ def main() -> int:
     ).read_text(encoding="utf-8")
     if "true,\n                false\n        )" not in status:
         errors.append("SmartChargingStatusView must keep readinessGuaranteeAllowed false")
+
+    readme = (root / "docs/audit/verification/enr-02/README.md").read_text(encoding="utf-8")
+    for link in (
+        "01-smart-charging-foundation.md",
+        "02-jpa-smart-charging-store.md",
+        "03-smart-charging-graphql-surface.md",
+        "04-smart-charging-tip-regression.md",
+        "05-operator-smart-charging-ui.md",
+    ):
+        if link not in readme:
+            errors.append(f"enr-02/README.md: missing link to {link}")
 
     if errors:
         for err in errors:
