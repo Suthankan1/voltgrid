@@ -21,8 +21,7 @@ export type RoutePlannerSnapshot =
       gateInterpretation: ReturnType<typeof interpretRoutePlannerStatus>;
     };
 
-const ROUTE_PLANNER_QUERY = `
-  query DriverRoutePlanner($organizationId: ID!, $planId: ID, $includePlan: Boolean!) {
+const STATUS_SELECTION = `
     routePlannerStatus(organizationId: $organizationId) {
       licensedRoutingProviderMode
       liveProviderAllowed
@@ -30,7 +29,14 @@ const ROUTE_PLANNER_QUERY = `
       arrivalSocGuaranteed
       chargerAvailabilityGuaranteed
     }
-    routePlan(organizationId: $organizationId, planId: $planId) @include(if: $includePlan) {
+`;
+
+const STATUS_QUERY = `query DriverRoutingStatus($organizationId: ID!) { ${STATUS_SELECTION} }`;
+
+const ROUTE_PLANNER_QUERY = `
+  query DriverRoutePlanner($organizationId: ID!, $planId: ID!) {
+    ${STATUS_SELECTION}
+    routePlan(organizationId: $organizationId, planId: $planId) {
       id
       organizationId
       driverSubjectId
@@ -197,12 +203,8 @@ export async function getDriverRoutePlanner(input?: {
         ...resolveAuthHeaders(input?.authHeaders),
       },
       body: JSON.stringify({
-        query: ROUTE_PLANNER_QUERY,
-        variables: {
-          organizationId,
-          planId: includePlan ? planId : null,
-          includePlan,
-        },
+        query: includePlan ? ROUTE_PLANNER_QUERY : STATUS_QUERY,
+        variables: includePlan ? { organizationId, planId } : { organizationId },
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
