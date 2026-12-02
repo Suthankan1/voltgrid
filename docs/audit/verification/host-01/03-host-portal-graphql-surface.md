@@ -24,3 +24,5 @@ cd services/station-service
 - Invented uptime percentages or reconciled revenue
 - Closure of #38 / #64
 - Live CommercialActivationGate / payment / partner enablement
+
+Tip regression: [04-site-host-tip-regression.md](04-site-host-tip-regression.md).
