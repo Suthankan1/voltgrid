@@ -7,6 +7,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -48,6 +49,10 @@ public class StationConnectorEntity {
 
     @Column(name = "capability_version", nullable = false)
     private int capabilityVersion = 1;
+
+    @Version
+    @Column(name = "row_version", nullable = false)
+    private long rowVersion;
 
     protected StationConnectorEntity() {
     }
@@ -130,5 +135,9 @@ public class StationConnectorEntity {
 
     public int getCapabilityVersion() {
         return capabilityVersion;
+    }
+
+    public long getRowVersion() {
+        return rowVersion;
     }
 }

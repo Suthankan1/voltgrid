@@ -35,6 +35,7 @@ class HistoricalStationMigrationTests {
                  - 'connector_standard' - 'power_type' - 'rated_current_amps' - 'rated_power_kw'
                  - 'supported_commands_json' - 'capability_source' - 'capability_verified_at'
                  - 'capability_version'
+                 - 'row_version'
                  ORDER BY station_id
                ) FROM station_connectors c),
               (SELECT jsonb_agg(to_jsonb(t) - 'row_version' ORDER BY station_id) FROM charging_transactions t),

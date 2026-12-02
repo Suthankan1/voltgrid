@@ -200,13 +200,17 @@ class OcppWebSocketSimulatorTimeoutReconnectIntegrationTests {
 
         // Disconnect must leave unpublished REQUESTED recoverable (not UNCERTAIN).
         session.close();
+        awaitStationConnected(false);
         assertThat(commands.findById(command.id()).orElseThrow().getStatus()).isEqualTo(CommandStatus.REQUESTED);
 
-        session = openSession(STATION_ID);
+        // Restore the live sender BEFORE reconnect. afterConnectionEstablished auto-recovers
+        // outstanding REQUESTED dispatches with the current sender; recovering under the
+        // throwing stub (or a half-open socket) can false-complete to UNCERTAIN and flake CI.
         restoreLiveSenders();
         inbound.clear();
+        session = openSession(STATION_ID);
+        assertThat(session.isOpen()).isTrue();
 
-        assertThat(commandService.recoverOutstandingDispatches(STATION_ID)).isEqualTo(1);
         awaitCommandStatus(command.id(), CommandStatus.PENDING);
         JsonNode call = awaitCall("RequestStartTransaction");
         assertThat(call.get(1).asString()).isEqualTo(command.messageId());
@@ -308,6 +312,18 @@ class OcppWebSocketSimulatorTimeoutReconnectIntegrationTests {
             }
         }
         throw new AssertionError("Timed out waiting for CALL " + action + "; seen=" + seen);
+    }
+
+
+    private void awaitStationConnected(boolean expected) throws InterruptedException {
+        long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
+        while (System.nanoTime() < deadline) {
+            if (webSocketHandler.isStationConnected(STATION_ID) == expected) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        assertThat(webSocketHandler.isStationConnected(STATION_ID)).isEqualTo(expected);
     }
 
     private void awaitCommandStatus(UUID commandId, CommandStatus expected) throws InterruptedException {
