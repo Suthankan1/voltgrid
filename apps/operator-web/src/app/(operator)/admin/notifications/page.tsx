@@ -72,7 +72,9 @@ export default async function NotificationOutboxPage() {
               {snapshot.entries.map(entry => (
                 <tr key={entry.id}>
                   <td className="px-3 py-2 text-[color:var(--vg-text-primary)]">
-                    {entry.status}
+                    {entry.status === "SKIPPED_DISABLED"
+                      ? "Skipped · delivery disabled"
+                      : entry.status}
                   </td>
                   <td className="px-3 py-2 text-[color:var(--vg-text-primary)]">
                     {entry.channel}

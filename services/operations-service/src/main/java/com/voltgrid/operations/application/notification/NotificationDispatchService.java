@@ -4,6 +4,7 @@ import com.voltgrid.operations.domain.notification.NotificationDeliveryStatus;
 import com.voltgrid.operations.domain.notification.NotificationOutboxEntry;
 import com.voltgrid.operations.domain.notification.NotificationPreference;
 import com.voltgrid.operations.domain.notification.PaidMessagingProviderMode;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -18,7 +19,7 @@ import java.util.UUID;
 
 /**
  * OPS-03 notification dispatch foundation.
- * Paid providers DISABLED; local capture only; never claim remote delivery from enqueue.
+ * Paid providers stay disabled. Local capture is available in the notification sandbox.
  */
 @Service
 public class NotificationDispatchService {
@@ -30,13 +31,13 @@ public class NotificationDispatchService {
 
     private final NotificationPreferenceStore preferences;
     private final NotificationOutboxStore outbox;
-    private final NotificationDeliveryAdapter deliveryAdapter;
+    private final @Nullable NotificationDeliveryAdapter deliveryAdapter;
     private final Clock clock;
 
     public NotificationDispatchService(
             NotificationPreferenceStore preferences,
             NotificationOutboxStore outbox,
-            NotificationDeliveryAdapter deliveryAdapter,
+            @Nullable NotificationDeliveryAdapter deliveryAdapter,
             Clock clock
     ) {
         this.preferences = preferences;
@@ -91,6 +92,15 @@ public class NotificationDispatchService {
                 request.eventType()
         );
         boolean optedIn = preference.map(NotificationPreference::optedIn).orElse(false);
+        NotificationDeliveryStatus initialStatus = NotificationDeliveryStatus.QUEUED;
+        String reason = null;
+        if (!optedIn) {
+            initialStatus = NotificationDeliveryStatus.SKIPPED_OPT_OUT;
+            reason = "recipient opted out or missing consent";
+        } else if (deliveryAdapter == null) {
+            initialStatus = NotificationDeliveryStatus.SKIPPED_DISABLED;
+            reason = "notification delivery is disabled";
+        }
 
         NotificationOutboxEntry entry = new NotificationOutboxEntry(
                 "ntf_" + UUID.randomUUID().toString().replace("-", ""),
@@ -102,15 +112,15 @@ public class NotificationDispatchService {
                 locale,
                 template,
                 redacted,
-                optedIn ? NotificationDeliveryStatus.QUEUED : NotificationDeliveryStatus.SKIPPED_OPT_OUT,
+                initialStatus,
                 0,
-                optedIn ? null : "recipient opted out or missing consent",
+                reason,
                 now,
                 now
         );
         outbox.saveNew(entry);
 
-        if (!optedIn) {
+        if (!optedIn || deliveryAdapter == null) {
             return entry;
         }
 

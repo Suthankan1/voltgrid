@@ -94,7 +94,7 @@ type Mutation {
 
     """
     OPS-03 enqueue/dispatch notification.
-    Paid providers stay DISABLED; successful local path returns SENT_LOCAL (not provider delivery).
+    Consented requests record SKIPPED_DISABLED when delivery is disabled. Sandbox capture returns SENT_LOCAL.
     """
     dispatchNotification(input: DispatchNotificationInput!): NotificationOutboxEntry!
 
@@ -252,6 +252,7 @@ enum NotificationDeliveryStatus {
     SENT_LOCAL
     FAILED
     SKIPPED_OPT_OUT
+    SKIPPED_DISABLED
     QUARANTINED
 }
 

@@ -5,6 +5,7 @@ import com.voltgrid.operations.domain.ticket.OperationalTicketSource;
 import com.voltgrid.operations.domain.ticket.OperationalTicketStatus;
 import com.voltgrid.operations.domain.ticket.OperationalTicketTransition;
 import com.voltgrid.operations.domain.ticket.PartnerIntegrationMode;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -24,12 +25,12 @@ public class OperationalTicketIntakeService {
     public static final PartnerIntegrationMode PARTNER_INTEGRATION_MODE = PartnerIntegrationMode.DISABLED;
 
     private final OperationalTicketStore store;
-    private final OperationalTicketNotificationPort notifications;
+    private final @Nullable OperationalTicketNotificationPort notifications;
     private final Clock clock;
 
     public OperationalTicketIntakeService(
             OperationalTicketStore store,
-            OperationalTicketNotificationPort notifications,
+            @Nullable OperationalTicketNotificationPort notifications,
             Clock clock
     ) {
         this.store = store;
@@ -103,7 +104,9 @@ public class OperationalTicketIntakeService {
                 now
         );
         store.saveNew(ticket, created);
-        notifications.onTicketCreated(ticket);
+        if (notifications != null) {
+            notifications.onTicketCreated(ticket);
+        }
         return ticket;
     }
 

@@ -28,7 +28,7 @@ export function TicketsTriageView({ model }: TicketsTriageViewProps) {
         <span className="font-mono text-[0.8125rem]">
           {model.partnerGate.partnerModeLabel}
         </span>
-        .
+        . Automatic ticket notifications are disabled.
       </Alert>
 
       <section

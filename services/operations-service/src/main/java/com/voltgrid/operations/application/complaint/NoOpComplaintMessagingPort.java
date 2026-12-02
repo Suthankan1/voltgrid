@@ -1,8 +1,10 @@
 package com.voltgrid.operations.application.complaint;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
+@Profile("notification-sandbox & !prod & !production")
 public class NoOpComplaintMessagingPort implements ComplaintMessagingPort {
 
     @Override

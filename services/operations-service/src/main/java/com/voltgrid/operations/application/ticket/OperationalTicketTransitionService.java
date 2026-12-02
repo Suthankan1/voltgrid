@@ -3,6 +3,7 @@ package com.voltgrid.operations.application.ticket;
 import com.voltgrid.operations.domain.ticket.OperationalTicket;
 import com.voltgrid.operations.domain.ticket.OperationalTicketStatus;
 import com.voltgrid.operations.domain.ticket.OperationalTicketTransition;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -18,12 +19,12 @@ import java.util.UUID;
 public class OperationalTicketTransitionService {
 
     private final OperationalTicketStore store;
-    private final OperationalTicketNotificationPort notifications;
+    private final @Nullable OperationalTicketNotificationPort notifications;
     private final Clock clock;
 
     public OperationalTicketTransitionService(
             OperationalTicketStore store,
-            OperationalTicketNotificationPort notifications,
+            @Nullable OperationalTicketNotificationPort notifications,
             Clock clock
     ) {
         this.store = store;
@@ -158,7 +159,9 @@ public class OperationalTicketTransitionService {
                 now
         );
         store.saveTransition(updated, transition);
-        notifications.onTicketTransitioned(updated, current.status().name(), toStatus.name());
+        if (notifications != null) {
+            notifications.onTicketTransitioned(updated, current.status().name(), toStatus.name());
+        }
         return updated;
     }
 

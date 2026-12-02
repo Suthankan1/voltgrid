@@ -8,5 +8,6 @@ public enum NotificationDeliveryStatus {
     SENT_LOCAL,
     FAILED,
     SKIPPED_OPT_OUT,
+    SKIPPED_DISABLED,
     QUARANTINED
 }

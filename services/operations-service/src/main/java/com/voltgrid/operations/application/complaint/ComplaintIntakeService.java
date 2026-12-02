@@ -8,6 +8,7 @@ import com.voltgrid.operations.domain.ticket.OperationalTicket;
 import com.voltgrid.operations.domain.ticket.OperationalTicketSeverity;
 import com.voltgrid.operations.domain.ticket.OperationalTicketSource;
 import com.voltgrid.operations.domain.ticket.PartnerIntegrationMode;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.util.Locale;
@@ -26,13 +27,13 @@ public class ComplaintIntakeService {
     private final OperationalTicketIntakeService ticketIntake;
     private final ComplaintAttachmentPolicy attachmentPolicy;
     private final ComplaintSlaPolicyService slaPolicy;
-    private final ComplaintMessagingPort messagingPort;
+    private final @Nullable ComplaintMessagingPort messagingPort;
 
     public ComplaintIntakeService(
             OperationalTicketIntakeService ticketIntake,
             ComplaintAttachmentPolicy attachmentPolicy,
             ComplaintSlaPolicyService slaPolicy,
-            ComplaintMessagingPort messagingPort
+            @Nullable ComplaintMessagingPort messagingPort
     ) {
         this.ticketIntake = ticketIntake;
         this.attachmentPolicy = attachmentPolicy;
@@ -65,7 +66,7 @@ public class ComplaintIntakeService {
         ));
 
         // Messaging stays disabled — never enqueue paid SMS/email/push here.
-        if (MESSAGING_MODE != ComplaintMessagingMode.DISABLED) {
+        if (messagingPort != null && MESSAGING_MODE != ComplaintMessagingMode.DISABLED) {
             messagingPort.enqueueCustomerUpdate(
                     ticket.organizationId(),
                     ticket.referenceCode(),

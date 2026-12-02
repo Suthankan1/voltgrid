@@ -1,9 +1,11 @@
 package com.voltgrid.operations.application.ticket;
 
 import com.voltgrid.operations.domain.ticket.OperationalTicket;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
+@Profile("notification-sandbox & !prod & !production")
 public class NoOpOperationalTicketNotificationPort implements OperationalTicketNotificationPort {
 
     @Override
