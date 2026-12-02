@@ -6,3 +6,4 @@ Verification evidence for **CORE-03: EVSE capability model** ([Issue #20](https:
 
 - [01-evse-capability-foundation.md](01-evse-capability-foundation.md) — Separate EVSE identity, optional connector capability columns (NULL = unknown), validator; no invented hardware ratings.
 - [02-connector-capability-graphql-update.md](02-connector-capability-graphql-update.md) — `updateConnectorCapability` mutation with optimistic versioning; unknown stays unknown.
+- [03-evse-capability-tip-regression.md](03-evse-capability-tip-regression.md) — Tip regression + static Mac contract (fail-closed commands; gates DISABLED).
