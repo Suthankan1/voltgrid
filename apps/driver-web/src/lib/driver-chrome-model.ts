@@ -116,20 +116,28 @@ export function buildDiscoverChromeModel(
   };
 }
 
+export type HistoryChromeItem = {
+  organizationId: string;
+  stationId: string;
+  transactionId: string;
+  supportReference: string;
+  lifecycleStatus: string;
+  paymentLabel: string;
+  startedAt: string | null;
+  receiptId: string | null;
+  receiptNumber: string | null;
+  missingReceipt: boolean;
+  canDownloadReceipt: boolean;
+  downloadWithholdReason: string | null;
+};
+
 export type HistoryChromeModel = {
   title: string;
   availability: "live" | "empty" | "unavailable";
   message: string | null;
   exportAllowed: boolean;
   gateDetail: string;
-  items: Array<{
-    stationId: string;
-    transactionId: string;
-    supportReference: string;
-    lifecycleStatus: string;
-    paymentLabel: string;
-    startedAt: string | null;
-  }>;
+  items: HistoryChromeItem[];
 };
 
 export function buildHistoryChromeModel(
@@ -163,20 +171,34 @@ export function buildHistoryChromeModel(
     message: null,
     exportAllowed: mayExportHistory() || snapshot.interpretation.mayExport,
     gateDetail: snapshot.interpretation.detail,
-    items: snapshot.items.map((item) => ({
-      stationId: item.stationId,
-      transactionId: item.transactionId,
-      supportReference: item.supportReference,
-      lifecycleStatus: item.lifecycleStatus,
-      paymentLabel: item.receipt.missingReceipt
-        ? "Receipt missing"
-        : item.receipt.paidInvoiceClaim || item.receipt.paymentStatus === "SETTLED"
-          ? DriverFeatureGates.licensedPaymentCapture
-            ? `Payment ${item.receipt.paymentStatus ?? "unknown"}`
-            : "Payment status withheld (capture DISABLED)"
-          : `Payment ${item.receipt.paymentStatus ?? "unsettled"}`,
-      startedAt: item.startedAt,
-    })),
+    items: snapshot.items.map((item) => {
+      const missing = item.receipt.missingReceipt || !item.receipt.receiptId;
+      const refusesPaidClaim =
+        item.receipt.paidInvoiceClaim === true ||
+        DriverFeatureGates.licensedPaymentCapture;
+      return {
+        organizationId: item.organizationId,
+        stationId: item.stationId,
+        transactionId: item.transactionId,
+        supportReference: item.supportReference,
+        lifecycleStatus: item.lifecycleStatus,
+        paymentLabel: item.receipt.missingReceipt
+          ? "Receipt missing"
+          : item.receipt.paidInvoiceClaim || item.receipt.paymentStatus === "SETTLED"
+            ? DriverFeatureGates.licensedPaymentCapture
+              ? `Payment ${item.receipt.paymentStatus ?? "unknown"}`
+              : "Payment status withheld (capture DISABLED)"
+            : `Payment ${item.receipt.paymentStatus ?? "unsettled"}`,
+        startedAt: item.startedAt,
+        receiptId: item.receipt.receiptId,
+        receiptNumber: item.receipt.receiptNumber,
+        missingReceipt: missing,
+        canDownloadReceipt: !missing && !refusesPaidClaim,
+        downloadWithholdReason: refusesPaidClaim
+          ? "Paid-invoice claim download refused while licensed payment capture stays DISABLED."
+          : null,
+      };
+    }),
   };
 }
 

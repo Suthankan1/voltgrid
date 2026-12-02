@@ -1,4 +1,5 @@
 import { DriverShell } from "@/components/driver-shell";
+import { SessionReceiptDownloadControls } from "@/components/history/session-receipt-download-controls";
 import { buildHistoryChromeModel } from "@/lib/driver-chrome-model";
 import { getDriverChargingHistory } from "@/lib/driver-history-api";
 
@@ -15,12 +16,14 @@ export default async function HistoryPage() {
         {model.title}
       </h1>
       <p className="drv-muted" style={{ marginTop: 0 }}>
-        Your charging history. Export and paid-invoice claims stay gated.
+        Your charging history. Export and paid-invoice claims stay gated. Session receipt
+        downloads label UNSETTLED/PENDING as estimate records — not a paid invoice.
       </p>
 
       <div className="drv-alert" style={{ marginTop: "1rem" }} role="status">
         <strong>History gates</strong>
-        {model.gateDetail} Export allowed: {String(model.exportAllowed)}.
+        {model.gateDetail} Export allowed: {String(model.exportAllowed)}. Payment capture
+        DISABLED.
       </div>
 
       {model.availability === "unavailable" ? (
@@ -42,7 +45,7 @@ export default async function HistoryPage() {
 
       {model.availability === "live" ? (
         <ul className="drv-list" style={{ marginTop: "1rem" }} aria-label="Charging history">
-          {model.items.map((item) => (
+          {model.items.map(item => (
             <li key={`${item.stationId}:${item.transactionId}`}>
               <p style={{ margin: 0, fontWeight: 600 }}>
                 {item.stationId} · {item.lifecycleStatus}
@@ -61,6 +64,14 @@ export default async function HistoryPage() {
                   Started {item.startedAt}
                 </p>
               ) : null}
+              <SessionReceiptDownloadControls
+                organizationId={item.organizationId}
+                receiptId={item.receiptId}
+                receiptNumber={item.receiptNumber}
+                missingReceipt={item.missingReceipt}
+                canDownload={item.canDownloadReceipt}
+                withholdReason={item.downloadWithholdReason}
+              />
             </li>
           ))}
         </ul>

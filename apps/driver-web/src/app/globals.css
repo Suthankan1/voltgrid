@@ -173,3 +173,33 @@ a {
   font-family: var(--drv-font-mono);
   font-size: 0.75rem;
 }
+
+.drv-download-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.drv-button {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--drv-brand) 55%, var(--drv-border));
+  border-radius: 0.5rem;
+  background: var(--drv-brand-soft);
+  color: var(--drv-brand);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 650;
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+}
+
+.drv-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.drv-button-secondary {
+  border-color: var(--drv-border);
+  background: var(--drv-surface-raised);
+  color: var(--drv-text);
+}
