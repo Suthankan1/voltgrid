@@ -22,3 +22,5 @@ cd services/station-service
 - Driver download / finance export UI
 - SETTLED without licensed gateway intent
 - Closure of #27 / #64
+
+Tip regression: [03-session-receipt-tip-regression.md](03-session-receipt-tip-regression.md).
