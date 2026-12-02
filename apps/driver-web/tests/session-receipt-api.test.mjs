@@ -123,4 +123,12 @@ test("fetches sessionReceipt and builds download artifact", async () => {
   assert.equal(download.artifact.paidInvoiceClaim, false);
   assert.equal(download.artifact.label, "unsettled-estimate-record");
   assert.match(download.artifact.body, /not a paid invoice/i);
+
+  for (const mismatch of [{ id: "other" }, { organizationId: "other" }]) {
+    globalThis.fetch = async () => Response.json({
+      data: { sessionReceipt: { ...snapshot.receipt, ...mismatch } },
+    });
+    assert.equal((await api.downloadSessionReceiptText("org-1", "r1")).state, "unavailable");
+    assert.equal((await api.downloadSessionReceiptJson("org-1", "r1")).state, "unavailable");
+  }
 });
