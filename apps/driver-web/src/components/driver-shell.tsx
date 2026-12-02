@@ -21,14 +21,24 @@ export function DriverShell({
           <p className="drv-brand">VoltGrid</p>
           <p className="drv-muted">Driver</p>
         </div>
-        <Link
-          className="drv-muted"
-          href="/sign-in"
-          aria-current={activePath === "/sign-in" ? "page" : undefined}
-          style={{ fontWeight: 600 }}
-        >
-          Sign in
-        </Link>
+        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+          <Link
+            className="drv-muted"
+            href="/language"
+            aria-current={activePath === "/language" ? "page" : undefined}
+            style={{ fontWeight: 600 }}
+          >
+            Language
+          </Link>
+          <Link
+            className="drv-muted"
+            href="/sign-in"
+            aria-current={activePath === "/sign-in" ? "page" : undefined}
+            style={{ fontWeight: 600 }}
+          >
+            Sign in
+          </Link>
+        </div>
       </header>
       <main id="main-content" className="drv-main">
         {children}
