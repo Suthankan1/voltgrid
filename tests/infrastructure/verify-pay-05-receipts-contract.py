@@ -75,6 +75,31 @@ REQUIRED = {
         "not a paid invoice",
         "paymentCaptureEnabled",
     ],
+    "apps/operator-web/src/lib/session-receipt-policy.ts": [
+        "mayCaptureLicensedPayment",
+        "interpretSessionReceiptGate",
+        "paymentCaptureEnabled: false",
+        "paidInvoiceClaim: false",
+    ],
+    "apps/operator-web/src/lib/session-receipt-api.ts": [
+        "getOperatorSessionReceipt",
+        "sessionReceipt",
+    ],
+    "apps/operator-web/src/components/sessions/session-receipt-panel.tsx": [
+        "paymentCaptureEnabled",
+        "Session receipt",
+    ],
+    "apps/operator-web/src/app/(operator)/stations/[stationId]/sessions/[sessionId]/page.tsx": [
+        "getOperatorSessionReceipt",
+        "receiptId",
+    ],
+    "apps/operator-web/tests/session-receipt-policy.test.mjs": [
+        "receipt gates refuse capture and unsettled paid-invoice echoes",
+    ],
+    "docs/audit/verification/pay-05/05-operator-session-receipt-ui.md": [
+        "paymentCaptureEnabled",
+        "UNSETTLED/PENDING",
+    ],
     "apps/driver-web/src/lib/session-receipt-download.ts": [
         "unsettled-estimate-record",
         "paidInvoiceClaim: false",
