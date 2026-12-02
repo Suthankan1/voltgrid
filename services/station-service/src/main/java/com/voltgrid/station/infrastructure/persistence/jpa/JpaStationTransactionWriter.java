@@ -3,6 +3,7 @@ package com.voltgrid.station.infrastructure.persistence.jpa;
 import com.voltgrid.station.application.StationTransactionWriter;
 import com.voltgrid.station.domain.ChargingTransaction;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class JpaStationTransactionWriter
@@ -34,15 +35,17 @@ public class JpaStationTransactionWriter
     }
 
     @Override
+    @Transactional
     public void save(
             ChargingTransaction transaction
     ) {
-        repository.save(
-                new ChargingTransactionEntity(
-                        new ChargingTransactionId(
-                                transaction.stationId(),
-                                transaction.transactionId()
-                        ),
+        ChargingTransactionId id = new ChargingTransactionId(
+                transaction.stationId(),
+                transaction.transactionId()
+        );
+        ChargingTransactionEntity entity = repository.findById(id).orElseGet(
+                () -> new ChargingTransactionEntity(
+                        id,
                         transaction.evseId(),
                         transaction.connectorId(),
                         transaction.status(),
@@ -51,5 +54,14 @@ public class JpaStationTransactionWriter
                         transaction.lastSequenceNumber()
                 )
         );
+        entity.applyLifecycle(
+                transaction.evseId(),
+                transaction.connectorId(),
+                transaction.status(),
+                transaction.startedAt(),
+                transaction.endedAt(),
+                transaction.lastSequenceNumber()
+        );
+        repository.save(entity);
     }
 }

@@ -437,6 +437,7 @@ export type TransactionDataStatus =
   | "IN_PROGRESS"
   | "COMPLETE"
   | "INCOMPLETE"
+  | "UNBOUNDED_SEQUENCE_GAP"
   | "UNKNOWN";
 
 export type TransactionCompleteness = {
@@ -1278,7 +1279,7 @@ function validTransaction(value: unknown): boolean {
 }
 function validCompleteness(value: unknown): boolean {
   const data = record(value);
-  return ["IN_PROGRESS", "COMPLETE", "INCOMPLETE", "UNKNOWN"].includes(String(data.status)) &&
+  return ["IN_PROGRESS", "COMPLETE", "INCOMPLETE", "UNBOUNDED_SEQUENCE_GAP", "UNKNOWN"].includes(String(data.status)) &&
     Number.isSafeInteger(data.lastSequenceNumber) && (data.firstSequenceNumber === null || Number.isSafeInteger(data.firstSequenceNumber)) &&
     Array.isArray(data.missingSequenceNumbers) && data.missingSequenceNumbers.every(Number.isSafeInteger);
 }

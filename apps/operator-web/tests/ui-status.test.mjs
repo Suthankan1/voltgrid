@@ -83,6 +83,7 @@ test("session lifecycle and completeness remain independent domains", () => {
     ["IN_PROGRESS", "info", "In progress"],
     ["COMPLETE", "success", "Complete"],
     ["INCOMPLETE", "warning", "Missing data"],
+    ["UNBOUNDED_SEQUENCE_GAP", "warning", "Unbounded gap"],
     ["UNKNOWN", "neutral", "Unknown"],
   ];
   for (const [value, tone, label] of completeness) {

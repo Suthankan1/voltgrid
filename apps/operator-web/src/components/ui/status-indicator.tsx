@@ -267,6 +267,11 @@ export const SESSION_COMPLETENESS_DISPLAY: Record<TransactionDataStatus, StatusD
     label: "Missing data",
     meaning: "One or more expected sequence records are missing.",
   },
+  UNBOUNDED_SEQUENCE_GAP: {
+    tone: "warning",
+    label: "Unbounded gap",
+    meaning: "Missing-sequence enumeration hit the safe bound; completeness is not claimed.",
+  },
   UNKNOWN: {
     tone: "neutral",
     label: "Unknown",

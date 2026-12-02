@@ -132,7 +132,7 @@ public class TransactionCompletenessService {
                 receipt.sequenceNumber() == transaction.lastSequenceNumber()
                         && receipt.eventType() == TransactionEventType.ENDED);
 
-        var missingSequenceNumbers =
+        var missing =
                 findMissingSequenceNumbers(
                         receipts,
                         firstSequenceNumber,
@@ -143,7 +143,7 @@ public class TransactionCompletenessService {
                 determineStatus(
                         transaction,
                         hasEndReceipt,
-                        missingSequenceNumbers
+                        missing
                 );
 
         return new TransactionCompleteness(
@@ -152,11 +152,11 @@ public class TransactionCompletenessService {
                 status,
                 firstSequenceNumber,
                 transaction.lastSequenceNumber(),
-                missingSequenceNumbers
+                missing.numbers()
         );
     }
 
-    private List<Integer> findMissingSequenceNumbers(
+    private MissingSequences findMissingSequenceNumbers(
             List<TransactionEventReceipt> receipts,
             int firstSequenceNumber,
             int lastSequenceNumber
@@ -172,6 +172,7 @@ public class TransactionCompletenessService {
 
         var missing =
                 new ArrayList<Integer>();
+        boolean truncated = false;
 
         for (
                 int sequenceNumber =
@@ -187,6 +188,7 @@ public class TransactionCompletenessService {
                         sequenceNumber
                 );
                 if (missing.size() >= MAX_ENUMERATED_MISSING) {
+                    truncated = true;
                     break;
                 }
             }
@@ -195,13 +197,13 @@ public class TransactionCompletenessService {
             }
         }
 
-        return List.copyOf(missing);
+        return new MissingSequences(List.copyOf(missing), truncated);
     }
 
     private TransactionDataStatus determineStatus(
             ChargingTransaction transaction,
             boolean hasEndReceipt,
-            List<Integer> missingSequenceNumbers
+            MissingSequences missing
     ) {
         if (transaction.status()
                 == TransactionStatus.ACTIVE) {
@@ -209,9 +211,17 @@ public class TransactionCompletenessService {
             return TransactionDataStatus.IN_PROGRESS;
         }
 
-        return hasEndReceipt && missingSequenceNumbers.isEmpty()
+        // Fail closed: truncated enumeration must never look COMPLETE or precisely INCOMPLETE.
+        if (missing.truncated()) {
+            return TransactionDataStatus.UNBOUNDED_SEQUENCE_GAP;
+        }
+
+        return hasEndReceipt && missing.numbers().isEmpty()
                 ? TransactionDataStatus.COMPLETE
                 : TransactionDataStatus.INCOMPLETE;
+    }
+
+    private record MissingSequences(List<Integer> numbers, boolean truncated) {
     }
 
     private TransactionCompleteness unknown(
