@@ -18,3 +18,4 @@ This directory contains verification evidence for **[VG-204][P0] Distributed rel
 12. [12-dlt-unavailable-tip-regression.md](./12-dlt-unavailable-tip-regression.md): Tip re-verification of DLT fail-closed + tenant receipt integrity after GraphQL/residual wave; static Mac gate.
 13. [13-outbox-retry-quarantine-tip-regression.md](./13-outbox-retry-quarantine-tip-regression.md): Tip re-verification of outbox backoff / quarantine / authorized replay; static Mac gate.
 14. [14-same-aggregate-outbox-ordering-tip-regression.md](./14-same-aggregate-outbox-ordering-tip-regression.md): Tip re-verification of head-of-aggregate claim fence + V57 index; static Mac gate (`verify-vg204-same-aggregate-ordering-contract.py`).
+15. [15-multi-instance-membership-revoke-tip-regression.md](./15-multi-instance-membership-revoke-tip-regression.md): Tip re-verification of dual-context membership revoke/downgrade on shared PostgreSQL; static Mac gate.

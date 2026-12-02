@@ -20,3 +20,5 @@ cd services/station-service
 Result: `Tests run: 2, Failures: 0, Errors: 0, Skipped: 0`.
 
 Shared multi-replica operator BFF sessions remain a separate design item (in-process session store). Refs [#6](https://github.com/Suthankan1/voltgrid/issues/6).
+
+Tip regression after residual wave: [15-multi-instance-membership-revoke-tip-regression.md](15-multi-instance-membership-revoke-tip-regression.md).
