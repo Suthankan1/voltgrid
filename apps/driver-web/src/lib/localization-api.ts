@@ -75,7 +75,9 @@ function parseMessage(value: unknown): LocalizationMessageLike | null {
   if (
     typeof node.key !== "string" ||
     typeof node.text !== "string" ||
-    typeof node.locale !== "string"
+    typeof node.locale !== "string" ||
+    !node.key.trim() ||
+    !node.text.trim()
   ) {
     return null;
   }
@@ -170,9 +172,16 @@ export async function getDriverLocalization(input?: {
       };
     }
 
-    const rawCatalog = Array.isArray(payload.data.localizationCatalog)
-      ? payload.data.localizationCatalog
-      : [];
+    const rawCatalog = payload.data.localizationCatalog;
+    if (!status.catalogReadsAllowed || !Array.isArray(rawCatalog)) {
+      return {
+        state: "unavailable",
+        locale,
+        message: status.catalogReadsAllowed ? "Localization catalog was unavailable." : "Catalog reads are disabled.",
+        statusInterpretation: interpretLocalizationStatus(status),
+        catalogInterpretation: emptyCatalog,
+      };
+    }
     const messages = rawCatalog
       .map(parseMessage)
       .filter((row): row is LocalizationMessageLike => row !== null);
