@@ -128,6 +128,13 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     description: "Issue, assign, and revoke tenant RFID tokens. Suffixes only — raw tokens never stored in the operator UI.",
   },
   {
+    id: "wallet",
+    label: "Wallet",
+    href: "/admin/wallet",
+    description:
+      "PAY-04 sandbox wallet ledger. Live top-up/capture/payout stay DISABLED.",
+  },
+  {
     id: "audit",
     label: "Administrative Audit Trail",
     href: "/admin/audit",
@@ -415,6 +422,8 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
         ? "Station Credentials"
         : sub === "tokens"
         ? "RFID / Authorization Tokens"
+        : sub === "wallet"
+        ? "Wallet"
         : sub === "audit"
         ? "Audit Trail"
         : "Administration";

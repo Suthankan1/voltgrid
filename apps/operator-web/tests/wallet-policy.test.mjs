@@ -47,3 +47,14 @@ test("wallet live mode stays disabled", () => {
   assert.equal(policy.canHold(500, 100), true);
   assert.equal(policy.canHold(50, 100), false);
 });
+
+test("interpretWalletStatus ignores LIVE payload claims", () => {
+  const interpreted = policy.interpretWalletStatus({
+    liveMode: "LIVE",
+    liveMoneyMovementAllowed: true,
+    sandboxLedgerAllowed: false,
+  });
+  assert.equal(interpreted.liveMode, "DISABLED");
+  assert.equal(interpreted.liveMoneyMovementAllowed, false);
+  assert.equal(interpreted.sandboxLedgerAllowed, true);
+});
