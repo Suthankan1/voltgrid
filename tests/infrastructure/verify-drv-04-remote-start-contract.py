@@ -44,6 +44,29 @@ REQUIRED = {
     "apps/driver-web/src/lib/driver-command-api.ts": [
         "driverRequestStartTransaction",
         "driverRequestStopTransaction",
+        "evaluateDriverStartTransaction",
+        "evaluateDriverStopTransaction",
+    ],
+    "apps/driver-web/src/lib/driver-command-model.ts": [
+        "buildDriverCommandChromeModel",
+        "presentDriverCommandDecision",
+        "mayObserveAsLive: false",
+        "CommercialActivationGate stays unwired",
+    ],
+    "apps/driver-web/src/lib/driver-command-actions.ts": [
+        "evaluateDriverStartAction",
+        "evaluateDriverStopAction",
+        "maySubmitLiveRemoteCommand",
+    ],
+    "apps/driver-web/src/components/session/simulator-command-panel.tsx": [
+        "Evaluate start (sandbox path)",
+        "Evaluate stop (sandbox path)",
+        "mayObserveAsLive",
+        "mayObserveAsSimulator",
+    ],
+    "apps/driver-web/src/app/session/page.tsx": [
+        "SimulatorCommandPanel",
+        "buildDriverCommandChromeModel",
     ],
     "apps/driver-web/src/lib/driver-feature-gates.ts": [
         "liveRemoteStartStop: false",
@@ -57,6 +80,17 @@ REQUIRED = {
         "live remote command submission stays blocked",
         "GraphQL decision payloads stay fail-closed while live gate is off",
         "SIMULATOR ACCEPTED may be observed as sandbox success without live claim",
+    ],
+    "apps/driver-web/tests/driver-command-model.test.mjs": [
+        "command chrome keeps live submit blocked",
+        "SIMULATOR ACCEPTED presents sandbox observe without live claim",
+        "suspicious LIVE/ENABLED ACCEPTED is refused as DISABLED",
+    ],
+    "docs/audit/verification/drv-04/05-driver-simulator-command-chrome.md": [
+        "SIMULATOR",
+        "mayObserveAsLive",
+        "CommercialActivationGate",
+        "a3ddb449",
     ],
     "docs/audit/verification/drv-04/01-remote-start-stop-foundation.md": [
         "LiveHardwareDispatchMode.DISABLED",
