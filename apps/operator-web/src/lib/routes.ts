@@ -12,6 +12,7 @@ export type NavDestinationId =
   | "lankaqr"
   | "promotions"
   | "v2g"
+  | "micromobility"
   | "solar-bess"
   | "tariffs"
   | "load-management"
@@ -261,6 +262,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: "Solar / BESS",
     canonicalHref: "/solar-bess",
     href: "/solar-bess",
+  },
+  {
+    id: "micromobility",
+    group: "workspace",
+    label: "Micromobility",
+    canonicalHref: "/micromobility",
+    href: "/micromobility",
   },
   {
     id: "diagnostics",
@@ -642,6 +650,13 @@ export const ROUTE_COMPATIBILITY_PLAN: readonly RouteMigrationEntry[] = [
     activeDuringUi102: null,
     redirectActive: true,
     targetMilestone: "ENR-03",
+  },
+  {
+    canonical: "/micromobility",
+    legacy: null,
+    activeDuringUi102: null,
+    redirectActive: true,
+    targetMilestone: "MIC-01",
   },
   {
     canonical: "/diagnostics",
@@ -1041,6 +1056,17 @@ export function resolveRouteMeta(pathname: string): RouteMeta {
       breadcrumbs: [
         { label: "Overview", href: "/" },
         { label: "Solar / BESS", current: true },
+      ],
+    };
+  }
+
+  if (cleanPath === "/micromobility") {
+    return {
+      activeNav: "micromobility",
+      contextNav: null,
+      breadcrumbs: [
+        { label: "Overview", href: "/" },
+        { label: "Micromobility", current: true },
       ],
     };
   }

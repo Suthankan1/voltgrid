@@ -48,6 +48,46 @@ REQUIRED = {
     "docs/audit/verification/mic-01/03-micromobility-graphql-surface.md": [
         "batterySwapMode=DISABLED",
     ],
+    "apps/operator-web/src/lib/micromobility-policy.ts": [
+        'BatterySwapMode = "DISABLED"',
+        'BATTERY_SWAP_MODE: BatterySwapMode = "DISABLED"',
+        "mayActivateBatterySwap",
+        "interpretMicromobilityStatus",
+        "return false;",
+    ],
+    "apps/operator-web/src/lib/micromobility-api.ts": [
+        "getMicromobilitySnapshot",
+        "micromobilityStatus",
+        "micromobilityEvseCapabilities",
+    ],
+    "apps/operator-web/src/lib/micromobility-model.ts": [
+        "buildMicromobilityModel",
+        "needs-evse",
+    ],
+    "apps/operator-web/src/app/(operator)/micromobility/page.tsx": [
+        "getMicromobilitySnapshot",
+        "MicromobilityView",
+    ],
+    "apps/operator-web/src/components/energy/micromobility-view.tsx": [
+        "MicromobilityView",
+        "BatterySwapMode stays DISABLED",
+    ],
+    "apps/operator-web/tests/micromobility-policy.test.mjs": [
+        "micromobility-policy",
+        "gate interpretation refuses enabled battery-swap echoes",
+    ],
+    "apps/operator-web/tests/micromobility-model.test.mjs": [
+        "needs-evse when status loads without station/evse",
+        "live capabilities keep battery swap disabled",
+    ],
+    "apps/operator-web/tests/micromobility-components.test.mjs": [
+        "MicromobilityView renders live capabilities with battery swap disabled banner",
+    ],
+    "docs/audit/verification/mic-01/05-operator-micromobility-ui.md": [
+        "micromobilityStatus",
+        "micromobilityEvseCapabilities",
+        "DISABLED",
+    ],
     "docs/audit/verification/mic-01/04-micromobility-tip-regression.md": [
         "Tip SHA",
         "BatterySwapMode.DISABLED",
