@@ -15,3 +15,5 @@ This directory contains verification evidence for Milestone **VG-205: Bounded Da
 - [10-restore-replay-boot-and-retention-safety.md](10-restore-replay-boot-and-retention-safety.md) — Application restore/replay boot drill; retention schedulers off-by-default with dry-run-first.
 - [11-owner-counsel-retention-purge-policy-posture.md](11-owner-counsel-retention-purge-policy-posture.md) — Owner/counsel purge decisions still OPEN; engineering fail-closed inventory (Refs #7 #18 #64).
 - [12-release-freeze-restore-replay-drill.md](12-release-freeze-restore-replay-drill.md) — Executed Mac release-freeze restore+replay evidence + [scripts/run-release-freeze-restore-drill.sh](scripts/run-release-freeze-restore-drill.sh) (Refs #64).
+- [15-restore-replay-boot-tip-regression.md](15-restore-replay-boot-tip-regression.md) — Tip re-verification of application restore/replay boot + retention off-by-default (`13`/`14` reserved for open `#315`/`#326`).
+
