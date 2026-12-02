@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ComplaintIntakeForm } from "@/components/help/complaint-intake-form";
 import { PageHeader } from "@/components/shell/page-header";
 import { Alert } from "@/components/ui/alert";
 import {
@@ -9,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import type { ComplaintSupportStatusSnapshot } from "@/lib/complaint-support-api";
 
 interface DisclosureItem {
   id: string;
@@ -211,6 +213,7 @@ const GETTING_STARTED_DESTINATIONS = [
 
 const HELP_ANCHORS = [
   { id: "getting-started", label: "Getting started" },
+  { id: "file-complaint", label: "File a complaint" },
   { id: "registering-and-connecting", label: "Registering & connecting" },
   { id: "understanding-stations", label: "Charging stations" },
   { id: "understanding-sessions", label: "Charging sessions" },
@@ -219,12 +222,16 @@ const HELP_ANCHORS = [
   { id: "troubleshooting", label: "Troubleshooting" },
 ] as const;
 
+export interface HelpViewProps {
+  organizationId: string | null;
+  complaintStatus: ComplaintSupportStatusSnapshot;
+}
+
 /**
- * Static server-rendered Help reference covering all implemented operator workflows,
- * telemetry semantics, and VoltGrid boundaries without backend dependencies or
- * fabricated support channels.
+ * Help reference covering operator workflows plus ADM-03 complaint intake.
+ * Messaging / SLA calendars stay DISABLED; no fabricated counsel deadlines.
  */
-export function HelpView() {
+export function HelpView({ organizationId, complaintStatus }: HelpViewProps) {
   return (
     <div className="space-y-6">
       <PageHeader
@@ -292,6 +299,11 @@ export function HelpView() {
           ))}
         </CardContent>
       </Card>
+
+      <ComplaintIntakeForm
+        organizationId={organizationId}
+        statusSnapshot={complaintStatus}
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card
