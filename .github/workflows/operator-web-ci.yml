@@ -86,7 +86,7 @@ jobs:
       - name: Production build
         run: pnpm build
       - name: Upload Next.js build artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.1
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: operator-web-next
           path: |
@@ -161,7 +161,7 @@ jobs:
         run: pnpm exec playwright test --project=chromium e2e/session-lifecycle.spec.ts
       - name: Upload Playwright failure traces
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.1
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: operator-web-traces-session-lifecycle
           path: |
@@ -278,7 +278,7 @@ jobs:
           pnpm exec playwright test --project=chromium "${SPECS[@]}"
       - name: Upload Playwright failure traces
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.1
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: operator-web-traces-chromium-${{ matrix.shard }}
           path: |
@@ -359,7 +359,7 @@ jobs:
         run: pnpm exec playwright test e2e/operator.spec.ts e2e/shell.spec.ts e2e/cross-browser.spec.ts --project=${{ matrix.browser }}
       - name: Upload Playwright failure traces
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.1
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: operator-web-traces-${{ matrix.browser }}
           path: |

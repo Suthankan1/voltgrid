@@ -84,7 +84,7 @@ jobs:
         run: python3 tests/infrastructure/summarize-release-tests.py services/station-service "$RUNNER_TEMP/tests.json"
       - name: Archive release test counts
         if: always() && github.workflow == 'Release candidate verification'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: test-results-station-service-ci-unit
           path: ${{ runner.temp }}/tests.json
@@ -222,7 +222,7 @@ jobs:
         run: python3 tests/infrastructure/summarize-release-tests.py services/station-service "$RUNNER_TEMP/tests.json"
       - name: Archive release test counts
         if: always() && github.workflow == 'Release candidate verification'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: test-results-station-service-ci-it-${{ matrix.shard }}
           path: ${{ runner.temp }}/tests.json
