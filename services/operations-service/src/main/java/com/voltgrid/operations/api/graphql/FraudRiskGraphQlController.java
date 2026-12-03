@@ -2,6 +2,7 @@ package com.voltgrid.operations.api.graphql;
 
 import com.voltgrid.operations.api.security.BearerTokenContext;
 import com.voltgrid.operations.api.security.SecurityContext;
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.application.fraud.FraudEvaluationRequest;
 import com.voltgrid.operations.application.fraud.FraudRiskService;
 import com.voltgrid.operations.application.security.DeniedAuditClient;
@@ -29,16 +30,19 @@ public class FraudRiskGraphQlController {
 
     private final FraudRiskService fraudRiskService;
     private final DeniedAuditClient deniedAuditClient;
+    private final CollectionCursor cursors;
 
     @Value("${voltgrid.security.require-auth:true}")
     private boolean requireAuth = true;
 
     public FraudRiskGraphQlController(
             FraudRiskService fraudRiskService,
-            DeniedAuditClient deniedAuditClient
+            DeniedAuditClient deniedAuditClient,
+            @Value("${voltgrid.operations.ticket-cursor-key:}") String cursorKey
     ) {
         this.fraudRiskService = fraudRiskService;
         this.deniedAuditClient = deniedAuditClient;
+        this.cursors = new CollectionCursor(CollectionCursor.Field.FRAUD_RISK_QUEUE, cursorKey);
     }
 
     @QueryMapping
@@ -57,6 +61,14 @@ public class FraudRiskGraphQlController {
         return fraudRiskService.queue(org, limit).stream()
                 .map(FraudRiskFlagView::from)
                 .toList();
+    }
+
+    @QueryMapping
+    public CollectionCursor.Page<FraudRiskFlagView> fraudRiskQueueConnection(
+            @Argument String organizationId, @Argument int first, @Argument String after) {
+        String org = authorizedOrganization(organizationId, OperationsPermission.FRAUD_READ);
+        return cursors.page(org, first, after, (position, limit) -> fraudRiskService.queuePage(org, position, limit),
+                flag -> new CollectionPosition(flag.createdAt(), flag.id()), FraudRiskFlagView::from);
     }
 
     @MutationMapping

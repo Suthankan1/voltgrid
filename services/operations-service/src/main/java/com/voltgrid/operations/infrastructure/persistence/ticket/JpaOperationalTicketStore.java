@@ -1,5 +1,6 @@
 package com.voltgrid.operations.infrastructure.persistence.ticket;
 
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.application.ticket.InvalidTicketTransitionException;
 import com.voltgrid.operations.application.ticket.OperationalTicketStore;
 import com.voltgrid.operations.domain.ticket.OperationalTicket;
@@ -101,10 +102,10 @@ public class JpaOperationalTicketStore implements OperationalTicketStore {
 
     @Override
     @Transactional(readOnly = true)
-    public List<OperationalTicket> listPage(String organizationId, Position after, int limit) {
+    public List<OperationalTicket> listPage(String organizationId, CollectionPosition after, int limit) {
         var rows = after == null
                 ? tickets.findByOrganizationIdOrderByUpdatedAtDescIdAsc(organizationId, Limit.of(limit))
-                : tickets.findPageAfter(organizationId, after.updatedAt(), after.id(), limit);
+                : tickets.findPageAfter(organizationId, after.timestamp(), after.id(), limit);
         return rows.stream()
                 .map(JpaOperationalTicketStore::toDomain)
                 .toList();

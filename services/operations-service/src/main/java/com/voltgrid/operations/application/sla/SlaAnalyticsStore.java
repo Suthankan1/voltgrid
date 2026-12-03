@@ -1,5 +1,7 @@
 package com.voltgrid.operations.application.sla;
 
+import com.voltgrid.operations.application.CollectionPosition;
+import com.voltgrid.operations.application.OperationsCollectionBounds;
 import com.voltgrid.operations.domain.sla.SlaMetricSnapshot;
 import com.voltgrid.operations.domain.sla.SlaMetricType;
 import com.voltgrid.operations.domain.sla.SlaObservationWindow;
@@ -17,5 +19,9 @@ public interface SlaAnalyticsStore {
 
     Optional<SlaMetricSnapshot> findMetric(String windowId, SlaMetricType metricType);
 
-    List<SlaMetricSnapshot> listMetrics(String organizationId);
+    default List<SlaMetricSnapshot> listMetrics(String organizationId) {
+        return listMetricPage(organizationId, null, OperationsCollectionBounds.MAX_LIST_ROWS);
+    }
+
+    List<SlaMetricSnapshot> listMetricPage(String organizationId, CollectionPosition after, int limit);
 }

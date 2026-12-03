@@ -1,12 +1,12 @@
 package com.voltgrid.operations.infrastructure.persistence.fraud;
 
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.application.fraud.FraudRiskStore;
 import com.voltgrid.operations.domain.fraud.FraudReviewDecision;
 import com.voltgrid.operations.domain.fraud.FraudReviewStatus;
 import com.voltgrid.operations.domain.fraud.FraudRiskFlag;
 import com.voltgrid.operations.domain.fraud.FraudRiskRule;
 import com.voltgrid.operations.domain.fraud.FraudSignalType;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -94,13 +94,12 @@ public class JpaFraudRiskStore implements FraudRiskStore {
 
     @Override
     @Transactional(readOnly = true)
-    public List<FraudRiskFlag> listQueued(String organizationId, int limit) {
+    public List<FraudRiskFlag> listQueued(String organizationId, CollectionPosition after, int limit) {
         int pageSize = Math.max(1, limit);
-        return flags.findByOrganizationIdAndReviewStatusOrderByCreatedAtAscIdAsc(
-                        organizationId,
-                        FraudReviewStatus.QUEUED.name(),
-                        PageRequest.of(0, pageSize)
-                ).stream()
+        var rows = after == null
+                ? flags.findFirstQueued(organizationId, pageSize)
+                : flags.findQueuedAfter(organizationId, after.timestamp(), after.id(), pageSize);
+        return rows.stream()
                 .map(JpaFraudRiskStore::toDomain)
                 .toList();
     }

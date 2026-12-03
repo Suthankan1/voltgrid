@@ -32,6 +32,9 @@ type Query {
     """OPS-03 outbox rows for the active tenant (up to 50, newest first, redacted payloads only)."""
     notificationOutbox(organizationId: String): [NotificationOutboxEntry!]!
 
+    """Forward outbox traversal by creation time descending and ID ascending; status changes preserve row position."""
+    notificationOutboxConnection(organizationId: String, first: Int! = 20, after: String): NotificationOutboxPage!
+
     """
     ADM-03 complaint/support gate status.
     Messaging stays DISABLED; SLA timers stay off while counsel verification is UNVERIFIED.
@@ -50,6 +53,9 @@ type Query {
     """OPS-04 metric snapshots for the active tenant (up to 50, oldest computed first)."""
     slaMetrics(organizationId: String): [SlaMetricSnapshot!]!
 
+    """Live traversal by computation time and ID ascending. A recomputed metric can reappear at its new position."""
+    slaMetricConnection(organizationId: String, first: Int! = 20, after: String): SlaMetricPage!
+
     """
     OPS-06 automated shutdown gate.
     automatedShutdownMode stays DISABLED; SHADOW alerts never actuate equipment.
@@ -58,6 +64,9 @@ type Query {
 
     """OPS-06 shadow anomaly alerts for the active tenant (up to 50, oldest first)."""
     maintenanceAnomalyAlerts(organizationId: String): [MaintenanceAnomalyAlert!]!
+
+    """Forward shadow-alert traversal by creation time and ID ascending. Human reviews preserve row position."""
+    maintenanceAnomalyAlertConnection(organizationId: String, first: Int! = 20, after: String): MaintenanceAnomalyAlertPage!
 
     """OPS-06 single anomaly alert by id within the active tenant."""
     maintenanceAnomalyAlert(alertId: ID!, organizationId: String): MaintenanceAnomalyAlert
@@ -70,6 +79,9 @@ type Query {
 
     """ADM-04 queued fraud/risk flags for the active tenant (bounded)."""
     fraudRiskQueue(organizationId: String, first: Int = 20): [FraudRiskFlag!]!
+
+    """Forward traversal of current QUEUED flags by creation time and ID ascending."""
+    fraudRiskQueueConnection(organizationId: String, first: Int! = 20, after: String): FraudRiskQueuePage!
 }
 
 type Mutation {
@@ -280,6 +292,16 @@ type NotificationPreference {
     updatedAt: String!
 }
 
+type NotificationOutboxPage {
+    nodes: [NotificationOutboxEntry!]!
+    pageInfo: NotificationOutboxPageInfo!
+}
+
+type NotificationOutboxPageInfo {
+    hasNextPage: Boolean!
+    endCursor: String
+}
+
 type NotificationOutboxEntry {
     id: ID!
     organizationId: ID!
@@ -396,6 +418,16 @@ type SlaObservationWindow {
     createdAt: String!
 }
 
+type SlaMetricPage {
+    nodes: [SlaMetricSnapshot!]!
+    pageInfo: SlaMetricPageInfo!
+}
+
+type SlaMetricPageInfo {
+    hasNextPage: Boolean!
+    endCursor: String
+}
+
 type SlaMetricSnapshot {
     id: ID!
     organizationId: ID!
@@ -460,6 +492,16 @@ enum AnomalyReviewStatus {
     CONFIRMED
     REJECTED_FP
     DISMISSED
+}
+
+type MaintenanceAnomalyAlertPage {
+    nodes: [MaintenanceAnomalyAlert!]!
+    pageInfo: MaintenanceAnomalyAlertPageInfo!
+}
+
+type MaintenanceAnomalyAlertPageInfo {
+    hasNextPage: Boolean!
+    endCursor: String
 }
 
 type MaintenanceAnomalyAlert {
@@ -538,6 +580,16 @@ type FraudRiskRule {
     explanationTemplate: String!
     active: Boolean!
     createdAt: String!
+}
+
+type FraudRiskQueuePage {
+    nodes: [FraudRiskFlag!]!
+    pageInfo: FraudRiskQueuePageInfo!
+}
+
+type FraudRiskQueuePageInfo {
+    hasNextPage: Boolean!
+    endCursor: String
 }
 
 type FraudRiskFlag {

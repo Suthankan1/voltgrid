@@ -25,7 +25,7 @@ function loadTs(relPath) {
   cache.set(absPath, mod.exports);
   const localRequire = (id) => {
     if (id === "./auth" || id === "./auth.ts") {
-      return { getAuthHeaders: async () => ({}) };
+      return { getAuthHeaders: async () => ({ Authorization: "Bearer fixture" }) };
     }
     if (id.startsWith("./") || id.startsWith("../")) {
       const target = path.resolve(path.dirname(absPath), id);
@@ -44,7 +44,7 @@ function loadTs(relPath) {
 }
 
 const policy = loadTs("sla-analytics-policy.ts");
-const { parseSlaAnalyticsStatus, parseSlaMetricSnapshot } = loadTs("sla-analytics-api.ts");
+const { getSlaAnalyticsSnapshot, parseSlaAnalyticsStatus, parseSlaMetricSnapshot } = loadTs("sla-analytics-api.ts");
 const { buildSlaAnalyticsModel } = loadTs("sla-analytics-model.ts");
 
 const sampleMetric = {
@@ -76,6 +76,7 @@ test("interpretSlaAnalyticsStatus stays fail-closed", () => {
 test("parsers reject malformed SLA payloads", () => {
   assert.equal(parseSlaAnalyticsStatus(null), null);
   assert.equal(parseSlaMetricSnapshot({ id: "m1" }), null);
+  assert.equal(parseSlaMetricSnapshot({ ...sampleMetric, denominator: 0, insufficientData: true }), null);
   assert.ok(parseSlaMetricSnapshot(sampleMetric));
 });
 
@@ -112,4 +113,83 @@ test("buildSlaAnalyticsModel distinguishes unavailable, empty, live", () => {
   assert.equal(live.metricCount, 2);
   assert.equal(live.items[0].mayPublishPublicClaim, false);
   assert.equal(live.items[1].publicClaimHonest, false);
+});
+
+const slaStatus = { publicUptimeClaimMode: "DISABLED", publicUptimeClaimAllowed: false, zeroDenominatorCountsAsPerfect: false };
+const disabledCursor = { extensions: { code: "SLA_METRIC_CURSOR_UNCONFIGURED" } };
+
+function mockSla(t, responses) {
+  const original = process.env.OPERATIONS_GRAPHQL_URL;
+  process.env.OPERATIONS_GRAPHQL_URL = "http://127.0.0.1:4311/graphql";
+  const requests = [];
+  t.mock.method(globalThis, "fetch", async (_url, options) => {
+    assert.equal(options.cache, "no-store");
+    assert.equal(options.headers.Authorization, "Bearer fixture");
+    assert.ok(responses.length, "unexpected request");
+    requests.push(JSON.parse(options.body));
+    return Response.json(responses.shift());
+  });
+  t.after(() => {
+    if (original === undefined) delete process.env.OPERATIONS_GRAPHQL_URL;
+    else process.env.OPERATIONS_GRAPHQL_URL = original;
+    assert.equal(responses.length, 0);
+  });
+  return requests;
+}
+
+test("SLA pages validate the active tenant, insufficient data, row limit and metadata", async t => {
+  const info = { hasNextPage: true, endCursor: "sla.next" };
+  const page = (nodes, pageInfo) => ({ data: {
+    slaAnalyticsStatus: slaStatus, slaMetricConnection: { nodes, pageInfo },
+  } });
+  const requests = mockSla(t, [
+    page([{ ...sampleMetric, denominator: 0, numerator: 0, ratioBps: null, sampleSize: 0, insufficientData: true }], info),
+    page([{ ...sampleMetric, organizationId: "org_other" }], info),
+    page(Array(21).fill(sampleMetric), info),
+    page([sampleMetric], { ...info, endCursor: "current" }),
+    page([], info),
+    page([], { hasNextPage: false, endCursor: null }),
+  ]);
+  assert.equal((await getSlaAnalyticsSnapshot(null)).state, "unavailable");
+  for (const cursor of ["", ["one", "two"], "x".repeat(513)]) {
+    assert.match((await getSlaAnalyticsSnapshot("org", cursor)).message, /no longer valid/);
+  }
+  assert.equal(requests.length, 0);
+  const initial = await getSlaAnalyticsSnapshot("org");
+  assert.equal(initial.nextCursor, "sla.next");
+  assert.equal(initial.metrics[0].ratioBps, null);
+  for (let i = 0; i < 4; i++) {
+    assert.equal((await getSlaAnalyticsSnapshot("org", "current")).state, "unavailable");
+  }
+  const empty = await getSlaAnalyticsSnapshot("org", "current");
+  assert.deepEqual(empty.metrics, []);
+  assert.equal(empty.nextCursor, null);
+  assert.deepEqual(requests[0].variables, { organizationId: "org", after: null });
+  assert.deepEqual(requests[5].variables, { organizationId: "org", after: "current" });
+});
+
+test("only an initial SLA request with unavailable pagination may load the bounded legacy list", async t => {
+  const legacy = nodes => ({ data: { slaAnalyticsStatus: slaStatus, slaMetrics: nodes } });
+  const unknownField = { extensions: { classification: "ValidationError" },
+    message: "Validation error (FieldUndefined@[slaMetricConnection])" };
+  const denied = { extensions: { code: "OPERATIONS_PERMISSION_DENIED" } };
+  const requests = mockSla(t, [
+    { errors: [disabledCursor] }, legacy([sampleMetric]),
+    { errors: [unknownField] }, legacy([sampleMetric]),
+    { errors: [disabledCursor] },
+    { errors: [disabledCursor, denied] },
+    { errors: [{ extensions: { code: "BAD_REQUEST" }, message: "Invalid sla metric cursor" }] },
+    { errors: [disabledCursor] }, legacy(Array(51).fill(sampleMetric)),
+  ]);
+  for (let i = 0; i < 2; i++) {
+    const bounded = await getSlaAnalyticsSnapshot("org");
+    assert.equal(bounded.limited, true);
+    assert.equal(bounded.nextCursor, null);
+  }
+  assert.match((await getSlaAnalyticsSnapshot("org", "current")).message, /pagination is unavailable/);
+  assert.equal((await getSlaAnalyticsSnapshot("org")).state, "unavailable");
+  assert.match((await getSlaAnalyticsSnapshot("org", "expired")).message, /no longer valid/);
+  assert.equal((await getSlaAnalyticsSnapshot("org")).state, "unavailable");
+  assert.deepEqual(requests.map(request => request.query.includes("OperatorSlaAnalyticsLegacy")),
+    [false, true, false, true, false, false, false, false, true]);
 });

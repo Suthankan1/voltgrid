@@ -1,7 +1,7 @@
-import { getAuthHeaders } from "./auth";
+import { loadOperationsCollectionPage } from "./operations-collection-page";
 
 export type AnomalySeverity = "LOW" | "MEDIUM" | "HIGH";
-export type AnomalyReviewStatus = "PENDING" | "CONFIRMED" | "REJECTED_FP";
+export type AnomalyReviewStatus = "PENDING" | "CONFIRMED" | "REJECTED_FP" | "DISMISSED";
 
 export type PredictiveMaintenanceStatus = {
   automatedShutdownMode: string;
@@ -30,34 +30,36 @@ export type PredictiveMaintenanceSnapshot =
       state: "live";
       status: PredictiveMaintenanceStatus;
       alerts: MaintenanceAnomalyAlert[];
+      nextCursor: string | null;
+      limited: boolean;
     }
   | {
       state: "unavailable";
       message: string;
     };
 
-const PREDICTIVE_MAINTENANCE_QUERY = `
-  query OperatorPredictiveMaintenance($organizationId: String) {
-    predictiveMaintenanceStatus(organizationId: $organizationId) {
-      automatedShutdownMode
-      automatedShutdownAllowed
-      alertMode
+const STATUS = `
+  predictiveMaintenanceStatus(organizationId: $organizationId) {
+    automatedShutdownMode automatedShutdownAllowed alertMode
+  }
+`;
+const ALERT_FIELDS = `
+  id organizationId stationId evseId ruleCode severity evidence sampleSize mode
+  reviewStatus createdAt reviewedAt automatedShutdownAllowed
+`;
+const PAGE_QUERY = `
+  query OperatorPredictiveMaintenance($organizationId: String!, $after: String) {
+    ${STATUS}
+    maintenanceAnomalyAlertConnection(organizationId: $organizationId, first: 20, after: $after) {
+      nodes { ${ALERT_FIELDS} }
+      pageInfo { hasNextPage endCursor }
     }
-    maintenanceAnomalyAlerts(organizationId: $organizationId) {
-      id
-      organizationId
-      stationId
-      evseId
-      ruleCode
-      severity
-      evidence
-      sampleSize
-      mode
-      reviewStatus
-      createdAt
-      reviewedAt
-      automatedShutdownAllowed
-    }
+  }
+`;
+const LEGACY_QUERY = `
+  query OperatorPredictiveMaintenanceLegacy($organizationId: String!) {
+    ${STATUS}
+    maintenanceAnomalyAlerts(organizationId: $organizationId) { ${ALERT_FIELDS} }
   }
 `;
 
@@ -66,6 +68,7 @@ const REVIEW_STATUSES = new Set<AnomalyReviewStatus>([
   "PENDING",
   "CONFIRMED",
   "REJECTED_FP",
+  "DISMISSED",
 ]);
 
 export function parsePredictiveMaintenanceStatus(
@@ -133,82 +136,38 @@ export function parseMaintenanceAnomalyAlert(
   };
 }
 
-/**
- * Loads OPS-06 predictive maintenance status + shadow anomaly alerts.
- */
+const COLLECTION = {
+  query: PAGE_QUERY,
+  legacyQuery: LEGACY_QUERY,
+  field: "maintenanceAnomalyAlertConnection",
+  legacyField: "maintenanceAnomalyAlerts",
+  missingKeyCode: "MAINTENANCE_ALERT_CURSOR_UNCONFIGURED",
+  invalidCursorMessage: "Invalid maintenance alert cursor",
+};
+
 export async function getPredictiveMaintenanceSnapshot(
   organizationId?: string | null,
+  after?: string | string[],
 ): Promise<PredictiveMaintenanceSnapshot> {
-  const endpoint = process.env.OPERATIONS_GRAPHQL_URL;
-  if (!endpoint) {
-    return {
-      state: "unavailable",
-      message: "Operations API is not configured.",
+  const page = await loadOperationsCollectionPage(COLLECTION, organizationId, after);
+  const loadFailure = "Maintenance anomaly alerts could not be loaded. Try again shortly.";
+  if (page.state !== "live") {
+    const messages = {
+      "missing-organization": "An active organization is required to load maintenance anomaly alerts.",
+      "missing-endpoint": "Operations API is not configured.",
+      "invalid-link": "This maintenance alert page link is no longer valid. Return to the first page.",
+      "pagination-unavailable": "Maintenance alert pagination is unavailable. Return to the first page for the oldest alerts.",
+      unavailable: loadFailure,
     };
+    return { state: "unavailable", message: messages[page.state] };
   }
-
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(await getAuthHeaders()),
-      },
-      body: JSON.stringify({
-        query: PREDICTIVE_MAINTENANCE_QUERY,
-        variables: { organizationId: organizationId ?? null },
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    });
-
-    if (!response.ok) {
-      return {
-        state: "unavailable",
-        message: "Maintenance anomaly alerts could not be loaded. Try again shortly.",
-      };
-    }
-
-    const payload = (await response.json()) as {
-      data?: {
-        predictiveMaintenanceStatus?: unknown;
-        maintenanceAnomalyAlerts?: unknown;
-      };
-      errors?: Array<{ message?: string }>;
-    };
-
-    if (Array.isArray(payload.errors) && payload.errors.length > 0) {
-      return {
-        state: "unavailable",
-        message: "Maintenance anomaly alerts could not be loaded. Try again shortly.",
-      };
-    }
-
-    const status = parsePredictiveMaintenanceStatus(payload.data?.predictiveMaintenanceStatus);
-    if (!status || !Array.isArray(payload.data?.maintenanceAnomalyAlerts)) {
-      return {
-        state: "unavailable",
-        message: "Maintenance anomaly alerts could not be loaded. Try again shortly.",
-      };
-    }
-
-    const alerts: MaintenanceAnomalyAlert[] = [];
-    for (const raw of payload.data.maintenanceAnomalyAlerts) {
-      const parsed = parseMaintenanceAnomalyAlert(raw);
-      if (!parsed) {
-        return {
-          state: "unavailable",
-          message: "Maintenance anomaly alerts could not be loaded. Try again shortly.",
-        };
-      }
-      alerts.push(parsed);
-    }
-
-    return { state: "live", status, alerts };
-  } catch {
-    return {
-      state: "unavailable",
-      message: "Maintenance anomaly alerts could not be loaded. Try again shortly.",
-    };
+  const status = parsePredictiveMaintenanceStatus(page.data.predictiveMaintenanceStatus);
+  if (!status) return { state: "unavailable", message: loadFailure };
+  const alerts: MaintenanceAnomalyAlert[] = [];
+  for (const row of page.rows) {
+    const parsed = parseMaintenanceAnomalyAlert(row);
+    if (!parsed || parsed.organizationId !== page.organizationId) return { state: "unavailable", message: loadFailure };
+    alerts.push(parsed);
   }
+  return { state: "live", status, alerts, limited: page.limited, nextCursor: page.nextCursor };
 }

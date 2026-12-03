@@ -1,3 +1,5 @@
+import { CollectionPagination } from "@/components/ui/collection-pagination";
+import { isCollectionCursor } from "@/lib/collection-pagination";
 import { getSession } from "@/lib/auth";
 import { getNotificationOutboxSnapshot } from "@/lib/notification-outbox-api";
 import { Alert } from "@/components/ui/alert";
@@ -5,10 +7,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 
 export const dynamic = "force-dynamic";
 
-export default async function NotificationOutboxPage() {
-  const session = await getSession();
+export default async function NotificationOutboxPage({ searchParams }: {
+  searchParams: Promise<{ after?: string | string[]; from?: string | string[] }>;
+}) {
+  const [session, { after, from }] = await Promise.all([getSession(), searchParams]);
   const organizationId = session.user?.activeOrganizationId ?? null;
-  const snapshot = await getNotificationOutboxSnapshot(organizationId);
+  const snapshot = await getNotificationOutboxSnapshot(organizationId, after);
   const organizationLabel =
     snapshot.organizationId || "organization context missing";
 
@@ -19,7 +23,7 @@ export default async function NotificationOutboxPage() {
           Notification outbox
         </h1>
         <p className="mt-1 text-sm text-[color:var(--vg-text-secondary)]">
-          Up to 50 redacted outbox entries for {organizationLabel}, newest first.
+          Redacted outbox entries for {organizationLabel}, newest first.
           Paid email, SMS, and push are disabled. SENT_LOCAL indicates sandbox capture.
         </p>
       </div>
@@ -28,6 +32,12 @@ export default async function NotificationOutboxPage() {
         {snapshot.providerDetail} Mode reported to UI:{" "}
         {snapshot.provider.paidProviderMode}.
       </Alert>
+
+      {snapshot.state === "live" && snapshot.limited && (
+        <Alert variant="info" announce="polite" title="Limited outbox list">
+          Pagination is unavailable. This list shows up to 50 recent entries.
+        </Alert>
+      )}
 
       {snapshot.state !== "live" ? (
         <Alert
@@ -40,8 +50,8 @@ export default async function NotificationOutboxPage() {
       ) : snapshot.entries.length === 0 ? (
         <EmptyState
           kind="empty"
-          title="No outbox rows"
-          description="No notification outbox entries were returned for this organization."
+          title={after === undefined ? "No outbox rows" : "No more entries on this page"}
+          description={after === undefined ? "No notification outbox entries were returned for this organization." : "Return to an earlier page to see recent entries."}
         />
       ) : (
         <div className="overflow-x-auto rounded-md border border-[color:var(--vg-border)]">
@@ -97,6 +107,16 @@ export default async function NotificationOutboxPage() {
           </table>
         </div>
       )}
+      {organizationId && (after !== undefined || (snapshot.state === "live" && snapshot.nextCursor)) ? (
+        <CollectionPagination
+          collection="outbox"
+          organizationId={organizationId}
+          current={isCollectionCursor(after) ? after : null}
+          previous={from === "" || isCollectionCursor(from) ? from : null}
+          next={snapshot.state === "live" ? snapshot.nextCursor : null}
+          restartOnly={snapshot.state !== "live"}
+        />
+      ) : null}
     </div>
   );
 }

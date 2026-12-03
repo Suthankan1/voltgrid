@@ -1,4 +1,4 @@
-import { getAuthHeaders } from "./auth";
+import { loadOperationsCollectionPage } from "./operations-collection-page";
 
 export type FraudSignalType =
   | "DUPLICATE_START"
@@ -44,39 +44,38 @@ export type FraudRiskSnapshot =
       state: "live";
       status: FraudRiskStatus;
       flags: FraudRiskFlag[];
+      limited: boolean;
+      nextCursor: string | null;
     }
   | {
       state: "unavailable";
       message: string;
     };
 
-const FRAUD_RISK_QUEUE_QUERY = `
-  query OperatorFraudRiskQueue($organizationId: String, $first: Int) {
-    fraudRiskStatus(organizationId: $organizationId) {
-      adverseActionMode
-      adverseActionAllowed
-      manualReviewRequired
-    }
-    fraudRiskQueue(organizationId: $organizationId, first: $first) {
-      id
-      organizationId
-      ruleId
-      signalType
-      subjectType
-      subjectId
-      operationRef
-      explanation
-      evidenceRedacted
-      reviewStatus
-      reviewerUserId
-      reviewDecision
-      reviewNote
-      createdAt
-      reviewedAt
-      adverseActionApplied
-    }
-  }
+const STATUS = `
+  fraudRiskStatus(organizationId: $organizationId) { adverseActionMode adverseActionAllowed manualReviewRequired }
 `;
+const FLAG_FIELDS = `
+  id organizationId ruleId signalType subjectType subjectId operationRef explanation evidenceRedacted
+  reviewStatus reviewerUserId reviewDecision reviewNote createdAt reviewedAt adverseActionApplied
+`;
+const COLLECTION = {
+  query: `query OperatorFraudRiskQueue($organizationId: String!, $after: String, $first: Int!) {
+    ${STATUS}
+    fraudRiskQueueConnection(organizationId: $organizationId, first: $first, after: $after) {
+      nodes { ${FLAG_FIELDS} }
+      pageInfo { hasNextPage endCursor }
+    }
+  }`,
+  legacyQuery: `query OperatorFraudRiskQueueLegacy($organizationId: String!, $first: Int!) {
+    ${STATUS}
+    fraudRiskQueue(organizationId: $organizationId, first: $first) { ${FLAG_FIELDS} }
+  }`,
+  field: "fraudRiskQueueConnection",
+  legacyField: "fraudRiskQueue",
+  missingKeyCode: "FRAUD_RISK_QUEUE_CURSOR_UNCONFIGURED",
+  invalidCursorMessage: "Invalid fraud risk queue cursor",
+};
 
 const SIGNAL_TYPES = new Set<FraudSignalType>([
   "DUPLICATE_START",
@@ -164,83 +163,38 @@ export function parseFraudRiskFlag(value: unknown): FraudRiskFlag | null {
   };
 }
 
-/**
- * Loads ADM-04 fraud risk status + bounded queue from Operations Service.
- */
 export async function getFraudRiskSnapshot(
   organizationId?: string | null,
-  first = 20,
+  first?: number,
+  after?: string | string[],
 ): Promise<FraudRiskSnapshot> {
-  const endpoint = process.env.OPERATIONS_GRAPHQL_URL;
-  if (!endpoint) {
-    return {
-      state: "unavailable",
-      message: "Operations API is not configured.",
-    };
+  const loadFailure = "Fraud risk queue could not be loaded. Try again shortly.";
+  if (first !== undefined && (!Number.isInteger(first) || first < -2147483648 || first > 2147483647)) {
+    return { state: "unavailable", message: loadFailure };
   }
-
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(await getAuthHeaders()),
-      },
-      body: JSON.stringify({
-        query: FRAUD_RISK_QUEUE_QUERY,
-        variables: { organizationId: organizationId ?? null, first },
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    });
-
-    if (!response.ok) {
-      return {
-        state: "unavailable",
-        message: "Fraud risk queue could not be loaded. Try again shortly.",
-      };
-    }
-
-    const payload = (await response.json()) as {
-      data?: {
-        fraudRiskStatus?: unknown;
-        fraudRiskQueue?: unknown;
-      };
-      errors?: Array<{ message?: string }>;
+  const size = Math.min(50, Math.max(1, first ?? 20));
+  const page = await loadOperationsCollectionPage(
+    { ...COLLECTION, first: size, legacyFirst: first === undefined ? 50 : size }, organizationId, after,
+  );
+  if (page.state !== "live") {
+    const messages = {
+      "missing-organization": "An active organization is required to load the risk queue.",
+      "missing-endpoint": "Operations API is not configured.",
+      "invalid-link": "This risk queue page link is no longer valid. Return to the first page.",
+      "pagination-unavailable": "Risk queue pagination is unavailable. Return to the first page for the oldest flags.",
+      unavailable: loadFailure,
     };
-
-    if (Array.isArray(payload.errors) && payload.errors.length > 0) {
-      return {
-        state: "unavailable",
-        message: "Fraud risk queue could not be loaded. Try again shortly.",
-      };
-    }
-
-    const status = parseFraudRiskStatus(payload.data?.fraudRiskStatus);
-    if (!status || !Array.isArray(payload.data?.fraudRiskQueue)) {
-      return {
-        state: "unavailable",
-        message: "Fraud risk queue could not be loaded. Try again shortly.",
-      };
-    }
-
-    const flags: FraudRiskFlag[] = [];
-    for (const raw of payload.data.fraudRiskQueue) {
-      const parsed = parseFraudRiskFlag(raw);
-      if (!parsed) {
-        return {
-          state: "unavailable",
-          message: "Fraud risk queue could not be loaded. Try again shortly.",
-        };
-      }
-      flags.push(parsed);
-    }
-
-    return { state: "live", status, flags };
-  } catch {
-    return {
-      state: "unavailable",
-      message: "Fraud risk queue could not be loaded. Try again shortly.",
-    };
+    return { state: "unavailable", message: messages[page.state] };
   }
+  const status = parseFraudRiskStatus(page.data.fraudRiskStatus);
+  if (!status) return { state: "unavailable", message: loadFailure };
+  const flags: FraudRiskFlag[] = [];
+  for (const row of page.rows) {
+    const parsed = parseFraudRiskFlag(row);
+    if (!parsed || parsed.organizationId !== page.organizationId || parsed.reviewStatus !== "QUEUED") {
+      return { state: "unavailable", message: loadFailure };
+    }
+    flags.push(parsed);
+  }
+  return { state: "live", status, flags, limited: page.limited, nextCursor: page.nextCursor };
 }

@@ -2,6 +2,7 @@ package com.voltgrid.operations.api.graphql;
 
 import com.voltgrid.operations.api.security.BearerTokenContext;
 import com.voltgrid.operations.api.security.SecurityContext;
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.application.security.DeniedAuditClient;
 import com.voltgrid.operations.application.sla.SlaAnalyticsService;
 import com.voltgrid.operations.application.sla.SlaAnalyticsStore;
@@ -30,6 +31,7 @@ public class SlaAnalyticsGraphQlController {
     private final SlaAnalyticsService slaAnalyticsService;
     private final SlaAnalyticsStore slaAnalyticsStore;
     private final DeniedAuditClient deniedAuditClient;
+    private final CollectionCursor cursors;
 
     @Value("${voltgrid.security.require-auth:true}")
     private boolean requireAuth = true;
@@ -37,11 +39,13 @@ public class SlaAnalyticsGraphQlController {
     public SlaAnalyticsGraphQlController(
             SlaAnalyticsService slaAnalyticsService,
             SlaAnalyticsStore slaAnalyticsStore,
-            DeniedAuditClient deniedAuditClient
+            DeniedAuditClient deniedAuditClient,
+            @Value("${voltgrid.operations.ticket-cursor-key:}") String cursorKey
     ) {
         this.slaAnalyticsService = slaAnalyticsService;
         this.slaAnalyticsStore = slaAnalyticsStore;
         this.deniedAuditClient = deniedAuditClient;
+        this.cursors = new CollectionCursor(CollectionCursor.Field.SLA_METRIC, cursorKey);
     }
 
     @QueryMapping
@@ -68,6 +72,15 @@ public class SlaAnalyticsGraphQlController {
         return slaAnalyticsStore.listMetrics(org).stream()
                 .map(snapshot -> SlaMetricSnapshotView.from(snapshot, slaAnalyticsService))
                 .toList();
+    }
+
+    @QueryMapping
+    public CollectionCursor.Page<SlaMetricSnapshotView> slaMetricConnection(
+            @Argument String organizationId, @Argument int first, @Argument String after) {
+        String org = authorizedOrganization(organizationId, OperationsPermission.SLA_READ);
+        return cursors.page(org, first, after, (position, limit) -> slaAnalyticsStore.listMetricPage(org, position, limit),
+                metric -> new CollectionPosition(metric.computedAt(), metric.id()),
+                metric -> SlaMetricSnapshotView.from(metric, slaAnalyticsService));
     }
 
     @MutationMapping

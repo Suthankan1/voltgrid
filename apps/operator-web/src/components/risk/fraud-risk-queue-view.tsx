@@ -6,6 +6,8 @@ import type { FraudRiskPresentationModel } from "@/lib/fraud-risk-model";
 
 export interface FraudRiskQueueViewProps {
   model: FraudRiskPresentationModel;
+  limited: boolean;
+  continued: boolean;
 }
 
 function formatLabel(value: string): string {
@@ -15,12 +17,12 @@ function formatLabel(value: string): string {
 /**
  * ADM-04 fraud/risk review queue — automatic adverse actions stay DISABLED.
  */
-export function FraudRiskQueueView({ model }: FraudRiskQueueViewProps) {
+export function FraudRiskQueueView({ model, limited, continued }: FraudRiskQueueViewProps) {
   return (
     <div className="space-y-6">
       <PageHeader
         title="Risk review"
-        description="Manual review queue for fraud and risk flags in the active organization."
+        description="Flags awaiting human review for the active organization, oldest first."
       />
 
       <Alert variant="info" announce="none" title="Adverse action gate">
@@ -31,9 +33,15 @@ export function FraudRiskQueueView({ model }: FraudRiskQueueViewProps) {
         .
       </Alert>
 
+      {limited && (
+        <Alert variant="info" announce="polite" title="Limited risk queue">
+          Pagination is unavailable. This list shows up to 50 of the oldest queued flags.
+        </Alert>
+      )}
+
       <section aria-label="Risk queue summary" className="grid gap-4 sm:grid-cols-2">
         <MetricCard
-          label="Queued"
+          label="Queued on this page"
           value={model.queuedCount}
           description={
             model.availability === "unavailable"
@@ -59,8 +67,8 @@ export function FraudRiskQueueView({ model }: FraudRiskQueueViewProps) {
         <EmptyState
           headingAs="h2"
           kind="empty"
-          title="No fraud risk flags"
-          description="Operations Service returned an empty risk queue for this organization. Automatic adverse actions stay DISABLED."
+          title={continued ? "No more flags on this page" : "No fraud risk flags"}
+          description={continued ? "Return to an earlier page to see older flags." : "Operations Service returned no flags awaiting review for this organization."}
         />
       ) : null}
 

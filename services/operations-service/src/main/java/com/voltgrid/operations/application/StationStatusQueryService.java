@@ -4,6 +4,7 @@ import com.voltgrid.operations.api.graphql.StationOperationalStatus;
 import com.voltgrid.operations.api.graphql.StationStatusView;
 import com.voltgrid.operations.projection.station.StationStatusProjectionEntity;
 import com.voltgrid.operations.projection.station.StationStatusProjectionRepository;
+import org.springframework.data.domain.KeysetScrollPosition;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.ScrollPosition;
 import org.springframework.data.domain.Window;
@@ -57,6 +58,7 @@ public class StationStatusQueryService {
             String organizationId
     ) {
         validatePageSize(count);
+        validateCursor(position, organizationId);
         var limit = Limit.of(count);
 
         if (organizationId == null || organizationId.isBlank()) {
@@ -71,6 +73,23 @@ public class StationStatusQueryService {
                 : repository.findByOrganizationIdAndCurrentStatusOrderByStationIdAsc(organizationId, status.name(), position, limit);
 
         return projections.map(this::toView);
+    }
+
+    private void validateCursor(ScrollPosition position, String organizationId) {
+        if (!(position instanceof KeysetScrollPosition keyset) || !keyset.scrollsForward()) {
+            throw new IllegalArgumentException("Invalid station status cursor");
+        }
+        if (keyset.isInitial()) {
+            return;
+        }
+        if (keyset.getKeys().size() != 1 || !(keyset.getKeys().get("stationId") instanceof String stationId)
+                || stationId.isBlank()) {
+            throw new IllegalArgumentException("Invalid station status cursor");
+        }
+        if (organizationId != null && !organizationId.isBlank()
+                && !repository.existsByStationIdAndOrganizationId(stationId, organizationId)) {
+            throw new IllegalArgumentException("Invalid station status cursor");
+        }
     }
 
     private void validatePageSize(int count) {

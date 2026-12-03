@@ -1,5 +1,6 @@
 package com.voltgrid.operations.infrastructure.persistence.maintenance;
 
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.application.maintenance.AnomalyAlertStore;
 import com.voltgrid.operations.domain.maintenance.AnomalyAlertMode;
 import com.voltgrid.operations.domain.maintenance.AnomalyReviewStatus;
@@ -11,8 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-
-import static com.voltgrid.operations.application.OperationsCollectionBounds.MAX_LIST_ROWS;
 
 /**
  * Durable OPS-06 anomaly alert store on Flyway V12 {@code maintenance_anomaly_alerts}.
@@ -47,8 +46,11 @@ public class JpaAnomalyAlertStore implements AnomalyAlertStore {
 
     @Override
     @Transactional(readOnly = true)
-    public List<MaintenanceAnomalyAlert> listByOrganization(String organizationId) {
-        return alerts.findByOrganizationIdOrderByCreatedAtAscIdAsc(organizationId, Limit.of(MAX_LIST_ROWS)).stream()
+    public List<MaintenanceAnomalyAlert> listPage(String organizationId, CollectionPosition after, int limit) {
+        var rows = after == null
+                ? alerts.findByOrganizationIdOrderByCreatedAtAscIdAsc(organizationId, Limit.of(limit))
+                : alerts.findPageAfter(organizationId, after.timestamp(), after.id(), limit);
+        return rows.stream()
                 .map(JpaAnomalyAlertStore::toDomain)
                 .toList();
     }

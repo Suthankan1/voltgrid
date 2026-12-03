@@ -1,5 +1,6 @@
 package com.voltgrid.operations.application.fraud;
 
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.domain.fraud.AdverseActionMode;
 import com.voltgrid.operations.domain.fraud.FraudReviewDecision;
 import com.voltgrid.operations.domain.fraud.FraudReviewStatus;
@@ -178,6 +179,14 @@ public class FraudRiskService {
     public List<FraudRiskFlag> queue(String organizationId, int limit) {
         int bounded = Math.min(Math.max(limit, 1), QUEUE_PAGE_MAX);
         return store.listQueued(organizationId, bounded);
+    }
+
+    /** Includes one lookahead row for a bounded connection page. */
+    public List<FraudRiskFlag> queuePage(String organizationId, CollectionPosition after, int fetchSize) {
+        if (fetchSize < 1 || fetchSize > QUEUE_PAGE_MAX + 1) {
+            throw new IllegalArgumentException("Invalid fraud risk queue fetch size");
+        }
+        return store.listQueued(organizationId, after, fetchSize);
     }
 
     static String redactEvidence(Map<String, String> evidence) {

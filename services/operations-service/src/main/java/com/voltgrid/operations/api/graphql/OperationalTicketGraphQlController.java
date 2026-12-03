@@ -2,7 +2,7 @@ package com.voltgrid.operations.api.graphql;
 
 import com.voltgrid.operations.api.security.BearerTokenContext;
 import com.voltgrid.operations.api.security.SecurityContext;
-import com.voltgrid.operations.application.OperationsCollectionBounds;
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.application.security.DeniedAuditClient;
 import com.voltgrid.operations.application.ticket.OperationalTicketIntakeRequest;
 import com.voltgrid.operations.application.ticket.OperationalTicketIntakeService;
@@ -33,7 +33,7 @@ public class OperationalTicketGraphQlController {
     private final OperationalTicketTransitionService transitionService;
     private final OperationalTicketStore ticketStore;
     private final DeniedAuditClient deniedAuditClient;
-    private final OperationalTicketCursor cursors;
+    private final CollectionCursor cursors;
 
     @Value("${voltgrid.security.require-auth:true}")
     private boolean requireAuth = true;
@@ -49,7 +49,7 @@ public class OperationalTicketGraphQlController {
         this.transitionService = transitionService;
         this.ticketStore = ticketStore;
         this.deniedAuditClient = deniedAuditClient;
-        this.cursors = new OperationalTicketCursor(cursorKey);
+        this.cursors = new CollectionCursor(CollectionCursor.Field.TICKET, cursorKey);
     }
 
     @QueryMapping
@@ -68,28 +68,12 @@ public class OperationalTicketGraphQlController {
                 .toList();
     }
 
-    public record PageInfo(boolean hasNextPage, String endCursor) {}
-    public record TicketPage(List<OperationalTicketView> nodes, PageInfo pageInfo) {}
-
     @QueryMapping
-    public TicketPage operationalTicketConnection(@Argument String organizationId, @Argument int first,
-                                                  @Argument String after) {
+    public CollectionCursor.Page<OperationalTicketView> operationalTicketConnection(
+            @Argument String organizationId, @Argument int first, @Argument String after) {
         String org = authorizedOrganization(organizationId, OperationsPermission.TICKET_READ);
-        if (first < 1 || first > OperationsCollectionBounds.MAX_LIST_ROWS) {
-            throw new IllegalArgumentException("Ticket page size must be between 1 and "
-                    + OperationsCollectionBounds.MAX_LIST_ROWS);
-        }
-        var position = cursors.decode(org, after);
-        var rows = ticketStore.listPage(org, position, first + 1);
-        boolean hasNext = rows.size() > first;
-        var page = hasNext ? rows.subList(0, first) : rows;
-        String endCursor = null;
-        if (!page.isEmpty()) {
-            var last = page.getLast();
-            endCursor = cursors.encode(org, new OperationalTicketStore.Position(last.updatedAt(), last.id()));
-        }
-        return new TicketPage(page.stream().map(OperationalTicketView::from).toList(),
-                new PageInfo(hasNext, endCursor));
+        return cursors.page(org, first, after, (position, limit) -> ticketStore.listPage(org, position, limit),
+                ticket -> new CollectionPosition(ticket.updatedAt(), ticket.id()), OperationalTicketView::from);
     }
 
     @QueryMapping

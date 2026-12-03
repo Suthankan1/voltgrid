@@ -1,4 +1,4 @@
-import { getAuthHeaders } from "./auth";
+import { loadOperationsCollectionPage } from "./operations-collection-page";
 
 export type SlaAnalyticsStatus = {
   publicUptimeClaimMode: string;
@@ -26,33 +26,36 @@ export type SlaAnalyticsSnapshot =
       state: "live";
       status: SlaAnalyticsStatus;
       metrics: SlaMetricSnapshot[];
+      limited: boolean;
+      nextCursor: string | null;
     }
   | {
       state: "unavailable";
       message: string;
     };
 
-const SLA_ANALYTICS_QUERY = `
-  query OperatorSlaAnalytics($organizationId: String) {
-    slaAnalyticsStatus(organizationId: $organizationId) {
-      publicUptimeClaimMode
-      publicUptimeClaimAllowed
-      zeroDenominatorCountsAsPerfect
+const STATUS = `
+  slaAnalyticsStatus(organizationId: $organizationId) {
+    publicUptimeClaimMode publicUptimeClaimAllowed zeroDenominatorCountsAsPerfect
+  }
+`;
+const METRIC_FIELDS = `
+  id organizationId windowId metricType numerator denominator ratioBps sampleSize
+  insufficientData provenance computedAt publicUptimeClaimAllowed
+`;
+const PAGE_QUERY = `
+  query OperatorSlaAnalytics($organizationId: String!, $after: String) {
+    ${STATUS}
+    slaMetricConnection(organizationId: $organizationId, first: 20, after: $after) {
+      nodes { ${METRIC_FIELDS} }
+      pageInfo { hasNextPage endCursor }
     }
-    slaMetrics(organizationId: $organizationId) {
-      id
-      organizationId
-      windowId
-      metricType
-      numerator
-      denominator
-      ratioBps
-      sampleSize
-      insufficientData
-      provenance
-      computedAt
-      publicUptimeClaimAllowed
-    }
+  }
+`;
+const LEGACY_QUERY = `
+  query OperatorSlaAnalyticsLegacy($organizationId: String!) {
+    ${STATUS}
+    slaMetrics(organizationId: $organizationId) { ${METRIC_FIELDS} }
   }
 `;
 
@@ -86,6 +89,7 @@ export function parseSlaMetricSnapshot(value: unknown): SlaMetricSnapshot | null
     !(node.ratioBps === null || typeof node.ratioBps === "number") ||
     typeof node.sampleSize !== "number" ||
     typeof node.insufficientData !== "boolean" ||
+    (node.denominator === 0 && (node.ratioBps !== null || !node.insufficientData)) ||
     typeof node.provenance !== "string" ||
     typeof node.computedAt !== "string" ||
     typeof node.publicUptimeClaimAllowed !== "boolean"
@@ -108,76 +112,38 @@ export function parseSlaMetricSnapshot(value: unknown): SlaMetricSnapshot | null
   };
 }
 
-/**
- * Loads OPS-04 SLA status + metric snapshots from Operations Service.
- */
+const COLLECTION = {
+  query: PAGE_QUERY,
+  legacyQuery: LEGACY_QUERY,
+  field: "slaMetricConnection",
+  legacyField: "slaMetrics",
+  missingKeyCode: "SLA_METRIC_CURSOR_UNCONFIGURED",
+  invalidCursorMessage: "Invalid sla metric cursor",
+};
+
 export async function getSlaAnalyticsSnapshot(
   organizationId?: string | null,
+  after?: string | string[],
 ): Promise<SlaAnalyticsSnapshot> {
-  const endpoint = process.env.OPERATIONS_GRAPHQL_URL;
-  if (!endpoint) {
-    return { state: "unavailable", message: "Operations API is not configured." };
-  }
-
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(await getAuthHeaders()),
-      },
-      body: JSON.stringify({
-        query: SLA_ANALYTICS_QUERY,
-        variables: { organizationId: organizationId ?? null },
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    });
-
-    if (!response.ok) {
-      return {
-        state: "unavailable",
-        message: "SLA analytics could not be loaded. Try again shortly.",
-      };
-    }
-
-    const payload = (await response.json()) as {
-      data?: { slaAnalyticsStatus?: unknown; slaMetrics?: unknown };
-      errors?: Array<{ message?: string }>;
+  const page = await loadOperationsCollectionPage(COLLECTION, organizationId, after);
+  const loadFailure = "SLA analytics could not be loaded. Try again shortly.";
+  if (page.state !== "live") {
+    const messages = {
+      "missing-organization": "An active organization is required to load SLA metrics.",
+      "missing-endpoint": "Operations API is not configured.",
+      "invalid-link": "This SLA metric page link is no longer valid. Return to the first page.",
+      "pagination-unavailable": "SLA metric pagination is unavailable. Return to the first page for the earliest computations.",
+      unavailable: loadFailure,
     };
-
-    if (Array.isArray(payload.errors) && payload.errors.length > 0) {
-      return {
-        state: "unavailable",
-        message: "SLA analytics could not be loaded. Try again shortly.",
-      };
-    }
-
-    const status = parseSlaAnalyticsStatus(payload.data?.slaAnalyticsStatus);
-    if (!status || !Array.isArray(payload.data?.slaMetrics)) {
-      return {
-        state: "unavailable",
-        message: "SLA analytics could not be loaded. Try again shortly.",
-      };
-    }
-
-    const metrics: SlaMetricSnapshot[] = [];
-    for (const raw of payload.data.slaMetrics) {
-      const parsed = parseSlaMetricSnapshot(raw);
-      if (!parsed) {
-        return {
-          state: "unavailable",
-          message: "SLA analytics could not be loaded. Try again shortly.",
-        };
-      }
-      metrics.push(parsed);
-    }
-
-    return { state: "live", status, metrics };
-  } catch {
-    return {
-      state: "unavailable",
-      message: "SLA analytics could not be loaded. Try again shortly.",
-    };
+    return { state: "unavailable", message: messages[page.state] };
   }
+  const status = parseSlaAnalyticsStatus(page.data.slaAnalyticsStatus);
+  if (!status) return { state: "unavailable", message: loadFailure };
+  const metrics: SlaMetricSnapshot[] = [];
+  for (const row of page.rows) {
+    const parsed = parseSlaMetricSnapshot(row);
+    if (!parsed || parsed.organizationId !== page.organizationId) return { state: "unavailable", message: loadFailure };
+    metrics.push(parsed);
+  }
+  return { state: "live", status, metrics, limited: page.limited, nextCursor: page.nextCursor };
 }

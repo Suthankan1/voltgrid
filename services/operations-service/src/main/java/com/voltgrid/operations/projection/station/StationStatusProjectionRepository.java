@@ -26,6 +26,8 @@ public interface StationStatusProjectionRepository
             Limit limit
     );
 
+    boolean existsByStationIdAndOrganizationId(String stationId, String organizationId);
+
     Optional<StationStatusProjectionEntity> findByStationIdAndOrganizationId(
             String stationId,
             String organizationId

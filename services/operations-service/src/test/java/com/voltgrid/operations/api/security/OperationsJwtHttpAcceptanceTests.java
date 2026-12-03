@@ -288,15 +288,42 @@ class OperationsJwtHttpAcceptanceTests {
 
     @Test
     void ticketConnectionRequiresCurrentTicketReadPermissionBeforeExposingConfiguration() throws Exception {
+        assertPermissionBeforeCursorConfiguration("operationalTicketConnection", "FINANCE", "SUPPORT", "TICKET_CURSOR_UNCONFIGURED");
+    }
+
+    @Test
+    void outboxConnectionRequiresNotificationReadPermissionBeforeExposingConfiguration() throws Exception {
+        assertPermissionBeforeCursorConfiguration("notificationOutboxConnection", "TECHNICIAN", "SUPPORT", "NOTIFICATION_OUTBOX_CURSOR_UNCONFIGURED");
+    }
+
+    @Test
+    void maintenanceConnectionRequiresMaintenanceReadPermissionBeforeExposingConfiguration() throws Exception {
+        assertPermissionBeforeCursorConfiguration("maintenanceAnomalyAlertConnection", "SUPPORT", "TECHNICIAN",
+                "MAINTENANCE_ALERT_CURSOR_UNCONFIGURED");
+    }
+
+    @Test
+    void slaConnectionRequiresSlaReadPermissionBeforeExposingConfiguration() throws Exception {
+        assertPermissionBeforeCursorConfiguration("slaMetricConnection", "SITE_HOST", "FINANCE", "SLA_METRIC_CURSOR_UNCONFIGURED");
+    }
+
+    @Test
+    void fraudQueueConnectionRequiresCurrentFraudReadPermissionBeforeExposingConfiguration() throws Exception {
+        assertPermissionBeforeCursorConfiguration("fraudRiskQueueConnection", "SUPPORT", "FINANCE",
+                "FRAUD_RISK_QUEUE_CURSOR_UNCONFIGURED");
+    }
+
+    private void assertPermissionBeforeCursorConfiguration(String field, String disallowedRole, String allowedRole,
+                                                           String expectedCode) throws Exception {
         String token = signed(claims().build());
-        String query = JSON.writeValueAsString(Map.of("query", "{ operationalTicketConnection { nodes { id } } }"));
+        String query = JSON.writeValueAsString(Map.of("query", "{ " + field + " { nodes { id } } }"));
         try {
-            stationRole.set("FINANCE");
+            stationRole.set(disallowedRole);
             var denied = JSON.readTree(request("Bearer " + token, query).body());
             assertThat(denied.at("/errors/0/extensions/code").asString()).isEqualTo("OPERATIONS_PERMISSION_DENIED");
-            stationRole.set("SUPPORT");
+            stationRole.set(allowedRole);
             var unavailable = JSON.readTree(request("Bearer " + token, query).body());
-            assertThat(unavailable.at("/errors/0/extensions/code").asString()).isEqualTo("TICKET_CURSOR_UNCONFIGURED");
+            assertThat(unavailable.at("/errors/0/extensions/code").asString()).isEqualTo(expectedCode);
         } finally {
             stationRole.set("OPERATOR");
         }

@@ -1,5 +1,6 @@
 package com.voltgrid.operations.application.sla;
 
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.domain.sla.PublicUptimeClaimMode;
 import com.voltgrid.operations.domain.sla.SlaMetricType;
 import com.voltgrid.operations.domain.sla.SlaScopeType;
@@ -46,6 +47,22 @@ class SlaAnalyticsServiceTests {
         assertThat(ok.insufficientData()).isFalse();
         assertThat(ok.ratioBps()).isEqualTo(8000);
         assertThat(service.mayPublishPublicUptimeClaim(ok)).isFalse();
+    }
+
+    @Test
+    void fixtureStoreKeepsThePersistentMetricIdAndMovesTheComputedTime() {
+        var store = new InMemorySlaAnalyticsStore();
+        var initial = new SlaAnalyticsService(store, CLOCK);
+        var window = initial.openWindow("org-a", SlaScopeType.TENANT, null, NOW.minusSeconds(60), NOW, "UTC");
+        var metric = initial.computeRatioMetric(window.id(), SlaMetricType.AVAILABILITY, 0, 0, "empty");
+        var cursor = new CollectionPosition(metric.computedAt(), metric.id());
+        assertThat(store.listMetricPage("org-a", cursor, 1)).isEmpty();
+
+        var later = new SlaAnalyticsService(store, Clock.fixed(NOW.plusSeconds(1), ZoneOffset.UTC));
+        var recomputed = later.computeRatioMetric(window.id(), SlaMetricType.AVAILABILITY, 1, 1, "sample");
+        assertThat(recomputed.id()).isEqualTo(metric.id());
+        assertThat(store.listMetricPage("org-a", cursor, 1)).containsExactly(recomputed);
+        assertThat(store.listMetricPage("org-b", cursor, 1)).isEmpty();
     }
 
     @Test

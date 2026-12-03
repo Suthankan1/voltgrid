@@ -1,5 +1,6 @@
 package com.voltgrid.operations.infrastructure.persistence.sla;
 
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.application.sla.SlaAnalyticsStore;
 import com.voltgrid.operations.domain.sla.SlaMetricSnapshot;
 import com.voltgrid.operations.domain.sla.SlaMetricType;
@@ -11,8 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-
-import static com.voltgrid.operations.application.OperationsCollectionBounds.MAX_LIST_ROWS;
 
 /**
  * Durable OPS-04 SLA analytics store on Flyway V11 tables.
@@ -76,8 +75,11 @@ public class JpaSlaAnalyticsStore implements SlaAnalyticsStore {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SlaMetricSnapshot> listMetrics(String organizationId) {
-        return metrics.findByOrganizationIdOrderByComputedAtAscIdAsc(organizationId, Limit.of(MAX_LIST_ROWS)).stream()
+    public List<SlaMetricSnapshot> listMetricPage(String organizationId, CollectionPosition after, int limit) {
+        var rows = after == null
+                ? metrics.findByOrganizationIdOrderByComputedAtAscIdAsc(organizationId, Limit.of(limit))
+                : metrics.findPageAfter(organizationId, after.timestamp(), after.id(), limit);
+        return rows.stream()
                 .map(JpaSlaAnalyticsStore::toDomain)
                 .toList();
     }

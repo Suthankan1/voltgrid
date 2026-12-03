@@ -1,5 +1,6 @@
 package com.voltgrid.operations.application.fraud;
 
+import com.voltgrid.operations.application.CollectionPosition;
 import com.voltgrid.operations.domain.fraud.FraudRiskFlag;
 import com.voltgrid.operations.domain.fraud.FraudRiskRule;
 import com.voltgrid.operations.domain.fraud.FraudSignalType;
@@ -21,7 +22,11 @@ public interface FraudRiskStore {
 
     Optional<FraudRiskFlag> findByOperationRef(String organizationId, String operationRef);
 
-    List<FraudRiskFlag> listQueued(String organizationId, int limit);
+    default List<FraudRiskFlag> listQueued(String organizationId, int limit) {
+        return listQueued(organizationId, null, limit);
+    }
+
+    List<FraudRiskFlag> listQueued(String organizationId, CollectionPosition after, int limit);
 
     List<FraudRiskFlag> listBySubject(String organizationId, String subjectType, String subjectId);
 }

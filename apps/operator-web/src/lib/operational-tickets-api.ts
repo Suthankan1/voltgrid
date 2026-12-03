@@ -1,5 +1,5 @@
 import { getAuthHeaders } from "./auth";
-import { isTicketCursor } from "./ticket-pagination";
+import { isCollectionCursor, readPageInfo, type PageInfo } from "./collection-pagination";
 
 export type OperationalTicketSource =
   | "CUSTOMER_COMPLAINT"
@@ -186,7 +186,7 @@ type TicketQueryResult = {
     operationalTickets?: unknown;
     operationalTicketConnection?: {
       nodes?: unknown;
-      pageInfo?: { hasNextPage?: unknown; endCursor?: unknown };
+      pageInfo?: PageInfo;
     };
   };
 };
@@ -223,7 +223,7 @@ export async function getOperationalTicketsSnapshot(
   if (!organizationId) return unavailable("Select an organization to view its tickets.");
 
   const invalidPage = "This ticket page link is no longer valid. Return to the first page.";
-  if (after !== undefined && !isTicketCursor(after)) return unavailable(invalidPage);
+  if (after !== undefined && !isCollectionCursor(after)) return unavailable(invalidPage);
 
   try {
     const headers = { "Content-Type": "application/json", ...(await getAuthHeaders()) };
@@ -253,17 +253,8 @@ export async function getOperationalTicketsSnapshot(
     const rows = limited ? payload.data?.operationalTickets : connection?.nodes;
     if (!partnerMode || !Array.isArray(rows) || rows.length > (limited ? 50 : 20)) return unavailable();
 
-    let nextCursor: string | null = null;
-    if (!limited) {
-      const pageInfo = connection?.pageInfo;
-      if (typeof pageInfo?.hasNextPage !== "boolean") return unavailable();
-      if (rows.length === 0) {
-        if (pageInfo.hasNextPage || pageInfo.endCursor !== null) return unavailable();
-      } else {
-        if (!isTicketCursor(pageInfo.endCursor) || pageInfo.endCursor === after) return unavailable();
-        if (pageInfo.hasNextPage) nextCursor = pageInfo.endCursor;
-      }
-    }
+    const page = limited ? { nextCursor: null } : readPageInfo(connection?.pageInfo, rows.length, after);
+    if (!page) return unavailable();
 
     const tickets: OperationalTicket[] = [];
     for (const raw of rows) {
@@ -271,7 +262,7 @@ export async function getOperationalTicketsSnapshot(
       if (!ticket || ticket.organizationId !== organizationId) return unavailable();
       tickets.push(ticket);
     }
-    return { state: "live", partnerMode, tickets, nextCursor, limited };
+    return { state: "live", partnerMode, tickets, nextCursor: page.nextCursor, limited };
   } catch {
     return unavailable();
   }
