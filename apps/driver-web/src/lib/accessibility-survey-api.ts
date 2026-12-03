@@ -193,6 +193,7 @@ export async function getAccessibilitySurveySnapshot(options: {
       }),
       cache: "no-store",
       redirect: "error",
+      signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) {
       return {

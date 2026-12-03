@@ -95,3 +95,7 @@ Sources below are under [`apps/operator-web/src/lib`](../../../../apps/operator-
 | Public behavior and private cache | Driver Chromium navigation exercises anonymous shells and private sign-in transitions. Both API client families set no-store and reject redirects. |
 
 The downstream host enforces its own membership and resource authorization.
+
+The source inspection found 14 direct `fetch` calls in Driver Web and 51 in Operator Web. Each sets redirect rejection, no-store, and an explicit timeout. OIDC library calls are inventoried separately.
+
+The final local suites passed 130 Driver unit cases, 470 Operator unit cases, six Driver Chromium cases, five targeted Operator Chromium cases and six independent BFF runtime cases. The full 53-case Operator Chromium suite passed on the preceding build with the same organization picker changes. TypeScript and the production builds passed in both apps.
