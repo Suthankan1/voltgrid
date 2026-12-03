@@ -141,3 +141,7 @@ The [CI-002 register](../../audit/current-head/CI-002-failure-register.md) recon
 ## Batch 002 CI-003 merge and check timing audit
 
 At `9527e6c0726e1603392013b6a77de9c161fb2cc4`, the [timing audit](../../audit/current-head/CI-003-merge-check-timing.md) reconciled 19 merges, 902 check records and five ruleset versions. All 19 identified checkout trees match the corresponding merge tree. Three historical PRs merged before their examined failed checks completed. Five later PRs received a successful release result after merge. The sampled submissions include no independent review. The current ruleset enforces six status contexts and zero approvals. CI-009's eight named contexts were independently confirmed on three sampled PRs. Owner enforcement remains #527.
+
+## Batch 002 CI-004 Operator viewport verification
+
+At `878303321aac6234aed98ec5601670f69f441c60`, the [viewport evidence](../../audit/current-head/evidence/CI-004-operator-viewport-verification.md) traces the existing #478 fix through the current Operator source. The local production build, typecheck, 471 unit tests, 19 Chromium cases and 18 WebKit cases passed. Local Firefox stopped before app navigation due to its temporary profile error. The equivalent-source hosted release passed all nine Operator jobs, including 18 Firefox and 18 WebKit cases. The exact-baseline Operator dispatch provides a current hosted check. #544 retains its own acceptance criteria.
