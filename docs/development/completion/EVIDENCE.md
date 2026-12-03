@@ -161,3 +161,7 @@ At `9c12e0ac1274b1f4c8e79da9381df625168d86e9`, the [release verification evidenc
 ## Batch 002 CI-010 workflow trust boundaries
 
 The [trust boundary audit](../../audit/current-head/evidence/CI-010-workflow-trust-boundary.md) inventories all twelve workflows and scopes security-event writes to CodeQL analysis and the release call that needs it. Security Scanning retains read-only access and keeps the Gitleaks report path. Git credentials no longer persist in the affected checkout steps. The corrected static checker passed seven synthetic policy fixtures, including rejection of indented write grants. Twelve existing branch and release-gate fixtures passed. Hosted fork verification remains external.
+
+## Batch 002 CI-011 Action pins and maintenance
+
+The [pin evidence](../../audit/current-head/evidence/CI-011-action-pin-maintenance.md) verifies 84 external references against nine upstream release tags. All executable SHAs and parsed workflow definitions retain their prior values. Version comments now identify the exact upstream release in every occurrence. The Trivy registry manifest matches its existing index digest. Weekly Dependabot updates now cover the root GitHub Actions ecosystem. Structured checks, the static fork checker, twelve fixtures and scoped actionlint passed.
