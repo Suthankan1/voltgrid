@@ -1,6 +1,6 @@
 # Execution checkpoint
 
-Verified remote main at `b70bcdd8d3edddb9564cd9c2e6c1d340c8da5c4b` after the owner merged [Driver journey PR #1127](https://github.com/Suthankan1/voltgrid/pull/1127) on 2026-12-03.
+Verified remote main at `8150321ac1319d0849ded1fd9034056b42af86a8` after the owner merged [Driver ownership PR #1128](https://github.com/Suthankan1/voltgrid/pull/1128) on 2026-12-03.
 
 [GitHub issue mapping](GITHUB-ISSUES.csv) records all 600 canonical tasks. Read [the mapping conventions](README.md#github-issue-mapping) and [verification evidence](EVIDENCE.md#batch-001-github-issue-verification) before changing issue links or queue positions.
 
@@ -24,7 +24,9 @@ C-DRV01-01 merged through #1126. All 18 applicable checks passed, with 13 intent
 
 C-DRV01-06 ([#526](https://github.com/Suthankan1/voltgrid/issues/526)) delivered a partial slice in #1127. The merged tree matches the tested candidate. All 66 reported checks and all 39 release jobs passed, including the [authenticated Driver and membership fixture](https://github.com/Suthankan1/voltgrid/actions/runs/47055642430/job/144080681627). #526 and parent #30 remain open.
 
-Active prerequisite is C-DRV01-04 ([#847](https://github.com/Suthankan1/voltgrid/issues/847)) on `feat/driver-session-ownership-link`. The [ownership proof](../../audit/current-head/evidence/C-DRV01-04-driver-session-ownership.md) covers the connected Driver simulator path.
+The continuous simulator ownership prerequisite merged through #1128 with the tested tree, 65 passing PR checks and 39 passing release jobs. [Hosted Driver and membership fixture](https://github.com/Suthankan1/voltgrid/actions/runs/47057565676/job/144086618640)
+
+The active C-DRV01-06 closure slice on `feat/driver-complaint-verification` adds authenticated complaint intake, a persistent reference and own-status lookup to the supported Driver workflow. [Complaint verification](../../audit/current-head/evidence/C-DRV01-06-driver-complaints.md) links the wider Driver and support gaps tracked separately.
 
 AUD-NEW-012-DB ([#988](https://github.com/Suthankan1/voltgrid/issues/988)) merged through #595. The database contract passed five PostgreSQL cases in the checked merge candidate, whose tree matches main. The five database contract cases also passed on the resumed baseline. Production rollout remains under #520. [Closure evidence for #988](https://github.com/Suthankan1/voltgrid/issues/988#issuecomment-7369280088)
 

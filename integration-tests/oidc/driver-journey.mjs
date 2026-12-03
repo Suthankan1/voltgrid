@@ -9,18 +9,18 @@ const { chromium, expect, devices } = require("@playwright/test");
 const oidc = await import(require.resolve("openid-client"));
 const web = process.env.DRIVER_WEB_ORIGIN;
 const station = process.env.STATION_ORIGIN;
+const operations = process.env.OPERATIONS_ORIGIN;
 const organizationId = "org_fixture_a";
 const stationId = "VG-FIXTURE-A-STATION";
 const driverSubject = "65203c33-875b-499b-97d3-5851bc2eec61";
 const password = process.env.VG_TEST_OIDC_PASSWORD;
 const past = "driver-fixture-past";
 const active = "driver-fixture-active";
-const target = "stationId=" + stationId + "&evseId=1";
 const sessionPath = transaction => "/session?stationId=" + stationId + "&transactionId=" + transaction;
 const callback = web + "/api/auth/callback";
 
-assert.ok(password && web && station && process.env.OIDC_CLIENT_SECRET, "Isolated driver fixture environment required");
-for (const origin of [web, station, process.env.OIDC_ISSUER]) {
+assert.ok(password && web && station && operations && process.env.OIDC_CLIENT_SECRET, "Isolated driver fixture environment required");
+for (const origin of [web, station, operations, process.env.OIDC_ISSUER]) {
   assert.equal(new URL(origin).hostname, "127.0.0.1", "Fixture can only target loopback");
 }
 
@@ -60,8 +60,8 @@ async function fixtureAccessToken() {
   }
 }
 
-async function graph(token, query, variables) {
-  const response = await fetch(station + "/graphql", {
+async function graph(token, query, variables, origin = station) {
+  const response = await fetch(origin + "/graphql", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, "X-Tenant-Id": organizationId },
     signal: AbortSignal.timeout(10000),
@@ -76,6 +76,14 @@ async function graph(token, query, variables) {
 async function mutate(token, name, inputType, input, fields) {
   const result = await graph(token, `mutation Setup($input: ${inputType}!) { ${name}(input: $input) { ${fields} } }`, { input });
   return result[name];
+}
+
+async function openDriverDestination(page, name) {
+  const navigation = page.getByRole("navigation", { name: "More destinations" });
+  if (!(await navigation.isVisible())) {
+    await page.getByText("More destinations", { exact: true }).click();
+  }
+  await navigation.getByRole("link", { name, exact: true }).click();
 }
 
 async function signIn(page, username, path = "/vehicles") {
@@ -199,12 +207,15 @@ try {
   const mobile = await browser.newPage(devices["Pixel 7"]);
   await signIn(mobile, "operator-a");
   assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-  await mobile.goto(web + "/reservations");
+  await openDriverDestination(mobile, "Reservations");
   await expect(mobile.getByText(reservation.id)).toBeVisible();
   await expect(mobile.getByText(/Payment capture: false/i)).toBeVisible();
-  await mobile.goto(web + "/waitlist?" + target);
+  await openDriverDestination(mobile, "Waitlist");
+  await mobile.getByLabel("Station ID").fill(stationId);
+  await mobile.getByLabel("EVSE ID").fill("1");
+  await mobile.getByRole("button", { name: "View my entry" }).click();
   await expect(mobile.getByText(entry.id, { exact: false })).toBeVisible();
-  await mobile.goto(web + "/route");
+  await openDriverDestination(mobile, "Route");
   await mobile.getByLabel("Route plan ID").fill(plan.id);
   await mobile.getByRole("button", { name: "View plan" }).click();
   await expect(mobile.getByRole("region", { name: "Route plan", exact: true })).toBeVisible();
@@ -212,12 +223,35 @@ try {
   await mobile.goto(web + "/history");
   await mobile.getByRole("link", { name: "Get support" }).first().click();
   await expect(mobile.getByRole("heading", { name: "Complaint intake" })).toBeVisible();
+  await mobile.getByLabel("Complaint language").selectOption("si");
+  await mobile.getByLabel("Subject").fill("Fixture charger feedback");
+  await mobile.getByLabel("Description").fill("Fixture complaint from charging history. Support reference " + receipt.receiptNumber);
+  await mobile.getByLabel("Description").press("Tab");
+  const submitComplaint = mobile.getByRole("button", { name: "Submit complaint" });
+  await expect(submitComplaint).toBeFocused();
+  await submitComplaint.press("Enter");
+  const createdComplaint = mobile.getByRole("status").filter({ hasText: /Complaint VG-T-.* · Open/ });
+  await expect(createdComplaint).toBeFocused();
+  const complaintReference = (await createdComplaint.innerText()).match(/VG-T-[A-Z0-9-]+/)?.[0];
+  assert.ok(complaintReference);
+
+  const triage = await graph(token, `query DriverComplaintFixture {
+    operationalTickets { referenceCode subject source status }
+  }`, {}, operations);
+  assert.ok(triage.operationalTickets.some(ticket =>
+    ticket.referenceCode === complaintReference && ticket.subject === "Fixture charger feedback"
+      && ticket.source === "CUSTOMER_COMPLAINT" && ticket.status === "OPEN"));
+
+  await mobile.reload();
+  await mobile.getByLabel("Complaint reference").fill(complaintReference);
+  await mobile.getByRole("button", { name: "Check status" }).click();
+  await expect(mobile.getByRole("status").filter({ hasText: "Complaint " + complaintReference + " · Open" })).toBeFocused();
   await mobile.context().setOffline(true);
   await assert.rejects(mobile.reload(), /ERR_INTERNET_DISCONNECTED/);
   await mobile.context().setOffline(false);
   await mobile.goto(web + "/history");
   await expect(mobile.getByRole("link", { name: "View session " + past })).toBeVisible();
-  console.log("PASS mobile persisted reservations, waitlists and local route, support guidance, offline failure and recovery");
+  console.log("PASS mobile persisted reservations, waitlists and local route, complaint intake, staff queue, owned lookup and network recovery");
 
   socket = new WebSocket(station.replace("http:", "ws:") + "/ocpp/" + stationId, {
     protocols: ["ocpp2.0.1"], headers: { Authorization: "Basic " + Buffer.from(stationId + ":" + devicePassword).toString("base64") },
@@ -286,8 +320,12 @@ try {
       await page.goto(web + sessionPath(transaction));
       await expect(page.getByRole("heading", { name: "Session not found" })).toBeVisible();
     }
+    await page.goto(web + "/support");
+    await page.getByLabel("Complaint reference").fill(complaintReference);
+    await page.getByRole("button", { name: "Check status" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "No complaint found for that reference." })).toBeVisible();
     await page.close();
-    console.log("PASS private history, direct session and receipt denied for " + username);
+    console.log("PASS private sessions, receipts and complaint status denied for " + username);
   }
   console.log("Authenticated Driver journey: 6 cases passed");
 } finally {

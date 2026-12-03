@@ -33,6 +33,10 @@ pnpm dev
 Optional: `DRIVER_WAITLIST_STATION_ID` / `DRIVER_WAITLIST_EVSE_ID`, `DRIVER_ACCESSIBILITY_INCLUDE_STALE`, `STATION_GRAPHQL_URL`, `STATION_GRAPHQL_AUTHORIZATION`, `DRIVER_ORGANIZATION_ID`,
 and viewport overrides `DRIVER_DISCOVERY_SOUTH_LAT` / `WEST_LNG` / `NORTH_LAT` / `EAST_LNG`.
 
+Set `OPERATIONS_GRAPHQL_URL` to the Operations GraphQL endpoint to enable Driver
+complaint submission and reference lookup. Driver forwards the active signed
+session and tenant. With the endpoint unset, Driver shows intake as unavailable.
+
 OIDC (optional for shell boot): `DRIVER_WEB_ORIGIN`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`,
 `OIDC_CLIENT_SECRET`, `OIDC_AUDIENCE`, and loopback `OIDC_LOCAL_HTTP=true` for fixtures.
 

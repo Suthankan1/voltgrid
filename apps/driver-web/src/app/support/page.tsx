@@ -1,21 +1,29 @@
+import { randomUUID } from "node:crypto";
+import { AuthGateBanner } from "@/components/auth-gate";
 import { DriverShell } from "@/components/driver-shell";
+import { getSession } from "@/lib/auth";
+import { buildAuthGateModel } from "@/lib/driver-auth-chrome";
+import { ComplaintForms } from "./complaint-forms";
 
-export default function SupportPage() {
+export const dynamic = "force-dynamic";
+
+export default async function SupportPage() {
+  const session = await getSession();
+  const authGate = buildAuthGateModel({
+    requiresAuth: true, authenticated: session.isAuthenticated, routeLabel: "Complaint intake", returnPath: "/support",
+  });
+  const configured = Boolean(process.env.OPERATIONS_GRAPHQL_URL?.trim());
   return (
     <DriverShell activePath="/support">
-      <h1 style={{ margin: "0 0 0.75rem", fontSize: "1.75rem", letterSpacing: "-0.02em" }}>
-        Support
-      </h1>
-      <p className="drv-muted" style={{ marginTop: 0 }}>
-        Find the reference to share when contacting your charging operator.
+      <h1>Support</h1>
+      <p className="drv-muted">
+        Include a charging history support reference in your description when it applies.
       </p>
-      <section className="drv-panel" style={{ marginTop: "1rem" }}>
-        <h2 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Complaint intake</h2>
-        <p className="drv-muted" style={{ margin: 0 }}>
-          Use history support references when contacting operators. Paid SMS/email/push stay
-          DISABLED until counsel-approved messaging lands.
-        </p>
-      </section>
+      <AuthGateBanner model={authGate} />
+      {session.isAuthenticated && !configured ? (
+        <p role="alert">Online complaint intake is unavailable.</p>
+      ) : null}
+      {session.isAuthenticated && configured ? <ComplaintForms idempotencyKey={randomUUID()} /> : null}
     </DriverShell>
   );
 }

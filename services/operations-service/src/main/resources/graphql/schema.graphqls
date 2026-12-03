@@ -41,6 +41,9 @@ type Query {
     """
     complaintSupportStatus(organizationId: String): ComplaintSupportStatus!
 
+    """Returns a complaint owned by the signed-in subject in the active organization."""
+    driverComplaintStatus(referenceCode: String!): DriverComplaint
+
     """
     OPS-04 public uptime claim gate.
     publicUptimeClaimMode stays DISABLED — zero denominator never becomes 100%.
@@ -119,6 +122,9 @@ type Mutation {
     Attachments are metadata-only — no blob upload in this surface.
     """
     intakeComplaint(input: IntakeComplaintInput!): ComplaintIntakeResult!
+
+    """Creates a complaint owned by the signed-in subject in the active organization."""
+    driverIntakeComplaint(input: DriverIntakeComplaintInput!): DriverComplaint!
 
     """OPS-04 open an observation window (tenant/site/EVSE)."""
     openSlaObservationWindow(input: OpenSlaObservationWindowInput!): SlaObservationWindow!
@@ -356,6 +362,19 @@ type ComplaintSupportStatus {
     slaPolicyMode: String!
     slaVerificationStatus: String!
     slaTimersEnabled: Boolean!
+}
+
+type DriverComplaint {
+    referenceCode: String!
+    status: OperationalTicketStatus!
+}
+
+input DriverIntakeComplaintInput {
+    idempotencyKey: String!
+    category: ComplaintCategory!
+    subject: String!
+    details: String!
+    locale: String!
 }
 
 type ComplaintIntakeResult {
