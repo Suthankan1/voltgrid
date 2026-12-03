@@ -137,3 +137,7 @@ GitHub Actions app 15368 emitted all eight proposed check names on [PR #1131](ht
 ## Batch 002 CI-002 failure register
 
 The [CI-002 register](../../audit/current-head/CI-002-failure-register.md) reconstructs the recovery programme's 100-run CI cohort at baseline `196d7205f9bc5dcd175abdb34df70ce822b51fb6`. It identifies 14 repeated Operator viewport failures, one Chromium package setup failure, one CodeQL dependency throttle and 48 cancelled main runs across 16 revisions. Eight later incident jobs document runner budgets, simulator readiness, Maven archive and dependency failures, and the relevant fixes. The register records the difference from the later 100-run export and the missing cancellation logs. It links to existing remediation and verification. The tracker validator passed.
+
+## Batch 002 CI-003 merge and check timing audit
+
+At `9527e6c0726e1603392013b6a77de9c161fb2cc4`, the [timing audit](../../audit/current-head/CI-003-merge-check-timing.md) reconciled 19 merges, 902 check records and five ruleset versions. All 19 identified checkout trees match the corresponding merge tree. Three historical PRs merged before their examined failed checks completed. Five later PRs received a successful release result after merge. The sampled submissions include no independent review. The current ruleset enforces six status contexts and zero approvals. CI-009's eight named contexts were independently confirmed on three sampled PRs. Owner enforcement remains #527.
