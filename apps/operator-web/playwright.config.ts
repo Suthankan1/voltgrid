@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
  testDir: './e2e', fullyParallel: false, workers: 1, globalSetup:'./e2e/global-setup.ts',
- use: {baseURL:'http://127.0.0.1:4310',trace:'retain-on-failure',storageState:'test-results/operator-auth.json'},
+ use: {baseURL:'http://127.0.0.1:4310',trace:process.env.CI?'off':'retain-on-failure',storageState:'test-results/operator-auth.json'},
  projects: [
   { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
   { name: 'firefox', testMatch: /\/(operator|shell|cross-browser)\.spec\.ts$/, use: { ...devices['Desktop Firefox'] } },

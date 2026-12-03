@@ -47,6 +47,7 @@ jobs:
         if: github.workflow == 'Release candidate verification'
         run: pnpm audit --prod
       - name: Unit tests
+        id: unit
         run: pnpm test
       - name: Lint
         run: pnpm lint
@@ -57,4 +58,34 @@ jobs:
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
       - name: Driver browser and accessibility tests
-        run: pnpm test:e2e
+        id: browser
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/playwright-raw.json
+        run: pnpm test:e2e --reporter=list,json
+      - name: Summarize test results
+        if: "!cancelled()"
+        working-directory: .
+        env:
+          DIAGNOSTIC_JOB: driver
+          JOB_RESULT: ${{ job.status }}
+          BROWSER_RESULT: ${{ steps.browser.outcome }}
+          UNIT_RESULT: ${{ steps.unit.outcome }}
+        run: |
+          printf '### Driver unit tests: %s\n\n' "$UNIT_RESULT" >> "$GITHUB_STEP_SUMMARY"
+          bash .github/scripts/summarize-browser-tests.sh "$RUNNER_TEMP/playwright-raw.json" "$RUNNER_TEMP/browser.json"
+      - name: Upload browser result counts
+        if: "!cancelled()"
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: driver-browser-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/browser.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload anonymous browser failure screenshots
+        if: failure() && steps.browser.outcome == 'failure'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: driver-browser-screenshots-attempt-${{ github.run_attempt }}
+          path: apps/driver-web/test-results/**/test-failed-*.png
+          if-no-files-found: ignore
+          retention-days: 7

@@ -165,3 +165,9 @@ The [trust boundary audit](../../audit/current-head/evidence/CI-010-workflow-tru
 ## Batch 002 CI-011 Action pins and maintenance
 
 The [pin evidence](../../audit/current-head/evidence/CI-011-action-pin-maintenance.md) verifies 84 external references against nine upstream release tags. All executable SHAs and parsed workflow definitions retain their prior values. Version comments now identify the exact upstream release in every occurrence. The Trivy registry manifest matches its existing index digest. Weekly Dependabot updates now cover the root GitHub Actions ecosystem. Structured checks, the static fork checker, twelve fixtures and scoped actionlint passed.
+
+The owner merged [PR #1140](https://github.com/Suthankan1/voltgrid/pull/1140) as `2799111d1f070787026c55e4f08ab75772bd0cb5`. Its tree matches candidate `0dfe88c6bc072389df937acca064a73c9bfa090f`. All 70 PR checks, 39 full release jobs and eight native main workflows passed. The verified release artifact reports success for all 15 suites. Dependabot opened [#1141](https://github.com/Suthankan1/voltgrid/pull/1141) after its default-branch workflow succeeded. Independent review remains outstanding. [Full release](https://github.com/Suthankan1/voltgrid/actions/runs/47120478119)
+
+## Batch 002 CI-012 failure diagnostics
+
+The [artifact coverage matrix](../../audit/current-head/evidence/CI-012-failure-diagnostics.md) records the baseline, the Operator auth-state upload gap, narrow browser evidence, attempt-specific artifact naming and retention, and isolated negative checks. GitHub candidate and merge evidence belong in #537 and its delivery PR until reconciled.

@@ -86,9 +86,10 @@ jobs:
         if: always() && github.workflow == 'Release candidate verification'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: test-results-station-service-ci-unit
+          name: test-results-station-service-ci-unit-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/tests.json
           if-no-files-found: error
+          retention-days: 7
 
   it:
     name: Integration Tests
@@ -224,9 +225,10 @@ jobs:
         if: always() && github.workflow == 'Release candidate verification'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: test-results-station-service-ci-it-${{ matrix.shard }}
+          name: test-results-station-service-ci-it-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/tests.json
           if-no-files-found: error
+          retention-days: 7
 
   build:
     name: Build and Test

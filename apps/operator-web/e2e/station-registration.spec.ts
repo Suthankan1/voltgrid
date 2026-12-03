@@ -531,6 +531,11 @@ test("registration covers pending protection, confirmed guidance, duplicate, fai
         .getByRole("alert")
         .filter({ hasText: "Registration could not be confirmed" }),
     ).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: "Verify before trying again" })
+        .getByText("CP-MALFORMED", { exact: true }),
+    ).toBeVisible();
     expect(mutationCount).toBe(beforeUncertainCount + 2);
 
     // 6. Read-only restricted mode renders no executable form and never calls GraphQL mutation
