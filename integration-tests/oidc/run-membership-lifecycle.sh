@@ -31,7 +31,13 @@ fi
 build_log=$(mktemp)
 web_pid=
 driver_pid=
+phase=build
 cleanup() {
+    local result=$?
+    if (( result != 0 )); then
+        printf 'Membership fixture failed in phase %s (exit %s). Service state before teardown:\n' "$phase" "$result" >&2
+        "${compose[@]}" ps --all --format '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}' >&2 || true
+    fi
     rm -f -- "$build_log"
     if [[ -n $web_pid ]]; then
         kill "$web_pid" 2>/dev/null || true
@@ -59,21 +65,24 @@ for attempt in 1 2 3; do
     printf 'Maven Central limited the wrapper download (attempt %s/3). Retrying in %ss.\n' "$attempt" "$delay" >&2
     sleep "$delay"
 done
+phase=startup
 "${compose[@]}" up -d --no-build
 for url in "$OIDC_ISSUER/.well-known/openid-configuration" "$STATION_ORIGIN/actuator/health" "$OPERATIONS_ORIGIN/readyz"; do
+    printf 'Waiting for fixture readiness at %s\n' "$url"
     curl --fail --silent --show-error --max-time 5 --retry 60 --retry-all-errors --retry-delay 2 "$url" >/dev/null
 done
+phase=seed
 "${compose[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U voltgrid -d voltgrid_station < integration-tests/oidc/organizations.sql
 "${compose[@]}" exec -T operations-postgres psql -v ON_ERROR_STOP=1 -U voltgrid -d voltgrid_operations < integration-tests/oidc/operations-projection.sql
 if [[ ${VOLTGRID_DRIVER_JOURNEY:-} == 1 ]]; then
     "${compose[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U voltgrid -d voltgrid_station < integration-tests/oidc/driver-journey.sql
+    phase=driver-startup
     (cd apps/driver-web && OIDC_CLIENT_ID=voltgrid-driver-web exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4315) &
     driver_pid=$!
     curl --fail --silent --show-error --max-time 5 --retry 20 --retry-all-errors --retry-delay 1 "$DRIVER_WEB_ORIGIN/vehicles" >/dev/null
-    if ! OIDC_CLIENT_ID=voltgrid-driver-web node integration-tests/oidc/driver-journey.mjs; then
-        "${compose[@]}" logs --tail 100 station-service >&2
-        exit 1
-    fi
+    phase=driver-journey
+    OIDC_CLIENT_ID=voltgrid-driver-web node integration-tests/oidc/driver-journey.mjs
+    phase=seed
 fi
 # This journey needs a second owner to downgrade and revoke the first owner.
 "${compose[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U voltgrid -d voltgrid_station <<'SQL'
@@ -82,7 +91,9 @@ SELECT 'mem_fixture_a_second_owner', 'org_fixture_a', user_id, user_email, 'ORG_
 FROM organization_memberships WHERE id = 'mem_fixture_b_owner';
 SQL
 
+phase=operator-startup
 (cd apps/operator-web && exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4312) &
 web_pid=$!
 curl --fail --silent --show-error --max-time 5 --retry 20 --retry-all-errors --retry-delay 1 "$OPERATOR_WEB_ORIGIN/login" >/dev/null
+phase=membership-journey
 node integration-tests/oidc/membership-lifecycle.mjs

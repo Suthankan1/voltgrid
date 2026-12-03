@@ -2,7 +2,9 @@
 
 ## Batch 002 delivery checkpoint
 
-Active task CI-011 ([#536](https://github.com/Suthankan1/voltgrid/issues/536)), scoped branch `ci/action-pin-maintenance`, baseline `b67ca14a9a5405c48a5b7064c03e9f2d207af4fb`. See the [Action pin maintenance evidence](../../audit/current-head/evidence/CI-011-action-pin-maintenance.md). Obtain the candidate PR with `gh pr view ci/action-pin-maintenance --repo Suthankan1/voltgrid --json number,headRefOid,reviewDecision,url`.
+Active task CI-012 ([#537](https://github.com/Suthankan1/voltgrid/issues/537)), branch `ci/failure-diagnostics`, baseline `2799111d1f070787026c55e4f08ab75772bd0cb5`. See the [coverage matrix and controlled verification](../../audit/current-head/evidence/CI-012-failure-diagnostics.md). The PR and exact hosted results are available through `gh pr view ci/failure-diagnostics --repo Suthankan1/voltgrid --json number,headRefOid,reviewDecision,statusCheckRollup,url`. Run that command before considering delivery or closure.
+
+CI-011 merged as `2799111d1f070787026c55e4f08ab75772bd0cb5` through [PR #1140](https://github.com/Suthankan1/voltgrid/pull/1140). The tested candidate has the same tree. All 70 PR checks, 39 full release jobs and eight native main workflows passed. Dependabot opened #1141 from the default-branch schedule. #536 awaits independent review. [Full release](https://github.com/Suthankan1/voltgrid/actions/runs/47120478119)
 
 The owner merged CI-010 in PR #1139 as `b67ca14a9a5405c48a5b7064c03e9f2d207af4fb`. Its exact tree passed all hosted checks. The full aggregate completed after merge and all native post-merge workflows passed. Issues #528 through #535 remain open for independent review reconciliation. #535 also requires authorized hosted fork evidence. The original workspace's untracked `docs/programme/completion-2026-12-02/` directory is preserved. [CI-010 merge evidence](https://github.com/Suthankan1/voltgrid/issues/535#issuecomment-7380449575)
 

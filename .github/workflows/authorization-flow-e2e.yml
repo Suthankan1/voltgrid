@@ -83,6 +83,7 @@ jobs:
         if: always() && github.workflow == 'Release candidate verification'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: test-results-authorization-flow-e2e-authorization-flow-e2e
+          name: test-results-authorization-flow-e2e-authorization-flow-e2e-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/tests.json
           if-no-files-found: error
+          retention-days: 7

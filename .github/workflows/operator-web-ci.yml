@@ -158,15 +158,25 @@ jobs:
         working-directory: .
         run: curl -fsS --max-time 5 --retry 30 --retry-all-errors --retry-delay 1 "$OIDC_ISSUER/.well-known/openid-configuration" >/dev/null
       - name: Session lifecycle and token refresh tests
-        run: pnpm exec playwright test --project=chromium e2e/session-lifecycle.spec.ts
-      - name: Upload Playwright failure traces
-        if: failure()
+        id: browser
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/playwright-raw.json
+        run: pnpm exec playwright test --reporter=list,json --project=chromium e2e/session-lifecycle.spec.ts
+      - name: Summarize browser results
+        if: "!cancelled()"
+        working-directory: .
+        env:
+          DIAGNOSTIC_JOB: operator-session-lifecycle
+          JOB_RESULT: ${{ job.status }}
+          BROWSER_RESULT: ${{ steps.browser.outcome }}
+        run: bash .github/scripts/summarize-browser-tests.sh "$RUNNER_TEMP/playwright-raw.json" "$RUNNER_TEMP/browser.json"
+      - name: Upload browser result counts
+        if: "!cancelled()"
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: operator-web-traces-session-lifecycle
-          path: |
-            apps/operator-web/test-results
-            apps/operator-web/playwright-report
+          name: operator-browser-session-lifecycle-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/browser.json
+          if-no-files-found: warn
           retention-days: 7
       - name: Stop isolated OIDC provider
         if: ${{ always() && env.OIDC_CLIENT_SECRET != '' }}
@@ -240,6 +250,9 @@ jobs:
         working-directory: .
         run: curl -fsS --max-time 5 --retry 30 --retry-all-errors --retry-delay 1 "$OIDC_ISSUER/.well-known/openid-configuration" >/dev/null
       - name: Operator browser regression & WCAG 2.2 AA tests (shard ${{ matrix.shard }}/${{ matrix.shards }})
+        id: browser
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/playwright-raw.json
         run: |
           set -euo pipefail
           case "${{ matrix.shard }}" in
@@ -275,15 +288,22 @@ jobs:
               exit 1
               ;;
           esac
-          pnpm exec playwright test --project=chromium "${SPECS[@]}"
-      - name: Upload Playwright failure traces
-        if: failure()
+          pnpm exec playwright test --reporter=list,json --project=chromium "${SPECS[@]}"
+      - name: Summarize browser results
+        if: "!cancelled()"
+        working-directory: .
+        env:
+          DIAGNOSTIC_JOB: operator-chromium-${{ matrix.shard }}
+          JOB_RESULT: ${{ job.status }}
+          BROWSER_RESULT: ${{ steps.browser.outcome }}
+        run: bash .github/scripts/summarize-browser-tests.sh "$RUNNER_TEMP/playwright-raw.json" "$RUNNER_TEMP/browser.json"
+      - name: Upload browser result counts
+        if: "!cancelled()"
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: operator-web-traces-chromium-${{ matrix.shard }}
-          path: |
-            apps/operator-web/test-results
-            apps/operator-web/playwright-report
+          name: operator-browser-chromium-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/browser.json
+          if-no-files-found: warn
           retention-days: 7
       - name: Stop isolated OIDC provider
         if: ${{ always() && env.OIDC_CLIENT_SECRET != '' }}
@@ -356,15 +376,25 @@ jobs:
         working-directory: .
         run: curl -fsS --max-time 5 --retry 30 --retry-all-errors --retry-delay 1 "$OIDC_ISSUER/.well-known/openid-configuration" >/dev/null
       - name: Cross-browser operator matrix (${{ matrix.browser }})
-        run: pnpm exec playwright test e2e/operator.spec.ts e2e/shell.spec.ts e2e/cross-browser.spec.ts --project=${{ matrix.browser }}
-      - name: Upload Playwright failure traces
-        if: failure()
+        id: browser
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/playwright-raw.json
+        run: pnpm exec playwright test --reporter=list,json e2e/operator.spec.ts e2e/shell.spec.ts e2e/cross-browser.spec.ts --project=${{ matrix.browser }}
+      - name: Summarize browser results
+        if: "!cancelled()"
+        working-directory: .
+        env:
+          DIAGNOSTIC_JOB: operator-${{ matrix.browser }}
+          JOB_RESULT: ${{ job.status }}
+          BROWSER_RESULT: ${{ steps.browser.outcome }}
+        run: bash .github/scripts/summarize-browser-tests.sh "$RUNNER_TEMP/playwright-raw.json" "$RUNNER_TEMP/browser.json"
+      - name: Upload browser result counts
+        if: "!cancelled()"
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: operator-web-traces-${{ matrix.browser }}
-          path: |
-            apps/operator-web/test-results
-            apps/operator-web/playwright-report
+          name: operator-browser-${{ matrix.browser }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/browser.json
+          if-no-files-found: warn
           retention-days: 7
       - name: Stop isolated OIDC provider
         if: ${{ always() && env.OIDC_CLIENT_SECRET != '' }}
