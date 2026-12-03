@@ -1,6 +1,10 @@
 import { cache } from "react";
 import path from "node:path";
+import pg from "pg";
+import { createBrowserSessionRuntime } from "../../../shared-auth/browser-session.ts";
+import { createPostgresAuthStore, readSharedSessionConfig } from "../../../shared-auth/postgres-session.ts";
 import { createAuthStore } from "./auth-store";
+import { readOidcConfig } from "./oidc-config.mjs";
 import { appOrigin, getProvider, oidc } from "./oidc";
 
 export interface AuthUser {
@@ -34,6 +38,7 @@ function authStoreDirectory(kind: "logins" | "sessions") {
 }
 
 const stores = globalThis as typeof globalThis & {
+  voltgridOperatorPostgresSessions?: SharedStore;
   voltgridLogins?: ReturnType<typeof createAuthStore<Login>>;
   voltgridSessions?: ReturnType<typeof createAuthStore<Session>>;
   voltgridAuthStoreRoot?: string;
@@ -49,8 +54,6 @@ function bindStores() {
   stores.voltgridSessions = createAuthStore<Session>(10000, { directory: authStoreDirectory("sessions") });
 }
 
-bindStores();
-
 export const logins = {
   create: (record: Login) => (bindStores(), stores.voltgridLogins!.create(record)),
   get: (id: string) => (bindStores(), stores.voltgridLogins!.get(id)),
@@ -65,6 +68,48 @@ export const sessions = {
   save: (id: string, record: Session) => (bindStores(), stores.voltgridSessions!.save(id, record)),
   delete: (id: string) => (bindStores(), stores.voltgridSessions!.delete(id)),
 };
+
+type SharedStore = ReturnType<typeof createPostgresAuthStore<Login, Session>>;
+
+function sharedStore(): SharedStore | undefined {
+  if (stores.voltgridOperatorPostgresSessions) return stores.voltgridOperatorPostgresSessions;
+  const local = process.env.OIDC_LOCAL_HTTP === "true" && readOidcConfig().local;
+  const config = readSharedSessionConfig("operator", local);
+  if (!config) return;
+
+  const pool = new pg.Pool(config.pool);
+  // An idle connection can fail during database failover. The next checkout
+  // determines whether the store is available without exposing driver details.
+  pool.on("error", () => {});
+  stores.voltgridOperatorPostgresSessions = createPostgresAuthStore<Login, Session>(pool, config);
+  return stores.voltgridOperatorPostgresSessions;
+}
+
+export const {
+  issueBrowserLogin, consumeBrowserLogin, issueBrowserSession, getBrowserSessionRecord, logoutBrowserSession,
+  resolveSharedSession, invalidateMembershipSession,
+} = createBrowserSessionRuntime<AuthUser, Login>(
+  sharedStore,
+  { logins, sessions, waitForRefresh: id => refreshLocks.get(id)?.catch(() => undefined) },
+  {
+    async refresh(token) {
+      const { client } = await getProvider();
+      const result = await oidc.refreshTokenGrant(client, token);
+      return { accessToken: result.access_token, refreshToken: result.refresh_token };
+    },
+    verify: (user, tokens, expiresAt) =>
+      verifiedSession(user.userId, tokens.accessToken, tokens.refreshToken, expiresAt, user.activeOrganizationId),
+    async revoke(token) {
+      const { client } = await getProvider();
+      if (client.serverMetadata().revocation_endpoint) {
+        await oidc.tokenRevocation(client, token, { token_type_hint: "refresh_token" });
+      }
+    },
+    sameUser: sameAuthUser,
+  },
+);
+
+const anonymous = { user: null, token: null, isAuthenticated: false } as const;
 
 export const SESSION_COOKIE_NAME = "voltgrid_session";
 export const LOGIN_COOKIE_NAME = "voltgrid_oidc";
@@ -184,11 +229,14 @@ export function sessionRefreshInFlight(id: string) {
   return refreshLocks.has(id);
 }
 
-export function awaitSessionRefresh(id: string) {
-  return refreshLocks.get(id)?.catch(() => undefined);
-}
-
 export async function resolveSession(id: string | undefined): Promise<AuthSession> {
+  if (!id) return anonymous;
+  try {
+    const shared = await resolveSharedSession(id);
+    if (shared) return shared;
+  } catch {
+    return anonymous;
+  }
   const session = id && sessions.get(id);
   if (id && session) {
     try {
@@ -228,7 +276,7 @@ export async function resolveActiveSession(id: string | undefined): Promise<Auth
   } catch {
     return anonymous;
   }
-  const current = sessions.get(id);
+  const current = await getBrowserSessionRecord(id).catch(() => undefined);
   if (
     !current
     || current.token !== token
@@ -238,7 +286,7 @@ export async function resolveActiveSession(id: string | undefined): Promise<Auth
     return anonymous;
   }
   if (!access) {
-    sessions.delete(id);
+    await invalidateMembershipSession(id, current).catch(() => undefined);
     return anonymous;
   }
   return { user: { ...user, roles: [access.role] }, token, isAuthenticated: true };
@@ -259,7 +307,7 @@ export async function authorizeMutation(id: string | undefined, origin: string |
   } catch {
     return null;
   }
-  const current = sessions.get(id);
+  const current = await getBrowserSessionRecord(id).catch(() => undefined);
   if (
     !current
     || current.token !== token
@@ -269,6 +317,34 @@ export async function authorizeMutation(id: string | undefined, origin: string |
     return null;
   }
   return { Authorization: `Bearer ${token}`, "X-Tenant-Id": organizationId };
+}
+
+export async function switchSharedOrganization(
+  id: string, token: string, snapshot: Session, organizationId: string,
+): Promise<{ status: 200; organizationId: string } | { status: 401 | 403 | 409 } | undefined> {
+  const store = sharedStore();
+  if (!store) return;
+  const switched = await store.updateSession<{ status: 200; organizationId: string } | { status: 401 | 403 | 409 }>(
+    id,
+    async current => {
+      if (current.tokenExpiresAt <= Date.now()) return { value: { status: 401 } };
+      if (current.token !== token || !sameAuthUser(current.user, snapshot.user)) {
+        return { value: { status: 409 } };
+      }
+      const access = await organizationAccess(token, organizationId, true);
+      if (!access) return { value: { status: 403 } };
+      return {
+        value: { status: 200, organizationId: access.organizationId },
+        save: { ...current, user: { ...current.user, activeOrganizationId: access.organizationId, roles: [access.role] } },
+      };
+    },
+  );
+  if (!switched) return { status: 401 };
+  if (switched.status !== 200) return switched;
+  const active = await store.readSession(id);
+  if (!active || active.tokenExpiresAt <= Date.now()) return { status: 401 };
+  if (active.token !== token || active.user.activeOrganizationId !== switched.organizationId) return { status: 409 };
+  return switched;
 }
 
 export async function getMutationAuthHeaders() {

@@ -4,7 +4,7 @@ import {
   isOidcConfigured,
   LOGIN_COOKIE_NAME,
   LOGIN_MAX_AGE,
-  logins,
+  issueBrowserLogin,
   PRIVATE_HEADERS,
 } from "@/lib/auth";
 import { driverReturnPath } from "@/lib/driver-auth-chrome";
@@ -31,14 +31,13 @@ export async function GET(request: NextRequest) {
       nonce,
     });
     const previous = request.cookies.get(LOGIN_COOKIE_NAME)?.value;
-    if (previous) logins.delete(previous);
-    const id = logins.create({
+    const id = await issueBrowserLogin({
       returnPath: driverReturnPath(request.nextUrl.searchParams.get("returnTo")),
       verifier,
       state,
       nonce,
       expiresAt: Date.now() + LOGIN_MAX_AGE * 1000,
-    });
+    }, previous);
     const response = NextResponse.redirect(url, { headers: PRIVATE_HEADERS });
     response.cookies.set(LOGIN_COOKIE_NAME, id, cookieOptions(LOGIN_MAX_AGE));
     return response;

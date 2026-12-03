@@ -25,9 +25,10 @@ function loadTs(relPath) {
   const mod = { exports: {} };
   cache.set(absPath, mod.exports);
   const localRequire = (id) => {
-    if (id.endsWith(".mjs")) return require(path.resolve(libDir, id));
-    if (id.startsWith("./")) {
-      return loadTs(`${id.slice(2)}.ts`);
+    if (id.startsWith(".")) {
+      const target = path.resolve(path.dirname(absPath), id);
+      if (id.endsWith(".mjs")) return require(target);
+      return loadTs(id.endsWith(".ts") ? target : `${target}.ts`);
     }
     return require(id);
   };

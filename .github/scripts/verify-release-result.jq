@@ -1,6 +1,6 @@
 def always_required: ["codeql", "security"];
 def full_suites:
-  ["authorization", "authorization-flow", "driver", "identity", "image-scan",
+  ["authorization", "authorization-flow", "browser-sessions", "driver", "identity", "image-scan",
    "observability", "operations", "operator", "restore", "station", "telemetry", "terraform"];
 
 .scope_result == "success"

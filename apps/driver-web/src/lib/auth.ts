@@ -1,7 +1,10 @@
 import { cache } from "react";
 import path from "node:path";
+import pg from "pg";
+import { createBrowserSessionRuntime } from "../../../shared-auth/browser-session.ts";
+import { createPostgresAuthStore, readSharedSessionConfig } from "../../../shared-auth/postgres-session.ts";
 import { createAuthStore } from "./auth-store";
-import { oidcConfigured } from "./oidc-config.mjs";
+import { oidcConfigured, readOidcConfig } from "./oidc-config.mjs";
 import { appOrigin, getProvider, oidc } from "./oidc";
 
 export interface AuthUser {
@@ -36,6 +39,7 @@ function authStoreDirectory(kind: "logins" | "sessions") {
 }
 
 const stores = globalThis as typeof globalThis & {
+  voltgridDriverPostgresSessions?: SharedStore;
   voltgridDriverLogins?: ReturnType<typeof createAuthStore<Login>>;
   voltgridDriverSessions?: ReturnType<typeof createAuthStore<Session>>;
   voltgridDriverAuthStoreRoot?: string;
@@ -59,8 +63,6 @@ function bindStores() {
   });
 }
 
-bindStores();
-
 export const logins = {
   create: (record: Login) => (bindStores(), stores.voltgridDriverLogins!.create(record)),
   get: (id: string) => (bindStores(), stores.voltgridDriverLogins!.get(id)),
@@ -75,6 +77,48 @@ export const sessions = {
   save: (id: string, record: Session) => (bindStores(), stores.voltgridDriverSessions!.save(id, record)),
   delete: (id: string) => (bindStores(), stores.voltgridDriverSessions!.delete(id)),
 };
+
+type SharedStore = ReturnType<typeof createPostgresAuthStore<Login, Session>>;
+
+function sharedStore(): SharedStore | undefined {
+  if (stores.voltgridDriverPostgresSessions) return stores.voltgridDriverPostgresSessions;
+  const local = process.env.OIDC_LOCAL_HTTP === "true" && readOidcConfig().local;
+  const config = readSharedSessionConfig("driver", local);
+  if (!config) return;
+
+  const pool = new pg.Pool(config.pool);
+  // An idle connection can fail during database failover. The next checkout
+  // determines whether the store is available without exposing driver details.
+  pool.on("error", () => {});
+  stores.voltgridDriverPostgresSessions = createPostgresAuthStore<Login, Session>(pool, config);
+  return stores.voltgridDriverPostgresSessions;
+}
+
+export const {
+  issueBrowserLogin, consumeBrowserLogin, issueBrowserSession, getBrowserSessionRecord, logoutBrowserSession,
+  resolveSharedSession, invalidateMembershipSession,
+} = createBrowserSessionRuntime<AuthUser, Login>(
+  sharedStore,
+  { logins, sessions, waitForRefresh: id => refreshLocks.get(id)?.catch(() => undefined) },
+  {
+    async refresh(token) {
+      const { client } = await getProvider();
+      const result = await oidc.refreshTokenGrant(client, token);
+      return { accessToken: result.access_token, refreshToken: result.refresh_token };
+    },
+    verify: (user, tokens, expiresAt) =>
+      verifiedSession(user.userId, tokens.accessToken, tokens.refreshToken, expiresAt, user.activeOrganizationId),
+    async revoke(token) {
+      const { client } = await getProvider();
+      if (client.serverMetadata().revocation_endpoint) {
+        await oidc.tokenRevocation(client, token, { token_type_hint: "refresh_token" });
+      }
+    },
+    sameUser: sameAuthUser,
+  },
+);
+
+const anonymous = { user: null, token: null, isAuthenticated: false } as const;
 
 export const SESSION_COOKIE_NAME = "voltgrid_driver_session";
 export const LOGIN_COOKIE_NAME = "voltgrid_driver_oidc";
@@ -189,11 +233,14 @@ export function sessionRefreshInFlight(id: string) {
   return refreshLocks.has(id);
 }
 
-export function awaitSessionRefresh(id: string) {
-  return refreshLocks.get(id)?.catch(() => undefined);
-}
-
 export async function resolveSession(id: string | undefined): Promise<AuthSession> {
+  if (!id) return anonymous;
+  try {
+    const shared = await resolveSharedSession(id);
+    if (shared) return shared;
+  } catch {
+    return anonymous;
+  }
   const session = id && sessions.get(id);
   if (id && session) {
     try {
@@ -233,7 +280,7 @@ export async function resolveActiveSession(id: string | undefined): Promise<Auth
   } catch {
     return anonymous;
   }
-  const current = sessions.get(id);
+  const current = await getBrowserSessionRecord(id).catch(() => undefined);
   if (
     !current
     || current.token !== token
@@ -243,7 +290,7 @@ export async function resolveActiveSession(id: string | undefined): Promise<Auth
     return anonymous;
   }
   if (!access) {
-    sessions.delete(id);
+    await invalidateMembershipSession(id, current).catch(() => undefined);
     return anonymous;
   }
   return { user: { ...user, roles: [access.role] }, token, isAuthenticated: true };

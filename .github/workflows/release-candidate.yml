@@ -159,6 +159,25 @@ jobs:
       - name: Verify the PostgreSQL browser-session contract
         run: python3 integration-tests/browser-sessions/test-postgres-store.py -v
 
+  browser-sessions:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
+    name: Verify PostgreSQL browser sessions across BFF processes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a
+        with:
+          node-version: "26"
+      - run: npm install --global pnpm@12.4.2
+      - run: pnpm --dir apps/operator-web install --frozen-lockfile
+      - run: pnpm --dir apps/driver-web install --frozen-lockfile
+      - run: pnpm --dir apps/operator-web exec playwright install --with-deps chromium
+      - run: node --test integration-tests/browser-sessions/test-postgres-runtime.mjs
+
   telemetry:
     needs: scope
     if: needs.scope.outputs.mode == 'full'
@@ -190,7 +209,7 @@ jobs:
   result:
     name: Release candidate result
     if: always()
-    needs: [scope, authorization, station, operations, authorization-flow, operator, driver, identity, terraform, observability, security, codeql, image-scan, restore, telemetry]
+    needs: [scope, authorization, station, operations, authorization-flow, operator, driver, identity, terraform, observability, security, codeql, image-scan, restore, browser-sessions, telemetry]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

@@ -45,4 +45,29 @@ For refresh, keep `lock_session` and `rotate_envelope` in one read-committed tra
 
 Use independent processes or containers for both BFFs against a common PostgreSQL fixture. Cover simultaneous refresh and token rotation, anonymous session reads while logout waits on a provider call, logout during session persistence, organization membership changes, expiry, revocation, restart, database outage, capacity, and key rotation. Inspect persisted rows and logs for token redaction and authenticated encryption. Exercise the production configuration path and confirm missing prerequisites prevent authenticated access. Record measured results and rollout configuration before enabling this topology.
 
-Run `python3 integration-tests/browser-sessions/test-postgres-store.py -v` against an isolated PostgreSQL 18.6 container to verify the database boundary with independent clients. The Driver and Operator applications still use their existing adapters. The app integration, production availability and key management need separate evidence.
+Run `python3 integration-tests/browser-sessions/test-postgres-store.py -v` against an isolated PostgreSQL 18.6 container to verify the database boundary with independent clients. Use the runtime matrix below to verify the application integration. Production availability and deployment approval require separate evidence.
+
+## Runtime configuration
+
+Apply `001-session-store.sql` and `002-login-transactions.sql` separately in each application's database as its migration role. Configure a distinct runtime login for each BFF. Grant that login `CONNECT` only to its own database, `USAGE` on `voltgrid_bff` and `EXECUTE` on the contract functions. The permitted functions are `issue_session`, `read_session`, `lock_session`, `rotate_envelope`, `revoke_grant`, `take_revoked_envelope`, `purge_expired_sessions`, `issue_login` and `take_login`. The runtime login needs no table privileges or DDL grants. Review default database `PUBLIC` grants when provisioning the two databases.
+
+Set the following server-only variables using the application prefix `VOLTGRID_OPERATOR_SESSION_` or `VOLTGRID_DRIVER_SESSION_`.
+
+| Suffix | Value |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL URL with credentials, database name and TLS hostname. Use URI encoding for credentials. The runtime sets the connection security policy, so the URL takes no query parameters. |
+| `DATABASE_CA` | PEM CA chain when the server certificate does not use a CA trusted by the Node.js runtime. |
+| `KEYS` | JSON object keyed by encryption-key ID. Each value is a 32-byte key encoded as unpadded Base64url. |
+| `ACTIVE_KEY` | ID of the key used for new or updated envelopes. Other configured keys can decrypt surviving envelopes. |
+
+Distribute the new key to all replicas before changing the active key. Keep the old key through the maximum session lifetime of the final replica that wrote with it. Store keys and database credentials in the deployment secret store and rotate them independently.
+
+The shared adapter uses AES-256-GCM with a random nonce. It authenticates the app name, record type, opaque handle hash and key identifier as associated data. The database remains authoritative for expiry and revision. Login transactions have five-minute and 1,000-record limits and are consumed once through an atomic delete. Session admission is capped at 10,000 envelopes per database and reclaims expired envelopes in bounded batches. The runtime releases its transaction after persisting a rotation and reads the current grant again before returning the access token. The first committed logout removes the grant. A separate collector waits for the in-flight envelope owner and revokes the latest provider refresh token.
+
+Production startup validates the auth-store configuration for configured OIDC. Protected operations remain fail-closed when a database or required key is unavailable. A logout that cannot commit the grant removal returns HTTP 503 so the user can retry. A collection failure after the grant commits leaves the application session revoked. Local development and isolated loopback OIDC fixtures can still use the existing adapters when the PostgreSQL configuration is absent.
+
+## Runtime fixture
+
+From the repository root, install the two app dependency sets and Chromium, then run `node --test integration-tests/browser-sessions/test-postgres-runtime.mjs`. The fixture launches isolated PostgreSQL and Keycloak, uses the normal BFF auth route handlers in independent process pairs and validates real signed tokens at a controlled organization-access endpoint. The release workflow invokes the same fixture for full candidates.
+
+The fixture verifies the database and runtime boundary. Production rollout still requires owner approval, database redundancy and failover planning, capacity measurement, secret distribution and an isolated restore drill that invalidates historical sessions before accepting live traffic.

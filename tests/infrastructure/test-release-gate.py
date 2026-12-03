@@ -10,7 +10,7 @@ SCOPE = ROOT / ".github/scripts/release-pr-scope.py"
 GATE = ROOT / ".github/scripts/verify-release-result.jq"
 REQUIRED = ("security", "codeql")
 OPTIONAL = (
-    "authorization", "authorization-flow", "driver", "identity", "image-scan",
+    "authorization", "authorization-flow", "browser-sessions", "driver", "identity", "image-scan",
     "observability", "operations", "operator", "restore", "station", "telemetry", "terraform",
 )
 

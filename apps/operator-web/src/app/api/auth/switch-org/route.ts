@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  getBrowserSessionRecord,
   organizationAccess,
   PRIVATE_HEADERS,
   resolveActiveSession,
@@ -8,13 +9,14 @@ import {
   SESSION_COOKIE_NAME,
   sessionRefreshInFlight,
   sessions,
+  switchSharedOrganization,
 } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return new NextResponse(null, { status: 403, headers: PRIVATE_HEADERS });
   const id = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const { token } = await resolveActiveSession(id);
-  const session = id && sessions.get(id);
+  const session = id && await getBrowserSessionRecord(id).catch(() => undefined);
   if (!token || !id || !session) return new NextResponse(null, { status: 401, headers: PRIVATE_HEADERS });
   const previousUser = session.user;
 
@@ -24,6 +26,12 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const shared = await switchSharedOrganization(id, token, session, body.organizationId);
+    if (shared) {
+      return shared.status === 200
+        ? NextResponse.json({ activeOrganizationId: shared.organizationId }, { headers: PRIVATE_HEADERS })
+        : new NextResponse(null, { status: shared.status, headers: PRIVATE_HEADERS });
+    }
     const access = await organizationAccess(token, body.organizationId, true);
     if (!access) return new NextResponse(null, { status: 403, headers: PRIVATE_HEADERS });
     const current = sessions.get(id);
