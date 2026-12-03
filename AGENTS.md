@@ -79,6 +79,13 @@ The release-candidate workflow is the authoritative aggregate for applicable ful
 - Check [the owner governance issue #527](https://github.com/Suthankan1/voltgrid/issues/527) and the [required-check plan](docs/development/completion/REQUIRED-CHECKS.md). Do not edit repository rulesets, permissions or environments without explicit approval.
 - Stop at an unsatisfied delivery gate. Record a durable checkpoint and do not open competing implementation or tracker PRs.
 
+### Cloud Development and GitHub Operations
+
+- Use the GitHub MCP plugin to inspect repositories, issues, pull requests and review feedback. Use `cursor-github` for GitHub Actions, workflow runs, CI checks and job logs. If the relevant MCP capability is unavailable, use the authenticated `gh` CLI. Keep tokens and credentials out of commands, output, comments and artifacts.
+- Preserve the existing Cursor SSH commit-signing configuration. Sign each commit before pushing it, then verify that GitHub marks each pushed commit as verified. Record its SHA and signature status in the PR evidence.
+- After every push, monitor the required checks for the new revision and inspect Codex review feedback. Remediate valid findings and verify the fix before resolving their threads. Keep the task open while required checks are pending or unsuccessful, or review findings remain unresolved.
+- Keep branch protection and security checks enabled. Merge only with explicit user approval and once the independent review and delivery gates above are satisfied.
+
 ## 6. Evidence and canonical tracking
 
 Update the existing completion tracker when doing assigned task work. Preserve stable task IDs, original criteria, parent relationships and GitHub mappings; never generate a duplicate issue set or competing roadmap. Refine dependencies from source, not issue-number adjacency.
