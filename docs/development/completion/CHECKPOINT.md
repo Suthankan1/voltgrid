@@ -1,5 +1,11 @@
 # Execution checkpoint
 
+## Batch 002 delivery checkpoint
+
+Active task CI-001 ([#528](https://github.com/Suthankan1/voltgrid/issues/528)), scoped branch `docs/ci-workflow-inventory`. Inventory source is `ccc80cf472303611dcec12e10d5220ec74e1c3a6`. See the [workflow inventory](../../audit/current-head/CI-001-workflow-inventory.md) and [validation record](EVIDENCE.md#batch-002-ci-001-workflow-inventory). The original workspace had an untracked `docs/programme/completion-2026-12-02/` directory; the inventory was prepared in a separate worktree.
+
+Read the current PR number, candidate SHA and review decision with `gh pr view docs/ci-workflow-inventory --repo Suthankan1/voltgrid --json number,headRefOid,reviewDecision,url`. B-GOV applies before merge. #520 remains open under B-SESSION. Resume with CI-002 (#529) after CI-001 delivery and closure.
+
 Verified the final Batch 001 implementation merge at `8de670e629fb6556a9f3e9c7b55a6d7f97ab71c3` after [PR #1130](https://github.com/Suthankan1/voltgrid/pull/1130) merged on 2026-12-03. GitHub closed #526. The [Batch 001 closeout](EVIDENCE.md#batch-001-closeout) records all ten priority items.
 
 [GitHub issue mapping](GITHUB-ISSUES.csv) records all 600 canonical tasks. Read [the mapping conventions](README.md#github-issue-mapping) and [verification evidence](EVIDENCE.md#batch-001-github-issue-verification) before changing issue links or queue positions.
