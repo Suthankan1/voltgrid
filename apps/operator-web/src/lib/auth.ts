@@ -21,7 +21,7 @@ export interface AuthSession {
   isAuthenticated: boolean;
 }
 
-type Login = { expiresAt: number; verifier: string; state: string; nonce: string };
+type Login = { expiresAt: number; verifier: string; state: string; nonce: string; returnPath?: string };
 type Session = {
   expiresAt: number;
   tokenExpiresAt: number;

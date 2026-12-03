@@ -104,12 +104,12 @@ try {
   console.log("Session and Operations read remained authenticated beyond the original access-token lifetime");
 
   await page.getByRole("button", { name: "Sign out" }).click();
-  await page.waitForURL(base + "/login");
+  await page.waitForURL(url => url.origin === base && url.pathname === "/login");
   assert.equal(await active(), false);
   await page.context().addCookies([session]);
   assert.equal(await active(), false);
   await page.goto(base + "/stations");
-  await page.waitForURL(base + "/login");
+  await page.waitForURL(url => url.origin === base && url.pathname === "/login");
   console.log("Logout invalidated the session, including the old handle");
 } finally {
   await browser.close();

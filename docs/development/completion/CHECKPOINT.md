@@ -1,6 +1,6 @@
 # Execution checkpoint
 
-Verified remote main at `22cfaa140da215a5d766b559501dc9fd1c8f90f0` after the owner merged [Driver route PR #1123](https://github.com/Suthankan1/voltgrid/pull/1123) on 2026-12-03.
+Verified remote main at `773ef1d3357d66b75428ec230c9a197724371f64` after the owner merged [frontend client PR #1124](https://github.com/Suthankan1/voltgrid/pull/1124) on 2026-12-03.
 
 [GitHub issue mapping](GITHUB-ISSUES.csv) records all 600 canonical tasks. Read [the mapping conventions](README.md#github-issue-mapping) and [verification evidence](EVIDENCE.md#batch-001-github-issue-verification) before changing issue links or queue positions.
 
@@ -16,7 +16,9 @@ AUD-NEW-011 merged through #1122. The PR head, hosted candidate and main have th
 
 X-FE-002 merged through #1123. All 57 reported checks passed after one failed-job retry. GitHub closed #522 through its closing reference. [Hosted release](https://github.com/Suthankan1/voltgrid/actions/runs/47045510666/attempts/2) · [Route matrix](../../audit/current-head/evidence/X-FE-002-driver-route-ownership.md)
 
-Active task is X-FE-003 ([#523](https://github.com/Suthankan1/voltgrid/issues/523)) on `fix/frontend-api-client-boundaries`. The [frontend API client inventory](../../audit/current-head/evidence/X-FE-003-frontend-api-clients.md) records tenant context, authentication, transport, failure handling and backend enforcement. After owner merge and issue closure, advance to X-FE-004 ([#524](https://github.com/Suthankan1/voltgrid/issues/524)).
+X-FE-003 merged through #1124. The PR, release candidate and main have the same tree. All 59 reported PR checks passed after one native Chromium installation retry. All 39 release jobs and five main workflows passed. [Closure evidence for #523](https://github.com/Suthankan1/voltgrid/issues/523#issuecomment-7370022413)
+
+Active task is X-FE-004 ([#524](https://github.com/Suthankan1/voltgrid/issues/524)) on `test/browser-session-lifecycle`. The [browser lifecycle matrix](../../audit/current-head/evidence/X-FE-004-browser-session-lifecycle.md) covers real sign-in, safe return paths, expiry, revocation, stale actions, shared sessions and replica restart. After owner merge and issue closure, advance to C-DRV01-01 ([#525](https://github.com/Suthankan1/voltgrid/issues/525)).
 
 AUD-NEW-012-DB ([#988](https://github.com/Suthankan1/voltgrid/issues/988)) merged through #595. The database contract passed five PostgreSQL cases in the checked merge candidate, whose tree matches main. The five database contract cases also passed on the resumed baseline. Production rollout remains under #520. [Closure evidence for #988](https://github.com/Suthankan1/voltgrid/issues/988#issuecomment-7369280088)
 

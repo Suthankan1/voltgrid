@@ -34,7 +34,7 @@ test("current membership controls an active browser session", async ({ page, bas
     expect(await session()).toEqual({ authenticated: false, user: null });
     const pageResponse = await page.request.get("/stations", { maxRedirects: 0, timeout: 5_000 });
     expect(pageResponse.status()).toBe(307);
-    expect(pageResponse.headers().location).toBe("/login");
+    expect(pageResponse.headers().location).toBe("/login?returnTo=%2Fstations");
 
     await setMembership("ORG_OWNER");
     expect(await session()).toEqual({ authenticated: false, user: null });

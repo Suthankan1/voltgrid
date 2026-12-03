@@ -37,7 +37,7 @@ function loadTs(relPath) {
 }
 
 const { createAuthStore, createMemoryAuthStore } = loadTs("auth-store.ts");
-const { ADMIN_NAV_ITEMS, resolveRouteMeta } = loadTs("routes.ts");
+const { ADMIN_NAV_ITEMS, resolveRouteMeta, operatorReturnPath } = loadTs("routes.ts");
 
 test("opaque session handles resolve only while their record is active", () => {
   const sessions = createAuthStore(3);
@@ -136,4 +136,14 @@ test("resolveRouteMeta correctly resolves admin and login breadcrumbs", () => {
   const loginMeta = resolveRouteMeta("/login");
   assert.equal(loginMeta.activeNav, null);
   assert.equal(loginMeta.breadcrumbs[1].label, "Sign in");
+});
+
+
+test("operator sign-in returns to recognized routes without echoing unsafe destinations", () => {
+  assert.equal(operatorReturnPath("/stations/CP-1?transaction=private"), "/stations/CP-1");
+  assert.equal(operatorReturnPath("/admin/audit"), "/admin/audit");
+  assert.equal(operatorReturnPath("/sessions/CP-1/TX-1"), "/sessions/CP-1/TX-1");
+  for (const value of ["/login", "/api/auth/logout", "//example.test/stations", "https://example.test/stations", "/unrecognized"]) {
+    assert.equal(operatorReturnPath(value), "/");
+  }
 });
