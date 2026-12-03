@@ -38,7 +38,10 @@ def check_file(path: Path) -> list[str]:
     elif not re.search(r"contents:\s*read", text):
         errors.append(f"{rel}: expected `contents: read` somewhere in permissions")
 
-    for match in re.finditer(r"^([A-Za-z0-9_-]+):\s*write\s*$", text, re.M):
+    if re.search(r"^[ \t]*permissions:[ \t]*write-all(?:[ \t]*#.*)?[ \t]*$", text, re.M):
+        errors.append(f"{rel}: broad `permissions: write-all` is not allowed")
+
+    for match in re.finditer(r"^[ \t]*([A-Za-z0-9_-]+):[ \t]*write(?:[ \t]*#.*)?[ \t]*$", text, re.M):
         perm = match.group(1)
         if perm not in WRITE_PERM_ALLOWLIST:
             errors.append(f"{rel}: unexpected write permission `{perm}: write`")
