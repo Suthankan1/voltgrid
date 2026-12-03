@@ -2,9 +2,9 @@
 
 ## Batch 002 delivery checkpoint
 
-Active task CI-006 ([#532](https://github.com/Suthankan1/voltgrid/issues/532)), scoped branch `docs/main-concurrency-verification`, baseline `b88914004f89caab1a533ad5418c5ea7df9161a7`. See the [main concurrency evidence](../../audit/current-head/evidence/CI-006-main-concurrency-verification.md). Obtain the candidate PR with `gh pr view docs/main-concurrency-verification --repo Suthankan1/voltgrid --json number,headRefOid,reviewDecision,url`.
+Active task CI-007 ([#533](https://github.com/Suthankan1/voltgrid/issues/533)), scoped branch `docs/driver-quality-verification`, baseline `9445f1ae154a3b18494c66c7b97f5a65ea24f483`. See the [Driver quality evidence](../../audit/current-head/evidence/CI-007-driver-quality-verification.md). Obtain the candidate PR with `gh pr view docs/driver-quality-verification --repo Suthankan1/voltgrid --json number,headRefOid,reviewDecision,url`.
 
-The owner merged CI-001 through CI-004 in PRs #1132 through #1135 with their tested trees. CI-004 merge `b88914004f89caab1a533ad5418c5ea7df9161a7` passed all three native main workflows. Issues #528 through #531 remain open for independent review reconciliation. The original workspace's untracked `docs/programme/completion-2026-12-02/` directory is preserved. [CI-004 merge and browser evidence](https://github.com/Suthankan1/voltgrid/issues/531#issuecomment-7373939445)
+The owner merged CI-001 through CI-006 in PRs #1132 through #1136 with their tested trees. CI-006 merge `9445f1ae154a3b18494c66c7b97f5a65ea24f483` passed all three native main workflows. Issues #528 through #532 remain open for independent review reconciliation. The original workspace's untracked `docs/programme/completion-2026-12-02/` directory is preserved. [CI-006 merge evidence](https://github.com/Suthankan1/voltgrid/issues/532#issuecomment-7376981110)
 
 GitHub reported active rules from ruleset 28591373, including deletion and force-push protection, PRs with resolved conversations, and six strict GitHub Actions check contexts. The ruleset still specifies zero approving reviews and omits the branch-name and release-result contexts from the proposed required set. Owner reconciliation remains #527. #520 remains open under B-SESSION.
 

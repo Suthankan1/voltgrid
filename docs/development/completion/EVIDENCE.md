@@ -95,7 +95,7 @@ The five existing database tests passed again using `python3 integration-tests/b
 ## Driver Web regression evidence
 
 - AUD-NEW-002. Private Driver Web callers derive bearer and organization headers from the active session in `apps/driver-web/src/lib/auth.ts`. The current source has no runtime reads of the two retired environment fallbacks. The focused Driver Web tests above verified the private request behavior and anonymous chrome. The full local `pnpm test` on `6409cf12` passed 126 tests with zero failures or skips. [PR #481](https://github.com/Suthankan1/voltgrid/pull/481) · [Driver Web CI](https://github.com/Suthankan1/voltgrid/actions/runs/46955159823)
-- AUD-NEW-004 and CI-007. The current workflow and Driver Web tree are identical to those at `4c30aa9b5cb1bf89f5694bce334525b440cc88ef`. The hosted push run passed frozen install, unit tests, lint, typecheck, build and Chromium. The Playwright log reports six successful browser and accessibility tests. Authenticated journeys remain outside this evidence. [PR #480](https://github.com/Suthankan1/voltgrid/pull/480) · [PR #507](https://github.com/Suthankan1/voltgrid/pull/507) · [Driver Web CI](https://github.com/Suthankan1/voltgrid/actions/runs/46955159823)
+- AUD-NEW-004 and CI-007. The earlier verification used workflow and Driver Web source at `4c30aa9b5cb1bf89f5694bce334525b440cc88ef`. The hosted push run passed frozen install, unit tests, lint, typecheck, build and Chromium. The Playwright log reports six successful browser and accessibility tests. Authenticated journeys remain outside this evidence. [PR #480](https://github.com/Suthankan1/voltgrid/pull/480) · [PR #507](https://github.com/Suthankan1/voltgrid/pull/507) · [Driver Web CI](https://github.com/Suthankan1/voltgrid/actions/runs/46955159823)
 
 ## Operations regression evidence
 
@@ -149,3 +149,7 @@ At `878303321aac6234aed98ec5601670f69f441c60`, the [viewport evidence](../../aud
 ## Batch 002 CI-006 main concurrency verification
 
 At `b88914004f89caab1a533ad5418c5ea7df9161a7`, the [concurrency audit](../../audit/current-head/evidence/CI-006-main-concurrency-verification.md) checked all twelve workflows and ten reusable calls. Four pairs of overlapping first-attempt runs across adjacent main revisions completed successfully. One pair used the current Operator run-ID policy. The latest adjacent main CodeQL and Security Scanning runs also passed. Eight release-gate fixtures passed, including cancellation handling. The audit documents where verification comes from source rather than overlapping runs. #543 retains independent acceptance criteria.
+
+## Batch 002 CI-007 Driver quality gate verification
+
+At `9445f1ae154a3b18494c66c7b97f5a65ea24f483`, the [Driver gate evidence](../../audit/current-head/evidence/CI-007-driver-quality-verification.md) traces the native workflow, its release reuse and the authenticated fixture. The frozen install, build, typecheck, lint, production dependency audit, 130 unit tests and six Chromium desktop/mobile cases passed locally. Negative startup and sign-in probes and 13 gate and membership fixtures passed. Equivalent-source hosted release jobs from #1130 passed the authenticated journey and shared-session tests. No test or workflow changes were needed.
