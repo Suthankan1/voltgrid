@@ -1,6 +1,6 @@
 # Execution checkpoint
 
-Verified remote main at `773ef1d3357d66b75428ec230c9a197724371f64` after the owner merged [frontend client PR #1124](https://github.com/Suthankan1/voltgrid/pull/1124) on 2026-12-03.
+Verified remote main at `081ebbb653871cd90c5ef2911095815702a19312` after the owner merged [browser lifecycle PR #1125](https://github.com/Suthankan1/voltgrid/pull/1125) on 2026-12-03.
 
 [GitHub issue mapping](GITHUB-ISSUES.csv) records all 600 canonical tasks. Read [the mapping conventions](README.md#github-issue-mapping) and [verification evidence](EVIDENCE.md#batch-001-github-issue-verification) before changing issue links or queue positions.
 
@@ -18,7 +18,9 @@ X-FE-002 merged through #1123. All 57 reported checks passed after one failed-jo
 
 X-FE-003 merged through #1124. The PR, release candidate and main have the same tree. All 59 reported PR checks passed after one native Chromium installation retry. All 39 release jobs and five main workflows passed. [Closure evidence for #523](https://github.com/Suthankan1/voltgrid/issues/523#issuecomment-7370022413)
 
-Active task is X-FE-004 ([#524](https://github.com/Suthankan1/voltgrid/issues/524)) on `test/browser-session-lifecycle`. The [browser lifecycle matrix](../../audit/current-head/evidence/X-FE-004-browser-session-lifecycle.md) covers real sign-in, safe return paths, expiry, revocation, stale actions, shared sessions and replica restart. After owner merge and issue closure, advance to C-DRV01-01 ([#525](https://github.com/Suthankan1/voltgrid/issues/525)).
+X-FE-004 merged through #1125. The same-tree hosted candidate passed eight production-browser and shared-session cases. All 58 reported PR checks and 39 release jobs passed. [Closure evidence for #524](https://github.com/Suthankan1/voltgrid/issues/524#issuecomment-7370285756)
+
+Active task is C-DRV01-01 ([#525](https://github.com/Suthankan1/voltgrid/issues/525)) on `docs/driver-pwa-acceptance-trace`. The [Driver PWA trace](../../audit/current-head/evidence/C-DRV01-01-driver-pwa-acceptance-trace.md) maps every original #30 criterion to current source, runtime evidence and existing follow-up issues. The original #30 acceptance is partial. Advance to C-DRV01-06 ([#526](https://github.com/Suthankan1/voltgrid/issues/526)) after the trace PR merges.
 
 AUD-NEW-012-DB ([#988](https://github.com/Suthankan1/voltgrid/issues/988)) merged through #595. The database contract passed five PostgreSQL cases in the checked merge candidate, whose tree matches main. The five database contract cases also passed on the resumed baseline. Production rollout remains under #520. [Closure evidence for #988](https://github.com/Suthankan1/voltgrid/issues/988#issuecomment-7369280088)
 
