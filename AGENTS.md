@@ -83,7 +83,7 @@ The release-candidate workflow is the authoritative aggregate for applicable ful
 
 - Use the GitHub MCP plugin to inspect repositories, issues, pull requests and review feedback. Use `cursor-github` for GitHub Actions, workflow runs, CI checks and job logs. If the relevant MCP capability is unavailable, use the authenticated `gh` CLI. Keep tokens and credentials out of commands, output, comments and artifacts.
 - Preserve the existing Cursor SSH commit-signing configuration. Sign each commit before pushing it, then verify that GitHub marks each pushed commit as verified. Record its SHA and signature status in the PR evidence.
-- After every push, monitor the required checks for the new revision and inspect Codex review feedback. Remediate valid findings and verify the fix before resolving their threads. Keep the task open while required checks are pending or unsuccessful, or review findings remain unresolved.
+- After every push, monitor the required checks for the new revision and inspect Codex review feedback. Verify that the completed review identifies the current PR head commit; a completed review of an earlier SHA is stale. If no review is triggered for the latest revision, request `@codex review` on the PR and verify the resulting review SHA before proceeding. Reassess affected changes if the base branch changes materially. Remediate valid findings and verify the fix before resolving their threads; document evidence for any finding determined not to apply. Keep the task open while required checks are pending or unsuccessful, the required review is missing or stale, or review findings remain unresolved.
 - Keep branch protection and security checks enabled. Merge only with explicit user approval and once the independent review and delivery gates above are satisfied.
 
 ## 6. Evidence and canonical tracking
@@ -114,9 +114,16 @@ Local and isolated software verification may continue where independent of block
 
 ### Code review guidelines
 
-Review the PR against its base. Follow the affected path through callers, consumers, storage and applicable ADRs to establish whether a defect is reachable. Include an existing defect if the change makes it reachable. Omit unrelated defects, speculative risks, style preferences and refactors without a concrete impact.
+Review the PR diff against its base branch and inspect the relevant surrounding code, callers, consumers, tests, contracts, storage and applicable ADRs to establish whether a defect is reachable or a material regression is introduced. Compare the behavior before and after the change; include an existing defect if the change makes it reachable. Focus on correctness, security, reliability, performance, maintainability, architectural boundaries and meaningful regression-test gaps. Omit unrelated defects, speculative risks, style preferences and refactors without a concrete impact.
 
-Use native GitHub review comments for `[P0]` (critical) and `[P1]` (high-priority) defects. Anchor each finding to the smallest actionable changed line range. Give it a short priority-tagged title, then state the triggering input or failure, the observed or source-supported consequence and a practical fix. Consolidate symptoms with one cause. A clean review needs no findings. Report tests as executed only when you actually ran them, and identify hosted evidence by its tested revision. For a suspected vulnerability, follow [private disclosure](SECURITY.md#reporting-a-vulnerability-privately) before commenting. Keep credentials, customer information and exploit details out of public comments.
+Use native GitHub review comments for actionable `[P0]`, `[P1]` and `[P2]` findings supported by concrete evidence. Calibrate priority to the demonstrated impact and likelihood:
+
+- `[P0]` — critical: a release-blocking defect with catastrophic or widespread consequences, such as severe unauthorized access, irreversible data loss or financial integrity failure.
+- `[P1]` — high: a serious correctness, security, reliability or compatibility regression that should be fixed before merge.
+- `[P2]` — medium: a concrete, nontrivial defect or targeted improvement with an identifiable impact on behavior, operational reliability, performance, maintainability, architecture or regression protection. Explain why the current change creates or exposes that impact; do not flag test gaps or maintainability concerns based on preference alone.
+- `[P3]` — low: cosmetic or minor polish; omit by default unless it has a material consequence that warrants a higher priority.
+
+Anchor each finding to the smallest actionable changed line range. Give it a short priority-tagged title, then explain the affected behavior, triggering input or failure, root cause, observed or source-supported consequence and a practical fix. Consolidate symptoms with one cause. A clean review needs no findings; never manufacture comments to satisfy a quota. A completed review without findings is not proof of correctness, test execution or independent approval. Report tests as executed only when you actually ran them, and identify hosted evidence by its tested revision. For a suspected vulnerability, follow [private disclosure](SECURITY.md#reporting-a-vulnerability-privately) before commenting. Keep credentials, customer information and exploit details out of public comments.
 
 Apply the checks below to the paths the PR affects.
 
