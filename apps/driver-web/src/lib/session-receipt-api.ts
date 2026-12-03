@@ -153,6 +153,7 @@ export async function getSessionReceipt(
         variables: { organizationId: org, receiptId: id },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) {
@@ -168,7 +169,13 @@ export async function getSessionReceipt(
         detail: "Receipt could not be loaded.",
       };
     }
-    if (payload.data?.sessionReceipt == null) {
+    if (!payload.data || !Object.hasOwn(payload.data, "sessionReceipt")) {
+      return {
+        state: "unavailable",
+        detail: "Receipt could not be loaded.",
+      };
+    }
+    if (payload.data.sessionReceipt === null) {
       return { state: "missing", detail: "Receipt not found for tenant" };
     }
     const receipt = parseReceipt(payload.data.sessionReceipt);

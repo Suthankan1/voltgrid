@@ -130,6 +130,7 @@ export async function getDriverLocalization(input?: {
         variables: { organizationId, locale },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 

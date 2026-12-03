@@ -212,6 +212,7 @@ export async function getCommissioningSnapshot(input: {
         },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 

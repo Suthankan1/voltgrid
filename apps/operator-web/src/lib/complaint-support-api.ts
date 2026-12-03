@@ -1,4 +1,4 @@
-import { getAuthHeaders } from "./auth";
+import { getAuthHeaders, getMutationAuthHeaders } from "./auth";
 import type { ComplaintCategory } from "./complaint-support-policy";
 
 export type ComplaintSupportStatus = {
@@ -124,6 +124,7 @@ export async function getComplaintSupportStatus(
         variables: { organizationId: organizationId ?? null },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) {
@@ -161,14 +162,19 @@ export async function intakeComplaint(
     return { state: "unavailable", message: "Idempotency key is required." };
   }
   try {
+    const authHeaders = await getMutationAuthHeaders();
+    const organizationId = authHeaders?.["X-Tenant-Id"];
+    if (!authHeaders || !organizationId || (input.organizationId && input.organizationId !== organizationId)) {
+      return { state: "unavailable", message: "An active session for this organization is required." };
+    }
     const response = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(await getAuthHeaders()) },
+      headers: { "Content-Type": "application/json", ...authHeaders },
       body: JSON.stringify({
         query: INTAKE_MUTATION,
         variables: {
           input: {
-            organizationId: input.organizationId ?? null,
+            organizationId,
             idempotencyKey: input.idempotencyKey,
             category: input.category,
             subject,
@@ -183,6 +189,7 @@ export async function intakeComplaint(
         },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) {
@@ -190,24 +197,17 @@ export async function intakeComplaint(
     }
     const payload = await response.json();
     if (payload.errors?.length) {
-      const message =
-        typeof payload.errors[0]?.message === "string"
-          ? payload.errors[0].message
-          : "Complaint intake was rejected.";
-      return { state: "unavailable", message };
+      return { state: "unavailable", message: "Complaint intake was rejected." };
     }
     const result = parseResult(payload.data?.intakeComplaint);
     if (!result) {
       throw new Error("Invalid response");
     }
     return { state: "accepted", result };
-  } catch (error) {
+  } catch {
     return {
       state: "unavailable",
-      message:
-        error instanceof Error && error.message
-          ? error.message
-          : "Complaint intake could not reach Operations Service.",
+      message: "Complaint intake could not be confirmed.",
     };
   }
 }

@@ -193,6 +193,7 @@ export async function getComplianceRegistrySnapshot(
         variables: { organizationId },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 

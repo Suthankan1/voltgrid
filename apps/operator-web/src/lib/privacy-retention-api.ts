@@ -133,6 +133,7 @@ export async function getPrivacyRetentionSnapshot(
         variables: { organizationId, retentionWindowHours },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 

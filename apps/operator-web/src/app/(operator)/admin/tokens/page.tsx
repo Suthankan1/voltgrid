@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import {
   assignAuthorizationTokenAction,
   getAuthorizationTokens,
@@ -19,8 +20,8 @@ export const dynamic = "force-dynamic";
 
 export default async function AuthorizationTokensPage() {
   const session = await getSession();
-  const organizationId =
-    session.user?.activeOrganizationId || "org_voltgrid_default";
+  if (!session.user) redirect("/login");
+  const organizationId = session.user.activeOrganizationId;
   const tokens = await getAuthorizationTokens(organizationId);
   const gate = interpretRfidTokenGate(DISABLED_RFID_TOKEN_GATE);
 
@@ -127,7 +128,9 @@ export default async function AuthorizationTokensPage() {
         <h2 className="mb-4 text-base font-semibold text-[color:var(--vg-text-primary)]">
           Organization tokens
         </h2>
-        {tokens.length === 0 ? (
+        {tokens === null ? (
+          <p role="status">Authorization tokens could not be loaded.</p>
+        ) : tokens.length === 0 ? (
           <p className="py-6 text-center text-sm text-[color:var(--vg-text-secondary)]">
             No tokens issued for this organization yet.
           </p>

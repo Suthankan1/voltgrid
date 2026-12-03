@@ -158,6 +158,7 @@ export async function getSiteGeospatialSnapshot(
         variables: { organizationId: org },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 

@@ -104,6 +104,7 @@ export async function getOperationsSnapshot(after?: string, status?: Operational
       headers: { "Content-Type": "application/json", ...await getAuthHeaders() },
       body: JSON.stringify({ query: QUERY, variables: { after: after ?? null, status: status ?? null } }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) throw new Error("HTTP failure");
@@ -147,6 +148,7 @@ export async function getDiagnosticsPage(
         variables: { after, status },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 
@@ -235,6 +237,7 @@ export async function getStationOperationalStatus(
         variables: { stationId },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 
@@ -262,7 +265,7 @@ export async function getStationOperationalStatus(
     }
 
     const parsed = parseProjectedStationRecord(payload.data.stationStatus);
-    if (!parsed) {
+    if (!parsed || parsed.stationId !== stationId) {
       return {
         state: "unavailable",
         message: "Operations data could not be loaded. Try again shortly.",

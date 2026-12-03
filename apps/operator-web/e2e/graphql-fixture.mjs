@@ -1,6 +1,9 @@
 import { createServer } from 'node:http';
 const registered = new Map();
 let membership = "ORG_OWNER";
+let organizationList = "SINGLE";
+const currentOrg = { id: "org_fixture_a", name: "Test Operations", status: "ACTIVE" };
+const otherOrg = { id: "org_fixture_b", name: "Other Operations", status: "ACTIVE" };
 let ticketPagingConfigured = true;
 let outboxPagingConfigured = true;
 let maintenancePagingConfigured = true;
@@ -44,6 +47,16 @@ const transaction = {stationId:'CP-1',transactionId:'TX-1',evseId:1,connectorId:
 const completeness = {status:'COMPLETE',firstSequenceNumber:0,lastSequenceNumber:2,missingSequenceNumbers:[]};
 createServer(async (req,res) => {
  const url = new URL(req.url, "http://127.0.0.1");
+ if (url.pathname === "/__organizations" && req.method === "POST") {
+  const state = url.searchParams.get("state");
+  if (!["SINGLE", "EMPTY", "UNAVAILABLE", "MALFORMED", "ALTERNATIVE", "MULTIPLE"].includes(state)) {
+   res.writeHead(400).end();
+   return;
+  }
+  organizationList = state;
+  res.writeHead(204).end();
+  return;
+ }
  if (url.pathname === "/__risk-pagination" && req.method === "POST") {
   riskPagingConfigured = url.searchParams.get("configured") !== "false";
   res.writeHead(204).end();
@@ -81,7 +94,9 @@ createServer(async (req,res) => {
  }
  if (url.pathname === "/api/operator/organization-access") {
   const organizationId = url.searchParams.get("organizationId");
-  if (organizationId !== "org_fixture_a" || !req.headers.authorization?.startsWith("Bearer ")) {
+  const hasMembership = organizationId === currentOrg.id ||
+    (organizationId === otherOrg.id && ["ALTERNATIVE", "MULTIPLE"].includes(organizationList));
+  if (!hasMembership || !req.headers.authorization?.startsWith("Bearer ")) {
    res.writeHead(403).end();
    return;
   }
@@ -98,7 +113,17 @@ createServer(async (req,res) => {
  let body='';for await(const chunk of req) body+=chunk;
  const {query,variables={}}=JSON.parse(body);
  let data;
- if(query.includes('GetOrganizations')) data={organizations:[{id:'org_fixture_a',name:'Test Operations',status:'ACTIVE'}]};
+ if(query.includes('GetOrganizations')) {
+  if (organizationList === "UNAVAILABLE") { res.writeHead(503).end(); return; }
+  const organizations = {
+   SINGLE: [currentOrg],
+   EMPTY: [],
+   MALFORMED: [null],
+   ALTERNATIVE: [otherOrg],
+   MULTIPLE: [currentOrg, otherOrg, { id: "inactive-fixture", name: "Inactive", status: "INACTIVE" }],
+  };
+  data = {organizations: organizations[organizationList]};
+ }
  else if(query.includes('OperatorRegister')) {
   const input=variables.input;
   if(registered.has(input.id)) {res.setHeader('Content-Type','application/json');res.end(JSON.stringify({errors:[{message:`Station already exists: ${input.id}`}]}));return;}

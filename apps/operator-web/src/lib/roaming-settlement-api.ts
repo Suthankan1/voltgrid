@@ -177,6 +177,7 @@ export async function getRoamingSettlementSnapshot(
         variables: { organizationId: org },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 

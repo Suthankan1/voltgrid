@@ -153,6 +153,7 @@ export async function getRefundSnapshot(
           : { organizationId },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 

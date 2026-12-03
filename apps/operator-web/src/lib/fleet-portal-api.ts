@@ -121,6 +121,7 @@ export async function getFleetPortalSnapshot(
         variables: { organizationId },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 

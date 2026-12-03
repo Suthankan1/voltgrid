@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ADMIN_NAV_ITEMS } from "@/lib/routes";
 import { getOrganizations, getAdministrativeAuditEvents } from "@/lib/admin-api";
 import { getSession } from "@/lib/auth";
@@ -9,7 +10,8 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminHubPage() {
   const session = await getSession();
-  const currentOrgId = session.user?.activeOrganizationId || "org_voltgrid_default";
+  if (!session.user) redirect("/login");
+  const currentOrgId = session.user.activeOrganizationId;
 
   const organizations = await getOrganizations();
   const auditEvents = await getAdministrativeAuditEvents(currentOrgId, 0, 5);
@@ -28,7 +30,8 @@ export default async function AdminHubPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           label="Tenant Organizations"
-          value={organizations.length}
+          value={organizations?.length}
+          unknownLabel="Unavailable"
           href="/admin/organizations"
         />
         <MetricCard
@@ -38,12 +41,14 @@ export default async function AdminHubPage() {
         />
         <MetricCard
           label="Your Effective Role"
-          value={session.user?.roles?.[0] || "OPERATOR"}
+          value={session.user.roles[0]}
+          unknownLabel="Unavailable"
           href="/admin/members"
         />
         <MetricCard
           label="Audit Events (Org)"
-          value={auditEvents.totalElements}
+          value={auditEvents?.totalElements}
+          unknownLabel="Unavailable"
           href="/admin/audit"
         />
       </div>
@@ -91,7 +96,9 @@ export default async function AdminHubPage() {
           </Link>
         </div>
 
-        {auditEvents.content.length === 0 ? (
+        {auditEvents === null ? (
+          <p role="status">Administrative audit events could not be loaded.</p>
+        ) : auditEvents.content.length === 0 ? (
           <p className="py-6 text-center text-sm text-[color:var(--vg-text-secondary)]">
             No administrative events recorded yet for this organization.
           </p>

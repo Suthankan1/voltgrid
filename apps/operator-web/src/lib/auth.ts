@@ -355,7 +355,7 @@ export async function getMutationAuthHeaders() {
 
 export async function getAuthHeaders(): Promise<Record<string, string>> {
   const session = await getSession();
-  if (!session.token || !session.user) return {};
+  if (!session.token || !session.user) throw new Error("An active operator session is required.");
   return {
     Authorization: `Bearer ${session.token}`,
     "X-Tenant-Id": session.user.activeOrganizationId,

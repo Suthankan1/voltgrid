@@ -79,6 +79,7 @@ export async function getDriverShellStatus(
         variables: { organizationId: org },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 

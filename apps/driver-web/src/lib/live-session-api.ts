@@ -209,6 +209,7 @@ export async function getDriverLiveSession(input?: {
         },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) {
@@ -225,11 +226,18 @@ export async function getDriverLiveSession(input?: {
     if (payload.errors?.length) {
       return {
         state: "unavailable",
-        message: payload.errors.map(e => e.message ?? "GraphQL error").join("; "),
+        message: "Live session data could not be loaded.",
         interpretation: interpretLiveSessionSnapshot(null),
       };
     }
-    if (payload.data?.driverLiveSession == null) {
+    if (!payload.data || !Object.hasOwn(payload.data, "driverLiveSession")) {
+      return {
+        state: "unavailable",
+        message: "Live session data could not be loaded.",
+        interpretation: interpretLiveSessionSnapshot(null),
+      };
+    }
+    if (payload.data.driverLiveSession === null) {
       return {
         state: "missing",
         message: "No live session projection for the configured station/transaction.",
@@ -251,10 +259,10 @@ export async function getDriverLiveSession(input?: {
       interpretation,
       statusLabel: offlineSessionStatusLabel(session.measurementFreshness),
     };
-  } catch (error) {
+  } catch {
     return {
       state: "unavailable",
-      message: error instanceof Error ? error.message : "Station GraphQL unreachable",
+      message: "Live session data could not be loaded.",
       interpretation: interpretLiveSessionSnapshot(null),
     };
   }
