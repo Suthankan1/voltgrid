@@ -15,6 +15,12 @@ Read [CHECKPOINT.md](CHECKPOINT.md), [TASKS.csv](TASKS.csv), [BLOCKERS.md](BLOCK
 
 Import: 595 unique task IDs (91 engineering, 416 product, 64 cross-cutting, 12 CI, 12 audit). The historical 531-row CSV omitted all 64 X-* tasks. All old IDs preserved. Source links are repository-relative paths plus line numbers at the baseline. No temporary file needed. Initial rows are not claims of missing code or completed acceptance; merged work is candidate evidence only.
 
+## GitHub issue mapping
+
+[GITHUB-ISSUES.csv](GITHUB-ISSUES.csv) maps each task to its GitHub issue. `Triage` positions come from the live issue bodies and preserve #517–#526 as the first ten. `Ledger row` is the one-based data row in TASKS.csv when the issue has no verified triage position. Check dependencies before selecting work.
+
+The parent column follows the canonical ledger and the corresponding delimited GitHub index. AUD-NEW-012 (#520) and AUD-NEW-011 (#521) are indexed under #64 and reference engineering issues #4 and #7 respectively. The database and runtime children (#988 and #989) are indexed under #4 and link back to #520.
+
 ## Ledger fields
 
 task_id is immutable; preserve parent IDs when splitting. feature_id and issue identify scope (#64 for cross-cutting). title, description, acceptance and source retain task requirements. targets and dependencies must be refined from code; blanks mean untriaged, not necessarily none. Dependencies are semicolon-separated IDs. Product rows initially depend on their own -01 trace; full ordering remains to be reconciled. Priority P0–P3 or UNTRIAGED.
