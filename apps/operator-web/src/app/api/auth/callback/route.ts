@@ -4,6 +4,7 @@ import {
   SESSION_COOKIE_NAME, SESSION_MAX_AGE, issueBrowserSession, verifiedSession,
 } from "@/lib/auth";
 import { appOrigin, getProvider, oidc } from "@/lib/oidc";
+import { operatorReturnPath } from "@/lib/routes";
 
 export async function GET(request: NextRequest) {
   const id = request.cookies.get(LOGIN_COOKIE_NAME)?.value;
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest) {
     );
     const prior = request.cookies.get(SESSION_COOKIE_NAME)?.value;
     const sessionId = await issueBrowserSession(session, prior);
-    const response = NextResponse.redirect(new URL("/", appOrigin()), { headers: PRIVATE_HEADERS });
+    const response = NextResponse.redirect(new URL(operatorReturnPath(login.returnPath), appOrigin()), { headers: PRIVATE_HEADERS });
     response.cookies.set(LOGIN_COOKIE_NAME, "", cookieOptions(0));
     response.cookies.set(SESSION_COOKIE_NAME, sessionId, cookieOptions(SESSION_MAX_AGE));
     return response;

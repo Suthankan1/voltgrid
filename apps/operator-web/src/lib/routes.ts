@@ -708,6 +708,15 @@ export function sanitizeInternalReturnPath(
   }
 }
 
+export function operatorReturnPath(candidate: string | null | undefined): string {
+  const path = sanitizeInternalReturnPath(candidate).split(/[?#]/, 1)[0];
+  const destinations = ["/admin", ...NAV_ITEMS.map(item => item.href), ...ADMIN_NAV_ITEMS.map(item => item.href)];
+  if (destinations.includes(path) || ["/stations/", "/sessions/", "/transactions/"].some(prefix => path.startsWith(prefix))) {
+    return path;
+  }
+  return "/";
+}
+
 export function sanitizeStationsReturnPath(
   candidate: string | string[] | null | undefined,
 ): string | null {

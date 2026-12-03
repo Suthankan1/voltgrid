@@ -111,7 +111,7 @@ try {
   const [browserRevoke, operationsRevoke] = await Promise.all([browserCheck, operationsCheck]);
   const deniedPage = await page.request.get(web + "/stations", { maxRedirects: 0 });
   assert.equal(deniedPage.status(), 307);
-  assert.equal(deniedPage.headers().location, "/login");
+  assert.equal(deniedPage.headers().location, "/login?returnTo=%2Fstations");
   console.log(JSON.stringify({
     browserDowngradeMs: Math.round(browserDowngrade),
     browserRevokeMs: Math.round(browserRevoke),

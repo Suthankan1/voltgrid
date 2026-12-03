@@ -17,7 +17,7 @@ try {
   };
 
   await page.goto(base);
-  await page.waitForURL(base + "/login");
+  await page.waitForURL(url => url.origin === base && url.pathname === "/login");
   assert.equal((await currentSession()).authenticated, false);
   console.log("Anonymous console and session denied");
 
@@ -55,7 +55,7 @@ try {
   console.log("Organization switch changed both the database role and station results");
 
   await page.getByRole("button", { name: "Sign out" }).click();
-  await page.waitForURL(base + "/login");
+  await page.waitForURL(url => url.origin === base && url.pathname === "/login");
   assert.equal((await currentSession()).authenticated, false);
   console.log("Logout invalidated the browser session");
 

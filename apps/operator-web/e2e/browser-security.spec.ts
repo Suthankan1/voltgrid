@@ -47,7 +47,7 @@ test("operator responses stay private and browser state contains an opaque handl
     expect(await response.json()).toEqual({ authenticated: false, user: null });
     const stations = await anonymous.request.get("/stations", { maxRedirects: 0 });
     expect(stations.status()).toBe(307);
-    expect(stations.headers().location).toBe("/login");
+    expect(stations.headers().location).toBe("/login?returnTo=%2Fstations");
   } finally {
     await anonymous.close();
   }

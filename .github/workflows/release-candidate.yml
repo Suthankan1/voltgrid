@@ -176,7 +176,11 @@ jobs:
       - run: pnpm --dir apps/operator-web install --frozen-lockfile
       - run: pnpm --dir apps/driver-web install --frozen-lockfile
       - run: pnpm --dir apps/operator-web exec playwright install --with-deps chromium
+      - run: pnpm --dir apps/operator-web build
+      - run: pnpm --dir apps/driver-web build
       - run: node --test integration-tests/browser-sessions/test-postgres-runtime.mjs
+        env:
+          VOLTGRID_BROWSER_PAGES: "1"
 
   telemetry:
     needs: scope
