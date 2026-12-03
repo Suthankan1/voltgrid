@@ -145,3 +145,7 @@ At `9527e6c0726e1603392013b6a77de9c161fb2cc4`, the [timing audit](../../audit/cu
 ## Batch 002 CI-004 Operator viewport verification
 
 At `878303321aac6234aed98ec5601670f69f441c60`, the [viewport evidence](../../audit/current-head/evidence/CI-004-operator-viewport-verification.md) traces the existing #478 fix through the current Operator source. The local production build, typecheck, 471 unit tests, 19 Chromium cases and 18 WebKit cases passed. Local Firefox stopped before app navigation due to its temporary profile error. The equivalent-source hosted release passed all nine Operator jobs, including 18 Firefox and 18 WebKit cases. The exact-baseline Operator dispatch provides a current hosted check. #544 retains its own acceptance criteria.
+
+## Batch 002 CI-006 main concurrency verification
+
+At `b88914004f89caab1a533ad5418c5ea7df9161a7`, the [concurrency audit](../../audit/current-head/evidence/CI-006-main-concurrency-verification.md) checked all twelve workflows and ten reusable calls. Four pairs of overlapping first-attempt runs across adjacent main revisions completed successfully. One pair used the current Operator run-ID policy. The latest adjacent main CodeQL and Security Scanning runs also passed. Eight release-gate fixtures passed, including cancellation handling. The audit documents where verification comes from source rather than overlapping runs. #543 retains independent acceptance criteria.
