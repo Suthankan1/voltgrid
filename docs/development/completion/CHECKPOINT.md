@@ -2,9 +2,9 @@
 
 ## Batch 002 delivery checkpoint
 
-Active task CI-002 ([#529](https://github.com/Suthankan1/voltgrid/issues/529)), scoped branch `docs/ci-failure-register`, baseline `196d7205f9bc5dcd175abdb34df70ce822b51fb6`. See the [CI failure register](../../audit/current-head/CI-002-failure-register.md) and [validation record](EVIDENCE.md#batch-002-ci-002-failure-register). Obtain the candidate PR with `gh pr view docs/ci-failure-register --repo Suthankan1/voltgrid --json number,headRefOid,reviewDecision,url`.
+Active task CI-003 ([#530](https://github.com/Suthankan1/voltgrid/issues/530)), scoped branch `docs/ci-merge-timing-audit`, baseline `9527e6c0726e1603392013b6a77de9c161fb2cc4`. See the [timing audit](../../audit/current-head/CI-003-merge-check-timing.md) and [validation record](EVIDENCE.md#batch-002-ci-003-merge-and-check-timing-audit). Obtain the candidate PR with `gh pr view docs/ci-merge-timing-audit --repo Suthankan1/voltgrid --json number,headRefOid,reviewDecision,url`.
 
-The owner merged CI-001 as `196d7205f9bc5dcd175abdb34df70ce822b51fb6` with the exact tested tree. Issue #528 remains open pending independent review reconciliation. The original workspace's untracked `docs/programme/completion-2026-12-02/` directory is preserved. [CI-001 merge evidence](https://github.com/Suthankan1/voltgrid/issues/528#issuecomment-7372501890)
+The owner merged CI-001 as `196d7205f9bc5dcd175abdb34df70ce822b51fb6` and CI-002 as `9527e6c0726e1603392013b6a77de9c161fb2cc4`. Both match their hosted test trees. Issues #528 and #529 remain open pending independent review reconciliation. The original workspace's untracked `docs/programme/completion-2026-12-02/` directory is preserved. [CI-001 merge evidence](https://github.com/Suthankan1/voltgrid/issues/528#issuecomment-7372501890) · [CI-002 merge evidence](https://github.com/Suthankan1/voltgrid/issues/529#issuecomment-7373222465)
 
 GitHub reported active rules from ruleset 28591373, including deletion and force-push protection, PRs with resolved conversations, and six strict GitHub Actions check contexts. The ruleset still specifies zero approving reviews and omits the branch-name and release-result contexts from the proposed required set. Owner reconciliation remains #527. #520 remains open under B-SESSION.
 
