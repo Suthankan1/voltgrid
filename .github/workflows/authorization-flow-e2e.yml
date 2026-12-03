@@ -51,6 +51,20 @@ jobs:
       - name: Show Java version
         run: java --version
 
+      - name: Cache Maven wrapper
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.m2/wrapper
+          key: ${{ runner.os }}-mvnw-authorization-flow-${{ hashFiles('services/authorization-service/.mvn/wrapper/maven-wrapper.properties', 'services/station-service/.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-mvnw-
+
+      - name: Verify Maven bootstrap retry classification
+        run: python3 integration-tests/authorization-flow/test-bootstrap-maven.py -v
+
+      - name: Bootstrap Maven wrappers for the child service processes
+        run: bash integration-tests/authorization-flow/bootstrap-maven.sh
+
       - name: Run authorization flow integration tests
         working-directory: integration-tests/authorization-flow
         run: |

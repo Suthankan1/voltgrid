@@ -6,6 +6,10 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/release-candidate.yml'
+      - '.github/workflows/authorization-flow-e2e.yml'
+      - 'integration-tests/authorization-flow/**'
+      - 'services/*-service/Dockerfile'
+      - 'services/*-service/Dockerfile.dockerignore'
       - 'integration-tests/oidc/run-membership-lifecycle.sh'
       - 'integration-tests/oidc/test-membership-build-retry.py'
       - 'integration-tests/browser-sessions/**'
