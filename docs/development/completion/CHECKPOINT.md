@@ -2,9 +2,11 @@
 
 ## Batch 002 delivery checkpoint
 
-Active task CI-001 ([#528](https://github.com/Suthankan1/voltgrid/issues/528)), scoped branch `docs/ci-workflow-inventory`. Inventory source is `ccc80cf472303611dcec12e10d5220ec74e1c3a6`. See the [workflow inventory](../../audit/current-head/CI-001-workflow-inventory.md) and [validation record](EVIDENCE.md#batch-002-ci-001-workflow-inventory). The original workspace had an untracked `docs/programme/completion-2026-12-02/` directory; the inventory was prepared in a separate worktree.
+Active task CI-002 ([#529](https://github.com/Suthankan1/voltgrid/issues/529)), scoped branch `docs/ci-failure-register`, baseline `196d7205f9bc5dcd175abdb34df70ce822b51fb6`. See the [CI failure register](../../audit/current-head/CI-002-failure-register.md) and [validation record](EVIDENCE.md#batch-002-ci-002-failure-register). Obtain the candidate PR with `gh pr view docs/ci-failure-register --repo Suthankan1/voltgrid --json number,headRefOid,reviewDecision,url`.
 
-Read the current PR number, candidate SHA and review decision with `gh pr view docs/ci-workflow-inventory --repo Suthankan1/voltgrid --json number,headRefOid,reviewDecision,url`. B-GOV applies before merge. #520 remains open under B-SESSION. Resume with CI-002 (#529) after CI-001 delivery and closure.
+The owner merged CI-001 as `196d7205f9bc5dcd175abdb34df70ce822b51fb6` with the exact tested tree. Issue #528 remains open pending independent review reconciliation. The original workspace's untracked `docs/programme/completion-2026-12-02/` directory is preserved. [CI-001 merge evidence](https://github.com/Suthankan1/voltgrid/issues/528#issuecomment-7372501890)
+
+GitHub reported active rules from ruleset 28591373, including deletion and force-push protection, PRs with resolved conversations, and six strict GitHub Actions check contexts. The ruleset still specifies zero approving reviews and omits the branch-name and release-result contexts from the proposed required set. Owner reconciliation remains #527. #520 remains open under B-SESSION.
 
 Verified the final Batch 001 implementation merge at `8de670e629fb6556a9f3e9c7b55a6d7f97ab71c3` after [PR #1130](https://github.com/Suthankan1/voltgrid/pull/1130) merged on 2026-12-03. GitHub closed #526. The [Batch 001 closeout](EVIDENCE.md#batch-001-closeout) records all ten priority items.
 
