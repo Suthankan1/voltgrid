@@ -7,7 +7,7 @@ import { DRIVER_NAV_ITEMS } from "./driver-routes";
 
 export function driverReturnPath(value: unknown): string {
   const destination = DRIVER_NAV_ITEMS.find(item => item.path === value && item.id !== "sign-in"
-    && item.id !== "quote" && item.id !== "charger");
+    && item.id !== "charger");
   return destination?.path ?? "/discover";
 }
 

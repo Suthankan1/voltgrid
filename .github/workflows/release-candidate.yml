@@ -85,7 +85,12 @@ jobs:
           name: operator-web-next
           path: apps/operator-web/.next
       - run: pnpm --dir apps/operator-web exec playwright install --with-deps chromium
-      - run: bash integration-tests/oidc/run-membership-lifecycle.sh
+      - run: pnpm --dir apps/driver-web install --frozen-lockfile
+      - run: pnpm --dir apps/driver-web build
+      - name: Verify authenticated Driver journeys and membership revocation
+        run: bash integration-tests/oidc/run-membership-lifecycle.sh
+        env:
+          VOLTGRID_DRIVER_JOURNEY: "1"
 
   terraform:
     needs: scope

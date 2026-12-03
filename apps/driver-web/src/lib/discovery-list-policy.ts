@@ -17,6 +17,8 @@ export type DiscoveredConnectorLike = {
   connectorId?: number | null;
   status?: string | null;
   statusFreshness?: string | null;
+  connectorStandard?: string | null;
+  powerType?: string | null;
 };
 
 export type DiscoveredSiteLike = {

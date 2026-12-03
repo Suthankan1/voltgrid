@@ -1,5 +1,5 @@
 import type { DiscoverSitesSnapshot } from "./discovery-api";
-import { isDefinitiveFreeCapacity } from "./discovery-list-policy";
+import { isDefinitiveFreeCapacity, type DiscoveredConnectorLike } from "./discovery-list-policy";
 import type { DriverHistorySnapshot } from "./driver-history-api";
 import { mayExportHistory } from "./driver-history-policy";
 import type { DriverShellStatusSnapshot } from "./driver-shell-status-policy";
@@ -60,6 +60,7 @@ export type DiscoverChromeModel = {
     definitiveFree: boolean;
     accessibilityStatus: string;
     connectorCount: number;
+    connectors: DiscoveredConnectorLike[];
     latitude: number | null;
     longitude: number | null;
   }>;
@@ -97,6 +98,7 @@ export function buildDiscoverChromeModel(
     definitiveFree: interpreted.definitiveFreeCount > 0 && isDefinitiveFreeCapacity(site.availability),
     accessibilityStatus: site.accessibilityStatus ?? "UNKNOWN",
     connectorCount: Array.isArray(site.connectors) ? site.connectors.length : 0,
+    connectors: site.connectors ?? [],
     latitude: typeof site.latitude === "number" ? site.latitude : null,
     longitude: typeof site.longitude === "number" ? site.longitude : null,
   }));

@@ -1,5 +1,6 @@
 package com.voltgrid.station.persistence;
 
+import com.voltgrid.station.application.StationRemoteStartIdAllocator;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationEntity;
@@ -13,6 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -70,6 +72,9 @@ class RestrictedRuntimeLoginIntegrationTests {
 
     @Autowired
     private ChargingStationJpaRepository stations;
+
+    @Autowired
+    private StationRemoteStartIdAllocator remoteStartIds;
 
     @BeforeEach
     void requireRuntimeSessionUser() {
@@ -169,6 +174,18 @@ class RestrictedRuntimeLoginIntegrationTests {
         assertThat(auditService.findEvents(homeOrg, 0, 20).getContent())
                 .allMatch(event -> homeOrg.equals(event.getOrganizationId()))
                 .noneMatch(event -> foreignOrg.equals(event.getOrganizationId()));
+    }
+
+    @Test
+    @Transactional
+    void runtimeCanAllocateAndAdvanceRemoteStartIdsWithoutDeletePrivilege() {
+        String stationId = "station-runtime-" + UUID.randomUUID();
+        assertThat(remoteStartIds.allocateNext(stationId)).isEqualTo(1);
+        remoteStartIds.ensureAtLeast(stationId, 9);
+        assertThat(remoteStartIds.allocateNext(stationId)).isEqualTo(10);
+        assertThat(jdbc.queryForObject(
+                "SELECT has_table_privilege(current_user, 'station_remote_start_id_counters', 'DELETE')",
+                Boolean.class)).isFalse();
     }
 
     private static void bootstrapSplitIdentities() {

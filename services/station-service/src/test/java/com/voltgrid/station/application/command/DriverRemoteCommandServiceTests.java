@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -197,7 +198,7 @@ class DriverRemoteCommandServiceTests {
                 eq("STATION-1"),
                 eq(1),
                 eq("driver-1"),
-                eq("drv-idem-sim"),
+                isNull(),
                 eq("idem-sim")
         )).thenReturn(stationCommand(commandId));
 
@@ -210,7 +211,7 @@ class DriverRemoteCommandServiceTests {
         assertThat(decision.commandId()).isEqualTo(commandId);
         assertThat(decision.detail()).contains("SIMULATOR");
         verify(remoteStationCommandService).requestStartTransaction(
-                "STATION-1", 1, "driver-1", "drv-idem-sim", "idem-sim"
+                "STATION-1", 1, "driver-1", null, "idem-sim"
         );
     }
 

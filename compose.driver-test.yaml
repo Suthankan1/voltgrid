@@ -1,0 +1,4 @@
+services:
+  station-service:
+    environment:
+      SPRING_APPLICATION_JSON: '{"voltgrid":{"driver":{"live-hardware-dispatch-mode":"SIMULATOR"}}}'

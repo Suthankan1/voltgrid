@@ -90,7 +90,8 @@ test("login destinations round-trip only supported application pages", () => {
   const gate = chrome.buildAuthGateModel({ requiresAuth: true, authenticated: false, routeLabel: "History", returnPath: "/history" });
   assert.equal(new URL(gate.signInHref, "https://voltgrid.test").searchParams.get("returnTo"), "/history");
   assert.equal(chrome.driverReturnPath("/history"), "/history");
-  for (const path of ["/unknown", "/api/auth/login", "/quote", undefined]) {
+  assert.equal(chrome.driverReturnPath("/quote"), "/quote");
+  for (const path of ["/unknown", "/api/auth/login", undefined]) {
     assert.equal(chrome.driverReturnPath(path), "/discover");
   }
 });

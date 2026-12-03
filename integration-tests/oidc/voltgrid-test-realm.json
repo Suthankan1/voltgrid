@@ -51,6 +51,48 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "voltgrid-driver-web",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${VG_TEST_OIDC_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://127.0.0.1:4315/api/auth/callback"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "VoltGrid API audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "voltgrid-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "Default organization",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "org_id",
+            "claim.name": "org_id",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
     }
   ],
   "users": [
@@ -86,6 +128,27 @@
       "attributes": {
         "org_id": [
           "org_fixture_b"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${VG_TEST_OIDC_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "50f9650b-b49b-4ae2-a511-32315eb42fd0",
+      "username": "driver-peer",
+      "firstName": "Fixture",
+      "lastName": "Driver",
+      "email": "driver-peer@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "attributes": {
+        "org_id": [
+          "org_fixture_a"
         ]
       },
       "credentials": [

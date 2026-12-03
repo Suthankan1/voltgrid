@@ -64,7 +64,7 @@ export const DRIVER_NAV_ITEMS: readonly DriverNavItem[] = [
     labelKey: "nav.quote",
     liveAction: false,
     primary: false,
-    requiresAuth: false,
+    requiresAuth: true,
   },
   {
     id: "session",

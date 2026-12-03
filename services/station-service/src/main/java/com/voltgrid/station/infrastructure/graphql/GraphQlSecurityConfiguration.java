@@ -17,6 +17,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 
 import java.util.ArrayDeque;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -86,6 +87,10 @@ public class GraphQlSecurityConfiguration {
         }
 
         Integer requestedSize = (Integer) field.getArguments().get("size");
+        if ("discoverSites".equals(name) && field.getArguments().get("input") instanceof Map<?, ?> input
+                && input.get("size") instanceof Integer size) {
+            requestedSize = size;
+        }
         int pageSize = requestedSize == null
                 ? MAX_UNPAGINATED_LIMIT
                 : Math.clamp(requestedSize, 1, MAX_PAGE_SIZE);
