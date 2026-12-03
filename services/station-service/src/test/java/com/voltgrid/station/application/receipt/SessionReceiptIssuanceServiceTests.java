@@ -1,5 +1,6 @@
 package com.voltgrid.station.application.receipt;
 
+import com.voltgrid.station.api.security.SecurityContext;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
 import com.voltgrid.station.application.security.TenantAccessDeniedException;
 import com.voltgrid.station.application.security.TenantAuthorizationService;
@@ -9,6 +10,7 @@ import com.voltgrid.station.application.tariff.TariffQuoteService;
 import com.voltgrid.station.domain.receipt.ReceiptLifecycleStatus;
 import com.voltgrid.station.domain.receipt.ReceiptPaymentStatus;
 import com.voltgrid.station.domain.receipt.SessionReceipt;
+import com.voltgrid.station.domain.security.AuthenticatedUser;
 import com.voltgrid.station.domain.security.Permission;
 import com.voltgrid.station.domain.tariff.BillCalculation;
 import com.voltgrid.station.domain.tariff.BillOutcome;
@@ -19,10 +21,12 @@ import com.voltgrid.station.domain.tariff.SessionUsage;
 import com.voltgrid.station.domain.tariff.TariffComponent;
 import com.voltgrid.station.domain.tariff.TariffComponentType;
 import com.voltgrid.station.domain.tariff.TariffVersion;
+import com.voltgrid.station.infrastructure.persistence.jpa.DriverSessionOwnershipJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.SessionReceiptEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.SessionReceiptJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.SessionReceiptSequenceEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.SessionReceiptSequenceJpaRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,6 +39,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -55,6 +60,8 @@ class SessionReceiptIssuanceServiceTests {
     @Mock
     private SessionReceiptSequenceJpaRepository sequences;
     @Mock
+    private DriverSessionOwnershipJpaRepository sessionOwnership;
+    @Mock
     private TariffQuoteService quotes;
     @Mock
     private TenantAuthorizationService authorization;
@@ -69,6 +76,7 @@ class SessionReceiptIssuanceServiceTests {
         codec = new TariffJsonCodec();
         service = new SessionReceiptIssuanceService(
                 receipts,
+                sessionOwnership,
                 sequences,
                 new SessionReceiptMapper(codec),
                 quotes,
@@ -225,6 +233,42 @@ class SessionReceiptIssuanceServiceTests {
                 any(),
                 eq(null)
         );
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContext.clear();
+    }
+
+    @Test
+    void driverReceiptRequiresTheLinkedSubjectAndHidesForeignOrMissingReceipts() {
+        SessionReceiptEntity receipt = issuedEntity();
+        String id = receipt.getId();
+        when(receipts.findById(id)).thenReturn(Optional.of(receipt));
+        when(sessionOwnership.existsByOrganizationIdAndStationIdAndTransactionIdAndDriverSubjectId(
+                "org-1", "STATION-1", "tx-1", "driver-1")).thenReturn(true);
+
+        SecurityContext.set(new AuthenticatedUser("driver-1", null, Set.of(), "org-1"));
+        assertThat(service.requireDriverReceipt("org-1", id).id()).isEqualTo(id);
+
+        SecurityContext.set(new AuthenticatedUser("driver-2", null, Set.of(), "org-1"));
+        assertThatThrownBy(() -> service.requireDriverReceipt("org-1", id))
+                .isInstanceOf(IllegalArgumentException.class).hasMessage("Receipt not found: " + id);
+
+        SecurityContext.set(new AuthenticatedUser("driver-1", null, Set.of(), "org-2"));
+        assertThatThrownBy(() -> service.requireDriverReceipt("org-2", id))
+                .isInstanceOf(IllegalArgumentException.class).hasMessage("Receipt not found: " + id);
+        assertThatThrownBy(() -> service.requireDriverReceipt("org-2", "unknown"))
+                .isInstanceOf(IllegalArgumentException.class).hasMessage("Receipt not found: unknown");
+        verify(sessionOwnership, never()).existsByOrganizationIdAndStationIdAndTransactionIdAndDriverSubjectId(
+                eq("org-2"), any(), any(), any());
+    }
+
+    @Test
+    void driverReceiptDeniesMissingAuthenticatedSubjectBeforeReadingData() {
+        assertThatThrownBy(() -> service.requireDriverReceipt("org-1", "receipt_1"))
+                .isInstanceOf(TenantAccessDeniedException.class);
+        verify(receipts, never()).findById(any());
     }
 
     @Test

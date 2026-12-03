@@ -110,7 +110,7 @@ REQUIRED = {
         "getSessionReceipt",
         "downloadSessionReceiptJson",
         "downloadSessionReceiptText",
-        "sessionReceipt(organizationId: $organizationId, receiptId: $receiptId)",
+        "sessionReceipt: driverSessionReceipt(organizationId: $organizationId, receiptId: $receiptId)",
     ],
     "apps/driver-web/tests/session-receipt-download.test.mjs": [
         "UNSETTLED receipt downloads as estimate record, never paid invoice",

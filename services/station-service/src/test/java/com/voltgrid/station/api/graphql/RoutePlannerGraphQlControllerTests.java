@@ -142,6 +142,21 @@ class RoutePlannerGraphQlControllerTests {
                 .path("routePlan.arrivalSocGuaranteed").entity(Boolean.class).isEqualTo(false);
     }
 
+    @Test
+    void routePlanHidesForeignTenantAndSubject() {
+        when(routePlannerStore.findById("rplan_1")).thenReturn(Optional.of(samplePlan()));
+        when(tenantAuthorizationService.resolveAuthorizedOrganizationId("org-b")).thenReturn("org-b");
+
+        graphQlTester.document("""
+                { routePlan(organizationId: "org-b", planId: "rplan_1") { id } }
+                """).execute().path("routePlan").valueIsNull();
+
+        SecurityContext.set(new AuthenticatedUser("drv-2", "other@example.test", Set.of(), "org-a"));
+        graphQlTester.document("""
+                { routePlan(organizationId: "org-a", planId: "rplan_1") { id } }
+                """).execute().path("routePlan").valueIsNull();
+    }
+
     private static RoutePlanRequest samplePlan() {
         Instant now = Instant.parse("2026-12-01T10:00:00Z");
         return new RoutePlanRequest(

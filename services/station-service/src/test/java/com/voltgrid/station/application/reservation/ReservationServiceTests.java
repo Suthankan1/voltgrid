@@ -63,6 +63,16 @@ class ReservationServiceTests {
 
         assertThatThrownBy(() -> reservations.request(
                 "org-a", "driver-2", "ST-1", 2,
+                NOW.plusSeconds(1000), NOW.plusSeconds(2000),
+                "idem-a", true
+        )).isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Reservation request could not be replayed");
+        assertThat(reservations.findOwned("org-b", first.id(), "driver-1")).isEmpty();
+        assertThat(reservations.listOwned("org-b", "driver-1")).isEmpty();
+        assertThat(reservations.listOwned("org-a", "driver-2")).isEmpty();
+
+        assertThatThrownBy(() -> reservations.request(
+                "org-a", "driver-2", "ST-1", 2,
                 NOW.plusSeconds(1500), NOW.plusSeconds(2500),
                 "idem-b", true
         )).isInstanceOf(ReservationConflictException.class);

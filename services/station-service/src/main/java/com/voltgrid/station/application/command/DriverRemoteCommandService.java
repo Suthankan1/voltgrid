@@ -8,6 +8,7 @@ import com.voltgrid.station.domain.command.DriverCommandDecision;
 import com.voltgrid.station.domain.command.DriverCommandDisposition;
 import com.voltgrid.station.domain.command.LiveHardwareDispatchMode;
 import com.voltgrid.station.domain.freshness.StatusFreshness;
+import com.voltgrid.station.infrastructure.persistence.jpa.DriverSessionOwnershipJpaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -36,6 +37,7 @@ public class DriverRemoteCommandService {
     private final ConnectorStatusFreshnessEvaluator freshnessEvaluator;
     private final Clock clock;
     private final RemoteStationCommandService remoteStationCommandService;
+    private final DriverSessionOwnershipJpaRepository sessionOwnership;
     private final LiveHardwareDispatchMode configuredMode;
 
     @Autowired
@@ -45,6 +47,7 @@ public class DriverRemoteCommandService {
             ConnectorStatusFreshnessEvaluator freshnessEvaluator,
             Clock clock,
             RemoteStationCommandService remoteStationCommandService,
+            DriverSessionOwnershipJpaRepository sessionOwnership,
             @Value("${voltgrid.driver.live-hardware-dispatch-mode:DISABLED}") String configuredModeName
     ) {
         this(
@@ -53,6 +56,7 @@ public class DriverRemoteCommandService {
                 freshnessEvaluator,
                 clock,
                 remoteStationCommandService,
+                sessionOwnership,
                 parseMode(configuredModeName)
         );
     }
@@ -64,6 +68,7 @@ public class DriverRemoteCommandService {
             ConnectorStatusFreshnessEvaluator freshnessEvaluator,
             Clock clock,
             RemoteStationCommandService remoteStationCommandService,
+            DriverSessionOwnershipJpaRepository sessionOwnership,
             LiveHardwareDispatchMode configuredMode
     ) {
         this.capabilityGate = capabilityGate;
@@ -71,6 +76,7 @@ public class DriverRemoteCommandService {
         this.freshnessEvaluator = freshnessEvaluator;
         this.clock = clock;
         this.remoteStationCommandService = remoteStationCommandService;
+        this.sessionOwnership = sessionOwnership;
         this.configuredMode = Objects.requireNonNull(configuredMode, "configuredMode");
         if (configuredMode != LiveHardwareDispatchMode.DISABLED
                 && configuredMode != LiveHardwareDispatchMode.SIMULATOR) {
@@ -198,6 +204,7 @@ public class DriverRemoteCommandService {
     }
 
     public DriverCommandDecision requestStop(
+            String organizationId,
             String stationId,
             String ownedSessionTransactionId,
             String driverSubjectId,
@@ -267,6 +274,18 @@ public class DriverRemoteCommandService {
                     null,
                     idempotencyKey,
                     "live hardware dispatch mode is DISABLED; session=" + ownedSessionTransactionId
+            );
+        }
+
+        if (!sessionOwnership.existsByOrganizationIdAndStationIdAndTransactionIdAndDriverSubjectId(
+                organizationId, stationId, ownedSessionTransactionId, driverSubjectId)) {
+            return deny(
+                    DriverCommandDisposition.DENIED_FOREIGN_OR_MISSING_SESSION,
+                    ConnectorCommandCapabilityGate.ACTION_REQUEST_STOP,
+                    stationId,
+                    null,
+                    idempotencyKey,
+                    "stop requires an owned session"
             );
         }
 

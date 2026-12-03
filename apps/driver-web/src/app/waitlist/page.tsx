@@ -37,7 +37,7 @@ export default async function WaitlistPage({ searchParams }: {
       <form action="/waitlist" method="get" className="drv-panel">
         <label>Station ID <input name="stationId" required defaultValue={snapshot.target?.stationId} /></label>
         <label>EVSE ID <input name="evseId" type="number" min="1" max="2147483647" step="1" required defaultValue={snapshot.target?.evseId} /></label>
-        <button className="drv-button" type="submit">View queue</button>
+        <button className="drv-button" type="submit">View my entry</button>
       </form>
       {selected && !target && <p role="alert">Enter a station ID and a positive EVSE number.</p>}
 

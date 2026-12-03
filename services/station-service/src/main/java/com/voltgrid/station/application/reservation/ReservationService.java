@@ -56,6 +56,13 @@ public class ReservationService {
         return store.listByDriver(organizationId.trim(), driverSubjectId.trim());
     }
 
+    private static Reservation replayForDriver(Reservation reservation, String driverSubjectId) {
+        if (!reservation.driverSubjectId().equals(driverSubjectId)) {
+            throw new IllegalArgumentException("Reservation request could not be replayed");
+        }
+        return reservation;
+    }
+
     public Reservation request(
             String organizationId,
             String driverSubjectId,
@@ -81,7 +88,7 @@ public class ReservationService {
 
         Optional<Reservation> existing = store.findByIdempotencyKey(organizationId, idempotencyKey.trim());
         if (existing.isPresent()) {
-            return existing.get();
+            return replayForDriver(existing.get(), driverSubjectId.trim());
         }
 
         if (!capabilityOk) {
@@ -111,7 +118,7 @@ public class ReservationService {
         synchronized (lock) {
             existing = store.findByIdempotencyKey(organizationId, idempotencyKey.trim());
             if (existing.isPresent()) {
-                return existing.get();
+                return replayForDriver(existing.get(), driverSubjectId.trim());
             }
             for (Reservation other : store.listByEvse(organizationId, stationId, evseId)) {
                 if (other.isActiveHold() && other.overlaps(windowStart, windowEnd)) {

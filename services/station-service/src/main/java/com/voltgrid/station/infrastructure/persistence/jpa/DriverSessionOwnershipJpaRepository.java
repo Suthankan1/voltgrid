@@ -11,5 +11,12 @@ public interface DriverSessionOwnershipJpaRepository extends JpaRepository<Drive
             String organizationId
     );
 
+    boolean existsByOrganizationIdAndStationIdAndTransactionIdAndDriverSubjectId(
+            String organizationId,
+            String stationId,
+            String transactionId,
+            String driverSubjectId
+    );
+
     List<DriverSessionOwnershipEntity> findByDriverSubjectIdOrderByLinkedAtDesc(String driverSubjectId);
 }

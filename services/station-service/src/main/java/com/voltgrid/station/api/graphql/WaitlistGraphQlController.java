@@ -53,12 +53,13 @@ public class WaitlistGraphQlController {
     ) {
         String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(organizationId);
         tenantAuthorizationService.assertAuthorized(org, Permission.SESSION_READ);
-        requireCurrentUserId(org);
+        String driverId = requireCurrentUserId(org);
         if (evseId == null || evseId <= 0) {
             throw new IllegalArgumentException("evseId must be > 0");
         }
-        return waitlistStore.listActive(org, stationId, evseId).stream()
+        return waitlistStore.findActive(org, stationId, evseId, driverId).stream()
                 .filter(entry -> entry.organizationId().equals(org))
+                .filter(entry -> entry.driverSubjectId().equals(driverId))
                 .filter(entry -> entry.status() == WaitlistStatus.WAITING
                         || entry.status() == WaitlistStatus.NOTIFIED)
                 .map(entry -> WaitlistEntryView.from(entry, waitlistService))

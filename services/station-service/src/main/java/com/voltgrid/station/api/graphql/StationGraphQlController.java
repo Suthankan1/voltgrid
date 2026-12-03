@@ -1066,6 +1066,7 @@ public class StationGraphQlController {
         String driverSubjectId = requireAuthenticatedDriverSubject();
 
         var decision = driverRemoteCommandService.requestStop(
+                station.organizationId(),
                 station.id(),
                 input.ownedSessionTransactionId(),
                 driverSubjectId,
