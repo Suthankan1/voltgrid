@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.graphql.test.tester.HttpGraphQlTester;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -165,6 +166,50 @@ class StationStatusPaginationE2EIntegrationTests {
                 .isEqualTo(
                         false
                 );
+    }
+
+    @Test
+    void shouldRejectCursorFromAnotherOrganizationAndKeepLiveStationIdOrder() {
+        var changed = Instant.parse("2026-09-17T07:00:00Z");
+        repository.saveAll(List.of(
+                new StationStatusProjectionEntity("STA-A-01", "tenant-a", "ONLINE", UUID.randomUUID(), changed, changed),
+                new StationStatusProjectionEntity("STA-A-03", "tenant-a", "ONLINE", UUID.randomUUID(), changed, changed),
+                new StationStatusProjectionEntity("STA-B-01", "tenant-b", "ONLINE", UUID.randomUUID(), changed, changed)
+        ));
+        String document = """
+                query($organization: String!, $after: String) {
+                  stationStatuses(organizationId: $organization, first: 1, after: $after) {
+                    edges { node { stationId } }
+                    pageInfo { endCursor hasNextPage }
+                  }
+                }
+                """;
+        String cursor = graphQlTester.document(document)
+                .variable("organization", "tenant-a")
+                .execute()
+                .path("stationStatuses.pageInfo.endCursor").entity(String.class).get();
+
+        graphQlTester.document(document)
+                .variable("organization", "tenant-b").variable("after", cursor)
+                .execute().errors().satisfy(errors -> assertThat(errors).singleElement()
+                        .satisfies(error -> assertThat(error.getExtensions()).containsEntry("code", "BAD_REQUEST")));
+
+        graphQlTester.document(document)
+                .variable("organization", "tenant-a").variable("after", "malformed")
+                .execute().errors().satisfy(errors -> assertThat(errors).isNotEmpty());
+
+        repository.save(new StationStatusProjectionEntity(
+                "STA-A-02", "tenant-a", "OFFLINE", UUID.randomUUID(), changed, changed));
+        graphQlTester.document(document)
+                .variable("organization", "tenant-a").variable("after", cursor)
+                .execute().path("stationStatuses.edges[*].node.stationId").entityList(String.class)
+                .containsExactly("STA-A-02");
+
+        repository.deleteById("STA-A-01");
+        graphQlTester.document(document)
+                .variable("organization", "tenant-a").variable("after", cursor)
+                .execute().errors().satisfy(errors -> assertThat(errors).singleElement()
+                        .satisfies(error -> assertThat(error.getExtensions()).containsEntry("code", "BAD_REQUEST")));
     }
 
     private void saveProjection(
