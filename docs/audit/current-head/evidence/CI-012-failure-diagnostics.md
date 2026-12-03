@@ -36,4 +36,10 @@ Hosted log retention follows repository settings. The Driver screenshots come fr
 | Release result | `python3 tests/infrastructure/test-release-gate.py -v` passed 8 cases, including a failed, cancelled, skipped or missing required suite. |
 | Workflow and ledger | `actionlint -shellcheck=`, shellcheck for the changed scripts, `git diff --check` and `python3 docs/development/completion/validate_tracker.py` passed. |
 
-The browser summary and archive run after an unsuccessful test step without changing that step's outcome. The hosted pass can verify metadata creation and normal uploads. The isolated screenshot failure verifies generation and allowlisting locally. A hosted screenshot from a failed job is a distinct acceptance item. [Historical aggregate failure](https://github.com/Suthankan1/voltgrid/actions/runs/46957943129)
+The browser summary and archive run after an unsuccessful test step without changing that step's outcome. The isolated screenshot failure verifies generation and allowlisting locally. The separate hosted workflow below exercises upload and failure propagation. [Historical aggregate failure](https://github.com/Suthankan1/voltgrid/actions/runs/46957943129)
+
+## Hosted failure evidence
+
+The isolated Driver fixture at `ae6cc04cea34d4c0e25af1ed365e5cd22b57f13e` differs from the first PR candidate only by an intentionally failing anonymous test. Attempt 1 preserved the failing job after both uploads succeeded. The downloaded report contained 6 passes and 2 intentional failures. The screenshot artifact contained only two failed-test PNGs. The fixture branch has no delivery PR. [Driver run](https://github.com/Suthankan1/voltgrid/actions/runs/47156346310/attempts/1)
+
+The first native Operator run exposed a race in the registration test. The previous HTTP 502 and the subsequent malformed response intentionally render the same alert. The assertion could observe the previous alert and read the mutation counter before the second request reached the fixture. The test now waits for the verification panel to identify the submitted `CP-MALFORMED` station, then checks that exactly one additional mutation occurred. The failing native check retained a counts-only artifact showing 26 passes and one failure. [Initial shard log](https://github.com/Suthankan1/voltgrid/actions/runs/47156232945/job/144431420634)
