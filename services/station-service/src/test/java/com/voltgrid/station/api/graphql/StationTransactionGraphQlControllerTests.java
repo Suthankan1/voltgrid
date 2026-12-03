@@ -6,7 +6,10 @@ import com.voltgrid.station.application.PageResult;
 import com.voltgrid.station.application.StationTransactionQueryService;
 import com.voltgrid.station.application.TransactionCompletenessService;
 import com.voltgrid.station.application.TransactionPageFilter;
+import com.voltgrid.station.api.security.SecurityContext;
 import com.voltgrid.station.application.security.AdministrativeAuditService;
+import com.voltgrid.station.application.security.TenantAuthorizationService;
+import com.voltgrid.station.domain.security.AuthenticatedUser;
 import com.voltgrid.station.domain.ChargingTransaction;
 import com.voltgrid.station.domain.TransactionCompleteness;
 import com.voltgrid.station.domain.TransactionDataStatus;
@@ -25,6 +28,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -49,6 +53,9 @@ class StationTransactionGraphQlControllerTests {
 
     @MockitoBean
     private AdministrativeAuditService auditService;
+
+    @MockitoBean
+    private TenantAuthorizationService tenantAuthorizationService;
 
     @MockitoBean
     private com.voltgrid.station.application.session.DriverLiveSessionProjectionService liveSessionProjectionService;
@@ -1078,7 +1085,10 @@ class StationTransactionGraphQlControllerTests {
     void shouldQueryDriverLiveSessionPollOnlyWithoutPayment() {
         Instant now = Instant.parse("2026-12-01T15:30:00Z");
         when(clock.instant()).thenReturn(now);
-        when(queryService.findById("STATION-003", "TX-LIVE")).thenReturn(
+        var org = "org-live";
+        when(tenantAuthorizationService.resolveAuthorizedOrganizationId(org)).thenReturn(org);
+        when(historyCatalogService.ownsSession(org, "STATION-003", "TX-LIVE", "driver-1")).thenReturn(true);
+        when(queryService.findByIdAndOrganizationId("STATION-003", "TX-LIVE", org)).thenReturn(
                 Optional.of(
                         new ChargingTransaction(
                                 "STATION-003",
@@ -1113,42 +1123,48 @@ class StationTransactionGraphQlControllerTests {
                                 null,
                                 com.voltgrid.station.domain.session.LiveSessionTransportMode.POLL_ONLY,
                                 com.voltgrid.station.domain.session.LiveSessionPaymentDisplayMode.DISABLED,
-                                List.of("deliveredEnergyKwh", "ownership"),
-                                "driver ownership subject is required"
+                                List.of("deliveredEnergyKwh"),
+                                null
                         )
                 );
 
-        graphQlTester
-                .document(
-                        """
-                        query {
-                          driverLiveSession(
-                            stationId: "STATION-003"
-                            transactionId: "TX-LIVE"
-                          ) {
-                            stationId
-                            transactionId
-                            transportMode
-                            paymentDisplayMode
-                            deliveredEnergyStatus
-                            estimateStatus
-                            unknownFields
-                          }
-                        }
-                        """
-                )
-                .execute()
-                .path("driverLiveSession.transportMode")
-                .entity(String.class)
-                .isEqualTo("POLL_ONLY")
-                .path("driverLiveSession.paymentDisplayMode")
-                .entity(String.class)
-                .isEqualTo("DISABLED")
-                .path("driverLiveSession.deliveredEnergyStatus")
-                .entity(String.class)
-                .isEqualTo("UNKNOWN")
-                .path("driverLiveSession.estimateStatus")
-                .entity(String.class)
-                .isEqualTo("UNAVAILABLE");
+        SecurityContext.set(new AuthenticatedUser("driver-1", null, Set.of(), org));
+        try {
+            graphQlTester
+                    .document(
+                            """
+                            query {
+                              driverLiveSession(
+                                stationId: "STATION-003"
+                                transactionId: "TX-LIVE"
+                                organizationId: "org-live"
+                              ) {
+                                stationId
+                                transactionId
+                                transportMode
+                                paymentDisplayMode
+                                deliveredEnergyStatus
+                                estimateStatus
+                                unknownFields
+                              }
+                            }
+                            """
+                    )
+                    .execute()
+                    .path("driverLiveSession.transportMode")
+                    .entity(String.class)
+                    .isEqualTo("POLL_ONLY")
+                    .path("driverLiveSession.paymentDisplayMode")
+                    .entity(String.class)
+                    .isEqualTo("DISABLED")
+                    .path("driverLiveSession.deliveredEnergyStatus")
+                    .entity(String.class)
+                    .isEqualTo("UNKNOWN")
+                    .path("driverLiveSession.estimateStatus")
+                    .entity(String.class)
+                    .isEqualTo("UNAVAILABLE");
+        } finally {
+            SecurityContext.clear();
+        }
     }
 }

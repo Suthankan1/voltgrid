@@ -17,7 +17,7 @@ export type SessionReceiptSnapshot =
 
 const SESSION_RECEIPT_QUERY = `
   query SessionReceipt($organizationId: ID!, $receiptId: ID!) {
-    sessionReceipt(organizationId: $organizationId, receiptId: $receiptId) {
+    sessionReceipt: driverSessionReceipt(organizationId: $organizationId, receiptId: $receiptId) {
       id
       organizationId
       receiptNumber

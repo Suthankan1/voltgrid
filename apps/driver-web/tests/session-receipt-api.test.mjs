@@ -75,7 +75,7 @@ test("fetches sessionReceipt and builds download artifact", async () => {
   globalThis.fetch = async (_url, options) => {
     assert.equal(options.cache, "no-store");
     const body = JSON.parse(options.body);
-    assert.match(body.query, /sessionReceipt/);
+    assert.match(body.query, /sessionReceipt:\s*driverSessionReceipt\(/);
     assert.deepEqual(body.variables, { organizationId: "org-1", receiptId: "r1" });
     return Response.json({
       data: {

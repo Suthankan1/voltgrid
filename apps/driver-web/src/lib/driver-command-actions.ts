@@ -38,7 +38,11 @@ export async function evaluateDriverStartAction(input: {
     );
   }
   try {
-    const organizationId = requireNonEmpty(input.organizationId, "organizationId");
+    const authHeaders = await getAuthHeaders();
+    const organizationId = authHeaders["X-Tenant-Id"];
+    if (!organizationId || input.organizationId !== organizationId) {
+      return presentDriverCommandFailure("An active session for this organization is required.");
+    }
     const stationId = requireNonEmpty(input.stationId, "stationId");
     const idempotencyKey = requireNonEmpty(input.idempotencyKey, "idempotencyKey");
     if (!Number.isFinite(input.evseId) || input.evseId <= 0) {
@@ -51,7 +55,7 @@ export async function evaluateDriverStartAction(input: {
         evseId: input.evseId,
         idempotencyKey,
       },
-      await getAuthHeaders(),
+      authHeaders,
     );
     return presentDriverCommandDecision(payload);
   } catch (error) {
@@ -76,7 +80,11 @@ export async function evaluateDriverStopAction(input: {
     );
   }
   try {
-    const organizationId = requireNonEmpty(input.organizationId, "organizationId");
+    const authHeaders = await getAuthHeaders();
+    const organizationId = authHeaders["X-Tenant-Id"];
+    if (!organizationId || input.organizationId !== organizationId) {
+      return presentDriverCommandFailure("An active session for this organization is required.");
+    }
     const stationId = requireNonEmpty(input.stationId, "stationId");
     const ownedSessionTransactionId = requireNonEmpty(
       input.ownedSessionTransactionId,
@@ -90,7 +98,7 @@ export async function evaluateDriverStopAction(input: {
         ownedSessionTransactionId,
         idempotencyKey,
       },
-      await getAuthHeaders(),
+      authHeaders,
     );
     return presentDriverCommandDecision(payload);
   } catch (error) {

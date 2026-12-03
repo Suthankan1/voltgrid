@@ -49,6 +49,21 @@ class SessionReceiptGraphQlControllerTests {
     }
 
     @Test
+    void shouldDispatchDriverReceiptThroughSubjectScopedLookup() {
+        when(receiptIssuanceService.requireDriverReceipt("org-1", "receipt_1")).thenReturn(issuedUnsettled());
+
+        graphQlTester.document("""
+                query {
+                  driverSessionReceipt(organizationId: "org-1", receiptId: "receipt_1") {
+                    id
+                  }
+                }
+                """)
+                .execute()
+                .path("driverSessionReceipt.id").entity(String.class).isEqualTo("receipt_1");
+    }
+
+    @Test
     void shouldReadReceiptWithoutPaidInvoiceClaimWhenUnsettled() {
         when(receiptIssuanceService.requireReceipt("org-1", "receipt_1")).thenReturn(issuedUnsettled());
 

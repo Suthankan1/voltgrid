@@ -94,6 +94,8 @@ type Query {
     UNSETTLED must never be labeled a paid invoice; paymentCaptureEnabled stays false.
     """
     sessionReceipt(organizationId: ID!, receiptId: ID!): SessionReceipt!
+    """Find a receipt through the authenticated driver's session ownership."""
+    driverSessionReceipt(organizationId: ID!, receiptId: ID!): SessionReceipt!
 
     """
     HOST-01 read-only host portal gates.
@@ -227,7 +229,7 @@ FLT-01 fleet portal gates.
     """
     waitlistStatus(organizationId: ID!): WaitlistStatusGate!
 
-    """DRV-09 active waitlist for a station EVSE (positions only; ownership-scoped reads use waitlistEntry)."""
+    """Find the authenticated driver's active entry and its current queue position."""
     stationWaitlist(organizationId: ID!, stationId: ID!, evseId: Int!): [WaitlistEntry!]!
 
     """DRV-09 single waitlist entry; omitted when not owned by the caller."""

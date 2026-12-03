@@ -44,6 +44,11 @@ public class DriverChargingHistoryCatalogService {
         this.receiptMapper = receiptMapper;
     }
 
+    public boolean ownsSession(String organizationId, String stationId, String transactionId, String driverSubjectId) {
+        return ownershipRepository.existsByOrganizationIdAndStationIdAndTransactionIdAndDriverSubjectId(
+                organizationId, stationId, transactionId, driverSubjectId);
+    }
+
     @Transactional(readOnly = true)
     public List<DriverChargingHistoryCandidate> listCandidates(String driverSubjectId, String organizationId) {
         Objects.requireNonNull(driverSubjectId, "driverSubjectId");

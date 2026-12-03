@@ -9,6 +9,7 @@ import com.voltgrid.station.domain.StationConnector;
 import com.voltgrid.station.domain.command.DriverCommandDecision;
 import com.voltgrid.station.domain.command.DriverCommandDisposition;
 import com.voltgrid.station.domain.command.LiveHardwareDispatchMode;
+import com.voltgrid.station.infrastructure.persistence.jpa.DriverSessionOwnershipJpaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -43,6 +44,9 @@ class DriverRemoteCommandServiceTests {
     @Mock
     private RemoteStationCommandService remoteStationCommandService;
 
+    @Mock
+    private DriverSessionOwnershipJpaRepository sessionOwnership;
+
     private ConnectorCommandCapabilityGate gate;
     private ConnectorStatusFreshnessEvaluator freshness;
 
@@ -59,6 +63,7 @@ class DriverRemoteCommandServiceTests {
                 freshness,
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 remoteStationCommandService,
+                sessionOwnership,
                 mode
         );
     }
@@ -223,7 +228,7 @@ class DriverRemoteCommandServiceTests {
     @Test
     void stopDeniesForeignOrMissingSession() {
         DriverCommandDecision decision = service(LiveHardwareDispatchMode.DISABLED)
-                .requestStop("STATION-1", " ", "driver-1", "idem-stop");
+                .requestStop("org-1", "STATION-1", " ", "driver-1", "idem-stop");
 
         assertThat(decision.disposition()).isEqualTo(DriverCommandDisposition.DENIED_FOREIGN_OR_MISSING_SESSION);
         assertThat(decision.dispatched()).isFalse();
@@ -242,13 +247,29 @@ class DriverRemoteCommandServiceTests {
         ));
 
         DriverCommandDecision decision = service(LiveHardwareDispatchMode.DISABLED)
-                .requestStop("STATION-1", "txn-owned-1", "driver-1", "idem-stop");
+                .requestStop("org-1", "STATION-1", "txn-owned-1", "driver-1", "idem-stop");
 
         assertThat(decision.disposition()).isEqualTo(DriverCommandDisposition.DENIED_LIVE_HARDWARE_DISABLED);
         assertThat(decision.dispatched()).isFalse();
         assertThat(decision.detail()).contains("txn-owned-1");
         verify(remoteStationCommandService, never())
                 .requestStopTransaction(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void simulatorStopDeniesForeignSessionBeforeDispatch() {
+        when(connectorReader.findByStationId("STATION-1")).thenReturn(List.of(
+                connector("STATION-1", 1, ConnectorStatus.AVAILABLE, NOW.minusSeconds(30), ALLOW)
+        ));
+
+        DriverCommandDecision decision = service(LiveHardwareDispatchMode.SIMULATOR)
+                .requestStop("org-1", "STATION-1", "foreign-session", "driver-1", "idem-stop");
+
+        assertThat(decision.disposition()).isEqualTo(DriverCommandDisposition.DENIED_FOREIGN_OR_MISSING_SESSION);
+        assertThat(decision.dispatched()).isFalse();
+        verify(sessionOwnership).existsByOrganizationIdAndStationIdAndTransactionIdAndDriverSubjectId(
+                "org-1", "STATION-1", "foreign-session", "driver-1");
+        verify(remoteStationCommandService, never()).requestStopTransaction(anyString(), anyString(), anyString());
     }
 
     @Test
@@ -263,6 +284,8 @@ class DriverRemoteCommandServiceTests {
                 )
         ));
         UUID commandId = UUID.fromString("22222222-2222-2222-2222-222222222222");
+        when(sessionOwnership.existsByOrganizationIdAndStationIdAndTransactionIdAndDriverSubjectId(
+                "org-1", "STATION-1", "txn-owned-1", "driver-1")).thenReturn(true);
         when(remoteStationCommandService.requestStopTransaction(
                 eq("STATION-1"),
                 eq("txn-owned-1"),
@@ -270,7 +293,7 @@ class DriverRemoteCommandServiceTests {
         )).thenReturn(stationCommand(commandId));
 
         DriverCommandDecision decision = service(LiveHardwareDispatchMode.SIMULATOR)
-                .requestStop("STATION-1", "txn-owned-1", "driver-1", "idem-stop-sim");
+                .requestStop("org-1", "STATION-1", "txn-owned-1", "driver-1", "idem-stop-sim");
 
         assertThat(decision.disposition()).isEqualTo(DriverCommandDisposition.ACCEPTED_FOR_DISPATCH);
         assertThat(decision.dispatchMode()).isEqualTo(LiveHardwareDispatchMode.SIMULATOR);

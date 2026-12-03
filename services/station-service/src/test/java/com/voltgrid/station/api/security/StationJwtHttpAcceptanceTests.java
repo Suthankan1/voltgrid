@@ -5,6 +5,8 @@ import com.voltgrid.station.domain.ConnectorStatus;
 import com.voltgrid.station.domain.StationStatus;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.DriverSessionOwnershipEntity;
+import com.voltgrid.station.infrastructure.persistence.jpa.DriverSessionOwnershipJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.OrganizationMembershipEntity;
@@ -759,6 +761,95 @@ class StationJwtHttpAcceptanceTests {
                 }
                 """);
         assertThat(createOrgDenied.has("errors")).isTrue();
+    }
+
+    @Test
+    void signedDriversOnlySeeTheirOwnSessionHistoryAndWaitlistInTheActiveTenant(
+            @Autowired OrganizationJpaRepository organizations,
+            @Autowired OrganizationMembershipJpaRepository memberships,
+            @Autowired ChargingStationJpaRepository stations,
+            @Autowired ChargingTransactionJpaRepository transactions,
+            @Autowired DriverSessionOwnershipJpaRepository ownership
+    ) throws Exception {
+        String tenant = "driver-route-a";
+        String otherTenant = "driver-route-b";
+        String owner = "driver-route-owner";
+        String otherDriver = "driver-route-other";
+        String station = "driver-route-station";
+        String transaction = "driver-route-tx";
+        organizations.save(new OrganizationEntity(tenant, "Driver routes A", "ACTIVE"));
+        organizations.save(new OrganizationEntity(otherTenant, "Driver routes B", "ACTIVE"));
+        memberships.save(new OrganizationMembershipEntity(
+                "driver-route-1", tenant, owner, "owner@example.test", "OPERATOR", "ACTIVE"));
+        memberships.save(new OrganizationMembershipEntity(
+                "driver-route-2", tenant, otherDriver, "other@example.test", "OPERATOR", "ACTIVE"));
+        memberships.save(new OrganizationMembershipEntity(
+                "driver-route-3", otherTenant, otherDriver, "other@example.test", "OPERATOR", "ACTIVE"));
+        stations.save(new ChargingStationEntity(station, "Driver station", StationStatus.ONLINE, null, tenant, null));
+
+        Instant started = Instant.now().minusSeconds(60);
+        transactions.save(new ChargingTransactionEntity(
+                new ChargingTransactionId(station, transaction), 1, 1, TransactionStatus.ACTIVE, started, null, 1));
+        ownership.save(new DriverSessionOwnershipEntity(
+                "driver-route-link", tenant, owner, station, transaction, started, "AUTHORIZATION_ACCEPT", null, started));
+
+        // Simulate history left behind after a previous tenant membership ended.
+        String oldStation = "driver-route-old-station";
+        String oldTransaction = "driver-route-old-tx";
+        stations.save(new ChargingStationEntity(oldStation, "Former tenant station", StationStatus.ONLINE,
+                null, otherTenant, null));
+        transactions.save(new ChargingTransactionEntity(
+                new ChargingTransactionId(oldStation, oldTransaction), 1, 1, TransactionStatus.ENDED,
+                started.minusSeconds(60), started, 2));
+        ownership.save(new DriverSessionOwnershipEntity("driver-route-old-link", otherTenant, owner,
+                oldStation, oldTransaction, started, "AUTHORIZATION_ACCEPT", null, started));
+
+        String ownerToken = signed(claims().subject(owner).claim("org_id", tenant).build());
+        String sameTenantToken = signed(claims().subject(otherDriver).claim("org_id", tenant).build());
+        String otherTenantToken = signed(claims().subject(otherDriver).claim("org_id", otherTenant).build());
+        String join = """
+                mutation {
+                  joinWaitlist(input: {
+                    organizationId: "driver-route-a", stationId: "driver-route-station",
+                    evseId: 1, historicalSessionSamples: 0
+                  }) { driverSubjectId position }
+                }
+                """;
+        assertThat(graphQl(ownerToken, join).at("/data/joinWaitlist/position").asInt()).isEqualTo(1);
+        assertThat(graphQl(sameTenantToken, join).at("/data/joinWaitlist/position").asInt()).isEqualTo(2);
+
+        String reads = """
+                {
+                  driverLiveSession(stationId: "driver-route-station", transactionId: "driver-route-tx") {
+                    transactionId
+                  }
+                  driverChargingHistory(page: 0, size: 10) { totalElements }
+                  stationWaitlist(organizationId: "driver-route-a", stationId: "driver-route-station", evseId: 1) {
+                    driverSubjectId position
+                  }
+                }
+                """;
+        var owned = graphQl(ownerToken, reads);
+        assertThat(owned.has("errors")).isFalse();
+        assertThat(owned.at("/data/driverLiveSession/transactionId").asString()).isEqualTo(transaction);
+        assertThat(owned.at("/data/driverChargingHistory/totalElements").asInt()).isEqualTo(1);
+        assertThat(owned.at("/data/stationWaitlist").size()).isEqualTo(1);
+        assertThat(owned.at("/data/stationWaitlist/0/driverSubjectId").asString()).isEqualTo(owner);
+
+        var other = graphQl(sameTenantToken, reads);
+        assertThat(other.has("errors")).isFalse();
+        assertThat(other.at("/data/driverLiveSession").isNull()).isTrue();
+        assertThat(other.at("/data/driverChargingHistory/totalElements").asInt()).isZero();
+        assertThat(other.at("/data/stationWaitlist").size()).isEqualTo(1);
+        assertThat(other.at("/data/stationWaitlist/0/driverSubjectId").asString()).isEqualTo(otherDriver);
+        assertThat(other.at("/data/stationWaitlist/0/position").asInt()).isEqualTo(2);
+
+        var isolated = graphQl(otherTenantToken, reads.replace("driver-route-a", "driver-route-b"));
+        assertThat(isolated.has("errors")).isFalse();
+        assertThat(isolated.at("/data/driverLiveSession").isNull()).isTrue();
+        assertThat(isolated.at("/data/driverChargingHistory/totalElements").asInt()).isZero();
+        assertThat(isolated.at("/data/stationWaitlist").size()).isZero();
+        assertThat(graphQl(ownerToken, reads.replace("driver-route-a", "driver-route-b")).has("errors")).isTrue();
     }
 
     private JsonNode graphQl(String token, String query) throws Exception {

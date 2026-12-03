@@ -33,9 +33,9 @@ export function buildWaitlistChromeModel(
     guaranteedStartEnabled: false,
     guaranteedStartClaimed: false,
     etaAlwaysUncertain: true,
-    emptyTitle: "No waitlist entries",
+    emptyTitle: "No active waitlist entry",
     emptyDescription:
-      "Queue is empty for this EVSE. ETA stays uncertain; start time is never guaranteed.",
+      "You have no active entry for this EVSE. ETA is uncertain and start time is never guaranteed.",
   };
 
   if (!snapshot || snapshot.state === "unavailable") {

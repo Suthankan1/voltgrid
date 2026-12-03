@@ -15,6 +15,7 @@ import com.voltgrid.station.domain.tariff.BillCalculation;
 import com.voltgrid.station.domain.tariff.BillOutcome;
 import com.voltgrid.station.domain.tariff.QuoteSnapshot;
 import com.voltgrid.station.domain.tariff.SessionUsage;
+import com.voltgrid.station.infrastructure.persistence.jpa.DriverSessionOwnershipJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.SessionReceiptEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.SessionReceiptJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.SessionReceiptSequenceEntity;
@@ -37,6 +38,7 @@ import java.util.UUID;
 public class SessionReceiptIssuanceService {
 
     private final SessionReceiptJpaRepository receipts;
+    private final DriverSessionOwnershipJpaRepository sessionOwnership;
     private final SessionReceiptSequenceJpaRepository sequences;
     private final SessionReceiptMapper mapper;
     private final TariffQuoteService quotes;
@@ -47,6 +49,7 @@ public class SessionReceiptIssuanceService {
 
     public SessionReceiptIssuanceService(
             SessionReceiptJpaRepository receipts,
+            DriverSessionOwnershipJpaRepository sessionOwnership,
             SessionReceiptSequenceJpaRepository sequences,
             SessionReceiptMapper mapper,
             TariffQuoteService quotes,
@@ -56,6 +59,7 @@ public class SessionReceiptIssuanceService {
             Clock clock
     ) {
         this.receipts = receipts;
+        this.sessionOwnership = sessionOwnership;
         this.sequences = sequences;
         this.mapper = mapper;
         this.quotes = quotes;
@@ -221,6 +225,28 @@ public class SessionReceiptIssuanceService {
             throw new IllegalArgumentException("Receipt not found: " + receiptId);
         }
         return mapper.toDomain(entity);
+    }
+
+    @Transactional(readOnly = true)
+    public SessionReceipt requireDriverReceipt(String organizationId, String receiptId) {
+        authorization.assertAuthorized(organizationId, Permission.RECEIPT_READ);
+        AuthenticatedUser user = SecurityContext.get();
+        if (user == null || user.userId() == null || user.userId().isBlank()) {
+            throw TenantAccessDeniedException.of(
+                    "Authenticated driver required",
+                    "ACCESS_DENIED",
+                    organizationId,
+                    "ORGANIZATION",
+                    organizationId,
+                    Permission.RECEIPT_READ.name()
+            );
+        }
+        return receipts.findById(receiptId)
+                .filter(receipt -> organizationId.equals(receipt.getOrganizationId()))
+                .filter(receipt -> sessionOwnership.existsByOrganizationIdAndStationIdAndTransactionIdAndDriverSubjectId(
+                        organizationId, receipt.getStationId(), receipt.getTransactionId(), user.userId()))
+                .map(mapper::toDomain)
+                .orElseThrow(() -> new IllegalArgumentException("Receipt not found: " + receiptId));
     }
 
     private long nextSequence(String organizationId) {

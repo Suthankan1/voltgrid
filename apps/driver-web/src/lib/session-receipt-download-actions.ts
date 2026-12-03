@@ -27,13 +27,16 @@ export async function downloadSessionReceiptAction(input: {
   receiptId: string;
   format: "json" | "text";
 }): Promise<SessionReceiptDownloadActionResult> {
-  const organizationId = input.organizationId.trim();
+  const authHeaders = await getAuthHeaders();
+  const organizationId = authHeaders["X-Tenant-Id"];
+  if (!organizationId || input.organizationId !== organizationId) {
+    return { ok: false, message: "An active session for this organization is required." };
+  }
   const receiptId = input.receiptId.trim();
-  if (!organizationId || !receiptId) {
-    return { ok: false, message: "organizationId and receiptId are required" };
+  if (!receiptId) {
+    return { ok: false, message: "receiptId is required" };
   }
 
-  const authHeaders = await getAuthHeaders();
   const result =
     input.format === "text"
       ? await downloadSessionReceiptText(organizationId, receiptId, authHeaders)

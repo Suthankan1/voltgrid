@@ -41,6 +41,15 @@ public class SessionReceiptGraphQlController {
         return SessionReceiptView.from(receiptIssuanceService.requireReceipt(org, receiptId));
     }
 
+    @QueryMapping
+    public SessionReceiptView driverSessionReceipt(
+            @Argument String organizationId,
+            @Argument String receiptId
+    ) {
+        String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(organizationId);
+        return SessionReceiptView.from(receiptIssuanceService.requireDriverReceipt(org, receiptId));
+    }
+
     @MutationMapping
     public SessionReceiptView issueSessionReceipt(@Argument @Valid IssueSessionReceiptInput input) {
         String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(input.organizationId());

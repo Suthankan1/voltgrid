@@ -356,38 +356,27 @@ public class StationTransactionGraphQlController {
             @Argument String transactionId,
             @Argument String organizationId
     ) {
-        if (liveSessionProjectionService == null) {
-            throw new IllegalStateException("DriverLiveSessionProjectionService unavailable");
+        if (liveSessionProjectionService == null || historyCatalogService == null) {
+            throw new IllegalStateException("Driver live session service unavailable");
         }
 
-        String org = organizationId;
-        if (tenantAuthorizationService != null) {
-            org = tenantAuthorizationService.resolveAuthorizedOrganizationId(organizationId);
-            tenantAuthorizationService.assertAuthorized(org, Permission.SESSION_READ);
+        String org = resolveDriverSessionOrganization(organizationId);
+        var user = SecurityContext.get();
+        if (user == null || user.userId() == null || user.userId().isBlank()
+                || !historyCatalogService.ownsSession(org, stationId, transactionId, user.userId())) {
+            return null;
         }
-
-        if (stationQueryService != null && org != null && !org.isBlank()) {
-            var stationOpt = stationQueryService.findByIdAndOrganizationId(stationId, org);
-            if (stationOpt.isEmpty()) {
-                throw new TenantAccessDeniedException("Station not found or access denied: " + stationId);
-            }
-        }
-
-        var txOpt = (org != null && !org.isBlank())
-                ? queryService.findByIdAndOrganizationId(stationId, transactionId, org)
-                : queryService.findById(stationId, transactionId);
+        var txOpt = queryService.findByIdAndOrganizationId(stationId, transactionId, org);
         if (txOpt.isEmpty()) {
             return null;
         }
 
         var samples = queryService.findMeterSamples(stationId, transactionId);
-        var user = SecurityContext.get();
-        String driverSubjectId = user == null ? "" : user.userId();
         // Estimated settlement cost stays unavailable while payment display is DISABLED.
         var snapshot = liveSessionProjectionService.project(
                 txOpt.get(),
                 samples,
-                driverSubjectId,
+                user.userId(),
                 clock.instant(),
                 null
         );
@@ -408,11 +397,7 @@ public class StationTransactionGraphQlController {
             throw new IllegalStateException("DriverChargingHistoryCatalogService unavailable");
         }
 
-        String org = organizationId;
-        if (tenantAuthorizationService != null && organizationId != null && !organizationId.isBlank()) {
-            org = tenantAuthorizationService.resolveAuthorizedOrganizationId(organizationId);
-            tenantAuthorizationService.assertAuthorized(org, Permission.SESSION_READ);
-        }
+        String org = resolveDriverSessionOrganization(organizationId);
 
         var user = SecurityContext.get();
         String driverSubjectId = user == null ? "" : user.userId();
@@ -437,5 +422,14 @@ public class StationTransactionGraphQlController {
                 result.hasNext(),
                 historyQueryService.exportMode().name()
         );
+    }
+
+    private String resolveDriverSessionOrganization(String organizationId) {
+        if (tenantAuthorizationService == null) {
+            throw new IllegalStateException("Driver session authorization unavailable");
+        }
+        String org = tenantAuthorizationService.resolveAuthorizedOrganizationId(organizationId);
+        tenantAuthorizationService.assertAuthorized(org, Permission.SESSION_READ);
+        return org;
     }
 }
