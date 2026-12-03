@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  cookieOptions, LOGIN_COOKIE_NAME, logins, PRIVATE_HEADERS,
-  SESSION_COOKIE_NAME, SESSION_MAX_AGE, sessions, verifiedSession,
+  cookieOptions, LOGIN_COOKIE_NAME, consumeBrowserLogin, PRIVATE_HEADERS,
+  SESSION_COOKIE_NAME, SESSION_MAX_AGE, issueBrowserSession, verifiedSession,
 } from "@/lib/auth";
 import { appOrigin, getProvider, oidc } from "@/lib/oidc";
 
 export async function GET(request: NextRequest) {
   const id = request.cookies.get(LOGIN_COOKIE_NAME)?.value;
   try {
-    const login = id && logins.take(id);
+    const login = id && await consumeBrowserLogin(id);
     if (!login || !login.verifier || !login.state || !login.nonce) throw new Error("Invalid login transaction");
     const callback = new URL("/api/auth/callback", appOrigin());
     callback.search = request.nextUrl.search;
@@ -31,8 +31,7 @@ export async function GET(request: NextRequest) {
       Date.now() + SESSION_MAX_AGE * 1000,
     );
     const prior = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-    if (prior) sessions.delete(prior);
-    const sessionId = sessions.create(session);
+    const sessionId = await issueBrowserSession(session, prior);
     const response = NextResponse.redirect(new URL("/", appOrigin()), { headers: PRIVATE_HEADERS });
     response.cookies.set(LOGIN_COOKIE_NAME, "", cookieOptions(0));
     response.cookies.set(SESSION_COOKIE_NAME, sessionId, cookieOptions(SESSION_MAX_AGE));

@@ -16,6 +16,7 @@
     "jose": "^6.2.18",
     "next": "16.4.6",
     "openid-client": "^6.9.1",
+    "pg": "^8.23.1",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
@@ -23,6 +24,7 @@
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.63.0",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

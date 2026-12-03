@@ -5,10 +5,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["apps/driver-web/**", ".github/workflows/driver-web-ci.yml"]
+    paths: ["apps/driver-web/**", "apps/shared-auth/**", ".github/workflows/driver-web-ci.yml"]
   pull_request:
     branches: [main]
-    paths: ["apps/driver-web/**", ".github/workflows/driver-web-ci.yml"]
+    paths: ["apps/driver-web/**", "apps/shared-auth/**", ".github/workflows/driver-web-ci.yml"]
 
 permissions:
   contents: read

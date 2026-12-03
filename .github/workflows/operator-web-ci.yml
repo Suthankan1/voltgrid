@@ -5,10 +5,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["apps/operator-web/**", ".github/workflows/operator-web-ci.yml", "compose.oidc-test.yaml", "integration-tests/oidc/**"]
+    paths: ["apps/operator-web/**", "apps/shared-auth/**", ".github/workflows/operator-web-ci.yml", "compose.oidc-test.yaml", "integration-tests/oidc/**"]
   pull_request:
     branches: [main]
-    paths: ["apps/operator-web/**", ".github/workflows/operator-web-ci.yml", "compose.oidc-test.yaml", "integration-tests/oidc/**"]
+    paths: ["apps/operator-web/**", "apps/shared-auth/**", ".github/workflows/operator-web-ci.yml", "compose.oidc-test.yaml", "integration-tests/oidc/**"]
 
 permissions:
   contents: read

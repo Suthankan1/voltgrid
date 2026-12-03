@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookieOptions, LOGIN_COOKIE_NAME, LOGIN_MAX_AGE, logins, PRIVATE_HEADERS } from "@/lib/auth";
+import { cookieOptions, LOGIN_COOKIE_NAME, LOGIN_MAX_AGE, issueBrowserLogin, PRIVATE_HEADERS } from "@/lib/auth";
 import { appOrigin, getProvider, oidc } from "@/lib/oidc";
 
 export async function GET(request: NextRequest) {
@@ -17,8 +17,7 @@ export async function GET(request: NextRequest) {
       nonce,
     });
     const previous = request.cookies.get(LOGIN_COOKIE_NAME)?.value;
-    if (previous) logins.delete(previous);
-    const id = logins.create({ verifier, state, nonce, expiresAt: Date.now() + LOGIN_MAX_AGE * 1000 });
+    const id = await issueBrowserLogin({ verifier, state, nonce, expiresAt: Date.now() + LOGIN_MAX_AGE * 1000 }, previous);
     const response = NextResponse.redirect(url, { headers: PRIVATE_HEADERS });
     response.cookies.set(LOGIN_COOKIE_NAME, id, cookieOptions(LOGIN_MAX_AGE));
     return response;
