@@ -7,7 +7,7 @@ export default function SupportPage() {
         Support
       </h1>
       <p className="drv-muted" style={{ marginTop: 0 }}>
-        File a complaint or get help. Paid messaging stays gated.
+        Find the reference to share when contacting your charging operator.
       </p>
       <section className="drv-panel" style={{ marginTop: "1rem" }}>
         <h2 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Complaint intake</h2>

@@ -92,7 +92,7 @@ export default async function HistoryPage({ searchParams }: {
                 } }}>View session {item.transactionId}</Link>
               </p>
               <p className="drv-muted" style={{ margin: "0.35rem 0 0" }}>
-                Support ref {item.supportReference}
+                Support ref {item.supportReference} · <Link href="/support">Get support</Link>
               </p>
               <p className="drv-muted" style={{ margin: "0.35rem 0 0" }}>
                 {item.paymentLabel}

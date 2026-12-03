@@ -1,6 +1,6 @@
 # Execution checkpoint
 
-Verified remote main at `081ebbb653871cd90c5ef2911095815702a19312` after the owner merged [browser lifecycle PR #1125](https://github.com/Suthankan1/voltgrid/pull/1125) on 2026-12-03.
+Verified remote main at `0fe33a7995661111f6e24a4dec5e5a0b8ce30f0d` after the owner merged [Driver acceptance trace PR #1126](https://github.com/Suthankan1/voltgrid/pull/1126) on 2026-12-03.
 
 [GitHub issue mapping](GITHUB-ISSUES.csv) records all 600 canonical tasks. Read [the mapping conventions](README.md#github-issue-mapping) and [verification evidence](EVIDENCE.md#batch-001-github-issue-verification) before changing issue links or queue positions.
 
@@ -20,7 +20,9 @@ X-FE-003 merged through #1124. The PR, release candidate and main have the same 
 
 X-FE-004 merged through #1125. The same-tree hosted candidate passed eight production-browser and shared-session cases. All 58 reported PR checks and 39 release jobs passed. [Closure evidence for #524](https://github.com/Suthankan1/voltgrid/issues/524#issuecomment-7370285756)
 
-Active task is C-DRV01-01 ([#525](https://github.com/Suthankan1/voltgrid/issues/525)) on `docs/driver-pwa-acceptance-trace`. The [Driver PWA trace](../../audit/current-head/evidence/C-DRV01-01-driver-pwa-acceptance-trace.md) maps every original #30 criterion to current source, runtime evidence and existing follow-up issues. The original #30 acceptance is partial. Advance to C-DRV01-06 ([#526](https://github.com/Suthankan1/voltgrid/issues/526)) after the trace PR merges.
+C-DRV01-01 merged through #1126. All 18 applicable checks passed, with 13 intentional docs-mode skips. The [Driver PWA trace](../../audit/current-head/evidence/C-DRV01-01-driver-pwa-acceptance-trace.md) maps the original #30 criteria to current source, runtime evidence and follow-up issues. [Closure evidence for #525](https://github.com/Suthankan1/voltgrid/issues/525#issuecomment-7370372759)
+
+Active task is C-DRV01-06 ([#526](https://github.com/Suthankan1/voltgrid/issues/526)) on `feat/authenticated-driver-journey`. Local authenticated Driver, Station and regression evidence is recorded in the [journey verification](../../audit/current-head/evidence/C-DRV01-06-authenticated-driver-journey.md). #526 and parent #30 remain open with partial acceptance.
 
 AUD-NEW-012-DB ([#988](https://github.com/Suthankan1/voltgrid/issues/988)) merged through #595. The database contract passed five PostgreSQL cases in the checked merge candidate, whose tree matches main. The five database contract cases also passed on the resumed baseline. Production rollout remains under #520. [Closure evidence for #988](https://github.com/Suthankan1/voltgrid/issues/988#issuecomment-7369280088)
 

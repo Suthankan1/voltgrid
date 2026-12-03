@@ -190,7 +190,7 @@ public class DriverRemoteCommandService {
                 stationId,
                 evseId,
                 driverSubjectId,
-                "drv-" + idempotencyKey,
+                null,
                 idempotencyKey
         );
         return accept(

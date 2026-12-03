@@ -1,8 +1,11 @@
+import Link from "next/link";
 import { DriverShell } from "@/components/driver-shell";
 import { getAuthHeaders, getSession } from "@/lib/auth";
 import { buildDiscoverChromeModel } from "@/lib/driver-chrome-model";
 import { getDiscoverSites } from "@/lib/discovery-api";
 import { getDriverShellStatus } from "@/lib/driver-shell-status-api";
+import { getDriverVehicles } from "@/lib/driver-vehicle-api";
+import { evaluateCompatibility } from "@/lib/vehicle-compatibility-policy";
 
 import { DriverPageLinks } from "@/components/driver-page-links";
 import { driverPageIndex } from "@/lib/driver-page-index";
@@ -16,11 +19,14 @@ export default async function DiscoverPage({ searchParams }: {
   const session = await getSession();
   const organizationId = session.user?.activeOrganizationId ?? null;
   const authHeaders = await getAuthHeaders();
-  const [shell, discovery] = await Promise.all([
+  const [shell, discovery, vehicles] = await Promise.all([
     getDriverShellStatus(organizationId, authHeaders),
     getDiscoverSites({ organizationId, authHeaders, page }),
+    getDriverVehicles({ organizationId, authHeaders }),
   ]);
   const model = buildDiscoverChromeModel(shell, discovery);
+  const vehicle = vehicles.state === "live" ? vehicles.vehicles.find(item => item.isDefault) : undefined;
+  const vehiclePowerType = vehicle?.powerType === "AC" || vehicle?.powerType === "DC" ? vehicle.powerType : null;
 
   return (
     <DriverShell activePath="/discover">
@@ -70,6 +76,33 @@ export default async function DiscoverPage({ searchParams }: {
                 Accessibility {item.accessibilityStatus} · {item.connectorCount} connector
                 {item.connectorCount === 1 ? "" : "s"}
               </p>
+              {item.connectors.map(connector => {
+                const { stationId, evseId, connectorId } = connector;
+                if (!stationId || !evseId || !connectorId) return null;
+                const evsePowerType = connector.powerType === "AC" || connector.powerType === "DC" ? connector.powerType : null;
+                const compatibility = evaluateCompatibility({
+                  vehicleConnectorStandard: vehicle?.connectorStandard,
+                  vehiclePowerType,
+                  evseConnectorStandard: connector.connectorStandard,
+                  evsePowerType,
+                });
+                const target = { stationId, evseId };
+                return (
+                  <div key={`${stationId}:${evseId}:${connectorId}`} style={{ marginTop: "0.75rem" }}>
+                    <p className="drv-muted">
+                      Charger {stationId}, EVSE {evseId}, connector {connectorId} · {connector.connectorStandard ?? "Standard unknown"}
+                      {" · "}{connector.statusFreshness ?? "Freshness unknown"}
+                    </p>
+                    <p className="drv-muted">
+                      {vehicle ? `Compatibility with ${vehicle.displayName}: ${compatibility}` : "Compatibility unknown. Set a default vehicle to compare."}
+                    </p>
+                    <div className="drv-download-actions">
+                      <Link className="drv-button" href={{ pathname: "/quote", query: target }}>Tariff estimate</Link>
+                      <Link className="drv-button drv-button-secondary" href={{ pathname: "/waitlist", query: target }}>EVSE waitlist</Link>
+                    </div>
+                  </div>
+                );
+              })}
               {item.latitude !== null && item.longitude !== null ? (
                 <p className="drv-mono drv-muted" style={{ margin: "0.35rem 0 0" }}>
                   Catalog {item.latitude}, {item.longitude} (list only — map tiles DISABLED)

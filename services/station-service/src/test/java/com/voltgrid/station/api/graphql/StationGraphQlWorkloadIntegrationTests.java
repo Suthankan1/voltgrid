@@ -8,6 +8,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.graphql.test.tester.HttpGraphQlTester;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -70,6 +72,37 @@ class StationGraphQlWorkloadIntegrationTests {
                 """)
                 .execute()
                 .errors()
+                .verify();
+    }
+
+    @Test
+    void countsDiscoveryPageSizeFromInputVariables() {
+        String query = """
+                query($input: DiscoverSitesInput!) {
+                  discoverSites(input: $input) {
+                    content {
+                      siteId organizationId name latitude longitude accessibilityStatus availability listAccessible mapProviderMode
+                      connectors { stationId evseId connectorId status freshness powerType connectorStandard ratedPowerKw }
+                    }
+                    page size totalElements totalPages hasNext mapProviderMode
+                  }
+                }
+                """;
+        Map<String, Object> input = new HashMap<>(Map.of(
+                "organizationId", "org_voltgrid_default",
+                "southLat", 6.82, "westLng", 79.78, "northLat", 6.98, "eastLng", 79.95,
+                "size", 20));
+        graphQlTester.document(query)
+                .variable("input", input)
+                .execute()
+                .path("discoverSites.size").entity(Integer.class).isEqualTo(20);
+
+        input.put("size", 100);
+        graphQlTester.document(query)
+                .variable("input", input)
+                .execute()
+                .errors()
+                .expect(error -> error.getMessage().contains("maximum query complexity exceeded"))
                 .verify();
     }
 }

@@ -24,13 +24,22 @@ fi
 
 compose=(docker compose -p "voltgrid-membership-${GITHUB_RUN_ID:-local}-$$"
     -f compose.yaml -f compose.operator-test.yaml -f compose.oidc-test.yaml)
+if [[ ${VOLTGRID_DRIVER_JOURNEY:-} == 1 ]]; then
+    compose+=(-f compose.driver-test.yaml)
+    export DRIVER_WEB_ORIGIN=http://127.0.0.1:4315
+fi
 build_log=$(mktemp)
 web_pid=
+driver_pid=
 cleanup() {
     rm -f -- "$build_log"
     if [[ -n $web_pid ]]; then
         kill "$web_pid" 2>/dev/null || true
         wait "$web_pid" 2>/dev/null || true
+    fi
+    if [[ -n $driver_pid ]]; then
+        kill "$driver_pid" 2>/dev/null || true
+        wait "$driver_pid" 2>/dev/null || true
     fi
     "${compose[@]}" down --volumes --remove-orphans --rmi local
 }
@@ -56,6 +65,16 @@ for url in "$OIDC_ISSUER/.well-known/openid-configuration" "$STATION_ORIGIN/actu
 done
 "${compose[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U voltgrid -d voltgrid_station < integration-tests/oidc/organizations.sql
 "${compose[@]}" exec -T operations-postgres psql -v ON_ERROR_STOP=1 -U voltgrid -d voltgrid_operations < integration-tests/oidc/operations-projection.sql
+if [[ ${VOLTGRID_DRIVER_JOURNEY:-} == 1 ]]; then
+    "${compose[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U voltgrid -d voltgrid_station < integration-tests/oidc/driver-journey.sql
+    (cd apps/driver-web && OIDC_CLIENT_ID=voltgrid-driver-web exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4315) &
+    driver_pid=$!
+    curl --fail --silent --show-error --max-time 5 --retry 20 --retry-all-errors --retry-delay 1 "$DRIVER_WEB_ORIGIN/vehicles" >/dev/null
+    if ! OIDC_CLIENT_ID=voltgrid-driver-web node integration-tests/oidc/driver-journey.mjs; then
+        "${compose[@]}" logs --tail 100 station-service >&2
+        exit 1
+    fi
+fi
 # This journey needs a second owner to downgrade and revoke the first owner.
 "${compose[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U voltgrid -d voltgrid_station <<'SQL'
 INSERT INTO organization_memberships (id, organization_id, user_id, user_email, role)

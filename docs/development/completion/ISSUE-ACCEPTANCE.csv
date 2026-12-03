@@ -26,7 +26,7 @@ issue,capability,title,phase,github_state_at_audit,acceptance_status,evidence,bl
 #27,PAY-05,Receipts/invoices,C,OPEN,UNRECONCILED,,
 #28,DRV-10,Sinhala/Tamil/English localization,C,OPEN,UNRECONCILED,,
 #29,DRV-02,Map/discovery/filtering,C,CLOSED,UNRECONCILED,,
-#30,DRV-01,Driver PWA/mobile experience,C,OPEN,PARTIAL,../../audit/current-head/evidence/C-DRV01-01-driver-pwa-acceptance-trace.md,"Driver details, quote, install/offline shell, connected pilot journey, ownership writer, translated/accessibility acceptance and external activation evidence remain tracked in the trace."
+#30,DRV-01,Driver PWA/mobile experience,C,OPEN,PARTIAL,../../audit/current-head/evidence/C-DRV01-01-driver-pwa-acceptance-trace.md,"Driver details, install/offline shell, connected pilot journey, ownership writer, complaint intake, translated/accessibility acceptance and external activation evidence remain open. See the authenticated Driver journey evidence for the quote and discovery slice."
 #31,DRV-04,Driver remote start/stop,C,OPEN,UNRECONCILED,,
 #32,DRV-05,Live charging session,C,CLOSED,UNRECONCILED,,
 #33,DRV-06,Driver charging history,C,CLOSED,UNRECONCILED,,
