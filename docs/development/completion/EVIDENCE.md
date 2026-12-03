@@ -153,3 +153,7 @@ At `b88914004f89caab1a533ad5418c5ea7df9161a7`, the [concurrency audit](../../aud
 ## Batch 002 CI-007 Driver quality gate verification
 
 At `9445f1ae154a3b18494c66c7b97f5a65ea24f483`, the [Driver gate evidence](../../audit/current-head/evidence/CI-007-driver-quality-verification.md) traces the native workflow, its release reuse and the authenticated fixture. The frozen install, build, typecheck, lint, production dependency audit, 130 unit tests and six Chromium desktop/mobile cases passed locally. Negative startup and sign-in probes and 13 gate and membership fixtures passed. Equivalent-source hosted release jobs from #1130 passed the authenticated journey and shared-session tests. No test or workflow changes were needed.
+
+## Batch 002 CI-008 full release candidate verification
+
+At `9c12e0ac1274b1f4c8e79da9381df625168d86e9`, the [release verification evidence](../../audit/current-head/evidence/CI-008-release-candidate-verification.md) accounts for 15 suites, 10 reusable calls and 39 derived jobs in full mode. Hosted artifacts record a same-source full pass and the CI-007 docs-only pass with 13 intentional skips. The audit checked the immutable tested trees and historical failure propagation. Eight existing gate fixtures and two archived positive artifacts passed. The verifier rejected 86 controlled negative permutations. Governance remains #527.

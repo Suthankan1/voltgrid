@@ -2,9 +2,9 @@
 
 ## Batch 002 delivery checkpoint
 
-Active task CI-007 ([#533](https://github.com/Suthankan1/voltgrid/issues/533)), scoped branch `docs/driver-quality-verification`, baseline `9445f1ae154a3b18494c66c7b97f5a65ea24f483`. See the [Driver quality evidence](../../audit/current-head/evidence/CI-007-driver-quality-verification.md). Obtain the candidate PR with `gh pr view docs/driver-quality-verification --repo Suthankan1/voltgrid --json number,headRefOid,reviewDecision,url`.
+Active task CI-008 ([#534](https://github.com/Suthankan1/voltgrid/issues/534)), scoped branch `docs/release-candidate-verification`, baseline `9c12e0ac1274b1f4c8e79da9381df625168d86e9`. See the [release verification evidence](../../audit/current-head/evidence/CI-008-release-candidate-verification.md). Obtain the candidate PR with `gh pr view docs/release-candidate-verification --repo Suthankan1/voltgrid --json number,headRefOid,reviewDecision,url`.
 
-The owner merged CI-001 through CI-006 in PRs #1132 through #1136 with their tested trees. CI-006 merge `9445f1ae154a3b18494c66c7b97f5a65ea24f483` passed all three native main workflows. Issues #528 through #532 remain open for independent review reconciliation. The original workspace's untracked `docs/programme/completion-2026-12-02/` directory is preserved. [CI-006 merge evidence](https://github.com/Suthankan1/voltgrid/issues/532#issuecomment-7376981110)
+The owner merged CI-001 through CI-007 in PRs #1132 through #1137 with their tested trees. CI-007 merge `9c12e0ac1274b1f4c8e79da9381df625168d86e9` passed the native main workflows. Issues #528 through #533 remain open for independent review reconciliation. The original workspace's untracked `docs/programme/completion-2026-12-02/` directory is preserved.
 
 GitHub reported active rules from ruleset 28591373, including deletion and force-push protection, PRs with resolved conversations, and six strict GitHub Actions check contexts. The ruleset still specifies zero approving reviews and omits the branch-name and release-result contexts from the proposed required set. Owner reconciliation remains #527. #520 remains open under B-SESSION.
 
