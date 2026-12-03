@@ -1,6 +1,6 @@
 # Execution checkpoint
 
-Verified remote main at `8150321ac1319d0849ded1fd9034056b42af86a8` after the owner merged [Driver ownership PR #1128](https://github.com/Suthankan1/voltgrid/pull/1128) on 2026-12-03.
+Verified the final Batch 001 implementation merge at `8de670e629fb6556a9f3e9c7b55a6d7f97ab71c3` after [PR #1130](https://github.com/Suthankan1/voltgrid/pull/1130) merged on 2026-12-03. GitHub closed #526. The [Batch 001 closeout](EVIDENCE.md#batch-001-closeout) records all ten priority items.
 
 [GitHub issue mapping](GITHUB-ISSUES.csv) records all 600 canonical tasks. Read [the mapping conventions](README.md#github-issue-mapping) and [verification evidence](EVIDENCE.md#batch-001-github-issue-verification) before changing issue links or queue positions.
 
@@ -26,7 +26,7 @@ C-DRV01-06 ([#526](https://github.com/Suthankan1/voltgrid/issues/526)) delivered
 
 The continuous simulator ownership prerequisite merged through #1128 with the tested tree, 65 passing PR checks and 39 passing release jobs. [Hosted Driver and membership fixture](https://github.com/Suthankan1/voltgrid/actions/runs/47057565676/job/144086618640)
 
-The active C-DRV01-06 closure slice on `feat/driver-complaint-verification` adds authenticated complaint intake, a persistent reference and own-status lookup to the supported Driver workflow. [Complaint verification](../../audit/current-head/evidence/C-DRV01-06-driver-complaints.md) links the wider Driver and support gaps tracked separately.
+The C-DRV01-06 complaint slice merged in #1130. [Complaint verification](../../audit/current-head/evidence/C-DRV01-06-driver-complaints.md) records the authenticated Driver scope and links the wider Driver and support work. Nine batch issues are closed. #520 remains open under B-SESSION.
 
 AUD-NEW-012-DB ([#988](https://github.com/Suthankan1/voltgrid/issues/988)) merged through #595. The database contract passed five PostgreSQL cases in the checked merge candidate, whose tree matches main. The five database contract cases also passed on the resumed baseline. Production rollout remains under #520. [Closure evidence for #988](https://github.com/Suthankan1/voltgrid/issues/988#issuecomment-7369280088)
 
