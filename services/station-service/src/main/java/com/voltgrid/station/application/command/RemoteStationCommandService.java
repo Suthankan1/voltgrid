@@ -35,6 +35,13 @@ public class RemoteStationCommandService {
         );
     }
 
+    public StationCommand requestDriverStartTransaction(
+            String stationId, int evseId, String driverSubjectId, String idempotencyKey
+    ) {
+        capabilityGate.assertAllowed(stationId, evseId, ConnectorCommandCapabilityGate.ACTION_REQUEST_START);
+        return commandService.requestDriverStartTransaction(stationId, evseId, driverSubjectId, idempotencyKey);
+    }
+
     public StationCommand requestStopTransaction(
             String stationId,
             String transactionId,

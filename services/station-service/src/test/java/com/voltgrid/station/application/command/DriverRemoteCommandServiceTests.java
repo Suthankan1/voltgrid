@@ -85,7 +85,7 @@ class DriverRemoteCommandServiceTests {
         assertThat(decision.dispatched()).isFalse();
         assertThat(decision.commandId()).isNull();
         verify(remoteStationCommandService, never())
-                .requestStartTransaction(anyString(), anyInt(), anyString(), anyString(), anyString());
+                .requestDriverStartTransaction(anyString(), anyInt(), anyString(), anyString());
     }
 
     @Test
@@ -179,7 +179,7 @@ class DriverRemoteCommandServiceTests {
         assertThat(decision.action()).isEqualTo(ConnectorCommandCapabilityGate.ACTION_REQUEST_START);
         assertThat(decision.idempotencyKey()).isEqualTo("idem-start");
         verify(remoteStationCommandService, never())
-                .requestStartTransaction(anyString(), anyInt(), anyString(), anyString(), anyString());
+                .requestDriverStartTransaction(anyString(), anyInt(), anyString(), anyString());
     }
 
     @Test
@@ -194,11 +194,10 @@ class DriverRemoteCommandServiceTests {
                 )
         ));
         UUID commandId = UUID.fromString("11111111-1111-1111-1111-111111111111");
-        when(remoteStationCommandService.requestStartTransaction(
+        when(remoteStationCommandService.requestDriverStartTransaction(
                 eq("STATION-1"),
                 eq(1),
                 eq("driver-1"),
-                isNull(),
                 eq("idem-sim")
         )).thenReturn(stationCommand(commandId));
 
@@ -210,8 +209,8 @@ class DriverRemoteCommandServiceTests {
         assertThat(decision.dispatched()).isTrue();
         assertThat(decision.commandId()).isEqualTo(commandId);
         assertThat(decision.detail()).contains("SIMULATOR");
-        verify(remoteStationCommandService).requestStartTransaction(
-                "STATION-1", 1, "driver-1", null, "idem-sim"
+        verify(remoteStationCommandService).requestDriverStartTransaction(
+                "STATION-1", 1, "driver-1", "idem-sim"
         );
     }
 
@@ -223,7 +222,7 @@ class DriverRemoteCommandServiceTests {
         assertThat(decision.disposition()).isEqualTo(DriverCommandDisposition.DENIED_INVALID_TARGET);
         assertThat(decision.dispatched()).isFalse();
         verify(remoteStationCommandService, never())
-                .requestStartTransaction(anyString(), anyInt(), anyString(), anyString(), anyString());
+                .requestDriverStartTransaction(anyString(), anyInt(), anyString(), anyString());
     }
 
     @Test

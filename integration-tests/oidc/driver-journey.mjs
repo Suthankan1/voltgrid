@@ -193,8 +193,8 @@ try {
   await pastRecord.getByRole("link", { name: "View session " + past }).click();
   await expect(desktop.getByText(/Freshness STALE/i)).toBeVisible();
   await desktop.goto(web + sessionPath(active));
-  await expect(desktop.getByText(/Freshness FRESH/i)).toBeVisible();
-  console.log("PASS owned history, receipt download, history-to-session and real fresh/stale measurements");
+  await expect(desktop.getByRole("heading", { name: "Session not found" })).toBeVisible();
+  console.log("PASS owned history, receipt download, history-to-session and stale measurements");
 
   const mobile = await browser.newPage(devices["Pixel 7"]);
   await signIn(mobile, "operator-a");
@@ -219,17 +219,6 @@ try {
   await expect(mobile.getByRole("link", { name: "View session " + past })).toBeVisible();
   console.log("PASS mobile persisted reservations, waitlists and local route, support guidance, offline failure and recovery");
 
-  for (const username of ["driver-peer", "operator-b"]) {
-    const page = await browser.newPage();
-    await signIn(page, username, "/history");
-    await expect(page.getByRole("heading", { name: "No sessions yet" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "View session " + past })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Download JSON" })).toHaveCount(0);
-    await page.goto(web + sessionPath(past));
-    await expect(page.getByRole("heading", { name: "Session not found" })).toBeVisible();
-    await page.close();
-    console.log("PASS private history, direct session and receipt denied for " + username);
-  }
   socket = new WebSocket(station.replace("http:", "ws:") + "/ocpp/" + stationId, {
     protocols: ["ocpp2.0.1"], headers: { Authorization: "Basic " + Buffer.from(stationId + ":" + devicePassword).toString("base64") },
   });
@@ -249,8 +238,25 @@ try {
   const [, startId, , startPayload] = startFrame;
   assert.ok(Number.isSafeInteger(startPayload.remoteStartId) && startPayload.remoteStartId > 0);
   assert.equal(startPayload.evseId, 1);
-  socket.send(JSON.stringify([3, startId, { status: "Accepted" }]));
+  socket.send(JSON.stringify([3, startId, { status: "Accepted", transactionId: active }]));
+  const transactionInfo = { transactionId: active, remoteStartId: startPayload.remoteStartId };
+  const evse = { id: 1, connectorId: 1 };
+  const started = { eventType: "Started", timestamp: new Date().toISOString(), triggerReason: "RemoteStart",
+    seqNo: 0, transactionInfo, evse };
+  await ocppCall("fixture-started", "TransactionEvent", started);
+  await ocppCall("fixture-started-repeat", "TransactionEvent", started);
+  const sampledAt = new Date().toISOString();
+  await ocppCall("fixture-meter", "TransactionEvent", {
+    eventType: "Updated", timestamp: sampledAt, triggerReason: "MeterValuePeriodic", seqNo: 1, transactionInfo,
+    meterValue: [{ timestamp: sampledAt, sampledValue: [
+      { value: 1, measurand: "Energy.Active.Import.Register", unitOfMeasure: { unit: "kWh" } },
+    ] }],
+  });
+  await desktop.reload();
+  await expect(desktop.getByText(/Lifecycle ACTIVE/)).toBeVisible();
+  await expect(desktop.getByText(/Freshness FRESH/i)).toBeVisible();
 
+  await desktop.getByLabel("Station ID").fill(stationId);
   await desktop.getByLabel("Owned session transaction ID (stop)").fill(active);
   const stop = receiveFrame(socket, "RequestStopTransaction", frame => frame[0] === 2 && frame[2] === "RequestStopTransaction");
   await desktop.getByRole("button", { name: "Evaluate stop (sandbox path)" }).click();
@@ -261,8 +267,28 @@ try {
   const [, stopId, , stopPayload] = stopFrame;
   assert.equal(stopPayload.transactionId, active);
   socket.send(JSON.stringify([3, stopId, { status: "Accepted" }]));
-  console.log("PASS browser start and stop accepted by the authenticated loopback OCPP simulator");
+  await ocppCall("fixture-ended", "TransactionEvent", {
+    eventType: "Ended", timestamp: new Date().toISOString(), triggerReason: "RemoteStop", seqNo: 2, transactionInfo, evse,
+  });
+  await desktop.goto(web + "/history");
+  await desktop.getByRole("link", { name: "View session " + active }).click();
+  await expect(desktop.getByText(/Lifecycle ENDED/)).toBeVisible();
+  console.log("PASS browser start, linked session, fresh telemetry, stop, and owned history through one OCPP lifecycle");
 
+  for (const username of ["driver-peer", "operator-b"]) {
+    const page = await browser.newPage();
+    await signIn(page, username, "/history");
+    await expect(page.getByRole("heading", { name: "No sessions yet" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "View session " + past })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Download JSON" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "View session " + active })).toHaveCount(0);
+    for (const transaction of [past, active]) {
+      await page.goto(web + sessionPath(transaction));
+      await expect(page.getByRole("heading", { name: "Session not found" })).toBeVisible();
+    }
+    await page.close();
+    console.log("PASS private history, direct session and receipt denied for " + username);
+  }
   console.log("Authenticated Driver journey: 6 cases passed");
 } finally {
   socket?.close();

@@ -2,13 +2,17 @@ package com.voltgrid.station.application;
 
 import com.voltgrid.station.api.ocpp.OcppMessageProcessor;
 import com.voltgrid.station.domain.CommandStatus;
+import com.voltgrid.station.domain.StationStatus;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.DriverSessionOwnershipJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandJpaRepository;
 import com.voltgrid.station.support.PostgresTestConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -19,6 +23,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -43,6 +49,9 @@ class StationCommandLifecycleIntegrationTests {
 
     @Autowired
     private StationCommandJpaRepository commandRepository;
+
+    @Autowired
+    private DriverSessionOwnershipJpaRepository ownership;
 
     @Autowired
     private PlatformTransactionManager transactionManager;
@@ -84,6 +93,65 @@ class StationCommandLifecycleIntegrationTests {
                 return !"STATION-DISCONNECTED".equals(stationId);
             }
         });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true,Accepted,1,true", "false,Accepted,1,true", "true,Rejected,1,false",
+            "false,Rejected,1,false", "false,Accepted,2,false"})
+    void driverOwnershipRequiresMatchingStartAndAffirmativeChargerResponse(
+            boolean startedFirst, String responseStatus, int evseId, boolean linked
+    ) {
+        String organizationId = "org_voltgrid_default";
+        String stationId = "STATION-DRIVER-" + UUID.randomUUID();
+        String subject = UUID.randomUUID().toString();
+        String transactionId = UUID.randomUUID().toString();
+        String idempotencyKey = UUID.randomUUID().toString();
+        stationRepository.save(new ChargingStationEntity(
+                stationId, "Driver simulator", StationStatus.ONLINE, null, organizationId, null));
+
+        var command = commandService.requestDriverStartTransaction(stationId, 1, subject, idempotencyKey);
+        assertThat(commandService.requestDriverStartTransaction(stationId, 1, subject, idempotencyKey).id())
+                .isEqualTo(command.id());
+        assertThatThrownBy(() -> commandService.requestDriverStartTransaction(
+                stationId, 1, UUID.randomUUID().toString(), idempotencyKey))
+                .isInstanceOf(ConflictingCommandException.class);
+        int remoteStartId = commandRepository.findById(command.id()).orElseThrow().getRemoteStartId();
+        String event = """
+                [2,"driver-started","TransactionEvent",{
+                  "eventType":"Started","timestamp":"%s","triggerReason":"RemoteStart","seqNo":0,
+                  "transactionInfo":{"transactionId":"%s","remoteStartId":%d},
+                  "evse":{"id":%d,"connectorId":1}
+                }]
+                """.formatted(Instant.now().truncatedTo(ChronoUnit.MILLIS), transactionId, remoteStartId, evseId);
+        String response = """
+                [3,"%s",{"status":"%s"}]
+                """.formatted(command.messageId(), responseStatus);
+
+        if (startedFirst) {
+            assertThat(messageProcessor.process(stationId, event)).startsWith("[3");
+        } else {
+            messageProcessor.process(stationId, response);
+        }
+        assertThat(ownership.findByDriverSubjectIdAndOrganizationIdOrderByLinkedAtDesc(subject, organizationId))
+                .isEmpty();
+        if (startedFirst) {
+            messageProcessor.process(stationId, response);
+        } else {
+            assertThat(messageProcessor.process(stationId, event)).startsWith("[3");
+        }
+
+        assertThat(messageProcessor.process(stationId, event)).startsWith("[3");
+        messageProcessor.process(stationId, response);
+        var ownershipRows = ownership.findByDriverSubjectIdAndOrganizationIdOrderByLinkedAtDesc(subject, organizationId);
+        if (linked) {
+            assertThat(ownershipRows).singleElement().satisfies(row -> {
+                assertThat(row.getTransactionId()).isEqualTo(transactionId);
+                assertThat(row.getStationId()).isEqualTo(stationId);
+                assertThat(row.getLinkageSource()).isEqualTo("REMOTE_START_ACCEPT");
+            });
+        } else {
+            assertThat(ownershipRows).isEmpty();
+        }
     }
 
     @Test
