@@ -10,7 +10,9 @@ Task 02, AUD-NEW-001 (#539), is technically delivered on [PR #1148](https://gith
 
 Task 03, AUD-NEW-002 (#540), is technically delivered on [PR #1149](https://github.com/Suthankan1/voltgrid/pull/1149). Head `5e465acc854057b5899a7cf5bf5bc45eb1c7a727` passed the documentation release gate in [run 47184875481](https://github.com/Suthankan1/voltgrid/actions/runs/47184875481). Codex code review found nothing. Copilot review did not run because the review quota was exhausted. Independent human review and the owner merge remain outstanding.
 
-Task 04, AUD-NEW-003 (#541), starts from that head on `cursor/b003-04-ticket-allocation-fd24`. Focused PostgreSQL ticket tests passed 14 cases. Do not start task 05 until this pull request's applicable hosted checks pass. #520, #527 and #535 stay open.
+Task 04, AUD-NEW-003 (#541), is technically delivered on [PR #1151](https://github.com/Suthankan1/voltgrid/pull/1151). Head `91441c45dd2c6f7f8ad5c0aa62c4d70b883c1dcc` passed the documentation release gate in [run 47187990805](https://github.com/Suthankan1/voltgrid/actions/runs/47187990805). Codex code review found nothing. Independent human review and the owner merge remain outstanding.
+
+Task 05, AUD-NEW-004 (#542), starts from that head on `cursor/b003-05-driver-quality-fd24`. Local Driver Web unit, lint, typecheck, production build, and six Chromium Playwright tests passed. Do not start task 06 until this pull request's applicable hosted checks pass. #520, #527 and #535 stay open.
 
 ## Batch 002 delivery checkpoint
 
