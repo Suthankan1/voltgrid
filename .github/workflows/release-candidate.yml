@@ -103,9 +103,6 @@ jobs:
     uses: ./.github/workflows/local-observability-ci.yml
 
   security:
-    permissions:
-      contents: read
-      security-events: write
     uses: ./.github/workflows/security-scan.yml
 
   codeql:

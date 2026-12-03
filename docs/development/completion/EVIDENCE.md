@@ -157,3 +157,7 @@ At `9445f1ae154a3b18494c66c7b97f5a65ea24f483`, the [Driver gate evidence](../../
 ## Batch 002 CI-008 full release candidate verification
 
 At `9c12e0ac1274b1f4c8e79da9381df625168d86e9`, the [release verification evidence](../../audit/current-head/evidence/CI-008-release-candidate-verification.md) accounts for 15 suites, 10 reusable calls and 39 derived jobs in full mode. Hosted artifacts record a same-source full pass and the CI-007 docs-only pass with 13 intentional skips. The audit checked the immutable tested trees and historical failure propagation. Eight existing gate fixtures and two archived positive artifacts passed. The verifier rejected 86 controlled negative permutations. Governance remains #527.
+
+## Batch 002 CI-010 workflow trust boundaries
+
+The [trust boundary audit](../../audit/current-head/evidence/CI-010-workflow-trust-boundary.md) inventories all twelve workflows and scopes security-event writes to CodeQL analysis and the release call that needs it. Security Scanning retains read-only access and keeps the Gitleaks report path. Git credentials no longer persist in the affected checkout steps. The corrected static checker passed seven synthetic policy fixtures, including rejection of indented write grants. Twelve existing branch and release-gate fixtures passed. Hosted fork verification remains external.
