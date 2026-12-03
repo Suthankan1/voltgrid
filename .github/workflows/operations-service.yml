@@ -82,9 +82,10 @@ jobs:
         if: always() && github.workflow == 'Release candidate verification'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: test-results-operations-service-unit
+          name: test-results-operations-service-unit-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/tests.json
           if-no-files-found: error
+          retention-days: 7
 
   it:
     name: Integration Tests
@@ -201,9 +202,10 @@ jobs:
         if: always() && github.workflow == 'Release candidate verification'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: test-results-operations-service-it-${{ matrix.shard }}
+          name: test-results-operations-service-it-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/tests.json
           if-no-files-found: error
+          retention-days: 7
 
   test:
     name: Test Operations Service

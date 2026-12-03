@@ -21,6 +21,8 @@ jobs:
           persist-credentials: false
       - name: Check release gate regression cases
         run: python3 tests/infrastructure/test-release-gate.py -v
+      - name: Check browser diagnostic privacy and missing reports
+        run: python3 tests/infrastructure/test-browser-diagnostics.py -v
       - name: Classify the checked-out revision
         id: scope
         env:
@@ -141,10 +143,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: image-scan-${{ matrix.service }}-${{ github.sha }}
+          name: image-scan-${{ matrix.service }}-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: |
             image-id.txt
             trivy.json
+          retention-days: 14
 
   restore:
     needs: scope
@@ -227,14 +230,15 @@ jobs:
           RELEASE_SCOPE: ${{ needs.scope.outputs.mode }}
         run: |
           jq --arg sha "$GITHUB_SHA" --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
-            --arg mode "$RELEASE_SCOPE" \
-            '{sha: $sha, run: $run, mode: $mode, scope_result: .scope.result, suites: (del(.scope) | map_values(.result))}' \
+            --argjson attempt "$GITHUB_RUN_ATTEMPT" --arg mode "$RELEASE_SCOPE" \
+            '{sha: $sha, run: $run, attempt: $attempt, mode: $mode, scope_result: .scope.result, suites: (del(.scope) | map_values(.result))}' \
             <<< "$RESULTS" > verification.json
           cat verification.json >> "$GITHUB_STEP_SUMMARY"
           jq -e -f .github/scripts/verify-release-result.jq verification.json
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: release-verification-${{ github.sha }}
+          name: release-verification-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: verification.json
           if-no-files-found: error
+          retention-days: 14

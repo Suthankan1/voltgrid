@@ -4,7 +4,7 @@ const origin = "http://127.0.0.1:4342";
 
 export default defineConfig({
   testDir: "./e2e",
-  use: { baseURL: origin },
+  use: { baseURL: origin, screenshot: "only-on-failure" },
   projects: [
     { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
     { name: "mobile", use: { viewport: { width: 320, height: 640 } } },

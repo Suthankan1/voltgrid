@@ -26,8 +26,14 @@ case "${0##*/}" in
             *" build "*) build_fixture ;;
             *" up "*" --no-build "*) echo up >> "$EVENTS" ;;
             *" up "*" --build "*) build_fixture; echo up >> "$EVENTS" ;;
+            *" ps "*) printf 'station-service exited unhealthy 17\n' ;;
             *" down "*) echo down >> "$EVENTS" ;;
         esac
+        ;;
+    curl)
+        if [[ $STARTUP_EXIT != 0 && "$*" == *actuator/health* ]]; then
+            exit "$STARTUP_EXIT"
+        fi
         ;;
     sleep) echo "sleep $1" >> "$EVENTS" ;;
     node)
@@ -41,7 +47,7 @@ esac
 
 
 class MembershipBuildRetryTests(unittest.TestCase):
-    def run_fixture(self, build_mode, expected_events, expected_code=0, journey_exit=0):
+    def run_fixture(self, build_mode, expected_events, expected_code=0, journey_exit=0, startup_exit=0):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             shim = root / "command-fixture"
@@ -58,6 +64,7 @@ class MembershipBuildRetryTests(unittest.TestCase):
                     "EVENTS": str(event_log),
                     "BUILD_MODE": build_mode,
                     "JOURNEY_EXIT": str(journey_exit),
+                    "STARTUP_EXIT": str(startup_exit),
                     "GITHUB_ACTIONS": "",
                 },
                 capture_output=True,
@@ -66,6 +73,7 @@ class MembershipBuildRetryTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, expected_code, result.stdout + result.stderr)
             self.assertEqual(event_log.read_text().splitlines(), expected_events)
+            return result
 
     def test_success_builds_and_runs_once(self):
         self.run_fixture("healthy", ["build", "up", "journey", "down"])
@@ -78,6 +86,12 @@ class MembershipBuildRetryTests(unittest.TestCase):
 
     def test_unrelated_build_failure_is_not_retried(self):
         self.run_fixture("broken", ["build", "down"], 1)
+
+    def test_startup_failure_prints_phase_and_service_state_before_cleanup(self):
+        result = self.run_fixture("healthy", ["build", "up", "down"], 17, startup_exit=17)
+        self.assertIn("Waiting for fixture readiness at http://127.0.0.1:18080/actuator/health", result.stdout)
+        self.assertIn("failed in phase startup (exit 17)", result.stderr)
+        self.assertIn("station-service exited unhealthy 17", result.stderr)
 
     def test_membership_failure_is_propagated_without_retry(self):
         self.run_fixture("healthy", ["build", "up", "journey", "down"], 3, journey_exit=3)
