@@ -16,7 +16,9 @@ Task 05, AUD-NEW-004 (#542), is on [PR #1152](https://github.com/Suthankan1/volt
 
 Task 06, AUD-NEW-005 (#543), is on [PR #1153](https://github.com/Suthankan1/voltgrid/pull/1153). Head `02faf72979f5255cbb2d283c920ebdfd1f482962` passed the documentation release gate in [run 47190963644](https://github.com/Suthankan1/voltgrid/actions/runs/47190963644). Codex code review of that head found nothing. Independent human review and the owner merge remain outstanding.
 
-Task 07, AUD-NEW-006 (#544), starts from that head on `cursor/b003-07-operator-viewport-fd24`. The sidebar viewport fix is still present, and the local Chromium, Firefox, and WebKit navigation tests passed. No layout file changed. Do not merge a later pull request first. Use a merge commit. #520, #527 and #535 stay open.
+Task 07, AUD-NEW-006 (#544), is on [PR #1154](https://github.com/Suthankan1/voltgrid/pull/1154). Head `301550ae7625db5af0723ecdbaa68b10b2b72109` passed the documentation release gate in [run 47193754409](https://github.com/Suthankan1/voltgrid/actions/runs/47193754409). Codex code review of that head found nothing. Independent human review and the owner merge remain outstanding.
+
+Task 08, AUD-NEW-008 (#545), starts from that head on `cursor/b003-08-reconcile-pr-474-fd24`. Closed PR #474 still has remote branch `{branch}` at `17b892f96e394a5e9e4aff392fda5b6bf5e6033d`. Its ticket assertions are already on current `main`. This task recommends that the owner delete that remote branch and does not delete it. Do not merge a later pull request first. Use a merge commit. #520, #527 and #535 stay open.
 
 ## Batch 002 delivery checkpoint
 
