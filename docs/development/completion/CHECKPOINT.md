@@ -10,11 +10,13 @@ Task 02, AUD-NEW-001 (#539), is on [PR #1148](https://github.com/Suthankan1/volt
 
 Task 03, AUD-NEW-002 (#540), is on [PR #1149](https://github.com/Suthankan1/voltgrid/pull/1149). Head `61c51caafd1d136a14ba24887d3b0fb4318c7315` passed the documentation release gate in [run 47187604235](https://github.com/Suthankan1/voltgrid/actions/runs/47187604235). Copilot review did not run because the review quota was exhausted. Independent human review and the owner merge remain outstanding.
 
-Task 04, AUD-NEW-003 (#541), is on [PR #1151](https://github.com/Suthankan1/voltgrid/pull/1151). Head `97e577941e108f3344090b999046fdc8f2705701` passed the documentation release gate in [run 47189644482](https://github.com/Suthankan1/voltgrid/actions/runs/47189644482). A Codex review of the earlier task commit does not cover this merge. Independent human review and the owner merge remain outstanding.
+Task 04, AUD-NEW-003 (#541), is on [PR #1151](https://github.com/Suthankan1/voltgrid/pull/1151). Head `97e577941e108f3344090b999046fdc8f2705701` passed the documentation release gate in [run 47189644482](https://github.com/Suthankan1/voltgrid/actions/runs/47189644482). Codex code review of that head found nothing. Independent human review and the owner merge remain outstanding.
 
 Task 05, AUD-NEW-004 (#542), is on [PR #1152](https://github.com/Suthankan1/voltgrid/pull/1152). Head `d94570789c6b0b8c00cd5d4765210b2308277f5e` passed the documentation release gate in [run 47189662070](https://github.com/Suthankan1/voltgrid/actions/runs/47189662070). Codex code review of that head found nothing. Independent human review and the owner merge remain outstanding.
 
-Task 06, AUD-NEW-005 (#543), starts from that head on `cursor/b003-06-main-ci-concurrency-fd24`. The concurrency policy already matches the acceptance criteria, so this task records the re-verification and does not change a workflow. Do not merge a later pull request first. Use a merge commit. #520, #527 and #535 stay open.
+Task 06, AUD-NEW-005 (#543), is on [PR #1153](https://github.com/Suthankan1/voltgrid/pull/1153). Head `02faf72979f5255cbb2d283c920ebdfd1f482962` passed the documentation release gate in [run 47190963644](https://github.com/Suthankan1/voltgrid/actions/runs/47190963644). Codex code review of that head found nothing. Independent human review and the owner merge remain outstanding.
+
+Task 07, AUD-NEW-006 (#544), starts from that head on `cursor/b003-07-operator-viewport-fd24`. The sidebar viewport fix is still present, and the local Chromium, Firefox, and WebKit navigation tests passed. No layout file changed. Do not merge a later pull request first. Use a merge commit. #520, #527 and #535 stay open.
 
 ## Batch 002 delivery checkpoint
 
