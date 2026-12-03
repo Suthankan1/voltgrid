@@ -7,6 +7,7 @@ import com.voltgrid.station.domain.TransactionStatus;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingStationJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingTransactionEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.ChargingTransactionJpaRepository;
+import com.voltgrid.station.infrastructure.persistence.jpa.DriverSessionOwnershipJpaRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchEntity;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandDispatchRepository;
 import com.voltgrid.station.infrastructure.persistence.jpa.StationCommandEntity;
@@ -25,11 +26,14 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.transaction.support.TransactionTemplate;
 
 import org.postgresql.util.PSQLException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -43,6 +47,7 @@ public class StationCommandService {
     private final ChargingStationJpaRepository chargingStationRepository;
     private final ChargingTransactionJpaRepository chargingTransactionRepository;
     private final StationCommandDispatchRepository dispatchRepository;
+    private final DriverSessionOwnershipJpaRepository driverOwnership;
     private final CommandDispatchSealer dispatchSealer;
     private final StationCommandDispatchRelay dispatchRelay;
     private final StationRemoteStartIdAllocator remoteStartIdAllocator;
@@ -55,6 +60,7 @@ public class StationCommandService {
             @Autowired(required = false) ChargingStationJpaRepository chargingStationRepository,
             @Autowired(required = false) ChargingTransactionJpaRepository chargingTransactionRepository,
             StationCommandDispatchRepository dispatchRepository,
+            DriverSessionOwnershipJpaRepository driverOwnership,
             CommandDispatchSealer dispatchSealer,
             StationCommandDispatchRelay dispatchRelay,
             StationRemoteStartIdAllocator remoteStartIdAllocator,
@@ -65,6 +71,7 @@ public class StationCommandService {
         this.chargingStationRepository = chargingStationRepository;
         this.chargingTransactionRepository = chargingTransactionRepository;
         this.dispatchRepository = dispatchRepository;
+        this.driverOwnership = driverOwnership;
         this.dispatchSealer = dispatchSealer;
         this.dispatchRelay = dispatchRelay;
         this.remoteStartIdAllocator = remoteStartIdAllocator;
@@ -84,6 +91,20 @@ public class StationCommandService {
             String remoteStartId,
             String idempotencyKey
     ) {
+        return requestStartTransaction(stationId, evseId, idToken, remoteStartId, idempotencyKey, null);
+    }
+
+    public StationCommand requestDriverStartTransaction(
+            String stationId, int evseId, String driverSubjectId, String idempotencyKey
+    ) {
+        return requestStartTransaction(stationId, evseId, driverSubjectId, null, idempotencyKey,
+                Objects.requireNonNull(driverSubjectId));
+    }
+
+    private StationCommand requestStartTransaction(
+            String stationId, int evseId, String idToken, String remoteStartId, String idempotencyKey,
+            String driverSubjectId
+    ) {
         if (evseId < 0) {
             throw new IllegalArgumentException("evseId must not be negative: " + evseId);
         }
@@ -99,7 +120,7 @@ public class StationCommandService {
             var existing = repository.findByStationIdAndIdempotencyKey(stationId, storedKey);
             if (existing.isPresent()) {
                 return toDomain(checkConflictAndReturn(
-                        existing.get(), evseId, suppliedRemoteStartId, tokenFingerprint, null,
+                        existing.get(), evseId, suppliedRemoteStartId, tokenFingerprint, driverSubjectId, null,
                         "RequestStartTransaction", storedKey));
             }
         }
@@ -119,14 +140,14 @@ public class StationCommandService {
             }
             try {
                 return toDomain(createStartCommand(
-                        stationId, evseId, idToken, parsedRemoteStartId, storedKey, tokenFingerprint));
+                        stationId, evseId, idToken, parsedRemoteStartId, storedKey, tokenFingerprint, driverSubjectId));
             } catch (DataIntegrityViolationException dive) {
                 lastConflict = dive;
                 if (storedKey != null) {
                     var conflict = repository.findByStationIdAndIdempotencyKey(stationId, storedKey);
                     if (conflict.isPresent()) {
                         return toDomain(checkConflictAndReturn(
-                                conflict.get(), evseId, suppliedRemoteStartId, tokenFingerprint, null,
+                                conflict.get(), evseId, suppliedRemoteStartId, tokenFingerprint, driverSubjectId, null,
                                 "RequestStartTransaction", storedKey));
                     }
                 }
@@ -156,7 +177,7 @@ public class StationCommandService {
             var existing = repository.findByStationIdAndIdempotencyKey(stationId, storedKey);
             if (existing.isPresent()) {
                 return toDomain(checkConflictAndReturn(
-                        existing.get(), null, null, null, transactionId, "RequestStopTransaction", storedKey));
+                        existing.get(), null, null, null, null, transactionId, "RequestStopTransaction", storedKey));
             }
         }
 
@@ -167,7 +188,7 @@ public class StationCommandService {
                 var conflict = repository.findByStationIdAndIdempotencyKey(stationId, storedKey);
                 if (conflict.isPresent()) {
                     return toDomain(checkConflictAndReturn(
-                            conflict.get(), null, null, null, transactionId, "RequestStopTransaction", storedKey));
+                            conflict.get(), null, null, null, null, transactionId, "RequestStopTransaction", storedKey));
                 }
             }
             throw dive;
@@ -180,7 +201,8 @@ public class StationCommandService {
             String idToken,
             int remoteStartId,
             String idempotencyKey,
-            String tokenFingerprint
+            String tokenFingerprint,
+            String driverSubjectId
     ) {
         UUID commandId = UUID.randomUUID();
         String messageId = UUID.randomUUID().toString();
@@ -218,6 +240,7 @@ public class StationCommandService {
         entity.setEvseId(evseId);
         entity.setOrganizationId(organizationId(stationId));
         entity.setTokenFingerprint(tokenFingerprint);
+        entity.setDriverSubjectId(driverSubjectId);
         var dispatch = new StationCommandDispatchEntity(
                 commandId,
                 stationId,
@@ -356,12 +379,16 @@ public class StationCommandService {
             Integer evseId,
             Integer remoteStartId,
             String tokenFingerprint,
+            String driverSubjectId,
             String transactionId,
             String expectedAction,
             String idempotencyKey
     ) {
         if (!expectedAction.equals(entity.getAction())) {
             throw new ConflictingCommandException("Conflicting action for idempotency key " + idempotencyKey);
+        }
+        if (!Objects.equals(driverSubjectId, entity.getDriverSubjectId())) {
+            throw new ConflictingCommandException("Conflicting driver subject for idempotency key " + idempotencyKey);
         }
         if (evseId != null && entity.getEvseId() != null && !evseId.equals(entity.getEvseId())) {
             throw new ConflictingCommandException("Conflicting evseId for idempotency key " + idempotencyKey);
@@ -450,6 +477,15 @@ public class StationCommandService {
 
         var entity = existing.get();
 
+        // An affirmative charger response can arrive after the matching Started event.
+        if (entity.getStatus() == CommandStatus.OBSERVED && entity.getDriverStartedAt() != null
+                && entity.getRespondedAt() == null) {
+            entity.setRespondedAt(Instant.now());
+            entity.setResponsePayload(responsePayload);
+            linkDriverOwnership(entity);
+            return;
+        }
+
         // Terminal & Observed state protection: Never overwrite terminal or observed states
         if (entity.getStatus() == CommandStatus.OBSERVED
                 || entity.getStatus() == CommandStatus.TIMED_OUT
@@ -500,6 +536,12 @@ public class StationCommandService {
 
         var entity = existing.get();
 
+        if (entity.getStatus() == CommandStatus.OBSERVED && entity.getDriverStartedAt() != null
+                && entity.getRespondedAt() == null) {
+            entity.setRespondedAt(Instant.now());
+            return;
+        }
+
         if (entity.getStatus() == CommandStatus.OBSERVED
                 || entity.getStatus() == CommandStatus.TIMED_OUT
                 || entity.getStatus() == CommandStatus.REJECTED
@@ -545,7 +587,15 @@ public class StationCommandService {
                 Integer expectedEvse = command.getEvseId();
                 if (expectedEvse != null && (expectedEvse == 0 || expectedEvse.equals(evseId))
                         && (command.getTransactionId() == null || command.getTransactionId().equals(transactionId))) {
+                    boolean driverStarted = command.getDriverSubjectId() != null && "Started".equals(eventType)
+                            && "RemoteStart".equals(triggerReason) && expectedEvse.equals(evseId)
+                            && List.of(CommandStatus.REQUESTED, CommandStatus.PENDING, CommandStatus.ACCEPTED)
+                                    .contains(command.getStatus());
                     observe(command, transactionId);
+                    if (driverStarted) {
+                        command.setDriverStartedAt(command.getObservedAt());
+                        linkDriverOwnership(command);
+                    }
                 }
             }
         } else if (("Ended".equals(eventType) || "Updated".equals(eventType))
@@ -556,6 +606,30 @@ public class StationCommandService {
                 observe(candidates.getFirst(), transactionId);
             }
         }
+    }
+
+    private void linkDriverOwnership(StationCommandEntity command) {
+        if (command.getOrganizationId() == null || command.getResponsePayload() == null) {
+            return;
+        }
+        JsonNode response;
+        try {
+            response = jsonMapper.readTree(command.getResponsePayload());
+        } catch (JacksonException ex) {
+            log.warn("Invalid driver start CALL_RESULT for command {}", command.getId());
+            return;
+        }
+        if (response == null || !"Accepted".equalsIgnoreCase(response.path("status").asText())) {
+            return;
+        }
+        var reportedId = response.path("transactionId");
+        if (!reportedId.isMissingNode() && !reportedId.isNull()
+                && (!reportedId.isTextual() || !command.getTransactionId().equals(reportedId.asText()))) {
+            return;
+        }
+        driverOwnership.linkObservedRemoteStart(UUID.randomUUID().toString(), command.getOrganizationId(),
+                command.getDriverSubjectId(), command.getStationId(), command.getTransactionId(),
+                command.getDriverStartedAt(), command.getTokenFingerprint());
     }
 
     private void observe(StationCommandEntity command, String transactionId) {

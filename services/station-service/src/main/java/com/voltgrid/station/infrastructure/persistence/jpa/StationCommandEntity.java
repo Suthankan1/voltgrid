@@ -49,6 +49,12 @@ public class StationCommandEntity {
     @Column(name = "token_fingerprint", length = 64)
     private String tokenFingerprint;
 
+    @Column(name = "driver_subject_id", length = 255, updatable = false)
+    private String driverSubjectId;
+
+    @Column(name = "driver_started_at")
+    private Instant driverStartedAt;
+
     @Column(name = "requested_at", nullable = false)
     private Instant requestedAt;
 
@@ -171,6 +177,22 @@ public class StationCommandEntity {
 
     public void setTokenFingerprint(String tokenFingerprint) {
         this.tokenFingerprint = tokenFingerprint;
+    }
+
+    public String getDriverSubjectId() {
+        return driverSubjectId;
+    }
+
+    public void setDriverSubjectId(String driverSubjectId) {
+        this.driverSubjectId = driverSubjectId;
+    }
+
+    public Instant getDriverStartedAt() {
+        return driverStartedAt;
+    }
+
+    public void setDriverStartedAt(Instant driverStartedAt) {
+        this.driverStartedAt = driverStartedAt;
     }
 
     public Instant getRequestedAt() {

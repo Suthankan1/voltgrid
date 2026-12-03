@@ -186,11 +186,10 @@ public class DriverRemoteCommandService {
             );
         }
 
-        StationCommand command = remoteStationCommandService.requestStartTransaction(
+        StationCommand command = remoteStationCommandService.requestDriverStartTransaction(
                 stationId,
                 evseId,
                 driverSubjectId,
-                null,
                 idempotencyKey
         );
         return accept(

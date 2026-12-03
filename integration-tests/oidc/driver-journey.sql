@@ -19,20 +19,17 @@ VALUES
 INSERT INTO charging_transactions
     (station_id, transaction_id, evse_id, connector_id, status, started_at, ended_at, last_sequence_number)
 VALUES
-    ('VG-FIXTURE-A-STATION', 'driver-fixture-past', 1, 1, 'ENDED', now() - interval '2 hours', now() - interval '1 hour', 2),
-    ('VG-FIXTURE-A-STATION', 'driver-fixture-active', 2, 1, 'ACTIVE', now() - interval '1 minute', NULL, 1);
+    ('VG-FIXTURE-A-STATION', 'driver-fixture-past', 1, 1, 'ENDED', now() - interval '2 hours', now() - interval '1 hour', 2);
 
 INSERT INTO driver_session_ownership
     (id, organization_id, driver_subject_id, station_id, transaction_id, linked_at, linkage_source)
 VALUES
-    ('driver-fixture-past-own', 'org_fixture_a', '65203c33-875b-499b-97d3-5851bc2eec61', 'VG-FIXTURE-A-STATION', 'driver-fixture-past', now() - interval '2 hours', 'AUTHORIZATION_ACCEPT'),
-    ('driver-fixture-active-own', 'org_fixture_a', '65203c33-875b-499b-97d3-5851bc2eec61', 'VG-FIXTURE-A-STATION', 'driver-fixture-active', now() - interval '1 minute', 'AUTHORIZATION_ACCEPT');
+    ('driver-fixture-past-own', 'org_fixture_a', '65203c33-875b-499b-97d3-5851bc2eec61', 'VG-FIXTURE-A-STATION', 'driver-fixture-past', now() - interval '2 hours', 'AUTHORIZATION_ACCEPT');
 
 INSERT INTO transaction_meter_samples
     (station_id, transaction_id, sequence_number, sampled_at, value, measurand, unit)
 VALUES
-    ('VG-FIXTURE-A-STATION', 'driver-fixture-past', 2, now() - interval '1 hour', 2, 'Energy.Active.Import.Register', 'kWh'),
-    ('VG-FIXTURE-A-STATION', 'driver-fixture-active', 1, now(), 1, 'Energy.Active.Import.Register', 'kWh');
+    ('VG-FIXTURE-A-STATION', 'driver-fixture-past', 2, now() - interval '1 hour', 2, 'Energy.Active.Import.Register', 'kWh');
 
 INSERT INTO tariff_versions (id, organization_id, scope, version, effective_from, status, components_json, created_by)
 VALUES ('driver-fixture-tariff', 'org_fixture_a', 'ORGANIZATION', 1, now() - interval '1 day', 'ACTIVE',
