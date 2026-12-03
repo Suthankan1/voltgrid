@@ -207,6 +207,7 @@ export async function getDriverRoutePlanner(input?: {
         variables: includePlan ? { organizationId, planId } : { organizationId },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 

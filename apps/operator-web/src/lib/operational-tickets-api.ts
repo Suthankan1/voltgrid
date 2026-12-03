@@ -208,6 +208,7 @@ async function requestTickets(
     headers,
     body: JSON.stringify({ query, variables }),
     cache: "no-store",
+    redirect: "error",
     signal: AbortSignal.timeout(5000),
   });
   if (!response.ok) throw new Error("Ticket query unavailable");

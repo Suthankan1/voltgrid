@@ -7,12 +7,12 @@ import { getSession } from "@/lib/auth";
 export default async function OperatorLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
   if (!session.user) redirect("/login");
-  const organizations = (await getOrganizations()).filter((organization) => organization.status === "ACTIVE");
+  const organizations = await getOrganizations();
   return (
     <AppShell>
       <OrganizationSelector
         activeOrganizationId={session.user.activeOrganizationId}
-        organizations={organizations}
+        organizations={organizations?.filter((organization) => organization.status === "ACTIVE") ?? null}
       />
       {children}
     </AppShell>

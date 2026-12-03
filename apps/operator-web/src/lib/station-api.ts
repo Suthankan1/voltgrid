@@ -61,6 +61,7 @@ export async function getStationSnapshot(): Promise<StationSnapshot> {
         query: STATIONS_QUERY,
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 
@@ -284,6 +285,7 @@ export async function getStationDetail(
         },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 
@@ -359,6 +361,7 @@ export async function getStationPageData(
         },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 
@@ -533,6 +536,7 @@ export async function getNetworkTransactions(): Promise<NetworkTransactionSnapsh
         query: NETWORK_TRANSACTIONS_QUERY,
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 
@@ -703,6 +707,7 @@ export async function getNetworkTransactionPage(
         },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 
@@ -958,6 +963,7 @@ export async function getTransactionInspector(
         variables,
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 
@@ -1000,6 +1006,7 @@ export async function getTransactionInspector(
         variables,
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 
@@ -1082,6 +1089,7 @@ export async function getSessionPageData(
         variables,
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 
@@ -1154,6 +1162,7 @@ export async function getSessionPageData(
         variables,
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 
@@ -1354,7 +1363,7 @@ async function executeStationMutation<T>(
   };
 
   if (payload.errors?.length) {
-    throw new Error(payload.errors[0]?.message || "Station command was denied.");
+    throw new Error("Station command was denied.");
   }
   if (!payload.data) {
     throw new Error("Station command response was empty.");

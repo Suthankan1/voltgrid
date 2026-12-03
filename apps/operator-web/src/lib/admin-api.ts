@@ -63,7 +63,8 @@ async function executeGraphQl<T>(
   variables: Record<string, unknown> = {},
   authHeaders?: Record<string, string>,
 ): Promise<T> {
-  const endpoint = process.env.STATION_GRAPHQL_URL || "http://localhost:8081/graphql";
+  const endpoint = process.env.STATION_GRAPHQL_URL;
+  if (!endpoint) throw new Error("Station API is not configured.");
 
   const response = await fetch(endpoint, {
     method: "POST",
@@ -83,7 +84,7 @@ async function executeGraphQl<T>(
 
   const payload = await response.json();
   if (payload.errors?.length) {
-    throw new Error(payload.errors[0].message || "GraphQL error occurred");
+    throw new Error("The Station API rejected the request.");
   }
 
   return payload.data as T;
@@ -99,36 +100,42 @@ function isDynamicServerError(error: unknown): boolean {
   return typeof error === "object" && error !== null && (error as { digest?: string }).digest === "DYNAMIC_SERVER_USAGE";
 }
 
-export async function getOrganizations(): Promise<OrganizationRecord[]> {
+type ListedOrganization = Pick<OrganizationRecord, "id" | "name" | "status">;
+
+const ORGANIZATION_PAGE_SIZE = 100;
+const ORGANIZATION_LIST_LIMIT = 500; // Match Station's existing unpaginated response bound.
+
+/** A null list means Station could not supply the caller's memberships. */
+export async function getOrganizations(): Promise<ListedOrganization[] | null> {
+  const listed = new Map<string, ListedOrganization>();
   try {
-    const data = await executeGraphQl<{ organizations: OrganizationRecord[] }>(`
-      query GetOrganizations {
-        organizations {
-          id
-          name
-          status
-          createdAt
-          updatedAt
+    for (let page = 0; page * ORGANIZATION_PAGE_SIZE < ORGANIZATION_LIST_LIMIT; page++) {
+      const data = await executeGraphQl<{ organizations: ListedOrganization[] }>(`
+        query GetOrganizations($page: Int!, $size: Int!) {
+          organizations(page: $page, size: $size) {
+            id
+            name
+            status
+          }
         }
-      }
-    `);
-    return data.organizations || [];
+      `, { page, size: ORGANIZATION_PAGE_SIZE });
+      const rows = data?.organizations;
+      if (!Array.isArray(rows) || rows.length > ORGANIZATION_PAGE_SIZE || !rows.every(org =>
+        typeof org?.id === "string" && org.id.trim()
+        && typeof org.name === "string" && org.name.trim()
+        && typeof org.status === "string" && org.status.trim()
+      )) return null;
+      for (const org of rows) listed.set(org.id, org);
+      if (rows.length < ORGANIZATION_PAGE_SIZE) break;
+    }
+    return [...listed.values()];
   } catch (error) {
     if (isDynamicServerError(error)) throw error;
-    console.error("Failed to load organizations:", error);
-    return [
-      {
-        id: "org_voltgrid_default",
-        name: "VoltGrid Default Operations",
-        status: "ACTIVE",
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      },
-    ];
+    return null;
   }
 }
 
-export async function getSites(organizationId: string): Promise<SiteRecord[]> {
+export async function getSites(organizationId: string): Promise<SiteRecord[] | null> {
   try {
     const data = await executeGraphQl<{ sites: SiteRecord[] }>(
       `
@@ -144,15 +151,16 @@ export async function getSites(organizationId: string): Promise<SiteRecord[]> {
     `,
       { organizationId }
     );
-    return data.sites || [];
+    const rows = data?.sites;
+    return Array.isArray(rows) && rows.every(row => row?.organizationId === organizationId)
+      ? rows : null;
   } catch (error) {
     if (isDynamicServerError(error)) throw error;
-    console.error("Failed to load sites:", error);
-    return [];
+    return null;
   }
 }
 
-export async function getOrganizationMembers(organizationId: string): Promise<MemberRecord[]> {
+export async function getOrganizationMembers(organizationId: string): Promise<MemberRecord[] | null> {
   try {
     const data = await executeGraphQl<{ organizationMembers: MemberRecord[] }>(
       `
@@ -171,11 +179,12 @@ export async function getOrganizationMembers(organizationId: string): Promise<Me
     `,
       { organizationId }
     );
-    return data.organizationMembers || [];
+    const rows = data?.organizationMembers;
+    return Array.isArray(rows) && rows.every(row => row?.organizationId === organizationId)
+      ? rows : null;
   } catch (error) {
     if (isDynamicServerError(error)) throw error;
-    console.error("Failed to load members:", error);
-    return [];
+    return null;
   }
 }
 
@@ -183,7 +192,7 @@ export async function getAdministrativeAuditEvents(
   organizationId: string,
   page = 0,
   size = 25
-): Promise<AuditEventPageRecord> {
+): Promise<AuditEventPageRecord | null> {
   try {
     const data = await executeGraphQl<{ administrativeAuditEvents: AuditEventPageRecord }>(
       `
@@ -212,11 +221,18 @@ export async function getAdministrativeAuditEvents(
     `,
       { organizationId, page, size }
     );
-    return data.administrativeAuditEvents || { content: [], totalElements: 0, totalPages: 0, number: 0, size };
+    const result = data?.administrativeAuditEvents;
+    if (!result || !Array.isArray(result.content) ||
+        ![result.totalElements, result.totalPages, result.number, result.size]
+          .every(value => Number.isInteger(value) && value >= 0) ||
+        !result.content.every(row => row?.organizationId === organizationId &&
+          typeof row.createdAt === "string" && Number.isFinite(Date.parse(row.createdAt)))) {
+      return null;
+    }
+    return result;
   } catch (error) {
     if (isDynamicServerError(error)) throw error;
-    console.error("Failed to load audit events:", error);
-    return { content: [], totalElements: 0, totalPages: 0, number: 0, size };
+    return null;
   }
 }
 
@@ -395,7 +411,7 @@ export interface IssuedAuthorizationTokenRecord {
 
 export async function getAuthorizationTokens(
   organizationId: string,
-): Promise<AuthorizationTokenRecord[]> {
+): Promise<AuthorizationTokenRecord[] | null> {
   try {
     const data = await executeGraphQl<{ authorizationTokens: AuthorizationTokenRecord[] }>(
       `
@@ -416,11 +432,12 @@ export async function getAuthorizationTokens(
     `,
       { organizationId },
     );
-    return data.authorizationTokens || [];
+    const rows = data?.authorizationTokens;
+    return Array.isArray(rows) && rows.every(row => row?.organizationId === organizationId)
+      ? rows : null;
   } catch (error) {
     if (isDynamicServerError(error)) throw error;
-    console.error("Failed to load authorization tokens:", error);
-    return [];
+    return null;
   }
 }
 

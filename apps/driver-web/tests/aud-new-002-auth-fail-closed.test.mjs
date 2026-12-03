@@ -157,3 +157,23 @@ test("history fetch ignores env authorization when authHeaders omitted", async (
   assert.ok(seenHeaders);
   assert.equal(seenHeaders.Authorization, undefined);
 });
+
+
+test("accessibility survey requests fail closed with a bounded private transport", async () => {
+  process.env.STATION_GRAPHQL_URL = "https://station.example.test/graphql";
+  let request;
+  globalThis.fetch = async (_url, options) => {
+    request = options;
+    throw new DOMException("internal timeout", "TimeoutError");
+  };
+  const api = loadModule("lib/accessibility-survey-api.ts");
+  const result = await api.getAccessibilitySurveySnapshot({
+    organizationId: "fixture",
+    authHeaders: { Authorization: "Bearer fixture-user", "X-Tenant-Id": "fixture" },
+  });
+  assert.equal(request.redirect, "error");
+  assert.equal(request.cache, "no-store");
+  assert.ok(request.signal instanceof AbortSignal);
+  assert.equal(result.state, "unavailable");
+  assert.equal(result.message, "Accessibility data could not be loaded.");
+});

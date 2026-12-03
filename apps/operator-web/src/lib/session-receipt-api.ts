@@ -154,6 +154,7 @@ export async function getOperatorSessionReceipt(args: {
         variables: { organizationId, receiptId },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 
@@ -180,9 +181,12 @@ export async function getOperatorSessionReceipt(args: {
       };
     }
 
-    const parsed = parseOperatorSessionReceipt(payload.data?.sessionReceipt);
-    if (!parsed) {
+    if (payload.data?.sessionReceipt === null) {
       return { state: "missing", message: "Session receipt was not found." };
+    }
+    const parsed = parseOperatorSessionReceipt(payload.data?.sessionReceipt);
+    if (!parsed || parsed.id !== receiptId || parsed.organizationId !== organizationId) {
+      return { state: "unavailable", message: "Session receipt response was invalid." };
     }
 
     // Force fail-closed fields into the stored receipt for downstream UI.

@@ -192,6 +192,8 @@ export async function getAccessibilitySurveySnapshot(options: {
         },
       }),
       cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) {
       return {
@@ -212,7 +214,7 @@ export async function getAccessibilitySurveySnapshot(options: {
     if (payload.errors?.length) {
       return {
         state: "unavailable",
-        message: payload.errors[0]?.message ?? "Accessibility GraphQL error.",
+        message: "Accessibility data could not be loaded.",
         includeStale,
         gateInterpretation: unavailableGate,
         interpretation: emptyInterpretation,
@@ -261,10 +263,10 @@ export async function getAccessibilitySurveySnapshot(options: {
       gateInterpretation: interpretAccessibilitySurveyGate(gate),
       interpretation: interpretVerifiedAccessibleSites(surveys),
     };
-  } catch (error) {
+  } catch {
     return {
       state: "unavailable",
-      message: error instanceof Error ? error.message : "Accessibility fetch failed.",
+      message: "Accessibility data could not be loaded.",
       includeStale,
       gateInterpretation: unavailableGate,
       interpretation: emptyInterpretation,

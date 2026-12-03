@@ -2,12 +2,14 @@ import { getOrganizations, getSites, createSiteAction } from "@/lib/admin-api";
 import { getSession } from "@/lib/auth";
 import { Card } from "@/components/ui/card";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 export default async function OrganizationsAdminPage() {
   const session = await getSession();
-  const activeOrgId = session.user?.activeOrganizationId || "org_voltgrid_default";
+  if (!session.user) redirect("/login");
+  const activeOrgId = session.user.activeOrganizationId;
 
   const organizations = await getOrganizations();
   const sites = await getSites(activeOrgId);
@@ -47,7 +49,9 @@ export default async function OrganizationsAdminPage() {
           </div>
 
           <div className="divide-y divide-[color:var(--vg-border)]">
-            {organizations.map(org => {
+            {organizations === null && <p role="status">Organization list is unavailable.</p>}
+            {organizations?.length === 0 && <p>No organizations found.</p>}
+            {organizations?.map(org => {
               const isActive = org.id === activeOrgId;
               return (
                 <div key={org.id} className="flex items-center justify-between py-3">
@@ -85,7 +89,9 @@ export default async function OrganizationsAdminPage() {
             </p>
           </div>
 
-          {sites.length === 0 ? (
+          {sites === null ? (
+            <p role="status">Charging sites could not be loaded.</p>
+          ) : sites.length === 0 ? (
             <p className="py-4 text-center text-sm text-[color:var(--vg-text-secondary)]">
               No physical sites registered yet for this organization.
             </p>

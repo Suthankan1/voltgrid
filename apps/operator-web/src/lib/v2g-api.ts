@@ -186,6 +186,7 @@ export async function getV2gSnapshot(input: {
           : { organizationId: input.organizationId },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 
@@ -207,9 +208,7 @@ export async function getV2gSnapshot(input: {
     if (Array.isArray(payload.errors) && payload.errors.length > 0) {
       return {
         state: "unavailable",
-        message:
-          payload.errors[0]?.message ??
-          "V2G data could not be loaded. Try again shortly.",
+        message: "V2G data could not be loaded. Try again shortly.",
       };
     }
 

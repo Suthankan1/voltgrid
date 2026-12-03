@@ -178,6 +178,7 @@ export async function getDriverVehicles(input?: {
         variables: { organizationId },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) {

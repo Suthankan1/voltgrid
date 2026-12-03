@@ -1,11 +1,5 @@
 import type { DriverCommandDecisionPayload } from "./driver-command-policy";
 
-/** Session-derived headers only — never STATION_GRAPHQL_AUTHORIZATION (AUD-NEW-002). */
-function resolveAuthHeaders(explicit?: Record<string, string> | null): Record<string, string> {
-  if (!explicit || Object.keys(explicit).length === 0) return {};
-  return { ...explicit };
-}
-
 /** Resolve Station GraphQL endpoint; empty means evaluate chrome stays unavailable. */
 export function resolveStationGraphQlEndpoint(): string {
   return typeof process !== "undefined" && process.env?.STATION_GRAPHQL_URL
@@ -59,36 +53,50 @@ export type DriverRequestStopInput = {
   idempotencyKey: string;
 };
 
-type GraphQlError = { message?: string };
-
-async function postStationGraphQl<T>(
+async function postStationGraphQl(
   endpoint: string,
   query: string,
-  variables: Record<string, unknown>,
+  field: string,
+  input: DriverRequestStartInput | DriverRequestStopInput,
   headers?: HeadersInit,
-): Promise<T> {
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      ...(headers ?? {}),
-    },
-    body: JSON.stringify({ query, variables }),
-  });
-  if (!response.ok) {
-    throw new Error(`station GraphQL HTTP ${response.status}`);
+): Promise<DriverCommandDecisionPayload> {
+  const requestHeaders = new Headers(headers);
+  if (!requestHeaders.get("authorization") || requestHeaders.get("x-tenant-id") !== input.organizationId) {
+    throw new Error("An active session for this organization is required.");
   }
-  const body = (await response.json()) as {
-    data?: T;
-    errors?: GraphQlError[];
-  };
-  if (body.errors?.length) {
-    throw new Error(body.errors.map((e) => e.message ?? "GraphQL error").join("; "));
+  requestHeaders.set("content-type", "application/json");
+
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: requestHeaders,
+      body: JSON.stringify({ query, variables: { input } }),
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error("Station command request failed.");
+    const body = (await response.json()) as {
+      data?: Record<string, DriverCommandDecisionPayload>;
+      errors?: unknown;
+    } | null;
+    const decision = body?.data?.[field];
+    if (
+      (body?.errors !== undefined && (!Array.isArray(body.errors) || body.errors.length > 0)) ||
+      typeof decision?.disposition !== "string" ||
+      typeof decision.dispatchMode !== "string" ||
+      typeof decision.action !== "string" ||
+      typeof decision.dispatched !== "boolean" ||
+      decision.stationId !== input.stationId ||
+      decision.idempotencyKey !== input.idempotencyKey ||
+      (decision.commandId != null && typeof decision.commandId !== "string")
+    ) {
+      throw new Error("Station command response was invalid.");
+    }
+    return decision;
+  } catch {
+    throw new Error("Station command could not be confirmed.");
   }
-  if (!body.data) {
-    throw new Error("station GraphQL returned empty data");
-  }
-  return body.data;
 }
 
 /** DRV-04 driver start mutation client (sandbox/SIMULATOR path; live gates stay off). */
@@ -97,10 +105,7 @@ export async function driverRequestStartTransaction(
   input: DriverRequestStartInput,
   headers?: HeadersInit,
 ): Promise<DriverCommandDecisionPayload> {
-  const data = await postStationGraphQl<{
-    driverRequestStartTransaction: DriverCommandDecisionPayload;
-  }>(endpoint, DRIVER_START_MUTATION, { input }, headers);
-  return data.driverRequestStartTransaction;
+  return postStationGraphQl(endpoint, DRIVER_START_MUTATION, "driverRequestStartTransaction", input, headers);
 }
 
 /** DRV-04 driver stop mutation client (sandbox/SIMULATOR path; live gates stay off). */
@@ -109,10 +114,7 @@ export async function driverRequestStopTransaction(
   input: DriverRequestStopInput,
   headers?: HeadersInit,
 ): Promise<DriverCommandDecisionPayload> {
-  const data = await postStationGraphQl<{
-    driverRequestStopTransaction: DriverCommandDecisionPayload;
-  }>(endpoint, DRIVER_STOP_MUTATION, { input }, headers);
-  return data.driverRequestStopTransaction;
+  return postStationGraphQl(endpoint, DRIVER_STOP_MUTATION, "driverRequestStopTransaction", input, headers);
 }
 
 /**
@@ -127,7 +129,7 @@ export async function evaluateDriverStartTransaction(
   if (!endpoint) {
     throw new Error("Station API is not configured.");
   }
-  return driverRequestStartTransaction(endpoint, input, resolveAuthHeaders(authHeaders));
+  return driverRequestStartTransaction(endpoint, input, authHeaders);
 }
 
 /** Session-wired stop evaluate — same fail-closed presentation rules as start. */
@@ -139,5 +141,5 @@ export async function evaluateDriverStopTransaction(
   if (!endpoint) {
     throw new Error("Station API is not configured.");
   }
-  return driverRequestStopTransaction(endpoint, input, resolveAuthHeaders(authHeaders));
+  return driverRequestStopTransaction(endpoint, input, authHeaders);
 }

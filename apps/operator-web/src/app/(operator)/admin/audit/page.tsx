@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getAdministrativeAuditEvents } from "@/lib/admin-api";
 import { getSession } from "@/lib/auth";
 import { Card } from "@/components/ui/card";
@@ -10,7 +11,8 @@ export default async function AuditTrailPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   const session = await getSession();
-  const activeOrgId = session.user?.activeOrganizationId || "org_voltgrid_default";
+  if (!session.user) redirect("/login");
+  const activeOrgId = session.user.activeOrganizationId;
 
   const resolvedParams = await searchParams;
   const page = parseInt(resolvedParams.page || "0", 10);
@@ -33,9 +35,11 @@ export default async function AuditTrailPage({
             <h2 className="text-base font-semibold text-[color:var(--vg-text-primary)]">
               Audit Event Log
             </h2>
-            <p className="text-xs text-[color:var(--vg-text-secondary)]">
-              Total events recorded: {auditData.totalElements} · Page {auditData.number + 1} of {Math.max(1, auditData.totalPages)}
-            </p>
+            {auditData && (
+              <p className="text-xs text-[color:var(--vg-text-secondary)]">
+                Total events recorded: {auditData.totalElements} · Page {auditData.number + 1} of {Math.max(1, auditData.totalPages)}
+              </p>
+            )}
           </div>
           <div className="flex items-center gap-2">
             {page > 0 && (
@@ -46,7 +50,7 @@ export default async function AuditTrailPage({
                 Previous
               </a>
             )}
-            {auditData.number + 1 < auditData.totalPages && (
+            {auditData && auditData.number + 1 < auditData.totalPages && (
               <a
                 href={`/admin/audit?page=${page + 1}`}
                 className="rounded-[var(--vg-radius-sm)] border border-[color:var(--vg-border)] px-3 py-1 text-xs font-medium text-[color:var(--vg-text-primary)] hover:bg-[color:var(--vg-surface-subtle)]"
@@ -57,7 +61,9 @@ export default async function AuditTrailPage({
           </div>
         </div>
 
-        {auditData.content.length === 0 ? (
+        {auditData === null ? (
+          <p role="status">Administrative audit events could not be loaded.</p>
+        ) : auditData.content.length === 0 ? (
           <p className="py-8 text-center text-sm text-[color:var(--vg-text-secondary)]">
             No administrative audit events found.
           </p>

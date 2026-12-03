@@ -87,6 +87,7 @@ export async function getConnectorStatusFreshnessPolicy(
         variables: { organizationId: org },
       }),
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
 

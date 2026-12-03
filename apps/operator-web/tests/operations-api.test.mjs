@@ -136,4 +136,5 @@ test('getStationOperationalStatus distinguishes missing projection from API erro
  const found = await getStationOperationalStatus('CP-1');
  assert.equal(found.state, 'found');
  assert.equal(found.record.lastEventId, 'evt-10');
+ assert.equal((await getStationOperationalStatus('CP-OTHER')).state, 'unavailable');
 });
