@@ -1,15 +1,11 @@
 # Execution checkpoint
 
-Verified remote main: `f1b19e7c89e02d9713b2854071da541d352502c9` (#516).
+Verified remote main on 2026-12-03 at `fe96ef8d9216f5850c94c8cd392fdaad8c45506d` ([PR #595](https://github.com/Suthankan1/voltgrid/pull/595)). GitHub reported zero open PRs at Batch 001 preflight.
 
-Active task: AUD-NEW-012-DB under AUD-NEW-012. Branch: `feat/postgres-browser-session-storage`. Discover the PR and its current head with `gh pr view feat/postgres-browser-session-storage --json number,url,state,headRefOid,statusCheckRollup`.
+[GitHub issue mapping](GITHUB-ISSUES.csv) records all 600 canonical tasks. Read [the mapping conventions](README.md#github-issue-mapping) and [verification evidence](EVIDENCE.md#batch-001-github-issue-verification) before changing issue links or queue positions.
 
-AUD-NEW-013 and CI-005-MEMBERSHIP were owner-merged in [#515](https://github.com/Suthankan1/voltgrid/pull/515) and [#516](https://github.com/Suthankan1/voltgrid/pull/516). The checked candidate trees match their respective main merges. All applicable native post-merge workflows succeeded. See [the evidence index](EVIDENCE.md).
+Batch 001 starts with CI-005-MEMBERSHIP ([#517](https://github.com/Suthankan1/voltgrid/issues/517)). PR #516 already delivered the fix and the ledger already records it as merged. The [verification evidence](EVIDENCE.md#membership-build-dependency-failure) supports issue closure with an evidence comment. CI-005 ([#518](https://github.com/Suthankan1/voltgrid/issues/518)) is next after #517 reconciliation and owner review and merge of the mapping PR. Keep one active PR.
 
-AUD-NEW-012-DB implements the shared PostgreSQL grant and envelope contract. The five PostgreSQL 18.6 tests exercise independent clients, including a blocked logout-envelope fetch that receives the rotated revision while the grant remains revoked. ADR 0018 records the topology and transaction contracts.
+AUD-NEW-012-DB ([#988](https://github.com/Suthankan1/voltgrid/issues/988)) merged through #595. The database contract passed five PostgreSQL cases in the checked merge candidate, whose tree matches main. Carry this evidence into #520's database slice reconciliation before starting AUD-NEW-012-RUNTIME ([#989](https://github.com/Suthankan1/voltgrid/issues/989)). Runtime wiring, key handling and independent-replica acceptance remain pending.
 
-The owner requested a stop after pushing this task and opening its PR. Hosted checks remain to be verified on resume. The owner will restore the main ruleset separately. Do not merge without verified governance and applicable review.
-
-After this delivery, AUD-NEW-012-RUNTIME covers app wiring and authenticated encryption on both BFFs. Provider rotation, outage, capacity and startup checks remain open under AUD-NEW-012. AUD-NEW-011 and authenticated driver journeys remain queued.
-
-At interruption record active task, branch, PR, tested SHA, uncommitted paths, blockers and next safe command. At each merge verify main and record actual merge/check evidence. No new work while another task/PR is active.
+Ruleset 28591373 is disabled. The owner must restore effective main governance, confirm the required check set, then review and merge the mapping PR. See [B-GOV](BLOCKERS.md). At each merge, verify main and record the actual merge and check evidence.
