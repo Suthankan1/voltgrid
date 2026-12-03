@@ -1,17 +1,15 @@
-FROM eclipse-temurin:25-jdk-noble AS build
+FROM maven:3.9.16-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976 AS build
 
 WORKDIR /workspace/services/station-service
 
-COPY services/station-service/.mvn .mvn
-COPY services/station-service/mvnw services/station-service/pom.xml ./
+COPY services/station-service/pom.xml ./
 
-RUN chmod +x mvnw \
-    && ./mvnw -q -DskipTests dependency:go-offline
+RUN mvn -q -DskipTests dependency:go-offline
 
 COPY contracts/authorization/v1 /workspace/contracts/authorization/v1
 COPY services/station-service/src src
 
-RUN ./mvnw -q -DskipTests package \
+RUN mvn -q -DskipTests package \
     && cp target/station-service-0.0.1-SNAPSHOT.jar application.jar \
     && java -Djarmode=tools \
         -jar application.jar \

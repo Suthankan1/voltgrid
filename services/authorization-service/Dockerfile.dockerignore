@@ -2,9 +2,6 @@
 
 !services/
 !services/authorization-service/
-!services/authorization-service/.mvn/
-!services/authorization-service/.mvn/**
-!services/authorization-service/mvnw
 !services/authorization-service/pom.xml
 !services/authorization-service/src/
 !services/authorization-service/src/**
