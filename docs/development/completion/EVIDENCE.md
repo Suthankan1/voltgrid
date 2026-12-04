@@ -254,3 +254,11 @@ Hosted documentation release gate on tip `6cf2e40871d9ec10903569b89cb100d5ac039b
 Refreshed [X-CI-007 Maven resilience evidence](../../audit/current-head/evidence/X-CI-007-maven-dependency-resilience.md). Service/CodeQL/Security Maven steps keep cache, `-T 1C`, and transport retry count 3. Membership build-retry fixtures 6/6 and Authorization Flow bootstrap fixtures 5/5 passed, including non-retry of real failures. Credits #516. No workflow change.
 
 Hosted documentation release gate on tip `49c4d1ca290a023d4c6a331884b8556f90d26ea4`: [run 47265511926](https://github.com/Suthankan1/voltgrid/actions/runs/47265511926) success. Earlier same-PR release [47265511753](https://github.com/Suthankan1/voltgrid/actions/runs/47265511753) was superseded/cancelled and correctly failed the aggregate. Codex completed with no findings on evidence commit `4526fb336c6fb0184c29004e55c979a20ae8ff6e`.
+
+## Batch 004 X-CI-008 workflow permissions
+
+Refreshed [X-CI-008 permissions evidence](../../audit/current-head/evidence/X-CI-008-workflow-permissions.md). All 12 workflows keep top-level `contents: read`. `verify-workflow-fork-isolation.py` passed 12/12. actionlint 1.7.12 clean. B-FORK / #535 hosted fork evidence remains owner-external. No workflow change.
+
+Hosted documentation release gate on tip `f64d6c6c5caed078dd170489c167a949cb420fd4`: [run 47265978458](https://github.com/Suthankan1/voltgrid/actions/runs/47265978458) success. Codex completed with no findings on evidence commit `cbf8ee815ffee0295db6ee0e09f1b8d2319a5b12`.
+
+Tip `6ac83b21314b` on #1165 recovered release-scope after main sync; hosted docs CI green ([run 47266977871](https://github.com/Suthankan1/voltgrid/actions/runs/47266977871)); Codex clean on `6ac83b21`. B-FORK/#535 unchanged.
