@@ -248,3 +248,9 @@ Hosted documentation release gate on tip `660d8e648010686b8f37fff290fe01fdcce6cd
 Refreshed [X-CI-006 release evidence](../../audit/current-head/evidence/X-CI-006-release-candidate-verification.md) at Batch 004 / 05 tip `62dd739922c7573ddd9593e72df1eb50d81271af`. Full artifact `66c2aa93` lists all 15 suites success ([47060102340](https://github.com/Suthankan1/voltgrid/actions/runs/47060102340)). Documentation artifact for tip release [47264435728](https://github.com/Suthankan1/voltgrid/actions/runs/47264435728) lists codeql/security success and 13 explicit skips. Both verify via `verify-release-result.jq`. Release-gate 8/8. Ledger remains ALREADY_VERIFIED; no workflow change.
 
 Hosted documentation release gate on tip `6cf2e40871d9ec10903569b89cb100d5ac039b95`: [run 47264935838](https://github.com/Suthankan1/voltgrid/actions/runs/47264935838) success. Codex completed with no findings on evidence commit `040451c0c45d4a553abd8c2bd4d5091dcd926a76`.
+
+## Batch 004 X-CI-007 Maven dependency resilience
+
+Refreshed [X-CI-007 Maven resilience evidence](../../audit/current-head/evidence/X-CI-007-maven-dependency-resilience.md). Service/CodeQL/Security Maven steps keep cache, `-T 1C`, and transport retry count 3. Membership build-retry fixtures 6/6 and Authorization Flow bootstrap fixtures 5/5 passed, including non-retry of real failures. Credits #516. No workflow change.
+
+Hosted documentation release gate on tip `49c4d1ca290a023d4c6a331884b8556f90d26ea4`: [run 47265511926](https://github.com/Suthankan1/voltgrid/actions/runs/47265511926) success. Earlier same-PR release [47265511753](https://github.com/Suthankan1/voltgrid/actions/runs/47265511753) was superseded/cancelled and correctly failed the aggregate. Codex completed with no findings on evidence commit `4526fb336c6fb0184c29004e55c979a20ae8ff6e`.
