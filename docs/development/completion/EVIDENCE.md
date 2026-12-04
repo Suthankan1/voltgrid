@@ -260,3 +260,5 @@ Hosted documentation release gate on tip `49c4d1ca290a023d4c6a331884b8556f90d26e
 Refreshed [X-CI-008 permissions evidence](../../audit/current-head/evidence/X-CI-008-workflow-permissions.md). All 12 workflows keep top-level `contents: read`. `verify-workflow-fork-isolation.py` passed 12/12. actionlint 1.7.12 clean. B-FORK / #535 hosted fork evidence remains owner-external. No workflow change.
 
 Hosted documentation release gate on tip `f64d6c6c5caed078dd170489c167a949cb420fd4`: [run 47265978458](https://github.com/Suthankan1/voltgrid/actions/runs/47265978458) success. Codex completed with no findings on evidence commit `cbf8ee815ffee0295db6ee0e09f1b8d2319a5b12`.
+
+Tip `6ac83b21314b` on #1165 recovered release-scope after main sync; hosted docs CI green ([run 47266977871](https://github.com/Suthankan1/voltgrid/actions/runs/47266977871)); Codex clean on `6ac83b21`. B-FORK/#535 unchanged.
