@@ -14,7 +14,7 @@ Task 04, X-CI-004 (#551), is verified on PR #1161 head `6a1223889daf4eb96cea1c44
 
 Task 05, X-CI-005 (#552), is verified on PR #1162 head `660d8e648010686b8f37fff290fe01fdcce6cd1a` (release run 47264435728). Cross-browser 54/54; Codex clean on `72f762df`.
 
-Task 06, X-CI-006 (#553), is in progress on `cursor/b004-06-release-candidate-fd24`, branched from Task 05 tip `62dd739922c7573ddd9593e72df1eb50d81271af`. It re-verifies the existing full release-candidate aggregate without workflow changes.
+Task 06, X-CI-006 (#553), is verified on PR #1163 head `6cf2e40871d9ec10903569b89cb100d5ac039b95` (release run 47264935838). Explicit suite reporting confirmed; Codex clean on `040451c0`.
 
 Do not merge a later Batch 004 pull request first. Use Create a merge commit. Keep #535 open. GitHub #520 and #527 are CLOSED while [B-SESSION](BLOCKERS.md) and [B-GOV](BLOCKERS.md) still record missing external acceptance evidence.
 
