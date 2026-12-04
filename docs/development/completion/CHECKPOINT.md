@@ -10,7 +10,7 @@
 | --- | --- |
 | Active batch | Batch 005 (X-DOC-002…X-REPO-002 / #558–#567) |
 | Latest completed task (technical) | X-REPO-002 (#567) — [PR #1179](https://github.com/Suthankan1/voltgrid/pull/1179) tip `727254131a90f2fc8fdf5f6cdfce5dd3d16dd481` (49 CI green; Codex clean) |
-| Active task / branch / PR | **None** — Batch 005 technical tips VERIFIED; awaiting owner ordered merge commits |
+| Active task / branch / PR | Tip [PR #1179](https://github.com/Suthankan1/voltgrid/pull/1179) on `cursor/b005-10-generated-vendored-fd24` — agent-active for restack; owner merges remaining #1176–#1179 |
 | Verified cumulative candidate | Ancestor tip of #1170 `102dc5b8…` includes #1169 ADR reconciliation |
 | Exact next dependency-ready task | **Owner merge restacked #1176→#1179**; do **not** start X-REPO-003/#568 / Batch 006 |
 | Open delivery PRs (merge order) | Merged: #1169–#1175. Remaining after restack: [#1176](https://github.com/Suthankan1/voltgrid/pull/1176)→[#1179](https://github.com/Suthankan1/voltgrid/pull/1179). |
@@ -30,7 +30,7 @@
 | X-CI-008 / X-CI-009 / X-DOC-001 | #555–#557 **OPEN** | Batch 004 tips **MERGED**; owner closure reconciliation |
 | Parent roadmap | #64 **CLOSED** on GitHub | Do not reopen; do not claim programme complete; external gates remain |
 
-### Batch 005 technical tips (unmerged on main)
+### Batch 005 technical tips (live merge status)
 
 | Seq | Issue | Task | PR | Verified tip | Local/hosted |
 | --- | --- | --- | --- | --- | --- |
@@ -38,8 +38,8 @@
 | 02 | #559 | X-DOC-003 | [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) | merge `bcb666918d05ab47b4d03270ed8fee4a8edabfc7` | **MERGED** ordinary merge |
 | 03 | #560 | X-DOC-004 | [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) | merge `25c437e10d62b8e05727622d5e68640f3e8e21c9` | **MERGED** ordinary merge; main tip |
 | 04 | #561 | X-GIT-001 | [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) | merge `7feee6fbe382ef3a1edaea532141dbd30075b85b` | **MERGED** (also via prior #1172 `3b64a445`) |
-| 05 | #562 | X-GIT-002 | [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) | `e5066cbfbe56c86e405ef5fb07f5096463d66636` | 49 CI green; Codex clean |
-| 06 | #563 | X-GIT-003 | [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) | `38ee7bb51b925606ffc398f437c39b02512e11fd` | 49 CI green; Codex clean (Maven 429 retry) |
+| 05 | #562 | X-GIT-002 | [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) | merge `89a1667556ff4c9b61ba28bcbdaf8e002942afa4` | **MERGED** ordinary merge |
+| 06 | #563 | X-GIT-003 | [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) | merge `e8cd1985db9a21917703d5045fd03acd337f97cc` | **MERGED** ordinary merge |
 | 07 | #564 | X-GIT-004 | [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) | `fd4ff8147e7d929ca1c9616b6fe297b3ec7c28e5` | 49 CI green; Codex clean |
 | 08 | #565 | X-GIT-005 | [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) | `6f6279bcca6dd5e3d3d070878cb4d5d1a11da49d` | 49 CI green; Codex clean (P2 fixed) |
 | 09 | #566 | X-REPO-001 | [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) | `7f080bf3f1e4af19e83d687970db070468fc249a` | 49 CI green; Codex clean |
