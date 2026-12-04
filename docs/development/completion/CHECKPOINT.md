@@ -3,7 +3,7 @@
 ## Live header (authoritative)
 
 **Observation time (UTC):** 2026-12-04T13:10:00Z
-**Observed `origin/main`:** `89a1667556ff4c9b61ba28bcbdaf8e002942afa4` (owner ordinary merges #1169→#1174; tip of #1174 merge)
+**Observed `origin/main`:** `e8cd1985db9a21917703d5045fd03acd337f97cc` (owner ordinary merges #1169→#1175; tip of #1175 merge)
 **This SHA is a snapshot of main, not the hash of the commit that contains this file.**
 
 | Field | Current value |
@@ -12,8 +12,8 @@
 | Latest completed task (technical) | X-REPO-002 (#567) — [PR #1179](https://github.com/Suthankan1/voltgrid/pull/1179) tip `727254131a90f2fc8fdf5f6cdfce5dd3d16dd481` (49 CI green; Codex clean) |
 | Active task / branch / PR | **None** — Batch 005 technical tips VERIFIED; awaiting owner ordered merge commits |
 | Verified cumulative candidate | Ancestor tip of #1170 `102dc5b8…` includes #1169 ADR reconciliation |
-| Exact next dependency-ready task | **Owner merge restacked #1175→#1179**; do **not** start X-REPO-003/#568 / Batch 006 |
-| Open delivery PRs (merge order) | Merged: #1169–#1174. Remaining after restack: [#1175](https://github.com/Suthankan1/voltgrid/pull/1175)→[#1179](https://github.com/Suthankan1/voltgrid/pull/1179). |
+| Exact next dependency-ready task | **Owner merge restacked #1176→#1179**; do **not** start X-REPO-003/#568 / Batch 006 |
+| Open delivery PRs (merge order) | Merged: #1169–#1175. Remaining after restack: [#1176](https://github.com/Suthankan1/voltgrid/pull/1176)→[#1179](https://github.com/Suthankan1/voltgrid/pull/1179). |
 | Owner merge method | **Create a merge commit** only; do not squash/rebase the cumulative chain; do not merge later PRs first |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
 | Cloud environment | VoltGrid Development; Build identifier **not exposed** to the agent. Java 25, Node 26.14.0, pnpm 12.4.2, Docker 29.10.1, OpenSSL 3.0.13 ([B-OPENSSL-TLS](BLOCKERS.md)), Terraform CLI absent locally, actionlint present. Preserve untracked `apps/driver-web/AGENTS.md`. |
