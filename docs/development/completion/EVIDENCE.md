@@ -230,3 +230,9 @@ Hosted documentation release gate on tip `00816a2e81f340bc77211d1cbd3de69712d88e
 Refreshed [X-CI-003 backend aggregate evidence](../../audit/current-head/evidence/X-CI-003-backend-aggregate-verification.md) at Batch 004 / 02 tip `0a882e71103b34025b222357436b3c34d0a81641`. Release candidate already requires `authorization`, `station`, `operations`, and `authorization-flow` in full mode. Downloaded full-release verification for `66c2aa9315a040bc1afb63c2103519b0782cb406` ([run 47060102340](https://github.com/Suthankan1/voltgrid/actions/runs/47060102340)): all four backend suites success; archived counts total 1087 passed backend tests with zero failures/skips in those artifacts. Native main push `7a23810120ff` succeeded for all four backend workflows; service trees match the current tip. Release-gate fixtures 8/8. No workflow change.
 
 Hosted documentation release gate on tip `43c91f1195b1274d8b1e3b232696b10ad5ccfc3d`: [run 47262735838](https://github.com/Suthankan1/voltgrid/actions/runs/47262735838) success. Codex completed with no findings on evidence commit `1cbf71b0b4ea67aba0d317b2da975df3f7be3ea0`.
+
+## Batch 004 X-CI-004 Driver Web quality gates
+
+Refreshed [X-CI-004 Driver quality evidence](../../audit/current-head/evidence/X-CI-004-driver-quality-gates.md) at Batch 004 / 03 tip `7ab08ee8eed4d3f5aa45c273537cd8c963344b21`. Driver Web CI still runs frozen install, unit, lint, typecheck, build, Chromium e2e/a11y, and release-only prod audit. Local: `pnpm test` 130/0, lint 0 errors/1 warning, typecheck/build ok, `pnpm test:e2e` 6/0, `pnpm audit --prod` clean. Membership retry fixtures and release-gate 8/8 passed. Credits #533/#1137, #542/#507/#1151. No workflow change.
+
+Hosted documentation release gate on tip `6a1223889daf4eb96cea1c44e23586dc599ca862`: [run 47263265310](https://github.com/Suthankan1/voltgrid/actions/runs/47263265310) success. Codex completed with no findings on evidence commit `7b52d9f0137e53163a06e4e33040aa5f488659aa`.
