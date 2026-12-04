@@ -1,8 +1,7 @@
 # Batch 005 — Owner merge rehearsal and handoff
 
-**Observation UTC:** 2026-12-04T14:35:00Z  
-**Final tip:** `22cb7b07` on `cursor/b005-10-generated-vendored-fd24` / [PR #1179](https://github.com/Suthankan1/voltgrid/pull/1179)  
-**Observed `origin/main`:** `e8cd1985db9a21917703d5045fd03acd337f97cc` (owner ordinary merges #1169→#1175)
+**Observation UTC:** 2026-12-04T14:50:00Z  
+**Observed `origin/main`:** `101fd16e23bc977b966509385074877833af5f5d` (owner ordinary merges #1169→#1176)
 
 ## Merges completed (owner)
 
@@ -15,23 +14,14 @@
 | #1173 | `7feee6fbe382ef3a1edaea532141dbd30075b85b` | 2026-12-04T13:13:22Z |
 | #1174 | `89a1667556ff4c9b61ba28bcbdaf8e002942afa4` | 2026-12-04T13:30:20Z |
 | #1175 | `e8cd1985db9a21917703d5045fd03acd337f97cc` | 2026-12-04T14:29:49Z |
+| #1176 | `101fd16e23bc977b966509385074877833af5f5d` | 2026-12-04T14:45:01Z |
 
-## Remaining merge order (after restack)
+## Remaining merge order
 
-| Order | PR | Task | Restacked tip |
-| --- | ---: | --- | --- |
-| 1 | [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) | X-GIT-004 | `2c83cfd1` |
-| 2 | [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) | X-GIT-005 | `73b3e3cc` |
-| 3 | [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) | X-REPO-001 | `c044fd4f` |
-| 4 | [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) | X-REPO-002 | `22cb7b07` |
+| Order | PR | Task |
+| --- | ---: | --- |
+| 1 | [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) | X-GIT-005 |
+| 2 | [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) | X-REPO-001 |
+| 3 | [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) | X-REPO-002 |
 
-`merge-tree` clean for #1176–#1179 vs `main` (no force-push).
-
-## Safe next action for owner
-
-1. After required checks + current-SHA Codex: merge **#1176 → #1179** in order.
-2. Do **not** start Batch 006 / X-REPO-003 (#568).
-
-## External gates still open
-
-B-SESSION (#520), B-GOV (#527), B-FORK (#535/#555), B-OPENSSL-TLS.
+Do **not** start Batch 006 / X-REPO-003 (#568).
