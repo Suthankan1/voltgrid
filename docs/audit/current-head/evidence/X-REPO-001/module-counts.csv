@@ -1,0 +1,15 @@
+module,file_count
+services/station-service,1083
+docs,713
+apps/operator-web,489
+services/operations-service,255
+apps/driver-web,129
+tests,84
+services/authorization-service,63
+infrastructure,29
+integration-tests,25
+.github,18
+root,10
+observability,6
+apps/shared-auth,2
+contracts,1
