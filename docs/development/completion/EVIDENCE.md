@@ -317,7 +317,7 @@ Inventory of **2907** tracked files on audited main `7f26cedb…` / tree `a4b287
 
 ## Batch 005 X-REPO-002 generated/vendored classification
 
-Classified **135** non-source tracked paths into lockfile/binary/vendored/generated/script/SQL/fixture categories with explicit review methods. Zero vendored trees, zero generated sources, zero build outputs on audited main. Evidence: [X-REPO-002-generated-vendored-classification.md](../../audit/current-head/evidence/X-REPO-002-generated-vendored-classification.md). Stop after #567. Tip `4b7b8282…` release [47311090491](https://github.com/Suthankan1/voltgrid/actions/runs/47311090491) 49/49 green; Codex clean on tip.
+Classified **135** non-source tracked paths into lockfile/binary/vendored/generated/script/SQL/fixture categories with explicit review methods. Zero vendored trees, zero generated sources, zero build outputs on audited main. Evidence: [X-REPO-002-generated-vendored-classification.md](../../audit/current-head/evidence/X-REPO-002-generated-vendored-classification.md). Stop after #567. Tip `4b7b8282…` content green; handoff tip `72725413…` release [47314897139](https://github.com/Suthankan1/voltgrid/actions/runs/47314897139) 49/49 green.
 
 ## Batch 005 owner merge rehearsal / handoff
 
@@ -332,6 +332,6 @@ Merge **ordinary merge commits only**, earlier tip before later tip:
 7. [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) X-GIT-004
 8. [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) X-GIT-005
 9. [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) X-REPO-001
-10. [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) X-REPO-002 — final tip `ec01088bde8b2a9e9b11e0e776bb96e085c145c7`
+10. [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) X-REPO-002 — final tip `727254131a90f2fc8fdf5f6cdfce5dd3d16dd481`
 
 Do **not** squash/rebase the chain. Do **not** close #64/#520/#527/#535 from merge alone. Do **not** start Batch 006 / X-REPO-003 (#568). Preserve untracked `apps/driver-web/AGENTS.md`. External gates: [B-SESSION](BLOCKERS.md), [B-GOV](BLOCKERS.md), [B-FORK](BLOCKERS.md), [B-OPENSSL-TLS](BLOCKERS.md).
