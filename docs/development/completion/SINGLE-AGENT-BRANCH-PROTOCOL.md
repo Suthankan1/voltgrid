@@ -26,7 +26,7 @@ Normative delivery rules for repository-connected agents. Supplements [AGENTS.md
 ## Push
 
 1. Push only the scoped branch: `git push -u origin "$branch"`.
-2. Never push to `main`. Never `--force` / `--force-with-lease` on shared or cumulative delivery branches unless the owner explicitly authorizes recovery and ancestry is verified.
+2. Never push to `main`. Never `--force` / `--force-with-lease` (or any other history rewrite) on shared or cumulative delivery branches. Recover with ordinary commits or a new scoped branch that preserves ancestry; do not force-push even for recovery.
 3. After push, verify the remote head: `git ls-remote origin "refs/heads/$branch"` matches the local tip.
 4. Bounded retries are allowed for classified transient network or registry failures only.
 
