@@ -40,3 +40,13 @@ See [BLOCKERS.md](../../../development/completion/BLOCKERS.md): B-SESSION (#520)
 
 Tip `849994ad…` release [47318138187](https://github.com/Suthankan1/voltgrid/actions/runs/47318138187) failed two suites on Maven Central **HTTP 429** while resolving `spring-boot-starter-parent:4.1.3` during image/fixture builds (`Scan operations runtime image`, `Verify cross-service membership revocation`). Classified transient (same class as X-GIT-003 / F-CI-002). Prior tip `72725413…` was 49/49 green ([47314897139](https://github.com/Suthankan1/voltgrid/actions/runs/47314897139)). Retrying without product-code changes.
 
+## Merges completed (owner)
+
+| PR | Merge SHA | Merged at (UTC) |
+| --- | --- | --- |
+| #1169 | `35957f894ad3059f6726a3dae5818e66dc4c511b` | 2026-12-04T13:07:00Z |
+| #1170 | `bcb666918d05ab47b4d03270ed8fee4a8edabfc7` | 2026-12-04T13:07:13Z |
+| #1171 | `25c437e10d62b8e05727622d5e68640f3e8e21c9` | 2026-12-04T13:07:26Z |
+
+**Current main tip:** `25c437e10d62b8e05727622d5e68640f3e8e21c9`. Next: #1173 (skip #1172).
+

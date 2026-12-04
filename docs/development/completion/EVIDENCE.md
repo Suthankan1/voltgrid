@@ -335,3 +335,15 @@ Merge **ordinary merge commits only**, earlier tip before later tip:
 10. [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) X-REPO-002 — final tip `727254131a90f2fc8fdf5f6cdfce5dd3d16dd481`
 
 Do **not** squash/rebase the chain. Do **not** close #64/#520/#527/#535 from merge alone. Do **not** start Batch 006 / X-REPO-003 (#568). Preserve untracked `apps/driver-web/AGENTS.md`. External gates: [B-SESSION](BLOCKERS.md), [B-GOV](BLOCKERS.md), [B-FORK](BLOCKERS.md), [B-OPENSSL-TLS](BLOCKERS.md).
+
+## Batch 005 owner merges #1169–#1171
+
+Owner merged ordinary merge commits in order (2026-12-04 UTC):
+
+| PR | Task | Merge SHA |
+| --- | --- | --- |
+| [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) | X-DOC-002 | `35957f894ad3059f6726a3dae5818e66dc4c511b` |
+| [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) | X-DOC-003 | `bcb666918d05ab47b4d03270ed8fee4a8edabfc7` |
+| [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) | X-DOC-004 | `25c437e10d62b8e05727622d5e68640f3e8e21c9` |
+
+Observed `origin/main` tip after #1171: `25c437e1…`. Remaining owner merges: #1173→#1179 (skip superseded #1172). No Batch 006.
