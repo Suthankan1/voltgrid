@@ -1,8 +1,8 @@
 # Batch 005 — Owner merge rehearsal and handoff
 
-**Observation UTC:** 2026-12-04T13:20:00Z  
-**Final tip:** `10cc3b29a0db9bcc5204e76f4a4ecf4f54d25fbe` on `cursor/b005-10-generated-vendored-fd24` / [PR #1179](https://github.com/Suthankan1/voltgrid/pull/1179)  
-**Observed `origin/main`:** `3b64a4453120efb8db00948c82f2f4686fc3253d` (owner ordinary merges #1169→#1172)
+**Observation UTC:** 2026-12-04T13:20:00Z (updated after #1173 merge)  
+**Final tip:** `fb42f250` on `cursor/b005-10-generated-vendored-fd24` / [PR #1179](https://github.com/Suthankan1/voltgrid/pull/1179)  
+**Observed `origin/main`:** `7feee6fbe382ef3a1edaea532141dbd30075b85b` (owner ordinary merges #1169→#1173)
 
 ## Merges completed (owner)
 
@@ -12,27 +12,28 @@
 | #1170 | `bcb666918d05ab47b4d03270ed8fee4a8edabfc7` | 2026-12-04T13:07:13Z |
 | #1171 | `25c437e10d62b8e05727622d5e68640f3e8e21c9` | 2026-12-04T13:07:26Z |
 | #1172 | `3b64a4453120efb8db00948c82f2f4686fc3253d` | 2026-12-04T13:08:10Z |
+| #1173 | `7feee6fbe382ef3a1edaea532141dbd30075b85b` | 2026-12-04T13:13:22Z |
 
-**Note:** #1172 was labeled superseded by clean [#1173](https://github.com/Suthankan1/voltgrid/pull/1173), but the owner merged #1172 (tip already carried spaced CSV OID encoding). **Close #1173 without merging.**
+**Note:** Agent recommended closing #1173 without merge after #1172; owner merged #1173 anyway. X-GIT-001 is on main via both merges. Remaining tips were restacked again onto `7feee6fb`.
 
 ## Remaining merge order (after restack; ordinary merge commits only)
 
 | Order | PR | Task | Restacked tip |
 | --- | ---: | --- | --- |
-| 1 | [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) | X-GIT-002 | `dd1114218a1a` |
-| 2 | [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) | X-GIT-003 | `8e2980932976` |
-| 3 | [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) | X-GIT-004 | `a9488332bb7e` |
-| 4 | [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) | X-GIT-005 | `6a1e2c461d76` |
-| 5 | [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) | X-REPO-001 | `9ed153a65ea9` |
-| 6 | [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) | X-REPO-002 | `10cc3b29a0db` |
+| 1 | [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) | X-GIT-002 | `1d97207e` |
+| 2 | [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) | X-GIT-003 | `40ff5045` |
+| 3 | [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) | X-GIT-004 | `98b0492d` |
+| 4 | [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) | X-GIT-005 | `7c584e89` |
+| 5 | [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) | X-REPO-001 | `dd936674` |
+| 6 | [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) | X-REPO-002 | `fb42f250` |
 
-Local `git merge-tree --write-tree origin/main <tip>` is clean for #1174–#1179 after restack merges of `origin/main` (no force-push).
+Local `git merge-tree --write-tree origin/main <tip>` is clean for #1174–#1179 after restack (no force-push).
 
 ## Agent stop conditions (satisfied)
 
 - No force-push; no push to main; no agent merge/auto-merge.
 - No Batch 006 / X-REPO-003 (#568).
-- Did not close #64 / #520 / #527 / #535; issue closure ≠ external acceptance.
+- Did not close #64 / #520 / #527 / #535.
 - Preserved untracked `apps/driver-web/AGENTS.md` when present.
 
 ## External gates still open
@@ -41,12 +42,11 @@ See [BLOCKERS.md](../../../development/completion/BLOCKERS.md): B-SESSION (#520)
 
 ## Safe next action for owner
 
-1. Close [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) without merging (superseded by merged #1172).
-2. Independent review as required by policy on remaining tips.
-3. Merge **#1174 → #1179** in order with ordinary merge commits (await green required checks + current-SHA Codex on each tip after restack if policy requires).
-4. Refresh checkpoint against new `origin/main` after the chain lands.
-5. Do **not** start Batch 006 / X-REPO-003 (#568).
+1. Independent review as required by policy on remaining tips.
+2. Merge **#1174 → #1179** in order with ordinary merge commits (await green required checks + current-SHA Codex after each restack).
+3. Refresh checkpoint against new `origin/main` after the chain lands.
+4. Do **not** start Batch 006 / X-REPO-003 (#568).
 
 ## Hosted CI note
 
-Tip `10cc3b29…` restack merge is under release verification; prior green tip before main-merge was `21049b2e` / `38dca615` lineage. Treat Maven Central HTTP 429 on image/fixture jobs as transient (F-CI-002 class) and retry without product-code changes.
+Tip restack under release verification; treat Maven Central HTTP 429 as transient (F-CI-002) and retry without product-code changes.

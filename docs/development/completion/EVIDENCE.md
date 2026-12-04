@@ -351,3 +351,7 @@ Observed `origin/main` tip after #1171: `25c437e1…`. Remaining owner merges: #
 ## Batch 005 owner merge #1172 (X-GIT-001)
 
 Owner merged [#1172](https://github.com/Suthankan1/voltgrid/pull/1172) with ordinary merge `3b64a4453120efb8db00948c82f2f4686fc3253d` (2026-12-04T13:08:10Z) despite the superseded banner. Tip `35917b8f` already included spaced OID encoding in the CSV ledger. Clean replacement [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) is now **CONFLICTING** with main and should be closed without merge. Remaining tips #1174–#1179 require restack onto `origin/main` (merge of main into tip recorded on #1179).
+
+## Batch 005 owner merge #1173 (X-GIT-001 clean tip)
+
+Owner merged [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) with ordinary merge `7feee6fbe382ef3a1edaea532141dbd30075b85b` (2026-12-04T13:13:22Z) after already merging #1172. Agent had recommended close-without-merge; owner proceeded. Remaining tips #1174–#1179 restacked again onto `origin/main`.
