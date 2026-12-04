@@ -18,7 +18,9 @@ Task 06, AUD-NEW-005 (#543), is on [PR #1153](https://github.com/Suthankan1/volt
 
 Task 07, AUD-NEW-006 (#544), is on [PR #1154](https://github.com/Suthankan1/voltgrid/pull/1154). Head `301550ae7625db5af0723ecdbaa68b10b2b72109` passed the documentation release gate in [run 47193754409](https://github.com/Suthankan1/voltgrid/actions/runs/47193754409). Codex code review of that head found nothing. Independent human review and the owner merge remain outstanding.
 
-Task 08, AUD-NEW-008 (#545), starts from that head on `cursor/b003-08-reconcile-pr-474-fd24`. Closed PR #474 still has remote branch `{branch}` at `17b892f96e394a5e9e4aff392fda5b6bf5e6033d`. Its ticket assertions are already on current `main`. This task recommends that the owner delete that remote branch and does not delete it. Do not merge a later pull request first. Use a merge commit. #520, #527 and #535 stay open.
+Task 08, AUD-NEW-008 (#545), is on [PR #1155](https://github.com/Suthankan1/voltgrid/pull/1155). Head `06d1ba3fc0fd8367aeda7190a3844725240e31b3` passed the documentation release gate in [run 47194553372](https://github.com/Suthankan1/voltgrid/actions/runs/47194553372). Codex code review of that head found nothing. The owner may delete remote branch `{branch}` while it points at `17b892f96e394a5e9e4aff392fda5b6bf5e6033d`. This batch did not delete it. Independent human review and the owner merge remain outstanding.
+
+Task 09, AUD-NEW-009 (#546), starts from that head on `cursor/b003-09-notification-gates-fd24`. Paid notification providers stay disabled. Sandbox adapters load only on the explicit `notification-sandbox` profile and stay out of `prod` and `production`. No provider was enabled and no message was sent. Do not merge a later pull request first. Use a merge commit. #520, #527 and #535 stay open.
 
 ## Batch 002 delivery checkpoint
 
