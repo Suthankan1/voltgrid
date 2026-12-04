@@ -2,18 +2,18 @@
 
 ## Live header (authoritative)
 
-**Observation time (UTC):** 2026-12-04T09:05:00Z
+**Observation time (UTC):** 2026-12-04T09:45:00Z
 **Observed `origin/main`:** `7f26cedb366e6e120d271f64e0e83811a495aaab` (merge of Batch 004 closeout [PR #1168](https://github.com/Suthankan1/voltgrid/pull/1168); tip of #1167 was `809f371e865f057c9350454a5cc89660eb4942aa`)
 **This SHA is a snapshot of main, not the hash of the commit that contains this file.**
 
 | Field | Current value |
 | --- | --- |
 | Active batch | Batch 005 (X-DOC-002…X-REPO-002 / #558–#567) |
-| Latest completed task (technical) | X-GIT-005 (#565) — [PR #1177](https://github.com/Suthankan1/voltgrid/pull/1177) tip `6f6279bcca6dd5e3d3d070878cb4d5d1a11da49d` (49 CI green; Codex clean) |
-| Active task / branch / PR | X-REPO-001 (#566) on `cursor/b005-09-tracked-file-manifest-fd24` / [PR #1178](https://github.com/Suthankan1/voltgrid/pull/1178) |
+| Latest completed task (technical) | X-REPO-001 (#566) — [PR #1178](https://github.com/Suthankan1/voltgrid/pull/1178) tip `7f080bf3f1e4af19e83d687970db070468fc249a` (49 CI green; Codex clean) |
+| Active task / branch / PR | X-REPO-002 (#567) on `cursor/b005-10-generated-vendored-fd24` / PR pending |
 | Verified cumulative candidate | Ancestor tip of #1170 `102dc5b8…` includes #1169 ADR reconciliation |
-| Exact next dependency-ready task | **X-REPO-002 (#567)** after X-REPO-001 tip CI |
-| Open delivery PRs (merge order) | 1) [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) → 2) [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) → 3) [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) → 4) [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) → 5) [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) → 6) [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) → 7) [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) → 8) [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) → 9) [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) → then X-REPO-002… |
+| Exact next dependency-ready task | **Batch 005 complete** after X-REPO-002 tip CI — stop; do not start X-REPO-003/#568 |
+| Open delivery PRs (merge order) | 1) [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) → 2) [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) → 3) [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) → 4) [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) → 5) [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) → 6) [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) → 7) [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) → 8) [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) → 9) [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) → then X-REPO-002 / handoff |
 | Owner merge method | **Create a merge commit** only; do not squash/rebase the cumulative chain; do not merge later PRs first |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
 | Cloud environment | VoltGrid Development; Build identifier **not exposed** to the agent. Java 25, Node 26.14.0, pnpm 12.4.2, Docker 29.10.1, OpenSSL 3.0.13 ([B-OPENSSL-TLS](BLOCKERS.md)), Terraform CLI absent locally, actionlint present. Preserve untracked `apps/driver-web/AGENTS.md`. |
@@ -42,7 +42,8 @@
 | 06 | #563 | X-GIT-003 | [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) | `38ee7bb51b925606ffc398f437c39b02512e11fd` | 49 CI green; Codex clean (Maven 429 retry) |
 | 07 | #564 | X-GIT-004 | [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) | `fd4ff8147e7d929ca1c9616b6fe297b3ec7c28e5` | 49 CI green; Codex clean |
 | 08 | #565 | X-GIT-005 | [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) | `6f6279bcca6dd5e3d3d070878cb4d5d1a11da49d` | 49 CI green; Codex clean (P2 fixed) |
-| 09 | #566 | X-REPO-001 | [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) | tip CI pending | 2907-file main inventory; tip CI pending |
+| 09 | #566 | X-REPO-001 | [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) | `7f080bf3f1e4af19e83d687970db070468fc249a` | 49 CI green; Codex clean |
+| 10 | #567 | X-REPO-002 | pending | on `cursor/b005-10-generated-vendored-fd24` | generated/vendored classification; tip CI pending |
 
 Stop after Batch 005 (#567). Do **not** start #568 / X-REPO-003 in this assignment.
 

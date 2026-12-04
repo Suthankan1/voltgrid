@@ -313,4 +313,8 @@ Wrote normative [SINGLE-AGENT-BRANCH-PROTOCOL.md](SINGLE-AGENT-BRANCH-PROTOCOL.m
 
 ## Batch 005 X-REPO-001 tracked-file manifest
 
-Inventory of **2907** tracked files on audited main `7f26cedb…` / tree `a4b2871d…`. Content SHA-256 `e2057f8b…` over sorted `path\0blob`. Spaced blob OIDs in CSV. Evidence: [X-REPO-001-tracked-file-manifest.md](../../audit/current-head/evidence/X-REPO-001-tracked-file-manifest.md).
+Inventory of **2907** tracked files on audited main `7f26cedb…` / tree `a4b2871d…`. Content SHA-256 `e2057f8b…` over sorted `path\0blob`. Spaced blob OIDs in CSV. Evidence: [X-REPO-001-tracked-file-manifest.md](../../audit/current-head/evidence/X-REPO-001-tracked-file-manifest.md). Tip `7f080bf3…` release [47307644417](https://github.com/Suthankan1/voltgrid/actions/runs/47307644417) 49/49 green; Codex clean after single-PR boundary clarification.
+
+## Batch 005 X-REPO-002 generated/vendored classification
+
+Classified **135** non-source tracked paths into lockfile/binary/vendored/generated/script/SQL/fixture categories with explicit review methods. Zero vendored trees, zero generated sources, zero build outputs on audited main. Evidence: [X-REPO-002-generated-vendored-classification.md](../../audit/current-head/evidence/X-REPO-002-generated-vendored-classification.md). Stop after #567.
