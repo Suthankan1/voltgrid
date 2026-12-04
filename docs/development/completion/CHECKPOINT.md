@@ -4,7 +4,7 @@
 
 Batch 005 starts from `origin/main` `7f26cedb366e6e120d271f64e0e83811a495aaab` (merge of Batch 004 closeout [PR #1168](https://github.com/Suthankan1/voltgrid/pull/1168)). No open Batch 004 PRs remain. Ordinary merge commits allowed (`delete_branch_on_merge=false`). Cloud Build identifier not exposed; Java 25, Node 26.14.0, pnpm 12.4.2, Docker 29.10.1, OpenSSL 3.0.13 (B-OPENSSL-TLS), Terraform CLI absent locally. Preserve untracked `apps/driver-web/AGENTS.md`.
 
-Task 01, X-DOC-002 (#558), is in progress on `cursor/b005-01-adr-reconciliation-fd24`. Next: Task 02 X-DOC-003 (#559) after tip CI/Codex.
+Task 01 X-DOC-002 (#558) tip CI green on [PR #1169](https://github.com/Suthankan1/voltgrid/pull/1169) head `9863796665bbce3e4f2aeaae882fae117f342eed`. Task 02 X-DOC-003 (#559) in progress on `cursor/b005-02-audit-findings-fd24`. Next: Task 03 X-DOC-004 (#560) after tip CI/Codex.
 
 GitHub #64/#520/#527/#535 are CLOSED; B-SESSION/B-GOV/B-FORK still require external evidence. #555 remains OPEN for hosted fork proof. #556/#557 remain OPEN pending prior-batch closure reconciliation.
 

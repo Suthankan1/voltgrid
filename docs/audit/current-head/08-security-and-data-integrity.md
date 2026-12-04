@@ -4,6 +4,8 @@
 
 Each finding: ID, severity, confidence, path, method/line, actual behavior, reproduction, impact, root cause, fix, dependencies, disposition.
 
+> **Current dispositions (Batch 005 / X-DOC-003):** The OPEN / BLOCKED_EXTERNAL labels in the sections below are the **historical** 2026-12-02 audit baseline. Do not treat them as live state. The live evidence-backed matrix is [evidence/X-DOC-003-finding-dispositions.md](evidence/X-DOC-003-finding-dispositions.md) (+ CSV), audited against main `7f26cedb366e6e120d271f64e0e83811a495aaab`.
+
 ## F-GOV-001 — main unprotected / empty rulesets
 - **Severity:** Critical
 - **Confidence:** Confirmed

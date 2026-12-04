@@ -282,3 +282,7 @@ Owner merged all Batch 004 delivery PRs with ordinary merge commits. Final tip m
 ## Batch 005 X-DOC-002 ADR reconciliation
 
 Reconciled all 18 ADRs at main `7f26cedb`. Evidence: [X-DOC-002-adr-reconciliation.md](../../audit/current-head/evidence/X-DOC-002-adr-reconciliation.md). None superseded; 0018 extends 0002. Software vs production gates distinguished for B-SESSION/B-FORK/B-OPENSSL-TLS.
+
+## Batch 005 X-DOC-003 finding dispositions
+
+Reconciled all 15 `F-*` findings from the 2026-12-02 security dossier plus five residual risk rows against audited main `7f26cedb`. Matrix: [X-DOC-003-finding-dispositions.md](../../audit/current-head/evidence/X-DOC-003-finding-dispositions.md). No unsupported closure; F-GIT-002 old/new OIDs remain UNKNOWN; B-SESSION/B-GOV/B-FORK discrepancies preserved.
