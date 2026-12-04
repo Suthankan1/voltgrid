@@ -6,7 +6,7 @@ Batch 004 starts from `origin/main` `bd1e0c668953637b5517f655aa2cf12d7ac0994e` (
 
 Task 01, X-CI-001 (#548), is on [PR #1158](https://github.com/Suthankan1/voltgrid/pull/1158). Head `ce5e31c610652a56cd1fae3dfb5bb724ae7d4d85` passed the documentation release gate in [run 47260676650](https://github.com/Suthankan1/voltgrid/actions/runs/47260676650). Codex P2 count findings on an earlier tip were corrected. Current-head Codex re-review was requested; independent human review and the owner merge remain outstanding.
 
-Task 02, X-CI-002 (#549), is in progress on `cursor/b004-02-main-concurrency-fd24`, branched from Task 01 head `71f037ec0d61eabd5eab3e2350b867851e7f7672`. It refreshes main cancellation evidence without changing workflow concurrency expressions.
+Task 02, X-CI-002 (#549), is verified on PR #1159 head `00816a2e81f340bc77211d1cbd3de69712d88e39` (release run 47261742692). Concurrency expressions unchanged; evidence refreshed. Codex clean on `673e408d`.
 
 Do not merge a later Batch 004 pull request first. Use Create a merge commit. Keep #535 open. GitHub #520 and #527 are CLOSED while [B-SESSION](BLOCKERS.md) and [B-GOV](BLOCKERS.md) still record missing external acceptance evidence.
 
