@@ -20,6 +20,8 @@ Task 07, X-CI-007 (#554), is verified on PR #1164 head `49c4d1ca290a023d4c6a3318
 
 Task 08, X-CI-008 (#555), is verified on PR #1165 head `f64d6c6c5caed078dd170489c167a949cb420fd4` (release run 47265978458). Static permissions/fork checks passed; B-FORK remains. Codex clean on `cbf8ee81`.
 
+Task 09, X-CI-009 (#556), is in progress on `cursor/b004-09-pin-actions-fd24`. All external Actions remain SHA-pinned; weekly Dependabot present; no pin bumps required.
+
 Do not merge a later Batch 004 pull request first. Use Create a merge commit. Keep #535 open. GitHub #520 and #527 are CLOSED while [B-SESSION](BLOCKERS.md) and [B-GOV](BLOCKERS.md) still record missing external acceptance evidence.
 
 ## Batch 003 delivery checkpoint (historical)
