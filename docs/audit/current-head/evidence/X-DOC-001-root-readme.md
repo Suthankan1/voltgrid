@@ -44,3 +44,5 @@ Evidence commit: `1c7080566fabd960d5a617073ef98a59329b0093` · PR #1167.
 Full release-candidate run [47268661245](https://github.com/Suthankan1/voltgrid/actions/runs/47268661245) on tip `88f155fa` reached near-completion (backend, image-scan, restore, browser-sessions, most Operator suites green) then was cancelled by `cursor[bot]` while `driver / test` was still running. Aggregate correctly failed. This commit re-triggers the same tip tree verification.
 
 Hosted full release success: [run 47271203015](https://github.com/Suthankan1/voltgrid/actions/runs/47271203015) on tip `8006f421`. Codex clean on that tip.
+
+Post-merge-sync full release success: [run 47272996796](https://github.com/Suthankan1/voltgrid/actions/runs/47272996796) on tip `98134d6c`.

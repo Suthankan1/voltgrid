@@ -274,3 +274,5 @@ Hosted documentation release gate on tip `58a9b86ba90043f540fea2864e63e53beac05f
 Reconciled [root README](../../../README.md) against current product scope. Evidence: [X-DOC-001-root-readme.md](../../audit/current-head/evidence/X-DOC-001-root-readme.md). Corrected backend-only intro, CI inventory understatement, missing Driver/session pointers, and Prometheus/Jaeger default-stack ambiguity. No production or external-gate completion claims.
 
 Hosted full release-candidate on tip `8006f421da139aec9bd5901ad6158c9d62e60502`: [run 47271203015](https://github.com/Suthankan1/voltgrid/actions/runs/47271203015) success (after cancelled near-complete run 47268661245). Codex completed with no findings on tip `8006f421da`. Open gates unchanged.
+
+After owner merged #1159/#1165/#1166, tip `98134d6c713a` full release [47272996796](https://github.com/Suthankan1/voltgrid/actions/runs/47272996796) succeeded. Open gates unchanged.
