@@ -15,3 +15,8 @@ Static checks do not prove organization fork-secret isolation. [B-FORK](../../..
 ## Disposition
 
 No workflow permission change was required. Least-privilege defaults already match the static policy. Owner-hosted fork isolation remains open.
+
+## Tip CI note (2026-12-04)
+
+After the owner merged earlier Batch 004 PRs onto `main`, tip `63edb26f32fc1bd3a6b40232e0adc302ae47d332` hit a release-scope failure: `release-pr-scope.py` received a stale `pull_request.base.sha` (`bd1e0c66…`) that was absent from the shallow `fetch-depth: 2` checkout of the current merge commit. This is a CI race under rapid main movement, not a permissions regression. This commit re-triggers tip verification against the current base.
+
