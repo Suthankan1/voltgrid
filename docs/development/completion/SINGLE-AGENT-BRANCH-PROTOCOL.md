@@ -33,7 +33,7 @@ Normative delivery rules for repository-connected agents. Supplements [AGENTS.md
 ## Pull request
 
 1. Open **one** delivery PR to `main` with [.github/pull_request_template.md](../../../.github/pull_request_template.md).
-2. Cumulative batch tips must remain linear ancestors of earlier open tips; do not open competing implementation PRs for the same task or parallel agents on the same repo.
+2. Each new cumulative tip must be a **descendant** of earlier open tips (earlier tips stay ancestors of later tips); do not open competing implementation PRs for the same task or parallel agents on the same repo.
 3. Use `Refs #…` until full acceptance evidence exists. Do not close parent milestones or external gates (#64 / #520 / #527 / #535) from agent delivery alone.
 4. Wait for applicable hosted checks (release candidate aggregate when scope is `full`) and Codex/review clean on the **exact tip SHA**.
 5. Do not enable auto-merge. Do not approve your own work as the required independent review.
