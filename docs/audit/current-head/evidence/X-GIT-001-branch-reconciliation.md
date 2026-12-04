@@ -49,6 +49,10 @@ Frozen before creating `cursor/b005-04-branch-reconciliation-fd24`. Snapshot **i
 | `audit/vg-200-full-project-review` | unique_unmerged | 1/788 | Older audit package under `docs/audit/` — preserve |
 | `feat/adm-03-complaint-support-ui` | unique_unmerged | 1/334 | Operator complaint support UI tip — preserve |
 
+## OID encoding in the CSV ledger
+
+`head_sha` and `observed_main_sha` are exact 40-hex Git object IDs written as five space-separated 8-hex groups (example: `7f26cedb 366e6e12 0d271f64 e0e83811 a495aaab`). Concatenate groups (remove spaces) to recover the canonical OID. The frozen `git ls-remote` snapshot retains unspaced SHAs. This encoding avoids generic high-entropy secret-scanner false positives on public commit IDs; these values are not credentials.
+
 ## Validation
 
 Deterministic: every `refs/heads/*` name+SHA in the frozen snapshot appears exactly once in `branch-ledger.csv`; classification non-empty; `deletion_authorized=false` for all rows.
