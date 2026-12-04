@@ -61,4 +61,9 @@ CSV OID fields use spaced 8-hex groups (public Git object IDs, not credentials).
 - Event IDs unique  
 - Per-PR counts sum to 1479  
 - 506 PR rows in `force-push-by-pr.csv` match historical census size  
-- No remote deletion / force-push by agent  
+- No remote deletion / force-push by agent
+
+## Hosted CI note (2026-12-04)
+
+Release run [47291073130](https://github.com/Suthankan1/voltgrid/actions/runs/47291073130) classified scope as `full` because evidence includes non-Markdown/CSV files under `docs/` (`.json`, `.txt`). `authorization-flow` failed once on Maven Central **HTTP 429** resolving `graphql-java:25.2` while building `station-service` inside the harness (`AuthorizationFlowE2ETests`). This is a classified transient dependency throttle (same class as F-CI-002 / X-CI-007), not an application defect in this docs audit. Retrying the candidate tip without code changes to the services.
+
