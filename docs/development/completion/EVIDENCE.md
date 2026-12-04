@@ -286,3 +286,7 @@ Reconciled all 18 ADRs at main `7f26cedb`. Evidence: [X-DOC-002-adr-reconciliati
 ## Batch 005 X-DOC-003 finding dispositions
 
 Reconciled all 15 `F-*` findings from the 2026-12-02 security dossier plus five residual risk rows against audited main `7f26cedb`. Matrix: [X-DOC-003-finding-dispositions.md](../../audit/current-head/evidence/X-DOC-003-finding-dispositions.md). No unsupported closure; F-GIT-002 old/new OIDs remain UNKNOWN; B-SESSION/B-GOV/B-FORK discrepancies preserved.
+
+## Batch 005 X-DOC-004 execution checkpoint
+
+Rebuilt live [CHECKPOINT.md](CHECKPOINT.md) against observed main `7f26cedb`. Evidence: [X-DOC-004-execution-checkpoint.md](../../audit/current-head/evidence/X-DOC-004-execution-checkpoint.md). Exact next task after technical delivery: X-GIT-001 (#561). Historical Batch 003/004 sections retained and labeled.
