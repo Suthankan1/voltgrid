@@ -1,41 +1,68 @@
 # Execution checkpoint
 
-## Batch 005 delivery checkpoint
+## Live header (authoritative)
 
-Batch 005 starts from `origin/main` `7f26cedb366e6e120d271f64e0e83811a495aaab` (merge of Batch 004 closeout [PR #1168](https://github.com/Suthankan1/voltgrid/pull/1168)). No open Batch 004 PRs remain. Ordinary merge commits allowed (`delete_branch_on_merge=false`). Cloud Build identifier not exposed; Java 25, Node 26.14.0, pnpm 12.4.2, Docker 29.10.1, OpenSSL 3.0.13 (B-OPENSSL-TLS), Terraform CLI absent locally. Preserve untracked `apps/driver-web/AGENTS.md`.
+**Observation time (UTC):** 2026-12-04T06:13:21Z
+**Observed `origin/main`:** `7f26cedb366e6e120d271f64e0e83811a495aaab` (merge of Batch 004 closeout [PR #1168](https://github.com/Suthankan1/voltgrid/pull/1168); tip of #1167 was `809f371e865f057c9350454a5cc89660eb4942aa`)
+**This SHA is a snapshot of main, not the hash of the commit that contains this file.**
 
-Task 01 X-DOC-002 (#558) tip CI green on [PR #1169](https://github.com/Suthankan1/voltgrid/pull/1169) head `9863796665bbce3e4f2aeaae882fae117f342eed`. Task 02 X-DOC-003 (#559) in progress on `cursor/b005-02-audit-findings-fd24`. Next: Task 03 X-DOC-004 (#560) after tip CI/Codex.
+| Field | Current value |
+| --- | --- |
+| Active batch | Batch 005 (X-DOC-002…X-REPO-002 / #558–#567) |
+| Latest completed task (technical) | X-DOC-003 (#559) — [PR #1170](https://github.com/Suthankan1/voltgrid/pull/1170) tip `102dc5b845eaf7e4306157088077637adfc7dfba` (31 CI checks green; Codex clean on evidence commit `6c7628f2`) |
+| Active task / branch / PR | X-DOC-004 (#560) on `cursor/b005-03-execution-checkpoint-fd24` / [PR #1171](https://github.com/Suthankan1/voltgrid/pull/1171) |
+| Verified cumulative candidate | Ancestor tip of #1170 `102dc5b8…` includes #1169 ADR reconciliation |
+| Exact next dependency-ready task | **X-GIT-001 (#561)** after this checkpoint PR reaches its technical delivery gate |
+| Open delivery PRs (merge order) | 1) [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) X-DOC-002 → 2) [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) X-DOC-003 → 3) [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) X-DOC-004 → then #561… |
+| Owner merge method | **Create a merge commit** only; do not squash/rebase the cumulative chain; do not merge later PRs first |
+| Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
+| Cloud environment | VoltGrid Development; Build identifier **not exposed** to the agent. Java 25, Node 26.14.0, pnpm 12.4.2, Docker 29.10.1, OpenSSL 3.0.13 ([B-OPENSSL-TLS](BLOCKERS.md)), Terraform CLI absent locally, actionlint present. Preserve untracked `apps/driver-web/AGENTS.md`. |
+| Effective main rules (read-only) | Ruleset `28591373` (`VoltGrid main verification`) **active** on `refs/heads/main`: deletion + non_fast_forward + pull_request + required_status_checks. Zero required approving reviews observed previously; reconcile with [REQUIRED-CHECKS.md](REQUIRED-CHECKS.md) / [B-GOV](BLOCKERS.md). |
+| Safe resume | `git fetch origin --prune && git rev-parse origin/main`; continue from latest green Batch 005 tip; never force-push; never push to main; never delete remote refs in this batch |
 
-GitHub #64/#520/#527/#535 are CLOSED; B-SESSION/B-GOV/B-FORK still require external evidence. #555 remains OPEN for hosted fork proof. #556/#557 remain OPEN pending prior-batch closure reconciliation.
+### Issue-state vs acceptance discrepancies (preserve both)
 
-## Batch 004 delivery checkpoint
+| Item | GitHub issue | Acceptance / blocker |
+| --- | --- | --- |
+| B-SESSION | #520 **CLOSED** | Production topology/restore still [B-SESSION](BLOCKERS.md) |
+| B-GOV | #527 **CLOSED** | Independent reviews + full check set still [B-GOV](BLOCKERS.md) |
+| B-FORK | #535 **CLOSED** | Hosted fork proof missing; keep **#555 OPEN** |
+| X-CI-008 / X-CI-009 / X-DOC-001 | #555–#557 **OPEN** | Batch 004 tips **MERGED**; owner closure reconciliation |
+| Parent roadmap | #64 **CLOSED** on GitHub | Do not reopen; do not claim programme complete; external gates remain |
 
-Batch 004 (#548–#557 / X-CI-001…X-DOC-001) is MERGED on `main` through ordinary merge commits ending at `809f371e865f057c9350454a5cc89660eb4942aa` (#1167). Remaining open gates: B-FORK/#535, B-SESSION/#520, B-GOV/#527, parent #64. No Batch 005.
+### Batch 005 technical tips (unmerged on main)
 
+| Seq | Issue | Task | PR | Verified tip | Local/hosted |
+| --- | --- | --- | --- | --- | --- |
+| 01 | #558 | X-DOC-002 | [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) | `9863796665bbce3e4f2aeaae882fae117f342eed` | 31 CI green; Codex clean on `8fbc0295` |
+| 02 | #559 | X-DOC-003 | [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) | `102dc5b845eaf7e4306157088077637adfc7dfba` | 31 CI green; Codex clean on `6c7628f2` |
+| 03 | #560 | X-DOC-004 | [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) | tip pending CI | rebuild live header; next → #561 |
 
-Batch 004 starts from `origin/main` `bd1e0c668953637b5517f655aa2cf12d7ac0994e` (merge of Batch 003 tip [PR #1157](https://github.com/Suthankan1/voltgrid/pull/1157)). No open Batch 003 PRs remain. Ordinary merge commits are allowed (`delete_branch_on_merge=false`). Cloud environment Build identifier is not exposed to the agent; Docker 29.10.1, Java 25, Maven Wrapper 3.9.16, Node 26.14.0, pnpm 12.4.2, OpenSSL 3.0.13, actionlint 1.7.12, and Playwright-capable frontend lockfiles are present. Terraform CLI is not installed in the session (Terraform CI installs via Action). Local Station TLS expiry fixture remains blocked by OpenSSL lacking `x509 -not_before/-not_after` ([B-OPENSSL-TLS](BLOCKERS.md)).
+Stop after Batch 005 (#567). Do **not** start #568 / X-REPO-003 in this assignment.
 
-Task 01, X-CI-001 (#548), is on [PR #1158](https://github.com/Suthankan1/voltgrid/pull/1158). Head `ce5e31c610652a56cd1fae3dfb5bb724ae7d4d85` passed the documentation release gate in [run 47260676650](https://github.com/Suthankan1/voltgrid/actions/runs/47260676650). Codex P2 count findings on an earlier tip were corrected. Current-head Codex re-review was requested; independent human review and the owner merge remain outstanding.
+## Batch 004 delivery checkpoint (historical — MERGED)
 
-Task 02, X-CI-002 (#549), is verified on PR #1159 head `00816a2e81f340bc77211d1cbd3de69712d88e39` (release run 47261742692). Concurrency expressions unchanged; evidence refreshed. Codex clean on `673e408d`.
+Batch 004 (#548–#557 / X-CI-001…X-DOC-001) delivery PRs [#1158](https://github.com/Suthankan1/voltgrid/pull/1158)–[#1167](https://github.com/Suthankan1/voltgrid/pull/1167) and closeout [#1168](https://github.com/Suthankan1/voltgrid/pull/1168) are **MERGED**. Final closeout merge SHA is observed main `7f26cedb…`. Issue tips vs merge SHAs are recorded in Batch 004 closeout evidence; #555–#557 may remain OPEN on GitHub despite MERGED ledger rows.
 
-Task 03, X-CI-003 (#550), is verified on PR #1160 head `43c91f1195b1274d8b1e3b232696b10ad5ccfc3d` (release run 47262735838). Release already aggregates four backend suites; Codex clean on `1cbf71b0`.
+Historical pre-merge notes below are retained for audit; they are **not** live open-PR guidance.
 
-Task 04, X-CI-004 (#551), is verified on PR #1161 head `6a1223889daf4eb96cea1c44e23586dc599ca862` (release run 47263265310). Driver gates unchanged; Codex clean on `7b52d9f0`.
+Batch 004 started from `origin/main` `bd1e0c668953637b5517f655aa2cf12d7ac0994e`. Ordinary merge commits were used. Environment notes from that batch (OpenSSL 3.0.13, Terraform CLI absent locally) remain valid leads under [B-OPENSSL-TLS](BLOCKERS.md).
 
-Task 05, X-CI-005 (#552), is verified on PR #1162 head `660d8e648010686b8f37fff290fe01fdcce6cd1a` (release run 47264435728). Cross-browser 54/54; Codex clean on `72f762df`.
+| Issue | PR | Merge SHA (recorded) | Final PR head |
+| --- | --- | --- | --- |
+| #548 | #1158 | `9c9c952f98b06d6bdd51b17c4bd7cbe6b864b685` | `71f037ec0d61eabd5eab3e2350b867851e7f7672` |
+| #549 | #1159 | `66e96d0f8886457df2b31f9f2ff4c2122dc2660d` | `d71c0af4694e4424c2737be3416a499755e01069` |
+| #550 | #1160 | `feb24c7660899a71535e5003862d4ebc50c34e16` | `7ab08ee8eed4d3f5aa45c273537cd8c963344b21` |
+| #551 | #1161 | `02165c3941b0a03ee4c47a7f2cf1a206c5f4bfa4` | `907e9688dd734c2027767741f86fca800010caeb` |
+| #552 | #1162 | `7012c44364823ee781668e432f2109e062bfab6c` | `62dd739922c7573ddd9593e72df1eb50d81271af` |
+| #553 | #1163 | `b994c2b56779495781c34a6546d1f611f600b203` | `87b9e945ca26503ac9eea9db30620f50c3681f0b` |
+| #554 | #1164 | `78a48b1882189a2b79e222a4c25cb8c7338e26ba` | `8a9fa5079e09975a8daa50d6ff0b9528bb3ba792` |
+| #555 | #1165 | `f4ebf8fc9f4521f9a7dd6f22693ccc96a6a27a64` | `4f8bfbe12c8d19eaf63db9a4ba917656e2681b5f` |
+| #556 | #1166 | `5e9a50e613fdd69bbf7fe53c331cc444077bea46` | `73ccbfb3e6c0ee2ccb16c348f9961584ceaaea5f` |
+| #557 | #1167 | `809f371e865f057c9350454a5cc89660eb4942aa` | `98134d6c713a0951ea5e9af38dcd3916e52ff6eb` |
+| closeout | #1168 | `7f26cedb366e6e120d271f64e0e83811a495aaab` | `6fb7df3d7d696077c00df7d511b07e25fe47500c` |
 
-Task 06, X-CI-006 (#553), is verified on PR #1163 head `6cf2e40871d9ec10903569b89cb100d5ac039b95` (release run 47264935838). Explicit suite reporting confirmed; Codex clean on `040451c0`.
-
-Task 07, X-CI-007 (#554), is verified on PR #1164 head `49c4d1ca290a023d4c6a331884b8556f90d26ea4` (release run 47265511926). Maven resilience fixtures passed; Codex clean on `4526fb33`.
-
-Task 08, X-CI-008 (#555), is verified on [PR #1165](https://github.com/Suthankan1/voltgrid/pull/1165) tip `6ac83b21314b78449c6391aec3e14f3032f46515` (release run [47266977871](https://github.com/Suthankan1/voltgrid/actions/runs/47266977871)). Static permissions/fork checks passed; tip recovered after stale `base.sha` race via main sync. Codex clean on `6ac83b21`. B-FORK / #535 remain open.
-
-
-Task 09, X-CI-009 (#556), is verified on [PR #1166](https://github.com/Suthankan1/voltgrid/pull/1166) tip `58a9b86ba90043f540fea2864e63e53beac05f02` (release run [47267282038](https://github.com/Suthankan1/voltgrid/actions/runs/47267282038)). 86 SHA pins / 0 unpinned; weekly Dependabot. Codex clean on `58a9b86b`. Mark-verified tip `bdfcc515` also green with Codex clean.
-
-
-Do not merge a later Batch 004 pull request first. Use Create a merge commit. Keep #535 open. GitHub #520 and #527 are CLOSED while [B-SESSION](BLOCKERS.md) and [B-GOV](BLOCKERS.md) still record missing external acceptance evidence.
+Do not treat the historical “Task 01 is on PR #1158” narrative as current work. GitHub #520/#527/#535 are CLOSED while [B-SESSION](BLOCKERS.md), [B-GOV](BLOCKERS.md), and [B-FORK](BLOCKERS.md)/#555 still record missing external evidence.
 
 ## Batch 003 delivery checkpoint (historical)
 

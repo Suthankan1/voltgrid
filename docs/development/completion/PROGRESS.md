@@ -1,12 +1,9 @@
 # Completion progress
 
-Initial import at `5bd882ca406dbfe5adc935a892c3f6c8e88f14d9`: 595 tasks; 61 issue rows (52 product, 9 engineering).
+Live execution state lives in [CHECKPOINT.md](CHECKPOINT.md) (authoritative live header). Run `python3 docs/development/completion/validate_tracker.py` for current status counts. Do not manually duplicate counters here.
 
-| Initial status | Count |
-|---|---:|
-| NOT_STARTED (verification pending) | 594 |
-| BLOCKED | 1 |
-| IN_PROGRESS | 0 |
-| Verified/merged/accepted by this tracker | 0 |
+Batch 005 is the active delivery batch on cumulative PRs targeting `main` (ordinary merge commits only). Observed main at the X-DOC-004 rebuild: `7f26cedb366e6e120d271f64e0e83811a495aaab`. Next task after X-DOC-004 technical delivery: **X-GIT-001 (#561)**.
 
-These counts describe tracker initialization, not software completeness. Many PRs are already merged. Verify and credit them. Run `python3 docs/development/completion/validate_tracker.py` for live statistics. Do not manually duplicate counters. Report verified existing work, newly merged work and external blockers separately. Task count is not production readiness.
+Initial import at `5bd882ca406dbfe5adc935a892c3f6c8e88f14d9`: 595 tasks; 61 issue rows (52 product, 9 engineering). Those initialization counts are historical and are **not** live completeness.
+
+These counts describe tracker initialization, not software completeness. Many PRs are already merged. Verify and credit them. Report verified existing work, newly merged work and external blockers separately. Task count is not production readiness.
