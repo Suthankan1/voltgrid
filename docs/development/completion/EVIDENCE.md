@@ -242,3 +242,7 @@ Hosted documentation release gate on tip `6a1223889daf4eb96cea1c44e23586dc599ca8
 Refreshed [X-CI-005 Operator browser evidence](../../audit/current-head/evidence/X-CI-005-operator-browser-regression.md) at Batch 004 / 04 tip `907e9688dd734c2027767741f86fca800010caeb`. Local: `pnpm test` 471/0, `pnpm build` ok, `pnpm test:e2e:cross-browser` 54/0 (18 Chromium + 18 Firefox + 18 WebKit) against the Keycloak fixture. Credits #531/#544/#478/#1154. No layout or workflow change.
 
 Hosted documentation release gate on tip `660d8e648010686b8f37fff290fe01fdcce6cd1a`: [run 47264435728](https://github.com/Suthankan1/voltgrid/actions/runs/47264435728) success. Codex completed with no findings on evidence commit `72f762dfcfa126b4e3425b761268165a47044db9`.
+
+## Batch 004 X-CI-006 release-candidate verification
+
+Refreshed [X-CI-006 release evidence](../../audit/current-head/evidence/X-CI-006-release-candidate-verification.md) at Batch 004 / 05 tip `62dd739922c7573ddd9593e72df1eb50d81271af`. Full artifact `66c2aa93` lists all 15 suites success ([47060102340](https://github.com/Suthankan1/voltgrid/actions/runs/47060102340)). Documentation artifact for tip release [47264435728](https://github.com/Suthankan1/voltgrid/actions/runs/47264435728) lists codeql/security success and 13 explicit skips. Both verify via `verify-release-result.jq`. Release-gate 8/8. Ledger remains ALREADY_VERIFIED; no workflow change.
