@@ -298,3 +298,7 @@ Frozen `git ls-remote --heads` at 2026-12-04T06:19:17Z against main `7f26cedb`: 
 ## Batch 005 X-GIT-002 PR reconciliation
 
 Retrieved **511** PRs (506 historical with cutoff `pr_number < 1169`, plus 5 Batch 005). State totals 5 open / 477 merged / 29 closed-unmerged. Ledger: [X-GIT-002-pr-reconciliation.md](../../audit/current-head/evidence/X-GIT-002-pr-reconciliation.md). Metadata 511/511; deep/priority 31; no agent merge/close of historical PRs.
+
+## Batch 005 X-GIT-003 force-push investigation
+
+GraphQL `HeadRefForcePushedEvent` census over 506 historical PRs: **216** PRs / **1479** events; before/after OIDs known for all events (REST historically null). Org audit log unavailable. Sample before OIDs fetchable and not ancestors of main. Evidence: [X-GIT-003-force-push-investigation.md](../../audit/current-head/evidence/X-GIT-003-force-push-investigation.md). No force-push by agent.

@@ -1,7 +1,10 @@
 # 05 — Force-push investigation and evidence limits
 
-**Audited SHA:** `e1fbe99c9da9a0f6aa38d3e9e7ecfffcd883271e`  
+**Audited SHA:** `e1fbe99c9da9a0f6aa38d3e9e7ecfffcd883271e`
 **Observation:** 2026-12-02T13:26:07Z
+
+> **Current refresh (Batch 005 / X-GIT-003):** Historical REST-null OID limits below are preserved. Live GraphQL census over 506 historical PRs is [evidence/X-GIT-003-force-push-investigation.md](evidence/X-GIT-003-force-push-investigation.md) — **216** PRs / **1479** events with before/after OIDs known.
+
 
 ## Method
 
