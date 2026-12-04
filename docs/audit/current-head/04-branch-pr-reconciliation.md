@@ -3,9 +3,9 @@
 **Audited SHA:** `e1fbe99c9da9a0f6aa38d3e9e7ecfffcd883271e`
 **Observation:** 2026-12-02T13:26:07Z
 
-> **Current PR census (Batch 005 / X-GIT-002):** [evidence/X-GIT-002-pr-reconciliation.md](evidence/X-GIT-002-pr-reconciliation.md) — **511** PRs retrieved (506 historical + 5 Batch 005 post-cutoff).
+> **Current remote-branch census (Batch 005 / X-GIT-001):** Historical inventory below (261 branches at `e1fbe99`) is retained. The live frozen snapshot at observed main `7f26cedb…` (2026-12-04T06:19:17Z) is [evidence/X-GIT-001-branch-reconciliation.md](evidence/X-GIT-001-branch-reconciliation.md) — **72** heads, zero remote deletions. Landed via owner merge of [#1172](https://github.com/Suthankan1/voltgrid/pull/1172) (ordinary merge `3b64a445…`); clean replacement [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) is superseded/conflicting and should be closed without merge.
 
-> **Current remote-branch census (Batch 005 / X-GIT-001):** Historical inventory below (261 branches at `e1fbe99`) is retained. The live frozen snapshot at observed main `7f26cedb…` (2026-12-04T06:19:17Z) is [evidence/X-GIT-001-branch-reconciliation.md](evidence/X-GIT-001-branch-reconciliation.md) — **72** heads, zero remote deletions.
+> **Current PR census (Batch 005 / X-GIT-002):** [evidence/X-GIT-002-pr-reconciliation.md](evidence/X-GIT-002-pr-reconciliation.md) — **511** PRs retrieved (506 historical + 5 Batch 005 post-cutoff).
 
 ## Inventory
 
