@@ -12,6 +12,8 @@ Task 03, X-CI-003 (#550), is verified on PR #1160 head `43c91f1195b1274d8b1e3b23
 
 Task 04, X-CI-004 (#551), is verified on PR #1161 head `6a1223889daf4eb96cea1c44e23586dc599ca862` (release run 47263265310). Driver gates unchanged; Codex clean on `7b52d9f0`.
 
+Task 05, X-CI-005 (#552), is verified on PR #1162 head `660d8e648010686b8f37fff290fe01fdcce6cd1a` (release run 47264435728). Cross-browser 54/54; Codex clean on `72f762df`.
+
 Do not merge a later Batch 004 pull request first. Use Create a merge commit. Keep #535 open. GitHub #520 and #527 are CLOSED while [B-SESSION](BLOCKERS.md) and [B-GOV](BLOCKERS.md) still record missing external acceptance evidence.
 
 ## Batch 003 delivery checkpoint (historical)

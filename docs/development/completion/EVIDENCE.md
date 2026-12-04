@@ -236,3 +236,9 @@ Hosted documentation release gate on tip `43c91f1195b1274d8b1e3b232696b10ad5ccfc
 Refreshed [X-CI-004 Driver quality evidence](../../audit/current-head/evidence/X-CI-004-driver-quality-gates.md) at Batch 004 / 03 tip `7ab08ee8eed4d3f5aa45c273537cd8c963344b21`. Driver Web CI still runs frozen install, unit, lint, typecheck, build, Chromium e2e/a11y, and release-only prod audit. Local: `pnpm test` 130/0, lint 0 errors/1 warning, typecheck/build ok, `pnpm test:e2e` 6/0, `pnpm audit --prod` clean. Membership retry fixtures and release-gate 8/8 passed. Credits #533/#1137, #542/#507/#1151. No workflow change.
 
 Hosted documentation release gate on tip `6a1223889daf4eb96cea1c44e23586dc599ca862`: [run 47263265310](https://github.com/Suthankan1/voltgrid/actions/runs/47263265310) success. Codex completed with no findings on evidence commit `7b52d9f0137e53163a06e4e33040aa5f488659aa`.
+
+## Batch 004 X-CI-005 Operator browser regression
+
+Refreshed [X-CI-005 Operator browser evidence](../../audit/current-head/evidence/X-CI-005-operator-browser-regression.md) at Batch 004 / 04 tip `907e9688dd734c2027767741f86fca800010caeb`. Local: `pnpm test` 471/0, `pnpm build` ok, `pnpm test:e2e:cross-browser` 54/0 (18 Chromium + 18 Firefox + 18 WebKit) against the Keycloak fixture. Credits #531/#544/#478/#1154. No layout or workflow change.
+
+Hosted documentation release gate on tip `660d8e648010686b8f37fff290fe01fdcce6cd1a`: [run 47264435728](https://github.com/Suthankan1/voltgrid/actions/runs/47264435728) success. Codex completed with no findings on evidence commit `72f762dfcfa126b4e3425b761268165a47044db9`.
