@@ -1,7 +1,7 @@
 # Batch 005 — Owner merge rehearsal and handoff
 
 **Observation UTC:** 2026-12-04T10:20:00Z  
-**Final tip:** `4b7b8282ae9d638f55e0ae8da39c2a8f8d93e889` on `cursor/b005-10-generated-vendored-fd24` / [PR #1179](https://github.com/Suthankan1/voltgrid/pull/1179)  
+**Final tip:** `ec01088bde8b2a9e9b11e0e776bb96e085c145c7` on `cursor/b005-10-generated-vendored-fd24` / [PR #1179](https://github.com/Suthankan1/voltgrid/pull/1179)  
 **Observed main (pre-merge):** `7f26cedb366e6e120d271f64e0e83811a495aaab`
 
 ## Merge order (ordinary merge commits only)
@@ -17,7 +17,7 @@
 | 7 | [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) | X-GIT-004 | `fd4ff8147e7d929ca1c9616b6fe297b3ec7c28e5` |
 | 8 | [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) | X-GIT-005 | `6f6279bcca6dd5e3d3d070878cb4d5d1a11da49d` |
 | 9 | [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) | X-REPO-001 | `7f080bf3f1e4af19e83d687970db070468fc249a` |
-| 10 | [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) | X-REPO-002 | `4b7b8282ae9d638f55e0ae8da39c2a8f8d93e889` |
+| 10 | [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) | X-REPO-002 | `ec01088bde8b2a9e9b11e0e776bb96e085c145c7` |
 
 ## Agent stop conditions (satisfied)
 
