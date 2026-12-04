@@ -1,6 +1,6 @@
 # Historical execution checkpoint — continuous software drain
 
-> This snapshot preserves the PR queue and decisions recorded at the time below. For reconciliation and task selection, see the [recovery audit](../../audit/current-head/README.md) and [refined backlog](../../audit/current-head/11-refined-microtask-backlog.md). Check current PR states and CI on [GitHub](https://github.com/Suthankan1/voltgrid/pulls) before acting on any entry.
+> This snapshot preserves the PR queue and decisions recorded at the time below. It is historical and is not the live execution state. For reconciliation and task selection, see the [live completion tracker](../completion/README.md), [recovery audit](../../audit/current-head/README.md), and [refined backlog](../../audit/current-head/11-refined-microtask-backlog.md). Check current PR states and CI on [GitHub](https://github.com/Suthankan1/voltgrid/pulls) before acting on any entry.
 
 Dated **2026-12-02 ~13:00 Asia/Colombo**.
 

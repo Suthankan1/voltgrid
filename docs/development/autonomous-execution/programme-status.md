@@ -1,6 +1,6 @@
 # Autonomous execution — historical programme status
 
-> This snapshot records the programme at the time below. For reconciliation and planning, see the [recovery audit](../../audit/current-head/README.md) and [refined backlog](../../audit/current-head/11-refined-microtask-backlog.md). Verify the live [main branch](https://github.com/Suthankan1/voltgrid/tree/main) and PR status before resuming work. The audit records its own baseline SHA.
+> This snapshot records the programme at the time below. It is historical and is not the live execution state. For reconciliation and planning, see the [live completion tracker](../completion/README.md), [recovery audit](../../audit/current-head/README.md), and [refined backlog](../../audit/current-head/11-refined-microtask-backlog.md). Verify the live [main branch](https://github.com/Suthankan1/voltgrid/tree/main) and PR status before resuming work. The audit records its own baseline SHA.
 
 Dated **2026-12-02 ~13:00 Asia/Colombo**. Refs [#64](https://github.com/Suthankan1/voltgrid/issues/64) only (keep open). Gates **DISABLED**.
 
