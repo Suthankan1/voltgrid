@@ -301,4 +301,8 @@ Retrieved **511** PRs (506 historical with cutoff `pr_number < 1169`, plus 5 Bat
 
 ## Batch 005 X-GIT-003 force-push investigation
 
-GraphQL `HeadRefForcePushedEvent` census over 506 historical PRs: **216** PRs / **1479** events; before/after OIDs known for all events (REST historically null). Org audit log unavailable. Sample before OIDs fetchable and not ancestors of main. Evidence: [X-GIT-003-force-push-investigation.md](../../audit/current-head/evidence/X-GIT-003-force-push-investigation.md). No force-push by agent.
+GraphQL `HeadRefForcePushedEvent` census over 506 historical PRs: **216** PRs / **1479** events; before/after OIDs known for all events (REST historically null). Org audit log unavailable. Sample before OIDs fetchable and not ancestors of main. Evidence: [X-GIT-003-force-push-investigation.md](../../audit/current-head/evidence/X-GIT-003-force-push-investigation.md). No force-push by agent. Tip `38ee7bb5…` hosted release [47292787417](https://github.com/Suthankan1/voltgrid/actions/runs/47292787417) 49/49 green after classified Maven Central 429 retry; Codex clean on tip.
+
+## Batch 005 X-GIT-004 branch-name validation
+
+Re-verified automation identical to `origin/main` on parent tip `38ee7bb5…`. Local `python3 tests/infrastructure/test-branch-name.py -v`: **4 passed**, 0 failed, 0 skipped. Hosted Branch naming [47292787307](https://github.com/Suthankan1/voltgrid/actions/runs/47292787307) success. Credits historical [PR #511](https://github.com/Suthankan1/voltgrid/pull/511). Evidence: [X-GIT-004-branch-name-validation.md](../../audit/current-head/evidence/X-GIT-004-branch-name-validation.md). Ruleset still omits required branch-name context ([B-GOV](BLOCKERS.md)).
