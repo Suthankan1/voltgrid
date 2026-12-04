@@ -290,3 +290,7 @@ Reconciled all 15 `F-*` findings from the 2026-12-02 security dossier plus five 
 ## Batch 005 X-DOC-004 execution checkpoint
 
 Rebuilt live [CHECKPOINT.md](CHECKPOINT.md) against observed main `7f26cedb`. Evidence: [X-DOC-004-execution-checkpoint.md](../../audit/current-head/evidence/X-DOC-004-execution-checkpoint.md). Exact next task after technical delivery: X-GIT-001 (#561). Historical Batch 003/004 sections retained and labeled.
+
+## Batch 005 X-GIT-001 remote branch reconciliation
+
+Frozen `git ls-remote --heads` at 2026-12-04T06:19:17Z against main `7f26cedb`: **72/72** heads classified; zero remote deletions. Evidence: [X-GIT-001-branch-reconciliation.md](../../audit/current-head/evidence/X-GIT-001-branch-reconciliation.md). Literal `{branch}` retained. Unique/closed-unmerged tips preserved for owner/Task 05 review.
