@@ -1,0 +1,41 @@
+{
+  "observation_utc": "2026-12-04T07:01:01Z",
+  "observed_main_sha": "7f26cedb 366e6e12 0d271f64 e0e83811 a495aaab",
+  "observed_main_sha_encoding": "spaced_8hex_groups",
+  "total_prs": 511,
+  "pr_number_min": 1,
+  "pr_number_max": 1173,
+  "historical_cutoff_rule": "pr_number < 1169",
+  "historical_count": 506,
+  "batch005_post_cutoff_count": 5,
+  "state_totals": {
+    "open": 5,
+    "merged": 477,
+    "closed_unmerged": 29
+  },
+  "historical_state_totals": {
+    "open": 0,
+    "merged": 477,
+    "closed_unmerged": 29
+  },
+  "classification_counts": {
+    "active_batch005": 4,
+    "closed_unmerged": 16,
+    "closed_unmerged_tip": 1,
+    "merged": 475,
+    "merged_merge_before_ci": 2,
+    "superseded": 6,
+    "superseded_by_1130": 1,
+    "superseded_by_419": 1,
+    "superseded_delivery": 1,
+    "superseded_partial": 3,
+    "unique_partial_malformed_branch": 1
+  },
+  "coverage": {
+    "metadata": "511/511",
+    "deep_priority_or_batch": 31,
+    "metadata_only": 480,
+    "commits_patches_reviews_checks": "not_exhaustive_for_metadata_only_rows; priority closed-unmerged and Batch 003-005 noted"
+  },
+  "no_pr_merge_close_by_agent": true
+}

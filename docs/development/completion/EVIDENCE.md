@@ -293,4 +293,8 @@ Rebuilt live [CHECKPOINT.md](CHECKPOINT.md) against observed main `7f26cedb`. Ev
 
 ## Batch 005 X-GIT-001 remote branch reconciliation
 
-Frozen `git ls-remote --heads` at 2026-12-04T06:19:17Z against main `7f26cedb`: **72/72** heads classified; zero remote deletions. The snapshot retains the literal `{branch}` ref and preserves unique and closed-unmerged tips for Task 05 review. PR #1172 delivered the ledger with spaced Git object IDs in the CSV. PR #1173 applies the same encoding to the observed main commit in both JSON files. Evidence: [X-GIT-001-branch-reconciliation.md](../../audit/current-head/evidence/X-GIT-001-branch-reconciliation.md).
+Frozen `git ls-remote --heads` at 2026-12-04T06:19:17Z against main `7f26cedb`: **72/72** heads classified; zero remote deletions. CSV uses spaced OID encoding. Clean delivery PR replaces #1172 after GitGuardian false positives on public Git SHAs in an earlier commit. Evidence: [X-GIT-001-branch-reconciliation.md](../../audit/current-head/evidence/X-GIT-001-branch-reconciliation.md).
+
+## Batch 005 X-GIT-002 PR reconciliation
+
+Retrieved **511** PRs (506 historical with cutoff `pr_number < 1169`, plus 5 Batch 005). State totals 5 open / 477 merged / 29 closed-unmerged. Ledger: [X-GIT-002-pr-reconciliation.md](../../audit/current-head/evidence/X-GIT-002-pr-reconciliation.md). Metadata 511/511; deep/priority 31; no agent merge/close of historical PRs.
