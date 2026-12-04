@@ -16,6 +16,8 @@ Task 05, X-CI-005 (#552), is verified on PR #1162 head `660d8e648010686b8f37fff2
 
 Task 06, X-CI-006 (#553), is verified on PR #1163 head `6cf2e40871d9ec10903569b89cb100d5ac039b95` (release run 47264935838). Explicit suite reporting confirmed; Codex clean on `040451c0`.
 
+Task 07, X-CI-007 (#554), is in progress on `cursor/b004-07-maven-resilience-fd24`, branched from Task 06 tip. It re-verifies existing Maven cache/retry controls without workflow changes.
+
 Do not merge a later Batch 004 pull request first. Use Create a merge commit. Keep #535 open. GitHub #520 and #527 are CLOSED while [B-SESSION](BLOCKERS.md) and [B-GOV](BLOCKERS.md) still record missing external acceptance evidence.
 
 ## Batch 003 delivery checkpoint (historical)
