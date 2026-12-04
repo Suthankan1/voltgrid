@@ -12,8 +12,8 @@
 | Latest completed task (technical) | X-REPO-002 (#567) — [PR #1179](https://github.com/Suthankan1/voltgrid/pull/1179) tip `727254131a90f2fc8fdf5f6cdfce5dd3d16dd481` (49 CI green; Codex clean) |
 | Active task / branch / PR | **None** — Batch 005 technical tips VERIFIED; awaiting owner ordered merge commits |
 | Verified cumulative candidate | Ancestor tip of #1170 `102dc5b8…` includes #1169 ADR reconciliation |
-| Exact next dependency-ready task | **Owner close #1173** (superseded/conflicting); merge restacked **#1174→#1179**; do **not** start X-REPO-003/#568 |
-| Open delivery PRs (merge order) | Merged: #1169–#1172. **Close #1173** (conflicting superseded clean PR). Remaining after tip restack: [#1174](https://github.com/Suthankan1/voltgrid/pull/1174)→[#1179](https://github.com/Suthankan1/voltgrid/pull/1179). |
+| Exact next dependency-ready task | **Owner close #1173** (superseded by merged #1172 — do not merge); merge restacked **#1174→#1179**; do **not** start X-REPO-003/#568 |
+| Open delivery PRs (merge order) | Merged: #1169–#1172. **Close #1173** without merge (superseded). Remaining after restack: [#1174](https://github.com/Suthankan1/voltgrid/pull/1174)→[#1179](https://github.com/Suthankan1/voltgrid/pull/1179). |
 | Owner merge method | **Create a merge commit** only; do not squash/rebase the cumulative chain; do not merge later PRs first |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
 | Cloud environment | VoltGrid Development; Build identifier **not exposed** to the agent. Java 25, Node 26.14.0, pnpm 12.4.2, Docker 29.10.1, OpenSSL 3.0.13 ([B-OPENSSL-TLS](BLOCKERS.md)), Terraform CLI absent locally, actionlint present. Preserve untracked `apps/driver-web/AGENTS.md`. |
