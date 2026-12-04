@@ -34,3 +34,7 @@ No claim that production shared BFF restore (#520 / B-SESSION), hosted fork isol
 python3 docs/development/completion/validate_tracker.py
 git diff --check
 ```
+
+## Tested candidate
+
+Evidence commit: `1c7080566fabd960d5a617073ef98a59329b0093` · PR #1167.
