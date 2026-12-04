@@ -359,3 +359,7 @@ Owner merged [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) with ordi
 ## Batch 005 owner merge #1174 (X-GIT-002)
 
 Owner merged [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) with ordinary merge `89a1667556ff4c9b61ba28bcbdaf8e002942afa4` (2026-12-04T13:30:20Z). Remaining tips #1175–#1179 restacked onto `origin/main`.
+
+## Batch 005 tip CI after #1174 restack
+
+Tip `7b610afaef592763b6f35e46bcaedc759f8cdc0b` on `cursor/b005-10-generated-vendored-fd24` / [#1179](https://github.com/Suthankan1/voltgrid/pull/1179): **49/49** required checks green (subscription delivery 2026-12-04T13:57Z class). Intermediate restack tips also green: #1175 `cdd46ace`, #1176 `1c445bfa`, #1177 `3cbd1ad7`, #1178 `54202284`. Codex reviews on those heads were stale; re-requested `@codex review` on #1175–#1179.

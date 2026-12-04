@@ -42,3 +42,7 @@ See [BLOCKERS.md](../../../development/completion/BLOCKERS.md): B-SESSION (#520)
 1. After required checks + current-SHA Codex: merge **#1175 → #1179** in order.
 2. Refresh checkpoint against new `origin/main` after the chain lands.
 3. Do **not** start Batch 006 / X-REPO-003 (#568).
+
+## Hosted CI (post-#1174 restack)
+
+Tip `7b610afa…` and remaining #1175–#1178 restack heads: **49/49** green. Codex re-requested on current SHAs.
