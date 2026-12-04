@@ -2,6 +2,9 @@
 
 ## Batch 004 delivery checkpoint
 
+Batch 004 (#548–#557 / X-CI-001…X-DOC-001) is MERGED on `main` through ordinary merge commits ending at `809f371e865f057c9350454a5cc89660eb4942aa` (#1167). Remaining open gates: B-FORK/#535, B-SESSION/#520, B-GOV/#527, parent #64. No Batch 005.
+
+
 Batch 004 starts from `origin/main` `bd1e0c668953637b5517f655aa2cf12d7ac0994e` (merge of Batch 003 tip [PR #1157](https://github.com/Suthankan1/voltgrid/pull/1157)). No open Batch 003 PRs remain. Ordinary merge commits are allowed (`delete_branch_on_merge=false`). Cloud environment Build identifier is not exposed to the agent; Docker 29.10.1, Java 25, Maven Wrapper 3.9.16, Node 26.14.0, pnpm 12.4.2, OpenSSL 3.0.13, actionlint 1.7.12, and Playwright-capable frontend lockfiles are present. Terraform CLI is not installed in the session (Terraform CI installs via Action). Local Station TLS expiry fixture remains blocked by OpenSSL lacking `x509 -not_before/-not_after` ([B-OPENSSL-TLS](BLOCKERS.md)).
 
 Task 01, X-CI-001 (#548), is on [PR #1158](https://github.com/Suthankan1/voltgrid/pull/1158). Head `ce5e31c610652a56cd1fae3dfb5bb724ae7d4d85` passed the documentation release gate in [run 47260676650](https://github.com/Suthankan1/voltgrid/actions/runs/47260676650). Codex P2 count findings on an earlier tip were corrected. Current-head Codex re-review was requested; independent human review and the owner merge remain outstanding.
