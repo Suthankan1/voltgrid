@@ -1,12 +1,17 @@
-# CI-006 main-branch cancellation verification
+# CI-006 / X-CI-002 main-branch cancellation verification
 
-Baseline `b88914004f89caab1a533ad5418c5ea7df9161a7`. This is current evidence for [CI-006 #532](https://github.com/Suthankan1/voltgrid/issues/532). The [historical record](AUD-NEW-005-main-ci-concurrency.md) describes #477's initial fix.
+Current baseline `71f037ec0d61eabd5eab3e2350b867851e7f7672` (Batch 004 / 01 head; workflows identical to `main` `bd1e0c668953637b5517f655aa2cf12d7ac0994e`). This refresh is evidence for [X-CI-002 #549](https://github.com/Suthankan1/voltgrid/issues/549). It credits [CI-006 #532](https://github.com/Suthankan1/voltgrid/issues/532) / [PR #1136](https://github.com/Suthankan1/voltgrid/pull/1136), [AUD-NEW-005 #543](https://github.com/Suthankan1/voltgrid/issues/543) / [PR #1153](https://github.com/Suthankan1/voltgrid/pull/1153), and the original [PR #477](https://github.com/Suthankan1/voltgrid/pull/477) fix. The [historical record](AUD-NEW-005-main-ci-concurrency.md) describes #477's initial change. Earlier CI-006 baseline `b88914004f89caab1a533ad5418c5ea7df9161a7` remains historical.
 
 ## Policy and workflow coverage
 
 The recovery audit reconstructed 48 cancelled main push runs across 16 revisions. Operator Web, CodeQL and Security Scanning keyed runs by branch ref and cancelled in-progress work. #477 keyed those groups by PR number or commit SHA. #509 added the current run-ID fallback and PR-only cancellation condition. [Historical failure register](../CI-002-failure-register.md#main-push-cancellations) · [PR #477](https://github.com/Suthankan1/voltgrid/pull/477) · [PR #509](https://github.com/Suthankan1/voltgrid/pull/509)
 
-The ten grouped workflows use `<prefix>-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}` and enable in-progress cancellation only when `github.event_name == 'pull_request'`. No job defines its own group.
+On the current baseline, structured inspection of all 12 tracked workflows finds:
+
+- Ten workflows define concurrency groups of the form `<prefix>-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}` and set `cancel-in-progress` only when `github.event_name == 'pull_request'`.
+- `branch-name.yml` and `release-candidate.yml` define no workflow concurrency group.
+- Zero job-level concurrency blocks.
+- The release coordinator calls the ten reusable workflows according to scope. A superseded PR can cancel older reusable checks for the same PR. The aggregate requires success for every applicable suite and fails on cancellation; documentation mode allows the expected skips.
 
 | Workflow | Prefix | Direct non-PR events |
 | --- | --- | --- |
@@ -18,32 +23,32 @@ The ten grouped workflows use `<prefix>-${{ github.workflow }}-${{ github.event.
 | [Local Observability CI](../../../../.github/workflows/local-observability-ci.yml) | `local-observability-ci` | Main push and manual dispatch |
 | [Operations Service CI](../../../../.github/workflows/operations-service.yml) | `operations-service` | Main push and manual dispatch |
 | [Operator Web CI](../../../../.github/workflows/operator-web-ci.yml) | `operator-web` | Main push and manual dispatch |
-| [Release candidate verification](../../../../.github/workflows/release-candidate.yml) | — | Manual dispatch without a coordinator group |
+| [Release candidate verification](../../../../.github/workflows/release-candidate.yml) | — | Manual/PR dispatch without a coordinator group |
 | [Security Scanning](../../../../.github/workflows/security-scan.yml) | `security-scan` | Main push, manual dispatch and Monday 04:00 UTC schedule |
 | [Station Service CI](../../../../.github/workflows/station-service-ci.yml) | `station-service-ci` | Main push and manual dispatch |
 | [Terraform configuration](../../../../.github/workflows/terraform-ci.yml) | `terraform-ci` | Main push and manual dispatch |
 
-- Distinct PR numbers isolate independent PRs. Another event for the same PR can supersede its earlier run within that workflow. The workflow prefix and caller workflow name isolate standalone checks from reusable release checks launched for the same PR.
-- Push, scheduled and manual runs use distinct run IDs. Successive pushes and separate dispatches at the same SHA stay in separate groups. Standalone path filters still determine whether a workflow runs.
-- #1120 made the release result report on every PR to main. The coordinator has no workflow group and calls the ten reusable workflows according to scope. A superseded PR can cancel older reusable checks for the same PR. The aggregate requires success for every applicable suite and fails on cancellation. It allows skips for the expected documentation subset. Manual release dispatch selects full verification at the requested revision. [CI-009 change #1120](https://github.com/Suthankan1/voltgrid/pull/1120) · [Release result verifier](../../../../.github/scripts/verify-release-result.jq)
+## Hosted evidence (Batch 004 refresh)
 
-## Hosted evidence
+A paginated sample of the latest 80 main-branch workflow runs (queried 2026-12-04) contained 79 successes and 1 cancellation. The cancellation is [Operator Web CI 47164072406](https://github.com/Suthankan1/voltgrid/actions/runs/47164072406) on `4553f3ac3ed416023ef4d6a9629d17c39d312ff9`, previously recorded in Batch 003 as a Chromium shard timeout at the 10-minute job limit rather than cross-SHA supersession. CodeQL and Security Scanning for that same push succeeded.
 
-Two bounded, paginated queries collected 234 main-push records created between 2026-12-02 13:49:45 UTC and 2026-12-03 09:34:25 UTC. The snapshot contained 230 successful results, three failures, zero cancellations and one pending run. The pending CodeQL run later passed. These outcomes describe the sampled window and can include retries. The overlaps below use first-attempt job intervals.
+During the rapid Batch 003 merge sequence on 2026-12-04, consecutive main CodeQL and Security Scanning push runs completed successfully for adjacent merge commits, including:
 
-| Adjacent first-parent main revisions | Workflow | Earlier job interval (UTC, Dec 2) | Later job interval (UTC, Dec 2) | Outcome |
+| Adjacent main revisions | Workflow | Earlier run | Later run | Outcome |
 | --- | --- | --- | --- | --- |
-| `7bddc6639e94c69e20550eb8c2646902a03dbe76` → `22d5a8964b94f3a37064f5054041d70371cf6734` | CodeQL | [17:58:40–18:03:07](https://github.com/Suthankan1/voltgrid/actions/runs/46935210958) | [17:59:06–18:04:05](https://github.com/Suthankan1/voltgrid/actions/runs/46935233881) | Both passed |
-| Same revisions | Security Scanning | [17:58:41–17:59:32](https://github.com/Suthankan1/voltgrid/actions/runs/46935210924) | [17:59:07–17:59:55](https://github.com/Suthankan1/voltgrid/actions/runs/46935233842) | Both passed |
-| Same revisions | Driver Web | [17:58:41–17:59:21](https://github.com/Suthankan1/voltgrid/actions/runs/46935210959) | [17:59:06–17:59:49](https://github.com/Suthankan1/voltgrid/actions/runs/46935233870) | Both passed |
-| `94e7704b8c7ba5b713aeeb7c280849b14818c60f` → `962f9d3299b4e1f6bcbfe50fbabc883a1c93d4bc` | Operator Web | [19:10:14–19:17:32](https://github.com/Suthankan1/voltgrid/actions/runs/46948258444) | [19:17:28–19:26:23](https://github.com/Suthankan1/voltgrid/actions/runs/46949519831) | Both passed |
+| `ba9e2c7ae5b6…` → `bd1e0c668953…` | CodeQL | [47259015138](https://github.com/Suthankan1/voltgrid/actions/runs/47259015138) created 03:25:04Z, Java job 03:25:07–03:27:13Z | [47259092544](https://github.com/Suthankan1/voltgrid/actions/runs/47259092544) created 03:25:40Z, Java job 03:25:43–03:28:20Z | Both passed while overlapping |
+| Same revisions | Security Scanning | [47259015004](https://github.com/Suthankan1/voltgrid/actions/runs/47259015004) | [47259092514](https://github.com/Suthankan1/voltgrid/actions/runs/47259092514) | Both passed |
 
-The first three pairs used the historical SHA-based policy. The Operator pair used the current run-ID expression. Git first-parent checks confirm both adjacent revision pairs. Job metadata shows that the newer runs started while jobs for the previous revision were active.
+The later CodeQL run started while the earlier revision's Java analysis was still running. Both immutable SHAs completed successfully, so a newer main push did not cancel the older revision.
 
-At adjacent current revisions `878303321aac6234aed98ec5601670f69f441c60` and `b88914004f89caab1a533ad5418c5ea7df9161a7`, [earlier CodeQL](https://github.com/Suthankan1/voltgrid/actions/runs/47075745924), [later CodeQL](https://github.com/Suthankan1/voltgrid/actions/runs/47077346971), [earlier Security Scanning](https://github.com/Suthankan1/voltgrid/actions/runs/47075746038) and [later Security Scanning](https://github.com/Suthankan1/voltgrid/actions/runs/47077346821) all passed. These runs were sequential. The [manual Operator run](https://github.com/Suthankan1/voltgrid/actions/runs/47076531187) completed on the earlier revision. The [CI-004 candidate](https://github.com/Suthankan1/voltgrid/actions/runs/47076840507) demonstrates that the release and native CodeQL and Security checks can complete independently on the same PR. [Previous adjacent CodeQL evidence](https://github.com/Suthankan1/voltgrid/actions/runs/46961183217)
+Intentional same-PR supersession remains correctly reported as incomplete: on #1152, superseded release run [47189472552](https://github.com/Suthankan1/voltgrid/actions/runs/47189472552) cancelled CodeQL jobs and failed the release result; replacement [47189662070](https://github.com/Suthankan1/voltgrid/actions/runs/47189662070) passed.
+
+## Local verification
+
+- Structured concurrency audit of 12 workflow files: 10 PR-only cancellation groups, 0 job-level groups, group expressions include `github.workflow` and `pull_request.number || run_id`.
+- `python3 tests/infrastructure/test-release-gate.py -v`: 8 passed, 0 failed (includes cancellation handling).
+- No workflow YAML changed for this reconciliation.
 
 ## Limits and disposition
 
-Hosted overlap was examined in four workflow families. The remaining workflows, scheduled scans and same-PR supersession were checked in source. No commits were created to manufacture overlap. Manual cancellation and runner limits can still interrupt a job. Cancellation remains an incomplete result.
-
-Structured YAML checks verified 12 workflows, 10 unique group prefixes, 10 reusable release calls and zero job-level concurrency blocks. The release-gate suite passed all eight fixtures, including cancellation. This task needed evidence reconciliation only. [Required-check plan](../../../development/completion/REQUIRED-CHECKS.md) · [Owner governance #527](https://github.com/Suthankan1/voltgrid/issues/527) · [Related issue #543](https://github.com/Suthankan1/voltgrid/issues/543)
+Hosted overlap was re-checked on CodeQL/Security during consecutive main merges. Remaining workflows rely on the same group expressions verified in source. Manual cancellation and runner/job timeouts can still interrupt a job; those are incomplete results, not concurrency supersession. Owner enforcement of required checks remains separate under [B-GOV](../../../development/completion/BLOCKERS.md) even though GitHub #527 is closed. This task needed evidence reconciliation only.
