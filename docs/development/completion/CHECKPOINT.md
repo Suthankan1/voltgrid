@@ -10,10 +10,10 @@
 | --- | --- |
 | Active batch | Batch 005 (X-DOC-002…X-REPO-002 / #558–#567) |
 | Latest completed task (technical) | X-DOC-003 (#559) — [PR #1170](https://github.com/Suthankan1/voltgrid/pull/1170) tip `102dc5b845eaf7e4306157088077637adfc7dfba` (31 CI checks green; Codex clean on evidence commit `6c7628f2`) |
-| Active task / branch / PR | X-DOC-004 (#560) on `cursor/b005-03-execution-checkpoint-fd24` (this rebuild); PR pending until tip push |
+| Active task / branch / PR | X-DOC-004 (#560) on `cursor/b005-03-execution-checkpoint-fd24` / [PR #1171](https://github.com/Suthankan1/voltgrid/pull/1171) |
 | Verified cumulative candidate | Ancestor tip of #1170 `102dc5b8…` includes #1169 ADR reconciliation |
 | Exact next dependency-ready task | **X-GIT-001 (#561)** after this checkpoint PR reaches its technical delivery gate |
-| Open delivery PRs (merge order) | 1) [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) X-DOC-002 → 2) [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) X-DOC-003 → 3) this checkpoint PR (X-DOC-004) → then #561… |
+| Open delivery PRs (merge order) | 1) [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) X-DOC-002 → 2) [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) X-DOC-003 → 3) [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) X-DOC-004 → then #561… |
 | Owner merge method | **Create a merge commit** only; do not squash/rebase the cumulative chain; do not merge later PRs first |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
 | Cloud environment | VoltGrid Development; Build identifier **not exposed** to the agent. Java 25, Node 26.14.0, pnpm 12.4.2, Docker 29.10.1, OpenSSL 3.0.13 ([B-OPENSSL-TLS](BLOCKERS.md)), Terraform CLI absent locally, actionlint present. Preserve untracked `apps/driver-web/AGENTS.md`. |
@@ -36,7 +36,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 01 | #558 | X-DOC-002 | [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) | `9863796665bbce3e4f2aeaae882fae117f342eed` | 31 CI green; Codex clean on `8fbc0295` |
 | 02 | #559 | X-DOC-003 | [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) | `102dc5b845eaf7e4306157088077637adfc7dfba` | 31 CI green; Codex clean on `6c7628f2` |
-| 03 | #560 | X-DOC-004 | pending | this branch | rebuild live header; next → #561 |
+| 03 | #560 | X-DOC-004 | [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) | tip pending CI | rebuild live header; next → #561 |
 
 Stop after Batch 005 (#567). Do **not** start #568 / X-REPO-003 in this assignment.
 
