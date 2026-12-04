@@ -18,5 +18,4 @@ No workflow permission change was required. Least-privilege defaults already mat
 
 ## Tip CI note (2026-12-04)
 
-After the owner merged earlier Batch 004 PRs onto `main`, tip `63edb26f32fc1bd3a6b40232e0adc302ae47d332` hit a release-scope failure: `release-pr-scope.py` received a stale `pull_request.base.sha` (`bd1e0c66…`) that was absent from the shallow `fetch-depth: 2` checkout of the current merge commit. This is a CI race under rapid main movement, not a permissions regression. This commit re-triggers tip verification against the current base.
-
+On PR head `63edb26f`, the [release scope job](https://github.com/Suthankan1/voltgrid/actions/runs/47266477478/job/144818211417) received event base `bd1e0c66` while its merge checkout used base `9c9c952f`. The depth-two checkout lacked the event base, so the diff failed before classification. After syncing the PR with `main` at `78a48b18`, the [scope job on `d426f950`](https://github.com/Suthankan1/voltgrid/actions/runs/47266885827/job/144819595850) passed.
