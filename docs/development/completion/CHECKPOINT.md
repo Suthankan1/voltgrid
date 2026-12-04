@@ -1,5 +1,9 @@
 # Execution checkpoint
 
+## Batch 003 delivery checkpoint
+
+Batch 003 started from `origin/main` `5503ba131780ecc9361ed61819f13b73020debe4`. Task 01 is AUD-NEW-013 (#538). The handshake implementation merged in #515 at `79d9de21c176d9bfe75ad588ddcf75584a9937dc` remains an ancestor, and both live simulator classes are unchanged. The nine focused WebSocket/PostgreSQL tests passed again on that main tree. The full local Station suite reported 815 tests, 1 failure and zero errors or skips; the failure is the Kafka TLS expiry fixture against this session's OpenSSL 3.0.13, while hosted Station CI on ancestor `7a23810120ff680016df159f97a65396c5fd6382` passed the integration shards. The delivery branch is `cursor/b003-01-simulator-readiness-fd24`. Hosted checks for this evidence commit are recorded on the PR after the run. Do not start task 02 until those applicable checks pass. Independent review and owner merge remain outstanding. #520, #527 and #535 stay open.
+
 ## Batch 002 delivery checkpoint
 
 Active work is the Batch 002 closeout on `docs/batch-002-closure-report`. The [closeout report](EVIDENCE.md#batch-002-closeout) records all ten task outcomes. Use `gh pr view docs/batch-002-closure-report --repo Suthankan1/voltgrid --json number,state,headRefOid,reviewDecision,statusCheckRollup,url` to locate the closeout PR and its verified revision. The scoped branch records the tracker update in its delivery commit.
