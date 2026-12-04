@@ -1,6 +1,6 @@
 # 18. Multi-replica browser sessions
 
-Status: Selected for implementation under AUD-NEW-012. Application and deployment verification remain open.
+Status: Selected under AUD-NEW-012. Software runtime and isolated PostgreSQL/Keycloak verification are merged (see completion evidence for #988/#989/#1121). Production topology, secret distribution, sizing, redundancy, rollout approval and isolated restore remain open under B-SESSION (GitHub #520 is CLOSED; closure does not authorize production). Observation refreshed 2026-12-04 against main `7f26cedb`.
 
 ## Context
 

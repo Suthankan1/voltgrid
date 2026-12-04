@@ -1,0 +1,19 @@
+adr_id,file,doc_status,disposition,superseded_by,primary_evidence,external_gate,audited_main_sha
+0001,0001-human-identity-and-external-oidc-provider.md,Selected Approach,accepted+implemented+verified,,integration-tests/oidc/; Driver/Operator OIDC fail-closed tests,,7f26cedb366e6e120d271f64e0e83811a495aaab
+0002,0002-operator-browser-session-architecture.md,Selected Approach + Current implementation,accepted+implemented,0018 extends,apps/operator-web session BFF; opaque cookies,B-SESSION,7f26cedb366e6e120d271f64e0e83811a495aaab
+0003,0003-organization-and-resource-ownership.md,Selected Approach,accepted+implemented,,Station/Operations tenant ownership predicates,,7f26cedb366e6e120d271f64e0e83811a495aaab
+0004,0004-role-and-permission-model.md,Selected Approach,accepted+implemented,,AUD-NEW-001 / #539 Operations authz; Driver fail-closed #540,,7f26cedb366e6e120d271f64e0e83811a495aaab
+0005,0005-charging-station-device-authentication.md,Selected Approach,accepted+implemented,,Station OCPP device credentials / connection generation,,7f26cedb366e6e120d271f64e0e83811a495aaab
+0006,0006-internal-service-identities.md,Selected Approach,accepted+implemented,,Compose service identity keys; gRPC metadata auth,,7f26cedb366e6e120d271f64e0e83811a495aaab
+0007,0007-charging-token-fingerprint-key-management.md,Selected Approach,accepted+implemented,,Authorization Service fingerprinting / HMAC env,,7f26cedb366e6e120d271f64e0e83811a495aaab
+0008,0008-administrative-audit-trail.md,Selected Approach,accepted+implemented_partial,,Operator diagnostics/audit surfaces,,7f26cedb366e6e120d271f64e0e83811a495aaab
+0009,0009-secure-configuration-profiles.md,Selected Approach,accepted+implemented,,Spring profiles; production fail-closed session config,,7f26cedb366e6e120d271f64e0e83811a495aaab
+0010,0010-migration-and-compatibility-strategy.md,Selected Approach,accepted+implemented,,Flyway per service; forward migrations,,7f26cedb366e6e120d271f64e0e83811a495aaab
+0011,0011-transport-encryption-and-network-boundaries.md,(decision body; no Status header),accepted+implemented_env_limited,,TLS/network ADR + Station TLS tests,B-OPENSSL-TLS,7f26cedb366e6e120d271f64e0e83811a495aaab
+0012,0012-distributed-reliability-ordering-and-fencing.md,Accepted,accepted+implemented+verified,,Outbox/Kafka fencing; backend aggregate CI,,7f26cedb366e6e120d271f64e0e83811a495aaab
+0013,0013-bounded-data-access-and-database-lifecycle.md,Accepted,accepted+implemented,,GraphQL pagination / DB lifecycle,,7f26cedb366e6e120d271f64e0e83811a495aaab
+0014,0014-devsecops-and-supply-chain-security.md,Approved,accepted+implemented+verified_static,,SHA-pinned Actions; security-scan; X-CI-009,B-FORK/#555,7f26cedb366e6e120d271f64e0e83811a495aaab
+0015,0015-observability-sre-and-recovery-readiness.md,Approved,accepted+implemented_instrumentation,,OTel + observability/local (optional collectors),,7f26cedb366e6e120d271f64e0e83811a495aaab
+0016,0016-ocpp-meter-values-and-command-lifecycle.md,Approved (Amended),accepted+implemented+verified_software,,Station MeterValues/command lifecycle tests,,7f26cedb366e6e120d271f64e0e83811a495aaab
+0017,0017-same-aggregate-outbox-claim-ordering.md,Accepted,accepted+implemented+verified,,Outbox SKIP LOCKED ordering tests,,7f26cedb366e6e120d271f64e0e83811a495aaab
+0018,0018-multi-replica-browser-sessions.md,Selected (AUD-NEW-012; verification open),selected+software_verified+prod_blocked_external,,apps/shared-auth; postgres browser-sessions; #988/#989/#1121,B-SESSION/#520,7f26cedb366e6e120d271f64e0e83811a495aaab

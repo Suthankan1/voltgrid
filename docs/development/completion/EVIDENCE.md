@@ -278,3 +278,7 @@ Hosted full release-candidate on tip `8006f421da139aec9bd5901ad6158c9d62e60502`:
 ## Batch 004 closeout
 
 Owner merged all Batch 004 delivery PRs with ordinary merge commits. Final tip merge: [PR #1167](https://github.com/Suthankan1/voltgrid/pull/1167) → `809f371e865f057c9350454a5cc89660eb4942aa`. Pre-merge full release on `98134d6c`: [47272996796](https://github.com/Suthankan1/voltgrid/actions/runs/47272996796). Do not close #64/#535/#520/#527. No Batch 005.
+
+## Batch 005 X-DOC-002 ADR reconciliation
+
+Reconciled all 18 ADRs at main `7f26cedb`. Evidence: [X-DOC-002-adr-reconciliation.md](../../audit/current-head/evidence/X-DOC-002-adr-reconciliation.md). None superseded; 0018 extends 0002. Software vs production gates distinguished for B-SESSION/B-FORK/B-OPENSSL-TLS.
