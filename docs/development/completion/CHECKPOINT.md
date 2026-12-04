@@ -18,7 +18,7 @@ Task 06, X-CI-006 (#553), is verified on PR #1163 head `6cf2e40871d9ec10903569b8
 
 Task 07, X-CI-007 (#554), is verified on PR #1164 head `49c4d1ca290a023d4c6a331884b8556f90d26ea4` (release run 47265511926). Maven resilience fixtures passed; Codex clean on `4526fb33`.
 
-Task 08, X-CI-008 (#555), is in progress on `cursor/b004-08-workflow-permissions-fd24`. Static permission/fork checks pass; hosted fork evidence remains B-FORK.
+Task 08, X-CI-008 (#555), is verified on PR #1165 head `f64d6c6c5caed078dd170489c167a949cb420fd4` (release run 47265978458). Static permissions/fork checks passed; B-FORK remains. Codex clean on `cbf8ee81`.
 
 Do not merge a later Batch 004 pull request first. Use Create a merge commit. Keep #535 open. GitHub #520 and #527 are CLOSED while [B-SESSION](BLOCKERS.md) and [B-GOV](BLOCKERS.md) still record missing external acceptance evidence.
 
