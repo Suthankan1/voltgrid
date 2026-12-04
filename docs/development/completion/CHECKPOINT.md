@@ -8,7 +8,7 @@ Task 01, X-CI-001 (#548), is on [PR #1158](https://github.com/Suthankan1/voltgri
 
 Task 02, X-CI-002 (#549), is verified on PR #1159 head `00816a2e81f340bc77211d1cbd3de69712d88e39` (release run 47261742692). Concurrency expressions unchanged; evidence refreshed. Codex clean on `673e408d`.
 
-Task 03, X-CI-003 (#550), is in progress on `cursor/b004-03-backend-aggregate-fd24`, branched from Task 02 tip `0a882e71103b34025b222357436b3c34d0a81641`. It verifies the existing release backend aggregate without workflow changes.
+Task 03, X-CI-003 (#550), is verified on PR #1160 head `43c91f1195b1274d8b1e3b232696b10ad5ccfc3d` (release run 47262735838). Release already aggregates four backend suites; Codex clean on `1cbf71b0`.
 
 Do not merge a later Batch 004 pull request first. Use Create a merge commit. Keep #535 open. GitHub #520 and #527 are CLOSED while [B-SESSION](BLOCKERS.md) and [B-GOV](BLOCKERS.md) still record missing external acceptance evidence.
 
