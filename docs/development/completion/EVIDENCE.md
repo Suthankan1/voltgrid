@@ -266,3 +266,5 @@ Tip `6ac83b21314b` on #1165 recovered release-scope after main sync; hosted docs
 ## Batch 004 X-CI-009 pin Actions
 
 Refreshed [X-CI-009 pin evidence](../../audit/current-head/evidence/X-CI-009-pin-actions.md). All 86 external Action `uses:` lines are full SHA pins with version comments (0 unpinned). Weekly GitHub Actions Dependabot remains configured. Credits #536/#1140. No pin change required.
+
+Hosted documentation release gate on tip `58a9b86ba90043f540fea2864e63e53beac05f02`: [run 47267282038](https://github.com/Suthankan1/voltgrid/actions/runs/47267282038) success after main sync for current `base.sha`. Codex completed with no findings on tip `58a9b86ba9`.
