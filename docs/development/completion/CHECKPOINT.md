@@ -1,5 +1,13 @@
 # Execution checkpoint
 
+## Batch 005 delivery checkpoint
+
+Batch 005 starts from `origin/main` `7f26cedb366e6e120d271f64e0e83811a495aaab` (merge of Batch 004 closeout [PR #1168](https://github.com/Suthankan1/voltgrid/pull/1168)). No open Batch 004 PRs remain. Ordinary merge commits allowed (`delete_branch_on_merge=false`). Cloud Build identifier not exposed; Java 25, Node 26.14.0, pnpm 12.4.2, Docker 29.10.1, OpenSSL 3.0.13 (B-OPENSSL-TLS), Terraform CLI absent locally. Preserve untracked `apps/driver-web/AGENTS.md`.
+
+Task 01, X-DOC-002 (#558), is in progress on `cursor/b005-01-adr-reconciliation-fd24`. Next: Task 02 X-DOC-003 (#559) after tip CI/Codex.
+
+GitHub #64/#520/#527/#535 are CLOSED; B-SESSION/B-GOV/B-FORK still require external evidence. #555 remains OPEN for hosted fork proof. #556/#557 remain OPEN pending prior-batch closure reconciliation.
+
 ## Batch 004 delivery checkpoint
 
 Batch 004 (#548–#557 / X-CI-001…X-DOC-001) is MERGED on `main` through ordinary merge commits ending at `809f371e865f057c9350454a5cc89660eb4942aa` (#1167). Remaining open gates: B-FORK/#535, B-SESSION/#520, B-GOV/#527, parent #64. No Batch 005.
