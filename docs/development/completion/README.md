@@ -4,7 +4,7 @@ Baseline inspected: `5bd882ca406dbfe5adc935a892c3f6c8e88f14d9` (merged #513). Th
 
 ## Start here
 
-Read [CHECKPOINT.md](CHECKPOINT.md), [TASKS.csv](TASKS.csv), [BLOCKERS.md](BLOCKERS.md) and the original issue. Refresh main and PR/CI state. Select one dependency-ready task; inspect source and verify existing behavior before implementing. Maintain one active task and one PR; do not launch sub-agents, force-push, push directly to main or bypass checks. Use the repository PR template. Merge only with applicable successful checks and required reviews.
+Read [CHECKPOINT.md](CHECKPOINT.md), [TASKS.csv](TASKS.csv), [BLOCKERS.md](BLOCKERS.md) and the original issue. Refresh main and PR/CI state. Select one dependency-ready task; inspect source and verify existing behavior before implementing. Follow the [single-agent branch protocol](SINGLE-AGENT-BRANCH-PROTOCOL.md): one active task and one PR; do not launch sub-agents, force-push, push directly to main or bypass checks. Use the repository PR template. Merge only with applicable successful checks and required reviews (owner ordinary merge commit).
 
 ## Sources
 

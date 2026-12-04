@@ -2,18 +2,18 @@
 
 ## Live header (authoritative)
 
-**Observation time (UTC):** 2026-12-04T08:10:00Z
+**Observation time (UTC):** 2026-12-04T08:35:00Z
 **Observed `origin/main`:** `7f26cedb366e6e120d271f64e0e83811a495aaab` (merge of Batch 004 closeout [PR #1168](https://github.com/Suthankan1/voltgrid/pull/1168); tip of #1167 was `809f371e865f057c9350454a5cc89660eb4942aa`)
 **This SHA is a snapshot of main, not the hash of the commit that contains this file.**
 
 | Field | Current value |
 | --- | --- |
 | Active batch | Batch 005 (X-DOC-002…X-REPO-002 / #558–#567) |
-| Latest completed task (technical) | X-GIT-003 (#563) — [PR #1175](https://github.com/Suthankan1/voltgrid/pull/1175) tip `38ee7bb51b925606ffc398f437c39b02512e11fd` (49 CI green; Codex clean) |
-| Active task / branch / PR | X-GIT-004 (#564) on `cursor/b005-07-branch-name-fd24` / [PR #1176](https://github.com/Suthankan1/voltgrid/pull/1176) |
+| Latest completed task (technical) | X-GIT-004 (#564) — [PR #1176](https://github.com/Suthankan1/voltgrid/pull/1176) tip `fd4ff8147e7d929ca1c9616b6fe297b3ec7c28e5` (49 CI green; Codex clean) |
+| Active task / branch / PR | X-GIT-005 (#565) on `cursor/b005-08-single-agent-protocol-fd24` / PR pending |
 | Verified cumulative candidate | Ancestor tip of #1170 `102dc5b8…` includes #1169 ADR reconciliation |
-| Exact next dependency-ready task | **X-GIT-005 (#565)** after X-GIT-004 tip CI |
-| Open delivery PRs (merge order) | 1) [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) → 2) [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) → 3) [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) → 4) [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) → 5) [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) → 6) [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) → 7) [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) → then X-GIT-005… |
+| Exact next dependency-ready task | **X-REPO-001 (#566)** after X-GIT-005 tip CI |
+| Open delivery PRs (merge order) | 1) [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) → 2) [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) → 3) [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) → 4) [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) → 5) [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) → 6) [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) → 7) [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) → then X-GIT-005 / X-REPO… |
 | Owner merge method | **Create a merge commit** only; do not squash/rebase the cumulative chain; do not merge later PRs first |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
 | Cloud environment | VoltGrid Development; Build identifier **not exposed** to the agent. Java 25, Node 26.14.0, pnpm 12.4.2, Docker 29.10.1, OpenSSL 3.0.13 ([B-OPENSSL-TLS](BLOCKERS.md)), Terraform CLI absent locally, actionlint present. Preserve untracked `apps/driver-web/AGENTS.md`. |
@@ -40,7 +40,8 @@
 | 04 | #561 | X-GIT-001 | [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) | `a0f4d911d9dfd9bfbedc0becf79038162d81eee3` | 49 CI green; Codex clean; supersedes #1172 |
 | 05 | #562 | X-GIT-002 | [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) | `e5066cbfbe56c86e405ef5fb07f5096463d66636` | 49 CI green; Codex clean |
 | 06 | #563 | X-GIT-003 | [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) | `38ee7bb51b925606ffc398f437c39b02512e11fd` | 49 CI green; Codex clean (Maven 429 retry) |
-| 07 | #564 | X-GIT-004 | [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) | tip CI pending | local branch-name 4/4; tip CI pending |
+| 07 | #564 | X-GIT-004 | [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) | `fd4ff8147e7d929ca1c9616b6fe297b3ec7c28e5` | 49 CI green; Codex clean |
+| 08 | #565 | X-GIT-005 | pending | on `cursor/b005-08-single-agent-protocol-fd24` | protocol draft; tip CI pending |
 
 Stop after Batch 005 (#567). Do **not** start #568 / X-REPO-003 in this assignment.
 
