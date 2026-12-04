@@ -9,10 +9,10 @@
 | Field | Current value |
 | --- | --- |
 | Active batch | Batch 005 (X-DOC-002…X-REPO-002 / #558–#567) |
-| Latest completed task (technical) | X-DOC-003 (#559) — [PR #1170](https://github.com/Suthankan1/voltgrid/pull/1170) tip `102dc5b845eaf7e4306157088077637adfc7dfba` (31 CI checks green; Codex clean on evidence commit `6c7628f2`) |
-| Active task / branch / PR | X-DOC-004 (#560) on `cursor/b005-03-execution-checkpoint-fd24` / [PR #1171](https://github.com/Suthankan1/voltgrid/pull/1171) |
+| Latest completed task (technical) | X-DOC-004 (#560) — [PR #1171](https://github.com/Suthankan1/voltgrid/pull/1171) tip `306e616d82260c29dd8587c2d92c84c960a3175a` (31 CI green; Codex clean on `7bd87a1d`) |
+| Active task / branch / PR | X-GIT-001 (#561) on `cursor/b005-04-branch-reconciliation-fd24` / [PR #1172](https://github.com/Suthankan1/voltgrid/pull/1172) |
 | Verified cumulative candidate | Ancestor tip of #1170 `102dc5b8…` includes #1169 ADR reconciliation |
-| Exact next dependency-ready task | **X-GIT-001 (#561)** after this checkpoint PR reaches its technical delivery gate |
+| Exact next dependency-ready task | **X-GIT-002 (#562)** after X-GIT-001 tip CI |
 | Open delivery PRs (merge order) | 1) [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) X-DOC-002 → 2) [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) X-DOC-003 → 3) [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) X-DOC-004 → then #561… |
 | Owner merge method | **Create a merge commit** only; do not squash/rebase the cumulative chain; do not merge later PRs first |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
