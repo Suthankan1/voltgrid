@@ -1,12 +1,14 @@
 # VoltGrid
 
-VoltGrid is a distributed EV Charging Network Platform / Charging Station Management System (CSMS) built as a learning-focused backend engineering project.
+VoltGrid is a distributed EV Charging Network Platform / Charging Station Management System (CSMS). The repository holds the CSMS backend services, Operator and Driver web applications, shared browser-session helpers, contracts, local Compose fixtures, and CI.
 
-The project is developed incrementally so each distributed-systems concept is introduced because the system has a concrete need for it.
+The project is developed incrementally so each distributed-systems concept is introduced because the system has a concrete need for it. Capabilities that still require owner or provider gates (live charger commands, licensed payments, production session rollout, hosted fork isolation, and similar) stay explicitly disabled or externally blocked rather than implied complete.
 
 ## Current Architecture
 
-VoltGrid currently runs as a reproducible local distributed system using Docker Compose.
+VoltGrid currently runs as a reproducible local distributed system. The root Compose file is [`compose.yaml`](compose.yaml); it starts the three backend services, their PostgreSQL databases, and Kafka. Local OIDC (Keycloak) and temporary secrets are a separate prerequisite — see the [local OIDC guide](integration-tests/oidc/README.md). Operator Web and Driver Web are Next.js apps under `apps/` and talk to the services over GraphQL with server-side OIDC sessions (see [ADR 0018](docs/adr/0018-multi-replica-browser-sessions.md)).
+
+Backend path:
 
 ```text
 Charging Station
@@ -55,6 +57,7 @@ A reproducible walkthrough is available in:
 ```text
 docs/local-demo.md
 ```
+
 ## Services
 
 ### Station Service
@@ -258,7 +261,7 @@ Amazon MSK was evaluated but intentionally not adopted because the AWS account r
 
 ## CI/CD
 
-GitHub Actions currently provides build and test CI for all three backend services.
+GitHub Actions currently provides twelve workflows under `.github/workflows/`, including per-service backend CI, Driver Web and Operator Web quality gates, authorization-flow and membership fixtures, Terraform and local observability checks, Security Scanning, CodeQL, branch-name validation, and the release-candidate coordinator that aggregates those suites (with an explicit documentation-only scope for docs/tracker changes).
 
 The former AWS ECR/ECS deployment jobs were intentionally removed after the AWS dev environment was retired.
 
@@ -328,12 +331,13 @@ VoltGrid currently uses:
 * Apache Kafka
 * Testcontainers
 * OpenTelemetry
-* Prometheus
-* Jaeger
+* Next.js / React / TypeScript / pnpm (Operator Web and Driver Web)
 * Docker
 * Terraform
-* AWS
+* AWS (historical verified deployment; no live environment)
 * GitHub Actions
+
+Optional local observability images (OpenTelemetry Collector, Prometheus, Jaeger) live under `observability/` and are not started by the default root Compose stack.
 
 ## Learning Goals
 
@@ -375,27 +379,28 @@ The Git history is intentionally incremental so the evolution of the system and 
 
 ## Current Status
 
-The VoltGrid backend currently includes:
+The repository currently includes:
 
 * three independently owned Spring Boot microservices
 * OCPP 2.0.1 WebSocket connectivity
 * synchronous Station ‒ Authorization gRPC communication
 * Kafka-based asynchronous communication
- * transactional outbox publishing
+* transactional outbox publishing
 * durable and idempotent event consumption
 * PostgreSQL persistence boundaries
- * Flyway schema management
+* Flyway schema management
 * GraphQL operational read APIs
- * distributed tracing instrumentation
+* distributed tracing instrumentation
 * production-style Docker images
- * health and readiness probes
- * Testcontainers integration testing
- * Terraform-based AWS infrastructure definitions
-* GitHub Actions CI
- * a one-command Docker Compose local environment
- * a reproducible end-to-end local demo runbook
+* health and readiness probes
+* Testcontainers integration testing
+* Terraform-based AWS infrastructure definitions (environment retired)
+* GitHub Actions CI, including the release-candidate aggregate
+* a root Docker Compose local backend environment (`compose.yaml`)
+* a reproducible end-to-end local demo runbook
+* Operator Web and Driver Web Next.js applications with shared browser-session helpers
 
-The full local architecture has been verified from empty Docker volumes through:
+The full local backend path has been verified from empty Docker volumes through:
 
 ```text
 OCPP
@@ -415,8 +420,22 @@ OCPP
 
 The AWS deployment milestone was completed and runtime-verified before the dev environment was intentionally retired.
 
-The operator console lives in `apps/operator-web` using the **Orchid & Clay** design system and **Voltmark** brand identity. Canonical routes provide **Overview** (`/`), **Charging stations** (`/stations`), **Add station** (`/stations/new`, local opt-in only), **Station details** (`/stations/[stationId]`), **Charging sessions** (`/sessions`), **Session details** (`/stations/[stationId]/sessions/[sessionId]`), **Needs attention** (`/attention`), **Diagnostics** (`/diagnostics`), and **Help** (`/help`), while safely redirecting legacy `/transactions`, `/operations`, `/stations/[stationId]/transactions/[transactionId]`, and overview query URLs. Station and Operations data retain their separate ownership boundaries.
+### Operator Web
+
+The operator console lives in `apps/operator-web` using the Orchid & Clay design system and Voltmark brand identity. Canonical routes provide Overview (`/`), Charging stations (`/stations`), Add station (`/stations/new`, local opt-in only), Station details (`/stations/[stationId]`), Charging sessions (`/sessions`), Session details (`/stations/[stationId]/sessions/[sessionId]`), Needs attention (`/attention`), Diagnostics (`/diagnostics`), and Help (`/help`), while safely redirecting legacy `/transactions`, `/operations`, `/stations/[stationId]/transactions/[transactionId]`, and overview query URLs. Station and Operations data retain their separate ownership boundaries.
 
 See [apps/operator-web/README.md](apps/operator-web/README.md) for local startup, design-system, accessibility (`pnpm test:a11y`), cross-browser (`pnpm test:e2e:cross-browser`), performance, and real-stack Compose (`pnpm test:e2e:live`) verification procedures.
 
-Implementation and verification checkpoints are recorded in [docs/operator-progress.md](docs/operator-progress.md) and [docs/redesign/evidence/README.md](docs/redesign/evidence/README.md). The backend milestone remains `v0.1.0`; historical baseline `v0.2.0` release notes remain preserved in [docs/releases/v0.2.0.md](docs/releases/v0.2.0.md). No new release number has been assigned yet; formal human usability validation (Gate G7), owner visual review (Gate G1), and manual assistive-technology verification (Gate G3) remain pending before final merge/release approval.
+Implementation and verification checkpoints are recorded in [docs/operator-progress.md](docs/operator-progress.md) and [docs/redesign/evidence/README.md](docs/redesign/evidence/README.md). Formal human usability validation (Gate G7), owner visual review (Gate G1), and manual assistive-technology verification (Gate G3) remain pending.
+
+### Driver Web
+
+The driver experience lives in `apps/driver-web` as a mobile-first PWA shell (DRV-01 / DRV-06). Routes cover discovery, QR, session, history, reservations, waitlist, route, accessibility, language, support, and sign-in, with payment chrome present but disabled. Live remote start/stop, licensed payment capture, licensed map tiles, and related commercial activations remain gated. See [apps/driver-web/README.md](apps/driver-web/README.md).
+
+### Browser sessions
+
+Driver Web and Operator Web keep OIDC tokens server-side behind opaque cookies. Shared helpers live in `apps/shared-auth`. Multi-replica PostgreSQL session topology is selected in [ADR 0018](docs/adr/0018-multi-replica-browser-sessions.md); production shared-BFF restore acceptance remains an external gate (historically tracked under #520 / B-SESSION) and is not claimed complete from local fixtures alone.
+
+### Release numbering
+
+The backend milestone remains `v0.1.0`; historical baseline `v0.2.0` release notes remain in [docs/releases/v0.2.0.md](docs/releases/v0.2.0.md). No new release number has been assigned yet.

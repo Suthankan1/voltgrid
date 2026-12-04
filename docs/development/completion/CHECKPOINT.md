@@ -21,7 +21,9 @@ Task 07, X-CI-007 (#554), is verified on PR #1164 head `49c4d1ca290a023d4c6a3318
 Task 08, X-CI-008 (#555), is verified on [PR #1165](https://github.com/Suthankan1/voltgrid/pull/1165) tip `6ac83b21314b78449c6391aec3e14f3032f46515` (release run [47266977871](https://github.com/Suthankan1/voltgrid/actions/runs/47266977871)). Static permissions/fork checks passed; tip recovered after stale `base.sha` race via main sync. Codex clean on `6ac83b21`. B-FORK / #535 remain open.
 
 
-Task 09, X-CI-009 (#556), is verified on [PR #1166](https://github.com/Suthankan1/voltgrid/pull/1166) tip `58a9b86ba90043f540fea2864e63e53beac05f02` (release run [47267282038](https://github.com/Suthankan1/voltgrid/actions/runs/47267282038)). 86 SHA pins / 0 unpinned; weekly Dependabot. Codex clean on `58a9b86b`. Next: Task 10 X-DOC-001 (#557).
+Task 09, X-CI-009 (#556), is verified on [PR #1166](https://github.com/Suthankan1/voltgrid/pull/1166) tip `58a9b86ba90043f540fea2864e63e53beac05f02` (release run [47267282038](https://github.com/Suthankan1/voltgrid/actions/runs/47267282038)). 86 SHA pins / 0 unpinned; weekly Dependabot. Codex clean on `58a9b86b`. Mark-verified tip `bdfcc515` also green with Codex clean.
+
+Task 10, X-DOC-001 (#557), is in progress on `cursor/b004-10-root-readme-fd24`. Root README reconciled against current apps, Compose, CI inventory, and open external gates.
 
 Do not merge a later Batch 004 pull request first. Use Create a merge commit. Keep #535 open. GitHub #520 and #527 are CLOSED while [B-SESSION](BLOCKERS.md) and [B-GOV](BLOCKERS.md) still record missing external acceptance evidence.
 
