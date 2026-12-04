@@ -8,6 +8,16 @@ Task 01, X-CI-001 (#548), is on [PR #1158](https://github.com/Suthankan1/voltgri
 
 Task 02, X-CI-002 (#549), is verified on PR #1159 head `00816a2e81f340bc77211d1cbd3de69712d88e39` (release run 47261742692). Concurrency expressions unchanged; evidence refreshed. Codex clean on `673e408d`.
 
+Task 03, X-CI-003 (#550), is verified on PR #1160 head `43c91f1195b1274d8b1e3b232696b10ad5ccfc3d` (release run 47262735838). Release already aggregates four backend suites; Codex clean on `1cbf71b0`.
+
+Task 04, X-CI-004 (#551), is verified on PR #1161 head `6a1223889daf4eb96cea1c44e23586dc599ca862` (release run 47263265310). Driver gates unchanged; Codex clean on `7b52d9f0`.
+
+Task 05, X-CI-005 (#552), is verified on PR #1162 head `660d8e648010686b8f37fff290fe01fdcce6cd1a` (release run 47264435728). Cross-browser 54/54; Codex clean on `72f762df`.
+
+Task 06, X-CI-006 (#553), is verified on PR #1163 head `6cf2e40871d9ec10903569b89cb100d5ac039b95` (release run 47264935838). Explicit suite reporting confirmed; Codex clean on `040451c0`.
+
+Task 07, X-CI-007 (#554), is verified on PR #1164 head `49c4d1ca290a023d4c6a331884b8556f90d26ea4` (release run 47265511926). Maven resilience fixtures passed; Codex clean on `4526fb33`.
+
 Do not merge a later Batch 004 pull request first. Use Create a merge commit. Keep #535 open. GitHub #520 and #527 are CLOSED while [B-SESSION](BLOCKERS.md) and [B-GOV](BLOCKERS.md) still record missing external acceptance evidence.
 
 ## Batch 003 delivery checkpoint (historical)

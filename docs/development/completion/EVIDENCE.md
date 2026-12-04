@@ -224,3 +224,33 @@ Refreshed [CI-001 inventory](../../audit/current-head/CI-001-workflow-inventory.
 Refreshed [CI-006 / X-CI-002 concurrency evidence](../../audit/current-head/evidence/CI-006-main-concurrency-verification.md) at Batch 004 / 01 head `71f037ec0d61eabd5eab3e2350b867851e7f7672` (workflows match `main` `bd1e0c668953637b5517f655aa2cf12d7ac0994e`). Structured inspection: 12 workflows, 10 PR-only cancellation groups, zero job-level concurrency blocks. `python3 tests/infrastructure/test-release-gate.py -v` passed 8/8. Latest 80 main runs: 79 success, 1 cancellation ([Operator 47164072406](https://github.com/Suthankan1/voltgrid/actions/runs/47164072406) job-timeout, not cross-SHA). Overlapping adjacent CodeQL runs on `ba9e2c7a` and `bd1e0c66` both succeeded ([47259015138](https://github.com/Suthankan1/voltgrid/actions/runs/47259015138), [47259092544](https://github.com/Suthankan1/voltgrid/actions/runs/47259092544)). No workflow change. Credits #532/#1136, #543/#1153, #477.
 
 Hosted documentation release gate on tip `00816a2e81f340bc77211d1cbd3de69712d88e39`: [run 47261742692](https://github.com/Suthankan1/voltgrid/actions/runs/47261742692) success. Codex completed with no findings on evidence commit `673e408d747c5ec4f7c7136b4910de9a89326fbb`.
+
+## Batch 004 X-CI-003 backend aggregate verification
+
+Refreshed [X-CI-003 backend aggregate evidence](../../audit/current-head/evidence/X-CI-003-backend-aggregate-verification.md) at Batch 004 / 02 tip `0a882e71103b34025b222357436b3c34d0a81641`. Release candidate already requires `authorization`, `station`, `operations`, and `authorization-flow` in full mode. Downloaded full-release verification for `66c2aa9315a040bc1afb63c2103519b0782cb406` ([run 47060102340](https://github.com/Suthankan1/voltgrid/actions/runs/47060102340)): all four backend suites success; archived counts total 1087 passed backend tests with zero failures/skips in those artifacts. Native main push `7a23810120ff` succeeded for all four backend workflows; service trees match the current tip. Release-gate fixtures 8/8. No workflow change.
+
+Hosted documentation release gate on tip `43c91f1195b1274d8b1e3b232696b10ad5ccfc3d`: [run 47262735838](https://github.com/Suthankan1/voltgrid/actions/runs/47262735838) success. Codex completed with no findings on evidence commit `1cbf71b0b4ea67aba0d317b2da975df3f7be3ea0`.
+
+## Batch 004 X-CI-004 Driver Web quality gates
+
+Refreshed [X-CI-004 Driver quality evidence](../../audit/current-head/evidence/X-CI-004-driver-quality-gates.md) at Batch 004 / 03 tip `7ab08ee8eed4d3f5aa45c273537cd8c963344b21`. Driver Web CI still runs frozen install, unit, lint, typecheck, build, Chromium e2e/a11y, and release-only prod audit. Local: `pnpm test` 130/0, lint 0 errors/1 warning, typecheck/build ok, `pnpm test:e2e` 6/0, `pnpm audit --prod` clean. Membership retry fixtures and release-gate 8/8 passed. Credits #533/#1137, #542/#507/#1151. No workflow change.
+
+Hosted documentation release gate on tip `6a1223889daf4eb96cea1c44e23586dc599ca862`: [run 47263265310](https://github.com/Suthankan1/voltgrid/actions/runs/47263265310) success. Codex completed with no findings on evidence commit `7b52d9f0137e53163a06e4e33040aa5f488659aa`.
+
+## Batch 004 X-CI-005 Operator browser regression
+
+Refreshed [X-CI-005 Operator browser evidence](../../audit/current-head/evidence/X-CI-005-operator-browser-regression.md) at Batch 004 / 04 tip `907e9688dd734c2027767741f86fca800010caeb`. Local: `pnpm test` 471/0, `pnpm build` ok, `pnpm test:e2e:cross-browser` 54/0 (18 Chromium + 18 Firefox + 18 WebKit) against the Keycloak fixture. Credits #531/#544/#478/#1154. No layout or workflow change.
+
+Hosted documentation release gate on tip `660d8e648010686b8f37fff290fe01fdcce6cd1a`: [run 47264435728](https://github.com/Suthankan1/voltgrid/actions/runs/47264435728) success. Codex completed with no findings on evidence commit `72f762dfcfa126b4e3425b761268165a47044db9`.
+
+## Batch 004 X-CI-006 release-candidate verification
+
+Refreshed [X-CI-006 release evidence](../../audit/current-head/evidence/X-CI-006-release-candidate-verification.md) at Batch 004 / 05 tip `62dd739922c7573ddd9593e72df1eb50d81271af`. Full artifact `66c2aa93` lists all 15 suites success ([47060102340](https://github.com/Suthankan1/voltgrid/actions/runs/47060102340)). Documentation artifact for tip release [47264435728](https://github.com/Suthankan1/voltgrid/actions/runs/47264435728) lists codeql/security success and 13 explicit skips. Both verify via `verify-release-result.jq`. Release-gate 8/8. Ledger remains ALREADY_VERIFIED; no workflow change.
+
+Hosted documentation release gate on tip `6cf2e40871d9ec10903569b89cb100d5ac039b95`: [run 47264935838](https://github.com/Suthankan1/voltgrid/actions/runs/47264935838) success. Codex completed with no findings on evidence commit `040451c0c45d4a553abd8c2bd4d5091dcd926a76`.
+
+## Batch 004 X-CI-007 Maven dependency resilience
+
+Refreshed [X-CI-007 Maven resilience evidence](../../audit/current-head/evidence/X-CI-007-maven-dependency-resilience.md). Service/CodeQL/Security Maven steps keep cache, `-T 1C`, and transport retry count 3. Membership build-retry fixtures 6/6 and Authorization Flow bootstrap fixtures 5/5 passed, including non-retry of real failures. Credits #516. No workflow change.
+
+Hosted documentation release gate on tip `49c4d1ca290a023d4c6a331884b8556f90d26ea4`: [run 47265511926](https://github.com/Suthankan1/voltgrid/actions/runs/47265511926) success. Earlier same-PR release [47265511753](https://github.com/Suthankan1/voltgrid/actions/runs/47265511753) was superseded/cancelled and correctly failed the aggregate. Codex completed with no findings on evidence commit `4526fb336c6fb0184c29004e55c979a20ae8ff6e`.
