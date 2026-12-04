@@ -10,7 +10,7 @@
 | --- | --- |
 | Active batch | Batch 005 (X-DOC-002…X-REPO-002 / #558–#567) |
 | Latest completed task (technical) | X-GIT-002 (#562) — [PR #1174](https://github.com/Suthankan1/voltgrid/pull/1174) tip `e5066cbfbe56c86e405ef5fb07f5096463d66636` (49 CI green; Codex clean) |
-| Active task / branch / PR | X-GIT-003 (#563) on `cursor/b005-06-force-push-evidence-fd24` (PR pending) |
+| Active task / branch / PR | X-GIT-003 (#563) on `cursor/b005-06-force-push-evidence-fd24` / [PR #1175](https://github.com/Suthankan1/voltgrid/pull/1175) |
 | Verified cumulative candidate | Ancestor tip of #1170 `102dc5b8…` includes #1169 ADR reconciliation |
 | Exact next dependency-ready task | **X-GIT-004 (#564)** after X-GIT-003 tip CI |
 | Open delivery PRs (merge order) | 1) [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) X-DOC-002 → 2) [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) X-DOC-003 → 3) [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) X-DOC-004 → then #561… |
