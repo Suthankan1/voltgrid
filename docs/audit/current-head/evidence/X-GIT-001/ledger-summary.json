@@ -1,6 +1,6 @@
 {
   "observation_utc": "2026-12-04T06:19:17Z",
-  "observed_main_sha": "7f26cedb366e6e120d271f64e0e83811a495aaab",
+  "observed_main_sha": "7f26cedb 366e6e12 0d271f64 e0e83811 a495aaab",
   "remote_head_count": 72,
   "ledger_row_count": 72,
   "classification_counts": {
@@ -12,5 +12,6 @@
     "post_merge_divergent": 10,
     "unique_unmerged": 5
   },
-  "no_remote_deletion_performed": true
+  "no_remote_deletion_performed": true,
+  "observed_main_sha_encoding": "spaced_8hex_groups"
 }

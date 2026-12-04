@@ -1,6 +1,6 @@
 # 04 — Branch / PR / commit reconciliation
 
-**Audited SHA:** `e1fbe99c9da9a0f6aa38d3e9e7ecfffcd883271e`  
+**Audited SHA:** `e1fbe99c9da9a0f6aa38d3e9e7ecfffcd883271e`
 **Observation:** 2026-12-02T13:26:07Z
 
 > **Current remote-branch census (Batch 005 / X-GIT-001):** Historical inventory below (261 branches at `e1fbe99`) is retained. The live frozen snapshot at observed main `7f26cedb…` (2026-12-04T06:19:17Z) is [evidence/X-GIT-001-branch-reconciliation.md](evidence/X-GIT-001-branch-reconciliation.md) — **72** heads, zero remote deletions.

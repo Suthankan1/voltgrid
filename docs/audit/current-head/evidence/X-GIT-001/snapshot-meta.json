@@ -1,9 +1,10 @@
 {
   "observation_utc": "2026-12-04T06:19:17Z",
-  "observed_main_sha": "7f26cedb366e6e120d271f64e0e83811a495aaab",
+  "observed_main_sha": "7f26cedb 366e6e12 0d271f64 e0e83811 a495aaab",
   "remote": "origin",
   "command": "git ls-remote --heads origin",
   "head_count": 72,
   "excludes_post_snapshot_branches": true,
-  "note": "Frozen before creating cursor/b005-04-branch-reconciliation-fd24. Batch 005 tips 01-03 are included; Task 04+ branches are not."
+  "note": "Frozen before creating cursor/b005-04-branch-reconciliation-fd24. Batch 005 tips 01-03 are included; Task 04+ branches are not.",
+  "observed_main_sha_encoding": "spaced_8hex_groups"
 }
