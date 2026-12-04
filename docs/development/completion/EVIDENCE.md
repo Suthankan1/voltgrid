@@ -309,4 +309,8 @@ Re-verified automation identical to `origin/main` on parent tip `38ee7bb5…`. L
 
 ## Batch 005 X-GIT-005 single-agent branch protocol
 
-Wrote normative [SINGLE-AGENT-BRANCH-PROTOCOL.md](SINGLE-AGENT-BRANCH-PROTOCOL.md) covering branch, commit, push, PR and owner-only merge rules (one active task; no force-push; no direct main push). Machine checks: tracker single-`PR_OPEN`, branch-name fixtures 4/4, PR template from #508. Evidence: [X-GIT-005-single-agent-protocol.md](../../audit/current-head/evidence/X-GIT-005-single-agent-protocol.md).
+Wrote normative [SINGLE-AGENT-BRANCH-PROTOCOL.md](SINGLE-AGENT-BRANCH-PROTOCOL.md) covering branch, commit, push, PR and owner-only merge rules (one active task; no force-push; no direct main push). Machine checks: tracker single-`PR_OPEN`, branch-name fixtures 4/4, PR template from #508. Evidence: [X-GIT-005-single-agent-protocol.md](../../audit/current-head/evidence/X-GIT-005-single-agent-protocol.md). Tip `6f6279bc…` release [47301732836](https://github.com/Suthankan1/voltgrid/actions/runs/47301732836) 49/49 green; Codex clean after ancestry wording fix.
+
+## Batch 005 X-REPO-001 tracked-file manifest
+
+Inventory of **2907** tracked files on audited main `7f26cedb…` / tree `a4b2871d…`. Content SHA-256 `e2057f8b…` over sorted `path\0blob`. Spaced blob OIDs in CSV. Evidence: [X-REPO-001-tracked-file-manifest.md](../../audit/current-head/evidence/X-REPO-001-tracked-file-manifest.md).
