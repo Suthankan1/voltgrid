@@ -305,4 +305,8 @@ GraphQL `HeadRefForcePushedEvent` census over 506 historical PRs: **216** PRs / 
 
 ## Batch 005 X-GIT-004 branch-name validation
 
-Re-verified automation identical to `origin/main` on parent tip `38ee7bb5…`. Local `python3 tests/infrastructure/test-branch-name.py -v`: **4 passed**, 0 failed, 0 skipped. Hosted Branch naming [47292787307](https://github.com/Suthankan1/voltgrid/actions/runs/47292787307) success. Credits historical [PR #511](https://github.com/Suthankan1/voltgrid/pull/511). Evidence: [X-GIT-004-branch-name-validation.md](../../audit/current-head/evidence/X-GIT-004-branch-name-validation.md). Ruleset still omits required branch-name context ([B-GOV](BLOCKERS.md)).
+Re-verified automation identical to `origin/main` on parent tip `38ee7bb5…`. Local `python3 tests/infrastructure/test-branch-name.py -v`: **4 passed**, 0 failed, 0 skipped. Hosted Branch naming [47292787307](https://github.com/Suthankan1/voltgrid/actions/runs/47292787307) success. Credits historical [PR #511](https://github.com/Suthankan1/voltgrid/pull/511). Evidence: [X-GIT-004-branch-name-validation.md](../../audit/current-head/evidence/X-GIT-004-branch-name-validation.md). Ruleset still omits required branch-name context ([B-GOV](BLOCKERS.md)). Tip `fd4ff814…` release [47295134934](https://github.com/Suthankan1/voltgrid/actions/runs/47295134934) 49/49 green; Codex clean on tip.
+
+## Batch 005 X-GIT-005 single-agent branch protocol
+
+Wrote normative [SINGLE-AGENT-BRANCH-PROTOCOL.md](SINGLE-AGENT-BRANCH-PROTOCOL.md) covering branch, commit, push, PR and owner-only merge rules (one active task; no force-push; no direct main push). Machine checks: tracker single-`PR_OPEN`, branch-name fixtures 4/4, PR template from #508. Evidence: [X-GIT-005-single-agent-protocol.md](../../audit/current-head/evidence/X-GIT-005-single-agent-protocol.md).
