@@ -35,3 +35,8 @@ See [BLOCKERS.md](../../../development/completion/BLOCKERS.md): B-SESSION (#520)
 1. Independent review as required by policy.
 2. Merge #1169…#1179 in order with ordinary merge commits.
 3. Refresh checkpoint against new `origin/main` after the chain lands.
+
+## Hosted CI note (handoff tip)
+
+Tip `849994ad…` release [47318138187](https://github.com/Suthankan1/voltgrid/actions/runs/47318138187) failed two suites on Maven Central **HTTP 429** while resolving `spring-boot-starter-parent:4.1.3` during image/fixture builds (`Scan operations runtime image`, `Verify cross-service membership revocation`). Classified transient (same class as X-GIT-003 / F-CI-002). Prior tip `72725413…` was 49/49 green ([47314897139](https://github.com/Suthankan1/voltgrid/actions/runs/47314897139)). Retrying without product-code changes.
+
