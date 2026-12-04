@@ -317,4 +317,21 @@ Inventory of **2907** tracked files on audited main `7f26cedb…` / tree `a4b287
 
 ## Batch 005 X-REPO-002 generated/vendored classification
 
-Classified **135** non-source tracked paths into lockfile/binary/vendored/generated/script/SQL/fixture categories with explicit review methods. Zero vendored trees, zero generated sources, zero build outputs on audited main. Evidence: [X-REPO-002-generated-vendored-classification.md](../../audit/current-head/evidence/X-REPO-002-generated-vendored-classification.md). Stop after #567.
+Classified **135** non-source tracked paths into lockfile/binary/vendored/generated/script/SQL/fixture categories with explicit review methods. Zero vendored trees, zero generated sources, zero build outputs on audited main. Evidence: [X-REPO-002-generated-vendored-classification.md](../../audit/current-head/evidence/X-REPO-002-generated-vendored-classification.md). Stop after #567. Tip `4b7b8282…` release [47311090491](https://github.com/Suthankan1/voltgrid/actions/runs/47311090491) 49/49 green; Codex clean on tip.
+
+## Batch 005 owner merge rehearsal / handoff
+
+Merge **ordinary merge commits only**, earlier tip before later tip:
+
+1. [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) X-DOC-002
+2. [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) X-DOC-003
+3. [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) X-DOC-004
+4. [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) X-GIT-001 (not #1172)
+5. [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) X-GIT-002
+6. [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) X-GIT-003
+7. [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) X-GIT-004
+8. [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) X-GIT-005
+9. [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) X-REPO-001
+10. [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) X-REPO-002 — final tip `4b7b8282ae9d638f55e0ae8da39c2a8f8d93e889`
+
+Do **not** squash/rebase the chain. Do **not** close #64/#520/#527/#535 from merge alone. Do **not** start Batch 006 / X-REPO-003 (#568). Preserve untracked `apps/driver-web/AGENTS.md`. External gates: [B-SESSION](BLOCKERS.md), [B-GOV](BLOCKERS.md), [B-FORK](BLOCKERS.md), [B-OPENSSL-TLS](BLOCKERS.md).

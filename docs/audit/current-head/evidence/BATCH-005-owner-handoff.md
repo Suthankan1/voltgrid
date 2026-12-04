@@ -1,0 +1,37 @@
+# Batch 005 — Owner merge rehearsal and handoff
+
+**Observation UTC:** 2026-12-04T10:20:00Z  
+**Final tip:** `4b7b8282ae9d638f55e0ae8da39c2a8f8d93e889` on `cursor/b005-10-generated-vendored-fd24` / [PR #1179](https://github.com/Suthankan1/voltgrid/pull/1179)  
+**Observed main (pre-merge):** `7f26cedb366e6e120d271f64e0e83811a495aaab`
+
+## Merge order (ordinary merge commits only)
+
+| Order | PR | Task | Verified tip |
+| --- | ---: | --- | --- |
+| 1 | [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) | X-DOC-002 | `9863796665bbce3e4f2aeaae882fae117f342eed` |
+| 2 | [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) | X-DOC-003 | `102dc5b845eaf7e4306157088077637adfc7dfba` |
+| 3 | [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) | X-DOC-004 | (cumulative) |
+| 4 | [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) | X-GIT-001 | `a0f4d911d9dfd9bfbedc0becf79038162d81eee3` (supersedes #1172) |
+| 5 | [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) | X-GIT-002 | `e5066cbfbe56c86e405ef5fb07f5096463d66636` |
+| 6 | [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) | X-GIT-003 | `38ee7bb51b925606ffc398f437c39b02512e11fd` |
+| 7 | [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) | X-GIT-004 | `fd4ff8147e7d929ca1c9616b6fe297b3ec7c28e5` |
+| 8 | [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) | X-GIT-005 | `6f6279bcca6dd5e3d3d070878cb4d5d1a11da49d` |
+| 9 | [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) | X-REPO-001 | `7f080bf3f1e4af19e83d687970db070468fc249a` |
+| 10 | [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) | X-REPO-002 | `4b7b8282ae9d638f55e0ae8da39c2a8f8d93e889` |
+
+## Agent stop conditions (satisfied)
+
+- No force-push; no push to main; no agent merge/auto-merge.
+- No Batch 006 / X-REPO-003 (#568).
+- Did not close #64 / #520 / #527 / #535; issue closure ≠ external acceptance.
+- Preserved untracked `apps/driver-web/AGENTS.md`.
+
+## External gates still open
+
+See [BLOCKERS.md](../../../development/completion/BLOCKERS.md): B-SESSION (#520), B-GOV (#527), B-FORK (#535/#555), B-OPENSSL-TLS.
+
+## Safe next action for owner
+
+1. Independent review as required by policy.
+2. Merge #1169…#1179 in order with ordinary merge commits.
+3. Refresh checkpoint against new `origin/main` after the chain lands.
