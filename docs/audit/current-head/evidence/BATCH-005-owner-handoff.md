@@ -1,7 +1,7 @@
 # Batch 005 — Owner merge rehearsal and handoff
 
 **Observation UTC:** 2026-12-04T13:20:00Z  
-**Final tip:** `9d3dbb1146594528550f703d16af2299f356d90c` on `cursor/b005-10-generated-vendored-fd24` / [PR #1179](https://github.com/Suthankan1/voltgrid/pull/1179)  
+**Final tip:** `10cc3b29a0db9bcc5204e76f4a4ecf4f54d25fbe` on `cursor/b005-10-generated-vendored-fd24` / [PR #1179](https://github.com/Suthankan1/voltgrid/pull/1179)  
 **Observed `origin/main`:** `3b64a4453120efb8db00948c82f2f4686fc3253d` (owner ordinary merges #1169→#1172)
 
 ## Merges completed (owner)
@@ -24,7 +24,7 @@
 | 3 | [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) | X-GIT-004 | `a9488332bb7e` |
 | 4 | [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) | X-GIT-005 | `6a1e2c461d76` |
 | 5 | [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) | X-REPO-001 | `9ed153a65ea9` |
-| 6 | [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) | X-REPO-002 | `9d3dbb114659` |
+| 6 | [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) | X-REPO-002 | `10cc3b29a0db` |
 
 Local `git merge-tree --write-tree origin/main <tip>` is clean for #1174–#1179 after restack merges of `origin/main` (no force-push).
 
@@ -49,4 +49,4 @@ See [BLOCKERS.md](../../../development/completion/BLOCKERS.md): B-SESSION (#520)
 
 ## Hosted CI note
 
-Tip `9d3dbb11…` restack merge is under release verification; prior green tip before main-merge was `21049b2e` / `38dca615` lineage. Treat Maven Central HTTP 429 on image/fixture jobs as transient (F-CI-002 class) and retry without product-code changes.
+Tip `10cc3b29…` restack merge is under release verification; prior green tip before main-merge was `21049b2e` / `38dca615` lineage. Treat Maven Central HTTP 429 on image/fixture jobs as transient (F-CI-002 class) and retry without product-code changes.
