@@ -317,7 +317,7 @@ Inventory of **2907** tracked files on audited main `7f26cedb…` / tree `a4b287
 
 ## Batch 005 X-REPO-002 generated/vendored classification
 
-Classified **135** non-source tracked paths into lockfile/binary/vendored/generated/script/SQL/fixture categories with explicit review methods. Zero vendored trees, zero generated sources, zero build outputs on audited main. Evidence: [X-REPO-002-generated-vendored-classification.md](../../audit/current-head/evidence/X-REPO-002-generated-vendored-classification.md). Stop after #567. Tip `4b7b8282…` content green; handoff tip `72725413…` release [47314897139](https://github.com/Suthankan1/voltgrid/actions/runs/47314897139) 49/49 green.
+Classified **135** non-source tracked paths into lockfile/binary/vendored/generated/script/SQL/operational-DDL/fixture categories with explicit review methods. Browser-session DDL and Station maintenance SQL are operational (not fixtures) after Codex P2. Zero vendored trees, zero generated sources, zero build outputs on audited main. Evidence: [X-REPO-002-generated-vendored-classification.md](../../audit/current-head/evidence/X-REPO-002-generated-vendored-classification.md). Stop after #567. Tip `4b7b8282…` content green; handoff tip `72725413…` release [47314897139](https://github.com/Suthankan1/voltgrid/actions/runs/47314897139) 49/49 green.
 
 ## Batch 005 owner merge rehearsal / handoff
 

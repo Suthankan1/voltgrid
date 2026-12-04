@@ -1,7 +1,7 @@
 # X-REPO-002 — Generated and vendored classification
 
 **Task:** X-REPO-002 / [#567](https://github.com/Suthankan1/voltgrid/issues/567)  
-**Observation UTC:** 2026-12-04T09:45:00Z  
+**Observation UTC:** 2026-12-04T11:40:00Z  
 **Parent tip (X-REPO-001 green):** `7f080bf3f1e4af19e83d687970db070468fc249a`  
 **Audited main inventory:** X-REPO-001 / 2907 tracked files on `7f26cedb…`  
 **Classification CSV:** [X-REPO-002/classified-non-source.csv](X-REPO-002/classified-non-source.csv)  
@@ -13,6 +13,7 @@
 | --- | --- |
 | Each category has an explicit review method | **PASS** — see table below |
 | No generated artifacts mistaken for source | **PASS** — specialized categories separated from ordinary source/docs; zero tracked vendored trees; zero tracked build outputs |
+| Operational DDL not mistaken for fixtures | **PASS** — browser-session SQL and station maintenance SQL use dedicated operational categories (Codex P2) |
 
 ## Category review methods
 
@@ -24,7 +25,9 @@
 | `generated_source` | 0 | Regenerate and diff; review generator inputs and templates, not emitted noise. Fail if generated files are edited by hand without regenerating. |
 | `script` | 13 | Read as first-party automation; check for untrusted interpolation, credentials and destructive defaults. Executable bits and CI call sites matter. |
 | `sql_migration` | 92 | Forward-only Flyway review; check grants, idempotency and data preservation. Not application business logic. |
-| `sql_fixture_or_init` | 8 | Treat as test/local bootstrap data; must not be mistaken for production migrations. Bound to integration fixtures or local init. |
+| `operational_ddl` | 2 | Production/app-owned schema applied as migration role (e.g. ADR 0018 browser-session store). Review grants, migration/runtime separation, upgrade and restore the same way as Flyway service migrations — not as test fixtures. |
+| `operational_maintenance_sql` | 2 | Offline/upgrade maintenance scripts against a real service database. Review destructiveness, ordering, runbook linkage and whether they preserve or rewrite production data; not fixture SQL. |
+| `sql_fixture_or_init` | 4 | Isolated test/local bootstrap SQL only (integration-tests, infrastructure/local). Must not be mistaken for production migrations. |
 | `test_fixture` | 3 | Review for secrets and over-broad corpus; assert fixtures stay isolated from production paths. |
 | `build_output` | 0 | Must not be tracked. If found, delete from git and ignore. Review method: confirm .gitignore and absence from ls-files. |
 
@@ -38,13 +41,15 @@
 - **Lockfiles:** 2 — Driver Web and Operator Web `pnpm-lock.yaml` (frozen installs).
 - **Binary/media assets:** 17 — primarily Operator Web public brand/fonts/SVG.
 - **Flyway migrations:** 92 under service `db/migration` trees.
-- **SQL fixtures/init:** 8 local/init/integration SQL — not production Flyway.
+- **Operational DDL:** 2 — `infrastructure/postgresql/browser-sessions/*.sql` (ADR 0018 shared BFF session store).
+- **Operational maintenance SQL:** 2 — Station offline upgrade scripts under `services/station-service/maintenance/`.
+- **SQL fixtures/init:** 4 integration-tests / `infrastructure/local` only.
 - **Test fixtures:** 3 JSON/other fixture corpora.
 - **Scripts/wrappers:** 13 including Maven wrappers and CI helper shells.
 
 ## Limits
 
 - Heuristics are path/extension based; a hand-authored file under a `fixtures/` path is still reviewed as a fixture.
-- SQL under service `db/migration` is classified as Flyway migration, not generated source.
+- SQL under service `db/migration` is classified as Flyway migration; browser-session DDL and maintenance scripts are operational, not fixtures.
 - X-REPO-003 (module ownership map) is **out of Batch 005 scope** — stop after #567.
 - Closing #567 does not imply production readiness or external gate acceptance.
