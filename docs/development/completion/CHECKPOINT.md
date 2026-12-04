@@ -10,10 +10,10 @@
 | --- | --- |
 | Active batch | Batch 005 (X-DOC-002…X-REPO-002 / #558–#567) |
 | Latest completed task (technical) | X-REPO-001 (#566) — [PR #1178](https://github.com/Suthankan1/voltgrid/pull/1178) tip `7f080bf3f1e4af19e83d687970db070468fc249a` (49 CI green; Codex clean) |
-| Active task / branch / PR | X-REPO-002 (#567) on `cursor/b005-10-generated-vendored-fd24` / PR pending |
+| Active task / branch / PR | X-REPO-002 (#567) on `cursor/b005-10-generated-vendored-fd24` / [PR #1179](https://github.com/Suthankan1/voltgrid/pull/1179) |
 | Verified cumulative candidate | Ancestor tip of #1170 `102dc5b8…` includes #1169 ADR reconciliation |
 | Exact next dependency-ready task | **Batch 005 complete** after X-REPO-002 tip CI — stop; do not start X-REPO-003/#568 |
-| Open delivery PRs (merge order) | 1) [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) → 2) [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) → 3) [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) → 4) [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) → 5) [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) → 6) [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) → 7) [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) → 8) [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) → 9) [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) → then X-REPO-002 / handoff |
+| Open delivery PRs (merge order) | 1) [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) → 2) [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) → 3) [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) → 4) [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) → 5) [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) → 6) [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) → 7) [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) → 8) [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) → 9) [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) → 10) [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) → owner merge rehearsal / handoff |
 | Owner merge method | **Create a merge commit** only; do not squash/rebase the cumulative chain; do not merge later PRs first |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
 | Cloud environment | VoltGrid Development; Build identifier **not exposed** to the agent. Java 25, Node 26.14.0, pnpm 12.4.2, Docker 29.10.1, OpenSSL 3.0.13 ([B-OPENSSL-TLS](BLOCKERS.md)), Terraform CLI absent locally, actionlint present. Preserve untracked `apps/driver-web/AGENTS.md`. |
@@ -43,7 +43,7 @@
 | 07 | #564 | X-GIT-004 | [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) | `fd4ff8147e7d929ca1c9616b6fe297b3ec7c28e5` | 49 CI green; Codex clean |
 | 08 | #565 | X-GIT-005 | [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) | `6f6279bcca6dd5e3d3d070878cb4d5d1a11da49d` | 49 CI green; Codex clean (P2 fixed) |
 | 09 | #566 | X-REPO-001 | [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) | `7f080bf3f1e4af19e83d687970db070468fc249a` | 49 CI green; Codex clean |
-| 10 | #567 | X-REPO-002 | pending | on `cursor/b005-10-generated-vendored-fd24` | generated/vendored classification; tip CI pending |
+| 10 | #567 | X-REPO-002 | [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) | tip CI pending | generated/vendored classification; tip CI pending |
 
 Stop after Batch 005 (#567). Do **not** start #568 / X-REPO-003 in this assignment.
 
