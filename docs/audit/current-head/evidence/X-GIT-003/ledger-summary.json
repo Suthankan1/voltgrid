@@ -1,0 +1,21 @@
+{
+  "observation_utc": "2026-12-04T07:35:00Z",
+  "observed_main_sha": "7f26cedb 366e6e12 0d271f64 e0e83811 a495aaab",
+  "historical_prs_scanned": 506,
+  "census_scope": "X-GIT-002 historical cutoff pr_number < 1169",
+  "prs_with_confirmed_head_ref_force_pushed": 216,
+  "confirmed_events": 1479,
+  "before_oid_known": 1479,
+  "after_oid_known": 1479,
+  "before_oid_unknown": 0,
+  "after_oid_unknown": 0,
+  "source": "GitHub GraphQL HeadRefForcePushedEvent (filtered by __typename)",
+  "rest_timeline_before_after": "historically_null_at_e1fbe99_audit; not used as OID source here",
+  "org_audit_log": "unavailable_404",
+  "local_reflog": "cloud_agent_only_current_session; no historical workstation reflogs",
+  "no_force_push_performed_by_agent": true,
+  "no_history_rewrite": true,
+  "historical_audit_prs_with_fp_at_e1fbe99": 20,
+  "note": "GraphQL totalCount with itemTypes is unreliable; node __typename filter required",
+  "sample_before_oid_fetch": "10/10 top-PR samples fetchable; 0/10 ancestors of observed main"
+}
