@@ -1,0 +1,16 @@
+{
+  "observation_utc": "2026-12-04T06:19:17Z",
+  "observed_main_sha": "7f26cedb366e6e120d271f64e0e83811a495aaab",
+  "remote_head_count": 72,
+  "ledger_row_count": 72,
+  "classification_counts": {
+    "active_pr_batch005": 3,
+    "ancestor_merged": 44,
+    "closed_unmerged_unique": 8,
+    "main_default_protected": 1,
+    "malformed_closed_unmerged": 1,
+    "post_merge_divergent": 10,
+    "unique_unmerged": 5
+  },
+  "no_remote_deletion_performed": true
+}
