@@ -18,7 +18,8 @@ Task 06, X-CI-006 (#553), is verified on PR #1163 head `6cf2e40871d9ec10903569b8
 
 Task 07, X-CI-007 (#554), is verified on PR #1164 head `49c4d1ca290a023d4c6a331884b8556f90d26ea4` (release run 47265511926). Maven resilience fixtures passed; Codex clean on `4526fb33`.
 
-Task 08, X-CI-008 (#555), is on [PR #1165](https://github.com/Suthankan1/voltgrid/pull/1165). Earlier tip `f64d6c6c` / Codex `cbf8ee81` was green; tip `63edb26f` then failed release-scope once due to a stale PR `base.sha` under rapid main merges (shallow fetch). After syncing with `main`, the [scope check on `d426f950`](https://github.com/Suthankan1/voltgrid/actions/runs/47266885827/job/144819595850) passed. B-FORK / #535 remain open.
+Task 08, X-CI-008 (#555), is verified on [PR #1165](https://github.com/Suthankan1/voltgrid/pull/1165) tip `6ac83b21314b78449c6391aec3e14f3032f46515` (release run [47266977871](https://github.com/Suthankan1/voltgrid/actions/runs/47266977871)). Static permissions/fork checks passed; tip recovered after stale `base.sha` race via main sync. Codex clean on `6ac83b21`. B-FORK / #535 remain open.
+
 
 Task 09, X-CI-009 (#556), is in progress on `cursor/b004-09-pin-actions-fd24`. All external Actions remain SHA-pinned; weekly Dependabot present; no pin bumps required.
 

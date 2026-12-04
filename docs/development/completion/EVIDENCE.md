@@ -261,6 +261,8 @@ Refreshed [X-CI-008 permissions evidence](../../audit/current-head/evidence/X-CI
 
 Hosted documentation release gate on tip `f64d6c6c5caed078dd170489c167a949cb420fd4`: [run 47265978458](https://github.com/Suthankan1/voltgrid/actions/runs/47265978458) success. Codex completed with no findings on evidence commit `cbf8ee815ffee0295db6ee0e09f1b8d2319a5b12`.
 
+Tip `6ac83b21314b` on #1165 recovered release-scope after main sync; hosted docs CI green ([run 47266977871](https://github.com/Suthankan1/voltgrid/actions/runs/47266977871)); Codex clean on `6ac83b21`. B-FORK/#535 unchanged.
+
 ## Batch 004 X-CI-009 pin Actions
 
 Refreshed [X-CI-009 pin evidence](../../audit/current-head/evidence/X-CI-009-pin-actions.md). All 86 external Action `uses:` lines are full SHA pins with version comments (0 unpinned). Weekly GitHub Actions Dependabot remains configured. Credits #536/#1140. No pin change required.
