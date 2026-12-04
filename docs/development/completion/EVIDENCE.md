@@ -293,4 +293,4 @@ Rebuilt live [CHECKPOINT.md](CHECKPOINT.md) against observed main `7f26cedb`. Ev
 
 ## Batch 005 X-GIT-001 remote branch reconciliation
 
-Frozen `git ls-remote --heads` at 2026-12-04T06:19:17Z against main `7f26cedb`: **72/72** heads classified; zero remote deletions. CSV uses spaced OID encoding. Clean delivery PR replaces #1172 after GitGuardian false positives on public Git SHAs in an earlier commit. Evidence: [X-GIT-001-branch-reconciliation.md](../../audit/current-head/evidence/X-GIT-001-branch-reconciliation.md).
+Frozen `git ls-remote --heads` at 2026-12-04T06:19:17Z against main `7f26cedb`: **72/72** heads classified; zero remote deletions. The snapshot retains the literal `{branch}` ref and preserves unique and closed-unmerged tips for Task 05 review. PR #1172 delivered the ledger with spaced Git object IDs in the CSV. PR #1173 applies the same encoding to the observed main commit in both JSON files. Evidence: [X-GIT-001-branch-reconciliation.md](../../audit/current-head/evidence/X-GIT-001-branch-reconciliation.md).
