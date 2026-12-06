@@ -4,7 +4,7 @@
   "tracked_files": 2936,
   "ownership_sha256": "d6bbd714b8dfc26f54f1c8bf3315d76ef2f0916aca6cfa0797655b5555f77cad",
   "module_count": 14,
-  "dependency_edges": 31,
+  "dependency_edges": 29,
   "unknown_paths": [],
   "violations": 0,
   "drift": {

@@ -9,7 +9,7 @@
 **Modules:** 14  
 **Ledger CSV:** [X-REPO-003/module-ownership.csv](X-REPO-003/module-ownership.csv)  
 **Module counts:** [X-REPO-003/module-counts.csv](X-REPO-003/module-counts.csv)  
-**Dependencies:** [X-REPO-003/module-dependencies.csv](X-REPO-003/module-dependencies.csv)  
+**Dependencies:** [X-REPO-003/module-dependencies.csv](X-REPO-003/module-dependencies.csv) (29 edges)  
 **Drift vs X-REPO-001:** [X-REPO-003/drift-vs-x-repo-001.csv](X-REPO-003/drift-vs-x-repo-001.csv)  
 
 ## Acceptance
@@ -17,7 +17,7 @@
 | Criterion | Result |
 | --- | --- |
 | Every file has a responsible module | **PASS** — 2936/2936 paths assigned; 0 UNKNOWN; machine path-equality vs `git ls-tree -r origin/main` |
-| Dependency map | **PASS** — 31 module-level edges (architecture + Maven/package refs); see CSV |
+| Dependency map | **PASS** — 29 module-level edges (architecture + Maven/package refs); see CSV |
 | No silent omissions / duplicates | **PASS** — unique paths; validation-summary errors empty |
 | Deep line review claim | **NOT CLAIMED** — ownership is path-prefix + AGENTS.md boundary mapping |
 

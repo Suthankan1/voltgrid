@@ -28,5 +28,3 @@ tests,infrastructure,infra script fixtures
 .github,services/operations-service,CI Maven operations jobs
 .github,services/authorization-service,CI Maven authorization jobs
 docs,root,documents repository policy and product scope
-services/authorization-service,services/station-service,Maven dependency artifactId=spring-boot-starter-parent via services/authorization-service/pom.xml
-services/operations-service,services/station-service,Maven dependency artifactId=spring-boot-starter-parent via services/operations-service/pom.xml

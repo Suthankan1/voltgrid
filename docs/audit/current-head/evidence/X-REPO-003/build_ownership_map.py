@@ -157,6 +157,44 @@ def assign_module(path: str) -> str:
     return "UNKNOWN"
 
 
+def _pom_without_parent(blob: str) -> str:
+    """Remove the <parent>...</parent> block so parent artifactIds are not mistaken for the project."""
+    return re.sub(r"<parent\b[^>]*>.*?</parent>", "", blob, count=1, flags=re.I | re.S)
+
+
+def _pom_project_artifact_id(blob: str) -> str | None:
+    """Return the project's own artifactId (not parent/plugin/dependency IDs)."""
+    body = _pom_without_parent(blob)
+    # Project coordinates sit before dependencyManagement / dependencies / build.
+    head = re.split(
+        r"<(?:dependencyManagement|dependencies|build|profiles|repositories)\b",
+        body,
+        maxsplit=1,
+        flags=re.I,
+    )[0]
+    m = re.search(r"<artifactId>\s*([^<]+)\s*</artifactId>", head, flags=re.I)
+    return m.group(1).strip() if m else None
+
+
+def _pom_direct_dependency_artifact_ids(blob: str) -> list[str]:
+    """ArtifactIds declared under top-level <dependencies>, excluding dependencyManagement."""
+    # Drop dependencyManagement so BOM/import coords are not treated as module edges.
+    body = re.sub(
+        r"<dependencyManagement\b[^>]*>.*?</dependencyManagement>",
+        "",
+        blob,
+        flags=re.I | re.S,
+    )
+    deps_blocks = re.findall(r"<dependencies\b[^>]*>(.*?)</dependencies>", body, flags=re.I | re.S)
+    arts: list[str] = []
+    for block in deps_blocks:
+        for dep in re.findall(r"<dependency\b[^>]*>(.*?)</dependency>", block, flags=re.I | re.S):
+            m = re.search(r"<artifactId>\s*([^<]+)\s*</artifactId>", dep, flags=re.I)
+            if m:
+                arts.append(m.group(1).strip())
+    return arts
+
+
 def discover_pom_module_refs() -> list[tuple[str, str, str]]:
     """Lightweight scan of Maven module artifact references across service POMs."""
     edges = []
@@ -167,16 +205,15 @@ def discover_pom_module_refs() -> list[tuple[str, str, str]]:
         mod = assign_module(p)
         if mod.startswith("services/") or mod == "contracts":
             blob = run(["git", "show", f"{MAIN}:{p}"])
-            m = re.search(r"<artifactId>\s*([^<]+)\s*</artifactId>", blob)
-            if m:
-                artifact_to_module[m.group(1).strip()] = mod
+            art = _pom_project_artifact_id(blob)
+            if art:
+                artifact_to_module[art] = mod
     for p in pom_paths:
         mod = assign_module(p)
         if not mod.startswith("services/"):
             continue
         blob = run(["git", "show", f"{MAIN}:{p}"])
-        for art in re.findall(r"<artifactId>\s*([^<]+)\s*</artifactId>", blob):
-            art = art.strip()
+        for art in _pom_direct_dependency_artifact_ids(blob):
             other = artifact_to_module.get(art)
             if other and other != mod:
                 edges.append((mod, other, f"Maven dependency artifactId={art} via {p}"))
