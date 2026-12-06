@@ -1,7 +1,7 @@
 # Batch 005 — Owner merge rehearsal and handoff
 
-**Observation UTC:** 2026-12-06T04:40:00Z  
-**Observed `origin/main`:** `2a2bc51caf25c9258318625d5a7b325f4e33f951`  
+**Observation UTC:** 2026-12-06T04:45:00Z
+**Observed `origin/main`:** `66f15b5976feedad65cdc80809922a3e44dc8cab`
 
 ## Merges completed (owner)
 
@@ -17,8 +17,9 @@
 | #1176 | `101fd16e23bc977b966509385074877833af5f5d` | 2026-12-04T14:45:01Z |
 | #1177 | `d3716e3578111edbff33bb6d8285aacb46c02d60` | 2026-12-04T20:34:42Z |
 | #1179 | `2a2bc51caf25c9258318625d5a7b325f4e33f951` | 2026-12-06T04:33:54Z |
+| #1178 | `66f15b5976feedad65cdc80809922a3e44dc8cab` | 2026-12-06T04:41:22Z |
 
-**Note:** Owner merged tip [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) while [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) was still open. Tip already contained X-REPO-001; **close #1178 without merging**.
+**Note:** Owner merged tip [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) first, then ordinary-merged catch-up [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) after restack. Remaining: closeout [#1180](https://github.com/Suthankan1/voltgrid/pull/1180).
 
 ## Batch 005 status
 
