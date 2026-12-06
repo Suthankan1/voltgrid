@@ -17,7 +17,7 @@
 | Hashing | PBKDF2-HMAC-SHA256 (`pbkdf2-v2:210000:…`); legacy `pbkdf2:` transparently upgraded; constant-time verify | `StationCredentialServiceTests` provision/validate/upgrade |
 | Fingerprinting | Device passwords are hashed (never stored raw). RFID/charging-token fingerprints are AUTH-01 (`TokenFingerprintService`) — see ENG-202-11 for key lifecycle | Auth token lifecycle suites (out of OCPP Basic auth path) |
 | Expiry | `isActiveBasicCredential` requires `expiresAt == null \|\| expiresAt.isAfter(now)` | New `shouldRejectExpiredActiveCredentialEvenWithCorrectPassword` |
-| Rotation | Prior ACTIVE → `ROTATED`; new ACTIVE hash; session fence `"Credential rotated"` | `shouldRotateCredential…`; JWT rotate mutation |
+| Rotation | Prior ACTIVE → `ROTATED`; new ACTIVE hash; session fence `"Credential rotated"`; old password hard-cut (no ADR grace window) | `shouldRotateCredential…` (old secret denied); JWT rotate mutation |
 | Revocation | All station credentials → `REVOKED` + audit; live WS closed (`POLICY_VIOLATION` / reason contains Credential revoked); reconnect with old password denied | `shouldRevokeAll…`; `OcppWebSocketSimulatorCredentialRevokeIntegrationTests` |
 | Reconnect | Fence after rotate/revoke forces reconnect; handshake re-validates ACTIVE non-expired hash | Revoke IT + handshake credential tests; connection fencing suites |
 
@@ -25,9 +25,10 @@
 
 ```sh
 cd services/station-service
-./mvnw -Dtest=StationCredentialServiceTests,OcppHandshakeInterceptorCredentialTests,OcppWebSocketSimulatorCredentialRevokeIntegrationTests,StationCredentialOptimisticLockIntegrationTests test
-# → StationCredentialServiceTests 13/0/0 (incl. expiry)
+./mvnw -Dtest=StationCredentialServiceTests,OcppHandshakeInterceptorCredentialTests,OcppHandshakeInterceptorAuthTests,OcppWebSocketSimulatorCredentialRevokeIntegrationTests,StationCredentialOptimisticLockIntegrationTests test
+# → StationCredentialServiceTests 13/0/0 (incl. expiry + post-rotate hard cut)
 # → OcppHandshakeInterceptorCredentialTests 6/0/0
+# → OcppHandshakeInterceptorAuthTests 3/0/0
 # → OcppWebSocketSimulatorCredentialRevokeIntegrationTests 1/0/0
 # → StationCredentialOptimisticLockIntegrationTests 1/0/0
 ```
@@ -41,6 +42,8 @@ Artifact: `/opt/cursor/artifacts/eng-202-10-credentials.log`
 
 ## Limitations
 
+- ADR 0005 “bounded ROTATED grace window” is not implemented; rotation is a hard cut (documented intentional current behavior).
+- No dedicated live WebSocket IT for rotate-then-reconnect-with-new-secret (revoke mid-session IT covers fencing; handshake suites cover re-auth).
 - Charging-token fingerprint key rotation is ENG-202-11.
 - Full Station Maven suite not re-run in this slice.
 - Tracker ledger deferred (exclusive writer).

@@ -132,6 +132,11 @@ class StationCredentialServiceTests {
         assertThat(newCred.getPasswordHash()).startsWith("pbkdf2-v2:210000:");
         verify(credentialRepository, times(1)).save(oldCred);
         verify(credentialRepository, times(1)).save(newCred);
+
+        // Hard cut: ROTATED prior secret is not accepted (no ADR grace window).
+        when(credentialRepository.findByStationIdAndStatus(stationId, "ACTIVE")).thenReturn(List.of(newCred));
+        assertThat(credentialService.validateCredential(stationId, oldPassword)).isFalse();
+        assertThat(credentialService.validateCredential(stationId, newPassword)).isTrue();
     }
 
     @Test
