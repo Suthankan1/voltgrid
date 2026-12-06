@@ -3,7 +3,7 @@
 **Task:** ENG-201-06 / [#575](https://github.com/Suthankan1/voltgrid/issues/575)
 **Observation UTC:** 2026-12-06T05:45:00Z
 **Audited main:** `92ae26d3e81b3fb4468ea0365a5b9d1817d961e6`
-**Candidate tip:**  / tree 
+**Tested content tip:** `f608dec055f7df61e227cc9c85f38592bac3b41b` / tree `741e6790ecdfa3530dbefefc137e77e29c6b7277` (evidence-doc commits may trail; PR head is authoritative)
 **Classification:** VERIFY → ALREADY_VERIFIED (added newer-overwrite unit)
 
 ## Acceptance
