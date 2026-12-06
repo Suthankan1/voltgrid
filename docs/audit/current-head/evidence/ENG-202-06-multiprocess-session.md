@@ -4,19 +4,19 @@
 | --- | --- |
 | Task | `ENG-202-06` / #583 |
 | Parent | #4 |
-| Candidate base | `035c97f9782a2d6c2587c909418eef60d83f76a5` (+ this PR tip) |
+| Tested SHA | this PR tip (docs + verification on base `035c97f9782a2d6c2587c909418eef60d83f76a5`) |
 | Credit | ADR 0018 shared Postgres store; X-FE-004 / browser-sessions runtime |
 
 ## Acceptance mapping
 
 | Criterion | Implementation | Evidence |
 | --- | --- | --- |
-| Independent processes — lock coordination | Two `psql` clients: refresh holds `lock_session`, logout waits, then `take_revoked_envelope` observes rotated ciphertext without resurrecting the grant | `test_logout_cannot_be_undone_by_an_in_flight_refresh` |
-| Capacity | Store rejects `issue_session` at 10 000 active envelopes | `test_capacity_and_duration_bounds` |
-| Revocation visibility | Stale/revision-checked snapshots rejected; directory login `take` admits exactly one of two spawned Node processes | `test_runtime_has_no_direct_table_access_and_rejects_stale_snapshots`; operator + driver `login-store` “one of two processes receives the directory record” |
-| Cross-process BFF peers (hosted) | Independent Next workers share Postgres; peers rotate once; logout wins; revoked sessions survive restart | `integration-tests/browser-sessions/test-postgres-runtime.mjs` (release-candidate `browser-sessions` job) |
+| Independent processes — lock coordination | Two `psql` clients race `lock_session` vs `revoke_grant` / `take_revoked_envelope`; dual Next route workers share Postgres | `test_logout_cannot_be_undone_by_an_in_flight_refresh`; runtime `signed-in peers rotate once, logout wins…` (operator + driver) |
+| Capacity | Store rejects issue at 10 000 envelopes; runtime fills capacity then denies callback | `test_capacity_and_duration_bounds`; runtime expire/tampered suite capacity assertion |
+| Revocation visibility | Peer observes logout/revocation; revoked handle stays dead across worker restart; directory login `take` admits one of two Node processes | Runtime peer tests; operator + driver `login-store` two-process take |
+| Database outage fail-closed | Both apps deny when Postgres unreachable | Runtime `both applications fail closed during an actual database outage` |
 
-## Commands (local this tip)
+## Commands (executed this tip)
 
 ```sh
 python3 integration-tests/browser-sessions/test-postgres-store.py -v
@@ -24,14 +24,23 @@ python3 integration-tests/browser-sessions/test-postgres-store.py -v
 
 # From apps/operator-web and apps/driver-web
 pnpm exec node --test tests/login-store.test.mjs
-# → 3 pass / 0 fail each (includes two-process directory take)
+# → 3 pass / 0 fail each
+
+# Dual-worker Keycloak + Postgres fixture (no VOLTGRID_BROWSER_PAGES)
+node --test integration-tests/browser-sessions/test-postgres-runtime.mjs
+# → 6 pass / 0 fail / 0 skip (duration ~78s)
+# Cases: operator+driver peer rotate/logout/restart; expire/tamper/capacity;
+#        operator logout-vs-org-update race; dual-app DB outage
 ```
+
+Artifact: `/opt/cursor/artifacts/eng-202-06-postgres-runtime.log`
 
 ## Changes in this delivery
 
-- Evidence document only (no production code changes). Existing multi-process fixtures re-executed on current main.
+- Evidence document only (no production code changes).
 
 ## Limitations
 
-- Full Keycloak + dual Next.js `test-postgres-runtime.mjs` not re-run locally (Docker builds + IdP); covered by release-candidate `browser-sessions` on candidate merges.
+- Chromium page lifecycle (`VOLTGRID_BROWSER_PAGES=1`) not re-run in this slice; peer/worker coverage above does not require production Next builds.
+- Docs-only PR scope skips release-candidate `browser-sessions` job; local runtime execution is the identified acceptance evidence for this tip.
 - Tracker ledger deferred (exclusive writer).
