@@ -1,0 +1,50 @@
+{
+  "audited_main": "92ae26d3e81b3fb4468ea0365a5b9d1817d961e6",
+  "audited_tree": "1f00bdd8bbb92e33c65d353d8264f1a7d21017aa",
+  "tracked_paths": 2936,
+  "scanned_text_paths": 2928,
+  "excluded_binary_paths": 8,
+  "hit_count": 678,
+  "disposition_counts": {
+    "historical_obsolete": 251,
+    "test_fixture": 349,
+    "intentional_disabled": 78
+  },
+  "pattern_counts": {
+    "mock_demo_stub": 400,
+    "placeholder": 34,
+    "NotImplemented": 13,
+    "no_op_noop": 53,
+    "TODO_FIXME_XXX_HACK": 81,
+    "UnsupportedOperationException": 63,
+    "LocalCapture": 34
+  },
+  "register_sha256": "dcde52afd2913fcfc36554eb4ee9f958404ccb04d063e7d186280fcd0269301e",
+  "search_patterns": [
+    "TODO_FIXME_XXX_HACK",
+    "UnsupportedOperationException",
+    "NotImplemented",
+    "placeholder",
+    "no_op_noop",
+    "LocalCapture",
+    "mock_demo_stub"
+  ],
+  "binary_extensions_excluded": [
+    ".gif",
+    ".gz",
+    ".ico",
+    ".jar",
+    ".jpeg",
+    ".jpg",
+    ".otf",
+    ".pdf",
+    ".png",
+    ".ttf",
+    ".webp",
+    ".woff",
+    ".woff2",
+    ".zip"
+  ],
+  "validation_errors": [],
+  "active_gap_count": 0
+}

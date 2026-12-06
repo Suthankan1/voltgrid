@@ -383,3 +383,11 @@ Owner merged [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) with ordi
 ## Batch 005 owner merge #1178 (X-REPO-001 catch-up)
 
 Owner merged restacked [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) with ordinary merge `66f15b5976feedad65cdc80809922a3e44dc8cab` (2026-12-06T04:41:22Z). Batch 005 tips complete; remaining closeout [#1180](https://github.com/Suthankan1/voltgrid/pull/1180). Do not start Batch 006.
+
+## Batch 006 X-REPO-003 module ownership map
+
+Audited main `92ae26d3…` / tree `1f00bdd8…`; **2936** tracked paths assigned to 14 modules; ownership SHA-256 `d6bbd714…`; 31 dependency edges; drift vs X-REPO-001: +29 added, 12 blob-changed, 0 removed. Evidence: [X-REPO-003-module-ownership-map.md](../../audit/current-head/evidence/X-REPO-003-module-ownership-map.md).
+
+## Batch 006 X-REPO-004 unfinished markers
+
+Same audited main; **678** hits dispositioned (historical 251 / test_fixture 349 / intentional_disabled 78 / active_gap 0 / unresolved 0). Register SHA-256 `2740b22d…`. Evidence: [X-REPO-004-unfinished-markers.md](../../audit/current-head/evidence/X-REPO-004-unfinished-markers.md).
