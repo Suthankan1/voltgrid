@@ -1,16 +1,16 @@
 # X-REPO-003 — Module ownership map
 
-**Task:** X-REPO-003 / [#568](https://github.com/Suthankan1/voltgrid/issues/568)  
-**Observation UTC:** 2026-12-06T05:05:00Z  
-**Audited main:** `92ae26d3e81b3fb4468ea0365a5b9d1817d961e6`  
-**Audited main tree:** `1f00bdd8bbb92e33c65d353d8264f1a7d21017aa`  
-**Ownership assignment SHA-256:** `d6bbd714b8dfc26f54f1c8bf3315d76ef2f0916aca6cfa0797655b5555f77cad` (SHA-256 over sorted `path\0module\n`)  
-**Tracked files:** 2936  
-**Modules:** 14  
-**Ledger CSV:** [X-REPO-003/module-ownership.csv](X-REPO-003/module-ownership.csv)  
-**Module counts:** [X-REPO-003/module-counts.csv](X-REPO-003/module-counts.csv)  
-**Dependencies:** [X-REPO-003/module-dependencies.csv](X-REPO-003/module-dependencies.csv) (29 edges)  
-**Drift vs X-REPO-001:** [X-REPO-003/drift-vs-x-repo-001.csv](X-REPO-003/drift-vs-x-repo-001.csv)  
+**Task:** X-REPO-003 / [#568](https://github.com/Suthankan1/voltgrid/issues/568)
+**Observation UTC:** 2026-12-06T05:05:00Z
+**Audited main:** `92ae26d3e81b3fb4468ea0365a5b9d1817d961e6`
+**Audited main tree:** `1f00bdd8bbb92e33c65d353d8264f1a7d21017aa`
+**Ownership assignment SHA-256:** `d6bbd714b8dfc26f54f1c8bf3315d76ef2f0916aca6cfa0797655b5555f77cad` (SHA-256 over sorted `path\0module\n`)
+**Tracked files:** 2936
+**Modules:** 14
+**Ledger CSV:** [X-REPO-003/module-ownership.csv](X-REPO-003/module-ownership.csv)
+**Module counts:** [X-REPO-003/module-counts.csv](X-REPO-003/module-counts.csv)
+**Dependencies:** [X-REPO-003/module-dependencies.csv](X-REPO-003/module-dependencies.csv) (29 edges)
+**Drift vs X-REPO-001:** [X-REPO-003/drift-vs-x-repo-001.csv](X-REPO-003/drift-vs-x-repo-001.csv)
 
 ## Acceptance
 
