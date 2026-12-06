@@ -52,3 +52,7 @@ sed -n '1,20p' services/operations-service/src/main/resources/db/migration/V4__a
 
 - Does not close parent #3 or later milestone issues solely from this reconciliation.
 - Engineering-complete dispositions for BUG-004/005/006 do **not** auto-close parent milestones #6/#7/#3.
+
+## Tracker / exclusive-writer note
+
+Shared `TASKS.csv` / `CHECKPOINT.md` / `EVIDENCE.md` updates are deferred while [#1181](https://github.com/Suthankan1/voltgrid/pull/1181) holds the exclusive tracker write set. This PR delivers unique ENG-201 evidence + OCPP tests only. Canonical ledger rows for ENG-201-01..03 will be reconciled after owner merges (or via the next authorized exclusive tracker update).

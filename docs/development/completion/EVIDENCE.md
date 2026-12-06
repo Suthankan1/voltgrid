@@ -383,16 +383,3 @@ Owner merged [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) with ordi
 ## Batch 005 owner merge #1178 (X-REPO-001 catch-up)
 
 Owner merged restacked [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) with ordinary merge `66f15b5976feedad65cdc80809922a3e44dc8cab` (2026-12-06T04:41:22Z). Batch 005 tips complete; remaining closeout [#1180](https://github.com/Suthankan1/voltgrid/pull/1180). Do not start Batch 006.
-
-## Batch 006 ENG-201-01 VG-201 reconciliation
-
-Current-main disposition of BUG-001–BUG-011 / SEC-006 / DATA-001/003 (re-verified). Evidence: [ENG-201-01-vg201-reconciliation.md](../../audit/current-head/evidence/ENG-201-01-vg201-reconciliation.md). Ledger rows deferred to exclusive tracker writer ([#1181](https://github.com/Suthankan1/voltgrid/pull/1181)) / post-merge reconciliation.
-
-## Batch 006 ENG-201-02 OCPP sequence bounds
-
-Ingress cap `0..1_000_000`; missing/non-numeric covered. Evidence: [ENG-201-02-ocpp-sequence-bounds.md](../../audit/current-head/evidence/ENG-201-02-ocpp-sequence-bounds.md).
-
-## Batch 006 ENG-201-03 completeness bounds
-
-`UNBOUNDED_SEQUENCE_GAP` fail-closed. Evidence: [ENG-201-03-completeness-bounds.md](../../audit/current-head/evidence/ENG-201-03-completeness-bounds.md).
-
