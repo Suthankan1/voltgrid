@@ -37,3 +37,7 @@ python3 integration-tests/browser-sessions/test-postgres-store.py -v
 
 - Full multi-process Keycloak refresh race remains in `integration-tests/browser-sessions/test-postgres-runtime.mjs` (Docker + builds); not re-run in this slice beyond the SQL store suite.
 - Tracker ledger deferred (exclusive writer).
+
+## Hosted CI note (transient)
+
+Post-#1188 tip CI saw Authorization Flow E2E `Port 8082 was already in use` and Operations image scan Maven Central **429**. Classified transient; re-triggered without product changes.
