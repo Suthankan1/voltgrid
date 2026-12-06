@@ -4,7 +4,7 @@
 | --- | --- |
 | Task | `ENG-202-13` / #590 |
 | Parent | #4 |
-| Tested SHA | _(filled after signed commit on this branch)_ |
+| Tested SHA | `005fa0a4fdc657597c74c944c1b59da22f63625a` (signed) |
 | Candidate base | `7809cff0fe9413446d93f0ca8fcad63af152d75c` (`origin/main` after #1194) |
 | Credit | VG-202 SEC-04 [`10-audit-runtime-database-role.md`](../../verification/vg-202/final-acceptance/10-audit-runtime-database-role.md), [`11-restricted-runtime-database-login.md`](../../verification/vg-202/final-acceptance/11-restricted-runtime-database-login.md); ADR 0018 BFF runtime grants; local bootstrap `infrastructure/local/postgres/init-station-roles.sql` |
 
