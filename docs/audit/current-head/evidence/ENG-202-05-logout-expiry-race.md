@@ -37,3 +37,7 @@ python3 integration-tests/browser-sessions/test-postgres-store.py -v
 
 - Full multi-process Keycloak runtime (`test-postgres-runtime.mjs`) not re-run in this slice.
 - Tracker ledger deferred (exclusive writer).
+
+## Hosted CI note (transient)
+
+Post-#1188 tip CI failed Verify cross-service membership revocation during image build with Maven Central **429**. Classified transient; re-triggered without product changes.
