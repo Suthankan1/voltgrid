@@ -121,6 +121,41 @@ class StationConnectorStatusServiceTests {
     }
 
     @Test
+    void shouldOverwriteExistingConnectorWhenTimestampIsStrictlyNewer() {
+        var olderTimestamp = Instant.parse("2026-09-08T05:25:00Z");
+        var newerTimestamp = Instant.parse("2026-09-08T05:30:00Z");
+
+        var existingConnector = new StationConnector(
+                "STATION-003",
+                1,
+                1,
+                ConnectorStatus.AVAILABLE,
+                olderTimestamp
+        );
+
+        when(connectorReader.findByStationId("STATION-003"))
+                .thenReturn(List.of(existingConnector));
+
+        service.updateStatus(
+                "STATION-003",
+                1,
+                1,
+                ConnectorStatus.OCCUPIED,
+                newerTimestamp
+        );
+
+        verify(connectorWriter).save(
+                new StationConnector(
+                        "STATION-003",
+                        1,
+                        1,
+                        ConnectorStatus.OCCUPIED,
+                        newerTimestamp
+                )
+        );
+    }
+
+    @Test
     void shouldIsolateStatusUpdatesAcrossDistinctConnectors() {
         var timestamp = Instant.parse("2026-09-08T05:30:00Z");
 
