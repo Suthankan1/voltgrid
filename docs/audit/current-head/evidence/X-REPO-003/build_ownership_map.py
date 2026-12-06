@@ -350,25 +350,26 @@ def main() -> None:
         w = csv.DictWriter(
             f,
             fieldnames=["path", "blob", "size", "module", "owner_kind", "boundary"],
+            lineterminator="\n",
         )
         w.writeheader()
         w.writerows(rows)
 
     counts = Counter(r["module"] for r in rows)
     with (OUT / "module-counts.csv").open("w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["module", "owner_kind", "file_count", "boundary"])
         for mod, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
             meta = MODULES[mod]
             w.writerow([mod, meta["owner_kind"], n, meta["boundary"]])
 
     with (OUT / "module-dependencies.csv").open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["from_module", "to_module", "relation"])
+        w = csv.DictWriter(f, fieldnames=["from_module", "to_module", "relation"], lineterminator="\n")
         w.writeheader()
         w.writerows(uniq_deps)
 
     with (OUT / "drift-vs-x-repo-001.csv").open("w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["change", "path"])
         for p in added:
             w.writerow(["added", p])
@@ -378,7 +379,7 @@ def main() -> None:
             w.writerow(["blob_changed", p])
 
     with (OUT / "cross-module-violations.csv").open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["path", "issue"])
+        w = csv.DictWriter(f, fieldnames=["path", "issue"], lineterminator="\n")
         w.writeheader()
         w.writerows(violations)
 
