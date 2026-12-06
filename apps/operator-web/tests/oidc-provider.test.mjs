@@ -604,6 +604,44 @@ test("BFF OIDC provider acceptance", { timeout: 30_000 }, async t => {
       });
     }
 
+    await t.test("R.3D late refresh completion cannot resurrect a logged-out session", async () => {
+      const id = await signIn();
+      const session = sessions.get(id);
+      session.tokenExpiresAt = Date.now() - 1;
+      session.refreshToken = "fixture-refresh-initial";
+      const started = Promise.withResolvers();
+      const release = Promise.withResolvers();
+      const before = tokenRequests;
+      const revokedBefore = revocations.length;
+      refreshExchange = async (token, response) => {
+        started.resolve(token);
+        await release.promise;
+        expectedAccessToken = await mint({ org_id: "fixture-org", name: "Late refresh" }, key);
+        response.writeHead(200).end(JSON.stringify({
+          token_type: "Bearer",
+          access_token: expectedAccessToken,
+          refresh_token: "fixture-refresh-late",
+        }));
+      };
+      try {
+        const pending = resolveSession(id);
+        assert.equal(await started.promise, "fixture-refresh-initial");
+        // Logout waits for the in-flight refresh lock, so release before awaiting it.
+        const logoutResult = signOut(id);
+        release.resolve();
+        assert.equal((await pending).isAuthenticated, false);
+        assert.equal((await logoutResult).status, 303);
+        assert.equal(tokenRequests, before + 1);
+        assert.equal(sessions.get(id), undefined);
+        assert.deepEqual(revocations.slice(revokedBefore), ["fixture-refresh-late"]);
+        assert.equal((await resolveSession(id)).isAuthenticated, false);
+      } finally {
+        release.resolve();
+        refreshExchange = undefined;
+        sessions.delete(id);
+      }
+    });
+
     await t.test("R.3D a delayed organization response cannot overwrite a refreshed session", async () => {
       const id = await signIn();
       const session = sessions.get(id);
