@@ -4,7 +4,8 @@
 | --- | --- |
 | Task | `ENG-202-07` / #584 |
 | Parent | #4 |
-| Candidate base | `d735ffdaa0e5892a85a9c727fc23af34b009e0b1` (+ this PR tip) |
+| Tested SHA | `9c1661471421ffbb20b038b8ae6c322ce65d912a` (signed) |
+| Candidate base | `d735ffdaa0e5892a85a9c727fc23af34b009e0b1` |
 | Credit | `resolveActiveSession` / `authorizeMutation` → `organizationAccess`; prior R.3E membership denial matrix |
 
 ## Acceptance mapping
