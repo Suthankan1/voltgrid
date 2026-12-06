@@ -32,16 +32,42 @@ class JwtTokenValidatorTests {
                                 "HmacSHA256")).build());
     }
 
-    private String createSignedJwt(String sub, String email, String iss, String aud, Instant exp, String secret, String orgId) throws Exception {
+    private String createSignedJwt(
+            String sub,
+            String email,
+            String iss,
+            String aud,
+            Instant exp,
+            String secret,
+            String orgId
+    ) throws Exception {
+        return createSignedJwt(sub, email, iss, aud, exp, secret, orgId, "Bearer", null);
+    }
+
+    private String createSignedJwt(
+            String sub,
+            String email,
+            String iss,
+            String aud,
+            Instant exp,
+            String secret,
+            String orgId,
+            String typ,
+            Instant notBefore
+    ) throws Exception {
         JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder()
                 .subject(sub)
                 .claim("email", email)
-                .claim("typ", "Bearer")
+                .claim("typ", typ)
                 .issuer(iss)
                 .audience(aud)
                 .claim("roles", List.of("OPERATOR", "ORG_ADMIN"))
                 .expirationTime(Date.from(exp))
                 .issueTime(new Date());
+
+        if (notBefore != null) {
+            builder.notBeforeTime(Date.from(notBefore));
+        }
 
         if (orgId != null) {
             builder.claim("org_id", orgId);
@@ -161,5 +187,42 @@ class JwtTokenValidatorTests {
         // IAM-001 negative test: static bypass token must never be accepted
         var result = validator.validateAndExtract("voltgrid-dev-token", "org-test");
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void shouldRejectTokenBeforeNotBefore() throws Exception {
+        Instant futureExp = Instant.now().plusSeconds(3600);
+        Instant futureNbf = Instant.now().plusSeconds(600);
+        String token = createSignedJwt(
+                "user-123",
+                "operator@voltgrid.lk",
+                ISSUER,
+                AUDIENCE,
+                futureExp,
+                TEST_SECRET,
+                "org-ceylon-01",
+                "Bearer",
+                futureNbf
+        );
+
+        assertThat(validator.validateAndExtract(token, "org-ceylon-01")).isEmpty();
+    }
+
+    @Test
+    void shouldRejectTokenWithWrongTyp() throws Exception {
+        Instant futureExp = Instant.now().plusSeconds(3600);
+        String token = createSignedJwt(
+                "user-123",
+                "operator@voltgrid.lk",
+                ISSUER,
+                AUDIENCE,
+                futureExp,
+                TEST_SECRET,
+                "org-ceylon-01",
+                "ID",
+                null
+        );
+
+        assertThat(validator.validateAndExtract(token, "org-ceylon-01")).isEmpty();
     }
 }
