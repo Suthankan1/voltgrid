@@ -16,7 +16,7 @@ Reconcile PRs #488–#513, later merges and [audit evidence](../../audit/current
 
 ## Batch 006 / Batch 007 ledger reconciliation (2026-12-06)
 
-Exclusive-writer update of [TASKS.csv](TASKS.csv) / [CHECKPOINT.md](CHECKPOINT.md) after Batch 006 merges (#1181, #1184–#1186) and Batch 007 ENG-202-01…08 merges (#1187–#1194). ENG-202-09…14 tips #1195–#1200 are recorded as **VERIFIED** (CI+Codex freeze) pending owner merge; validator forbids more than one `PR_OPEN` row. Per-task evidence remains under [audit evidence](../../audit/current-head/evidence/) (`ENG-201-*`, `ENG-202-*`, `X-REPO-003*`, `X-REPO-004*`). External MFA/recovery/human accessibility/production IdP rows stay open per ENG-202-14. Do not treat this ledger update as production readiness.
+Exclusive-writer update of [TASKS.csv](TASKS.csv) / [CHECKPOINT.md](CHECKPOINT.md) after Batch 006 merges (#1181, #1184–#1186) and Batch 007 ENG-202-01…08 merges (#1187–#1194). ENG-202-09…14 tips #1195–#1200 are recorded as **VERIFIED** (CI+Codex freeze) pending owner merge; validator forbids more than one `PR_OPEN` row. `verified_sha` is the evidenced tested tip; GitHub merge commits are stored in `implementation_sha` for MERGED rows (not substituted as the tested revision). Per-task evidence remains under [audit evidence](../../audit/current-head/evidence/) (`ENG-201-*`, `ENG-202-*`, `X-REPO-003*`, `X-REPO-004*`). External MFA/recovery/human accessibility/production IdP rows stay open per ENG-202-14. Do not treat this ledger update as production readiness.
 
 ## Delivery and repository reconciliation
 

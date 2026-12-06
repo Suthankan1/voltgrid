@@ -75,7 +75,7 @@ Batch 005 complete (historical tips above).
 | 13 | #590 | ENG-202-13 | [#1199](https://github.com/Suthankan1/voltgrid/pull/1199) | tip `8e33d37fe9ff5676d7854c595e2b79c16c54e10d` | **VERIFIED / freeze** |
 | 14 | #591 | ENG-202-14 | [#1200](https://github.com/Suthankan1/voltgrid/pull/1200) | tip `c4e2f8b4d78c3d3e7c7ecb6390b63d15e4e12b97` | **VERIFIED / freeze** |
 
-Batch 006 software complete on main. Batch 007 software delivery complete; owner merges #1195–#1200; MFA/recovery/human a11y/production IdP remain [external](../../programme/recovery-2026-12-02/13-human-and-external-gates.md).
+Ledger `verified_sha` holds the evidenced tested tip (not the GitHub merge commit); merge SHAs are in `implementation_sha` for MERGED rows. Batch 006 software complete on main. Batch 007 software delivery complete; owner merges #1195–#1200; MFA/recovery/human a11y/production IdP remain [external](../../programme/recovery-2026-12-02/13-human-and-external-gates.md).
 
 ## Batch 004 delivery checkpoint (historical — MERGED)
 
