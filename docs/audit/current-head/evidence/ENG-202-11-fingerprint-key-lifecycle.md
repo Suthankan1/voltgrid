@@ -4,7 +4,8 @@
 | --- | --- |
 | Task | `ENG-202-11` / #588 |
 | Parent | #4 |
-| Candidate base | `7809cff0fe9413446d93f0ca8fcad63af152d75c` (+ this PR tip) |
+| Tested SHA | `0147e7abb4025ffadfba87f524ab9966c4d220d1` (signed) |
+| Candidate base | `7809cff0fe9413446d93f0ca8fcad63af152d75c` |
 | Source of truth | `TokenFingerprintService`, `AuthorizationDecisionService` migration path |
 
 ## Acceptance mapping
