@@ -26,9 +26,11 @@ cd services/station-service
 ./mvnw -Dtest=StationRegistrationTransactionIntegrationTests,StationRegistrationServiceTests test
 ```
 
-New IT forces later SUCCESS audit failure via temporary CHECK on `administrative_audit_events`, asserts zero station/audit rows, drops constraint, retries, asserts single OFFLINE station + single SUCCESS audit with org ownership.
+New IT drives the production GraphQL `registerStation` mutation (Spring-proxied `StationGraphQlController.registerStation` `@Transactional` boundary) via `HttpGraphQlTester`. Forces later SUCCESS audit failure with a temporary CHECK on `administrative_audit_events`, asserts zero station/audit rows, drops constraint, retries the mutation, asserts single OFFLINE station + single SUCCESS audit with org ownership.
+
+Codex P2 addressed: no test-created outer `TransactionTemplate` composing register+audit manually.
 
 ## Limitations
 
-- Shared tracker deferred to exclusive writer #1181.
-- GraphQL HTTP path not re-driven end-to-end in this IT; composition mirrors controller ordering with the same transactional beans.
+- Shared tracker deferred to exclusive writer / post-merge reconciliation.
+- Temporary CHECK uses unique per-run station IDs (audit table is append-only).

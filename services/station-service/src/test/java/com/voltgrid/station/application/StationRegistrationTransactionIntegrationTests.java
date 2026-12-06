@@ -1,25 +1,28 @@
 package com.voltgrid.station.application;
 
-import com.voltgrid.station.application.security.AdministrativeAuditService;
+import com.voltgrid.station.api.security.SecurityContext;
+import com.voltgrid.station.domain.security.AuthenticatedUser;
 import com.voltgrid.station.support.PostgresTestConfiguration;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.graphql.test.tester.HttpGraphQlTester;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.test.web.servlet.client.MockMvcWebTestClient;
+import org.springframework.web.context.WebApplicationContext;
 
-import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * ENG-201-07: prove registration + later related SUCCESS audit share one transaction —
- * a forced later-write failure rolls back the station row; retry then succeeds cleanly.
+ * ENG-201-07: exercise the production {@code StationGraphQlController.registerStation}
+ * {@code @Transactional} boundary — a forced later SUCCESS-audit failure must roll back
+ * the station insert; retry after clearing the fault succeeds without partial leftovers.
  */
 @SpringBootTest(properties = {
         "voltgrid.security.require-auth=false",
@@ -32,17 +35,12 @@ class StationRegistrationTransactionIntegrationTests {
     private static final String ROLLBACK_CONSTRAINT = "chk_test_reject_registration_audit";
 
     @Autowired
-    private StationRegistrationService registrationService;
-
-    @Autowired
-    private AdministrativeAuditService auditService;
+    private WebApplicationContext webApplicationContext;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    @Autowired
-    private PlatformTransactionManager transactionManager;
-
+    private HttpGraphQlTester graphQlTester;
     private String organizationId;
     private String rollbackStationId;
     private String commitStationId;
@@ -64,6 +62,35 @@ class StationRegistrationTransactionIntegrationTests {
                 "INSERT INTO organizations (id, name) VALUES (?, 'Registration TX org')",
                 organizationId
         );
+        jdbcTemplate.update(
+                """
+                INSERT INTO organization_memberships (id, organization_id, user_id, user_email, role)
+                VALUES (?, ?, 'reg-tx-owner', 'reg-tx-owner@example.test', 'ORG_OWNER')
+                """,
+                UUID.randomUUID().toString(),
+                organizationId
+        );
+
+        var client = MockMvcWebTestClient.bindToApplicationContext(webApplicationContext)
+                .configureClient()
+                .baseUrl("/graphql")
+                .build();
+        graphQlTester = HttpGraphQlTester.create(client);
+        SecurityContext.set(new AuthenticatedUser(
+                "reg-tx-owner",
+                "reg-tx-owner@example.test",
+                Set.of(),
+                organizationId
+        ));
+    }
+
+    @AfterEach
+    void clearIdentity() {
+        SecurityContext.clear();
+        jdbcTemplate.execute(
+                "ALTER TABLE administrative_audit_events DROP CONSTRAINT IF EXISTS "
+                        + ROLLBACK_CONSTRAINT
+        );
     }
 
     @Test
@@ -74,38 +101,27 @@ class StationRegistrationTransactionIntegrationTests {
                         + " CHECK (resource_id <> '" + rollbackStationId + "')"
         );
 
-        var tx = new TransactionTemplate(transactionManager);
-        try {
-            assertThatThrownBy(() -> tx.executeWithoutResult(status -> {
-                registrationService.register(
-                        rollbackStationId,
-                        "Rollback Station",
-                        organizationId,
-                        null
-                );
-                // Mirrors GraphQL registerStation: station insert then SUCCESS audit.
-                auditService.recordEvent(
-                        "STATION_REGISTERED",
-                        "tester",
-                        "USER",
-                        organizationId,
-                        "STATION",
-                        rollbackStationId,
-                        "REGISTER",
-                        "SUCCESS",
-                        null,
-                        AdministrativeAuditService.metadata(Map.of("stationId", rollbackStationId))
-                );
-            })).isInstanceOf(RuntimeException.class);
+        graphQlTester.document("""
+                        mutation($id: ID!, $name: String!, $organizationId: ID!) {
+                            registerStation(input: {
+                                id: $id
+                                name: $name
+                                organizationId: $organizationId
+                            }) {
+                                id
+                                status
+                            }
+                        }
+                        """)
+                .variable("id", rollbackStationId)
+                .variable("name", "Rollback Station")
+                .variable("organizationId", organizationId)
+                .execute()
+                .errors()
+                .satisfy(errors -> assertThat(errors).isNotEmpty());
 
-            assertThat(stationCount(rollbackStationId)).isZero();
-            assertThat(auditCount(rollbackStationId)).isZero();
-        } finally {
-            jdbcTemplate.execute(
-                    "ALTER TABLE administrative_audit_events DROP CONSTRAINT IF EXISTS "
-                            + ROLLBACK_CONSTRAINT
-            );
-        }
+        assertThat(stationCount(rollbackStationId)).isZero();
+        assertThat(auditCount(rollbackStationId)).isZero();
     }
 
     @Test
@@ -116,59 +132,53 @@ class StationRegistrationTransactionIntegrationTests {
                         + " CHECK (resource_id <> '" + commitStationId + "')"
         );
 
-        var tx = new TransactionTemplate(transactionManager);
-        try {
-            assertThatThrownBy(() -> tx.executeWithoutResult(status -> {
-                registrationService.register(
-                        commitStationId,
-                        "Commit Station",
-                        organizationId,
-                        null
-                );
-                auditService.recordEvent(
-                        "STATION_REGISTERED",
-                        "tester",
-                        "USER",
-                        organizationId,
-                        "STATION",
-                        commitStationId,
-                        "REGISTER",
-                        "SUCCESS",
-                        null,
-                        AdministrativeAuditService.metadata(Map.of("stationId", commitStationId))
-                );
-            })).isInstanceOf(RuntimeException.class);
+        graphQlTester.document("""
+                        mutation($id: ID!, $name: String!, $organizationId: ID!) {
+                            registerStation(input: {
+                                id: $id
+                                name: $name
+                                organizationId: $organizationId
+                            }) {
+                                id
+                                status
+                            }
+                        }
+                        """)
+                .variable("id", commitStationId)
+                .variable("name", "Commit Station")
+                .variable("organizationId", organizationId)
+                .execute()
+                .errors()
+                .satisfy(errors -> assertThat(errors).isNotEmpty());
 
-            assertThat(stationCount(commitStationId)).isZero();
-            assertThat(auditCount(commitStationId)).isZero();
-        } finally {
-            jdbcTemplate.execute(
-                    "ALTER TABLE administrative_audit_events DROP CONSTRAINT IF EXISTS "
-                            + ROLLBACK_CONSTRAINT
-            );
-        }
+        assertThat(stationCount(commitStationId)).isZero();
+        assertThat(auditCount(commitStationId)).isZero();
 
-        tx.executeWithoutResult(status -> {
-            var station = registrationService.register(
-                    commitStationId,
-                    "Commit Station",
-                    organizationId,
-                    null
-            );
-            assertThat(station.id()).isEqualTo(commitStationId);
-            auditService.recordEvent(
-                    "STATION_REGISTERED",
-                    "tester",
-                    "USER",
-                    organizationId,
-                    "STATION",
-                    commitStationId,
-                    "REGISTER",
-                    "SUCCESS",
-                    null,
-                    AdministrativeAuditService.metadata(Map.of("stationId", commitStationId))
-            );
-        });
+        jdbcTemplate.execute(
+                "ALTER TABLE administrative_audit_events DROP CONSTRAINT IF EXISTS "
+                        + ROLLBACK_CONSTRAINT
+        );
+
+        graphQlTester.document("""
+                        mutation($id: ID!, $name: String!, $organizationId: ID!) {
+                            registerStation(input: {
+                                id: $id
+                                name: $name
+                                organizationId: $organizationId
+                            }) {
+                                id
+                                status
+                                organizationId
+                            }
+                        }
+                        """)
+                .variable("id", commitStationId)
+                .variable("name", "Commit Station")
+                .variable("organizationId", organizationId)
+                .execute()
+                .path("registerStation.id").entity(String.class).isEqualTo(commitStationId)
+                .path("registerStation.status").entity(String.class).isEqualTo("OFFLINE")
+                .path("registerStation.organizationId").entity(String.class).isEqualTo(organizationId);
 
         assertThat(stationCount(commitStationId)).isEqualTo(1L);
         assertThat(auditCount(commitStationId)).isEqualTo(1L);
@@ -182,6 +192,14 @@ class StationRegistrationTransactionIntegrationTests {
                 String.class,
                 commitStationId
         )).isEqualTo(organizationId);
+        assertThat(jdbcTemplate.queryForObject(
+                """
+                SELECT outcome FROM administrative_audit_events
+                WHERE resource_id = ? AND event_type = 'STATION_REGISTERED'
+                """,
+                String.class,
+                commitStationId
+        )).isEqualTo("SUCCESS");
     }
 
     private long stationCount(String stationId) {
