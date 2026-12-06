@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -1653,5 +1654,68 @@ class OcppMessageProcessorTests {
         assertThat(json.get(0).intValue()).isEqualTo(4);
         assertThat(json.get(1).stringValue()).isEqualTo("tx-max-int");
         assertThat(json.get(2).stringValue()).isEqualTo("FormatViolation");
+    }
+
+    @Test
+    void shouldRejectTransactionEventWithMissingSeqNo() {
+        var response = processor.process(
+                "STATION-003",
+                """
+                [
+                  2,
+                  "tx-missing-seq",
+                  "TransactionEvent",
+                  {
+                    "eventType": "Started",
+                    "timestamp": "2026-09-08T10:30:00Z",
+                    "triggerReason": "CablePluggedIn",
+                    "transactionInfo": {
+                      "transactionId": "TX-001"
+                    },
+                    "evse": {
+                      "id": 1,
+                      "connectorId": 1
+                    }
+                  }
+                ]
+                """
+        );
+
+        var json = jsonMapper.readTree(response);
+        assertThat(json.get(0).intValue()).isEqualTo(4);
+        assertThat(json.get(1).stringValue()).isEqualTo("tx-missing-seq");
+        assertThat(json.get(2).stringValue()).isEqualTo("FormatViolation");
+        verifyNoInteractions(transactionService);
+    }
+
+    @Test
+    void shouldRejectTransactionEventWithNonNumericSeqNo() {
+        // Wrong JSON numeric type fails closed at payload parse before mutation.
+        assertThatThrownBy(() -> processor.process(
+                "STATION-003",
+                """
+                [
+                  2,
+                  "tx-string-seq",
+                  "TransactionEvent",
+                  {
+                    "eventType": "Started",
+                    "timestamp": "2026-09-08T10:30:00Z",
+                    "triggerReason": "CablePluggedIn",
+                    "seqNo": "not-a-number",
+                    "transactionInfo": {
+                      "transactionId": "TX-001"
+                    },
+                    "evse": {
+                      "id": 1,
+                      "connectorId": 1
+                    }
+                  }
+                ]
+                """
+        ))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Invalid OCPP JSON");
+        verifyNoInteractions(transactionService);
     }
 }

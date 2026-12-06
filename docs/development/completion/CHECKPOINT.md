@@ -10,10 +10,10 @@
 | --- | --- |
 | Active batch | Batch 006 (X-REPO-003…ENG-201-08 / #568–#577) |
 | Latest completed task (technical) | X-REPO-002 (#567) — merged via Batch 005 |
-| Active task / branch / PR | X-REPO-004 (#569) grouped with X-REPO-003 (#568) on `cursor/b006-repo-ownership-markers-fd24` (PR pending) |
+| Active task / branch / PR | ENG-201-03 (#572) Group B on `cursor/b006-eng-201-reconcile-bounds-fd24` stacked on [#1181](https://github.com/Suthankan1/voltgrid/pull/1181) |
 | Verified cumulative candidate | Audited main `92ae26d3e81b3fb4468ea0365a5b9d1817d961e6` / tree `1f00bdd8…` for Group A inventories |
-| Exact next dependency-ready task | Finish Group A PR CI+Codex; then Group B ENG-201-01…03 (#570–#572). Do **not** claim Batch 006 complete. |
-| Open delivery PRs (merge order) | Group A pending open. Owner: defer merges until sprint freeze handoff. |
+| Exact next dependency-ready task | Freeze Group B after CI+Codex; then Group C ENG-201-04…06. Usage not exposed — stop at reserve before 2026-12-07 22:00 Asia/Colombo. |
+| Open delivery PRs (merge order) | Frozen merge-ready: [#1181](https://github.com/Suthankan1/voltgrid/pull/1181) (Group A). Group B pending open (stack on #1181). Owner: defer merges until sprint freeze. |
 | Owner merge method | Prefer native GitHub stack when linked; otherwise ordinary merge commits bottom-up. Never squash cumulative layers. |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
 | Cloud environment | VoltGrid Development; Build identifier **not exposed**. Usage **not exposed** — conservative groups + reserve before 2026-12-07 22:00 Asia/Colombo planning cutoff. Java 25, Node v22.23.4 / pnpm 10.33.4, Docker up, OpenSSL 3.0.13 ([B-OPENSSL-TLS](BLOCKERS.md)), Terraform CLI absent. Preserve untracked `apps/driver-web/AGENTS.md`. |

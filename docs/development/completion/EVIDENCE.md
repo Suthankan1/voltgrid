@@ -391,3 +391,16 @@ Audited main `92ae26d3…` / tree `1f00bdd8…`; **2936** tracked paths assigned
 ## Batch 006 X-REPO-004 unfinished markers
 
 Same audited main; **678** hits dispositioned (historical 251 / test_fixture 349 / intentional_disabled 78 / active_gap 0 / unresolved 0). Register SHA-256 `2740b22d…`. Evidence: [X-REPO-004-unfinished-markers.md](../../audit/current-head/evidence/X-REPO-004-unfinished-markers.md).
+
+## Batch 006 ENG-201-01 VG-201 reconciliation
+
+Current-main disposition of BUG-001–BUG-011 / SEC-006 / DATA-001/003 vs `docs/audit/verification/vg-201/`. BUG-001 fail-closed `UNBOUNDED_SEQUENCE_GAP` verified. Evidence: [ENG-201-01-vg201-reconciliation.md](../../audit/current-head/evidence/ENG-201-01-vg201-reconciliation.md).
+
+## Batch 006 ENG-201-02 OCPP sequence bounds
+
+Ingress cap `0..1_000_000`; negative/max+1/MAX_INT/missing/non-numeric covered. OcppMessageProcessorTests 34/34. Evidence: [ENG-201-02-ocpp-sequence-bounds.md](../../audit/current-head/evidence/ENG-201-02-ocpp-sequence-bounds.md).
+
+## Batch 006 ENG-201-03 completeness bounds
+
+`MAX_ENUMERATED_MISSING=10000` → `UNBOUNDED_SEQUENCE_GAP`. Completeness tests 12/12. Evidence: [ENG-201-03-completeness-bounds.md](../../audit/current-head/evidence/ENG-201-03-completeness-bounds.md).
+
