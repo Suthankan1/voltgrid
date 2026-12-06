@@ -1,0 +1,12 @@
+category,count,review_method
+binary_asset,17,"Record size, format and provenance; do not decompile. Visual/brand assets reviewed for licensing and unintended embedded metadata only."
+build_output,0,"Must not be tracked. If found, delete from git and ignore. Review method: confirm .gitignore and absence from ls-files."
+generated_source,0,"Regenerate and diff; review generator inputs and templates, not emitted noise. Fail if generated files are edited by hand without regenerating."
+lockfile,2,Diff lockfile intentionally; verify package manager install uses frozen lock; never treat as hand-authored source. Review via dependency advisories / pnpm audit / Maven enforcer — not line-by-line business logic.
+operational_ddl,2,"Production/app-owned schema applied as migration role (e.g. ADR 0018 browser-session store). Review grants, migration/runtime separation, upgrade and restore the same way as Flyway service migrations — not as test fixtures."
+operational_maintenance_sql,2,"Offline/upgrade maintenance scripts against a real service database. Review destructiveness, ordering, runbook linkage and whether they preserve or rewrite production data; not fixture SQL."
+script,13,"Read as first-party automation; check for untrusted interpolation, credentials and destructive defaults. Executable bits and CI call sites matter."
+sql_fixture_or_init,4,"Isolated test/local bootstrap SQL only (integration-tests, infrastructure/local). Must not be mistaken for production migrations."
+sql_migration,92,"Forward-only Flyway review; check grants, idempotency and data preservation. Not application business logic."
+test_fixture,3,Review for secrets and over-broad corpus; assert fixtures stay isolated from production paths.
+vendored,0,Identify upstream identity and version; prefer lockfiles/package managers over checked-in trees. Review only local patches; do not treat upstream copies as first-party source.
