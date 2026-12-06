@@ -1,0 +1,15 @@
+module,owner_kind,file_count,boundary
+services/station-service,service,1083,"Station connectivity, OCPP 2.0.1, transactions, meters, commands, authoritative station state"
+docs,docs,742,"Programme, ADR, audit and completion documentation"
+apps/operator-web,app,489,Operator web experience (Next.js)
+services/operations-service,service,255,"Operational projections, bounded queries, Operations GraphQL"
+apps/driver-web,app,129,Driver web experience (Next.js)
+tests,tests,84,Repository infrastructure / workflow / security fixtures
+services/authorization-service,service,63,Charging-token authorization and credential lifecycle
+infrastructure,infra,29,"Reproducible infrastructure (compose, terraform, postgresql, local)"
+integration-tests,tests,25,Cross-process integration fixtures and verifiers
+.github,ci,18,"CI workflows, Actions scripts, PR template, Dependabot"
+root,root,10,"Repository root config, compose, security/readme/agents"
+observability,infra,6,Instrumentation dashboards/alerts/exporters
+apps/shared-auth,app,2,Server-side authentication/session shared library (ADR 0018)
+contracts,contracts,1,Shared protocol contracts (proto/gRPC/event schemas)

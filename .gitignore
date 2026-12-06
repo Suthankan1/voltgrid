@@ -48,3 +48,5 @@ override.tf.json
 tfplan
 # Local Trivy DB cache for VG-206 controlled gate evidence
 .cache/trivy-vg206-gate/
+__pycache__/
+*.py[cod]
