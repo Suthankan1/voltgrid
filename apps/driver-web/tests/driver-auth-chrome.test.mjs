@@ -91,7 +91,16 @@ test("login destinations round-trip only supported application pages", () => {
   assert.equal(new URL(gate.signInHref, "https://voltgrid.test").searchParams.get("returnTo"), "/history");
   assert.equal(chrome.driverReturnPath("/history"), "/history");
   assert.equal(chrome.driverReturnPath("/quote"), "/quote");
-  for (const path of ["/unknown", "/api/auth/login", undefined]) {
+  for (const path of [
+    "/unknown",
+    "/api/auth/login",
+    undefined,
+    "//evil.example.test",
+    "https://evil.example.test",
+    "/\\evil",
+    "/history/../admin",
+    "%2F%2Fevil.example.test",
+  ]) {
     assert.equal(chrome.driverReturnPath(path), "/discover");
   }
 });

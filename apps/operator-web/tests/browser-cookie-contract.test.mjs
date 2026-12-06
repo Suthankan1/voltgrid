@@ -35,7 +35,25 @@ test("HTTPS operator cookies are host-only and logout expires the cookie on the 
     });
   }
 
+  const { sameOrigin } = await import("../src/lib/auth.ts");
   const { POST: logout } = await import("../src/app/api/auth/logout/route.ts");
+
+  assert.equal(sameOrigin(new Request("https://console.example.test/api/auth/logout", {
+    headers: { origin: "https://console.example.test" },
+  })), true);
+  assert.equal(sameOrigin(new Request("https://console.example.test/api/auth/logout", {
+    headers: { origin: "https://evil.example.test" },
+  })), false);
+  assert.equal(sameOrigin(new Request("https://console.example.test/api/auth/logout")), false);
+
+  const denied = await logout(new NextRequest("https://console.example.test/api/auth/logout", {
+    method: "POST",
+    headers: { origin: "https://evil.example.test" },
+  }));
+  assert.equal(denied.status, 403);
+  assert.equal(denied.headers.get("cache-control"), "private, no-store");
+  assert.equal(denied.headers.get("set-cookie"), null);
+
   const response = await logout(new NextRequest("https://console.example.test/api/auth/logout", {
     method: "POST",
     headers: { origin: "https://console.example.test" },

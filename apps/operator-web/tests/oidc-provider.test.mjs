@@ -604,6 +604,44 @@ test("BFF OIDC provider acceptance", { timeout: 30_000 }, async t => {
       });
     }
 
+    await t.test("R.3D refresh rotation rejects replay of the prior refresh token", async () => {
+      const id = await signIn();
+      const session = sessions.get(id);
+      session.tokenExpiresAt = Date.now() - 1;
+      session.refreshToken = "fixture-refresh-initial";
+      const seen = [];
+      refreshExchange = async (token, response) => {
+        seen.push(token);
+        if (token === "fixture-refresh-initial" && seen.filter(value => value === token).length === 1) {
+          expectedAccessToken = await mint({ org_id: "fixture-org", name: "Rotated operator" }, key);
+          response.writeHead(200).end(JSON.stringify({
+            token_type: "Bearer",
+            access_token: expectedAccessToken,
+            refresh_token: "fixture-refresh-rotated",
+          }));
+          return;
+        }
+        response.writeHead(400).end(JSON.stringify({ error: "invalid_grant" }));
+      };
+      try {
+        const first = await resolveSession(id);
+        assert.equal(first.isAuthenticated, true);
+        assert.equal(first.token, expectedAccessToken);
+        assert.equal(session.refreshToken, "fixture-refresh-rotated");
+        assert.deepEqual(seen, ["fixture-refresh-initial"]);
+
+        // Stale/replayed prior refresh token must fail closed and clear the session.
+        session.tokenExpiresAt = Date.now() - 1;
+        session.refreshToken = "fixture-refresh-initial";
+        assert.equal((await resolveSession(id)).isAuthenticated, false);
+        assert.deepEqual(seen, ["fixture-refresh-initial", "fixture-refresh-initial"]);
+        assert.equal(sessions.get(id), undefined);
+      } finally {
+        refreshExchange = undefined;
+        sessions.delete(id);
+      }
+    });
+
     await t.test("R.3D a delayed organization response cannot overwrite a refreshed session", async () => {
       const id = await signIn();
       const session = sessions.get(id);
