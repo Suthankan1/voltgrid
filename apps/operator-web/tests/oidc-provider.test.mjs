@@ -27,6 +27,7 @@ test("BFF OIDC provider acceptance", { timeout: 30_000 }, async t => {
   let exchange;
   const revocations = [];
   let organizationStatus = 200;
+  let organizationRole = "SUPPORT";
   let switchOrganization;
   let organizationRequests = 0;
   let expectedAccessToken;
@@ -66,7 +67,7 @@ test("BFF OIDC provider acceptance", { timeout: 30_000 }, async t => {
         return;
       }
       response.writeHead(organizationStatus).end(JSON.stringify({
-        organizationId: "fixture-org", role: "SUPPORT",
+        organizationId: "fixture-org", role: organizationRole,
       }));
     } else {
       response.writeHead(404).end("{}");
@@ -282,7 +283,7 @@ test("BFF OIDC provider acceptance", { timeout: 30_000 }, async t => {
     const { GET: callback } = await import("../src/app/api/auth/callback/route.ts");
     const { POST: logout } = await import("../src/app/api/auth/logout/route.ts");
     const { POST: switchRoute } = await import("../src/app/api/auth/switch-org/route.ts");
-    const { logins, resolveSession, sessions } = await import("../src/lib/auth.ts");
+    const { logins, resolveActiveSession, resolveSession, sessions } = await import("../src/lib/auth.ts");
     const createSession = t.mock.method(sessions, "create");
     const { oidc } = await import("../src/lib/oidc.ts");
     const key = replacement;
@@ -712,6 +713,31 @@ test("BFF OIDC provider acceptance", { timeout: 30_000 }, async t => {
         release.resolve();
         switchOrganization = undefined;
         refreshExchange = undefined;
+        sessions.delete(id);
+      }
+    });
+
+    await t.test("R.3E active session reflects role downgrade and clears on membership revocation", async () => {
+      const id = await signIn();
+      organizationRole = "OWNER";
+      const elevated = await resolveActiveSession(id);
+      assert.equal(elevated.isAuthenticated, true);
+      assert.deepEqual(elevated.user.roles, ["OWNER"]);
+      assert.equal(sessions.get(id).user.roles[0], "SUPPORT");
+
+      organizationRole = "SUPPORT";
+      const downgraded = await resolveActiveSession(id);
+      assert.equal(downgraded.isAuthenticated, true);
+      assert.deepEqual(downgraded.user.roles, ["SUPPORT"]);
+
+      organizationStatus = 403;
+      try {
+        assert.equal((await resolveActiveSession(id)).isAuthenticated, false);
+        assert.equal(sessions.get(id), undefined);
+        assert.equal((await resolveActiveSession(id)).isAuthenticated, false);
+      } finally {
+        organizationStatus = 200;
+        organizationRole = "SUPPORT";
         sessions.delete(id);
       }
     });
