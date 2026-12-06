@@ -1,0 +1,32 @@
+from_module,to_module,relation
+services/station-service,contracts,consumes OCPP/event protobuf contracts
+services/authorization-service,contracts,consumes shared auth/token contracts where published
+services/operations-service,contracts,consumes shared event/query contracts
+services/operations-service,services/station-service,projects station outbox/Kafka events into operational views
+services/station-service,services/authorization-service,authorizes charging tokens via authorization-service
+apps/driver-web,apps/shared-auth,BFF session/OIDC helpers
+apps/operator-web,apps/shared-auth,BFF session/OIDC helpers
+apps/driver-web,services/operations-service,driver GraphQL/API reads (server-side)
+apps/operator-web,services/operations-service,operator GraphQL/API reads/mutations
+apps/shared-auth,infrastructure,PostgreSQL browser-session store DDL/roles (ADR 0018)
+services/station-service,infrastructure,local/compose Postgres/Kafka/TLS fixtures
+services/operations-service,infrastructure,local/compose Postgres/Kafka fixtures
+services/authorization-service,infrastructure,local/compose Postgres fixtures
+observability,services/station-service,scrapes/exports station metrics
+observability,services/operations-service,scrapes/exports operations metrics
+observability,services/authorization-service,scrapes/exports authorization metrics
+integration-tests,services/station-service,cross-process station protocol fixtures
+integration-tests,services/operations-service,cross-process operations fixtures
+integration-tests,services/authorization-service,cross-process authorization fixtures
+integration-tests,apps/shared-auth,browser-session store integration
+integration-tests,infrastructure,compose/network fixtures
+tests,.github,workflow/actionlint/branch-name fixtures
+tests,infrastructure,infra script fixtures
+.github,apps/driver-web,CI builds/tests driver-web
+.github,apps/operator-web,CI builds/tests operator-web
+.github,services/station-service,CI Maven station jobs
+.github,services/operations-service,CI Maven operations jobs
+.github,services/authorization-service,CI Maven authorization jobs
+docs,root,documents repository policy and product scope
+services/authorization-service,services/station-service,Maven dependency artifactId=spring-boot-starter-parent via services/authorization-service/pom.xml
+services/operations-service,services/station-service,Maven dependency artifactId=spring-boot-starter-parent via services/operations-service/pom.xml
