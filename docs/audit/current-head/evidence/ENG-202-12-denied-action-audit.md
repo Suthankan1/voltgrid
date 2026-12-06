@@ -4,7 +4,8 @@
 | --- | --- |
 | Task | `ENG-202-12` / #589 |
 | Parent | #4 |
-| Candidate base | `7809cff0fe9413446d93f0ca8fcad63af152d75c` (+ this PR tip) |
+| Tested SHA | `ba53aedf97b8f8b6ce07cf8061bf5653a4dbff13` (signed) |
+| Candidate base | `7809cff0fe9413446d93f0ca8fcad63af152d75c` |
 | Credit | VG-202 SEC-04 `07-denied-action-audit-production-paths.md`; Ops inventory `13-operations-denied-audit-inventory.md` |
 
 ## Acceptance mapping
