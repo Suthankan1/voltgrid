@@ -1,8 +1,8 @@
 # ENG-201-02 — OCPP sequence-number bounds
 
-**Task:** ENG-201-02 / [#571](https://github.com/Suthankan1/voltgrid/issues/571)  
-**Observation UTC:** 2026-12-06T05:50:00Z  
-**Audited main / candidate base:** `92ae26d3e81b3fb4468ea0365a5b9d1817d961e6` (+ Group B tip)  
+**Task:** ENG-201-02 / [#571](https://github.com/Suthankan1/voltgrid/issues/571)
+**Observation UTC:** 2026-12-06T05:50:00Z
+**Audited main / candidate base:** `92ae26d3e81b3fb4468ea0365a5b9d1817d961e6` (+ Group B tip)
 
 ## Acceptance
 

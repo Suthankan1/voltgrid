@@ -1,8 +1,8 @@
 # ENG-201-03 — Transaction-completeness loop termination
 
-**Task:** ENG-201-03 / [#572](https://github.com/Suthankan1/voltgrid/issues/572)  
-**Observation UTC:** 2026-12-06T05:50:00Z  
-**Audited main:** `92ae26d3e81b3fb4468ea0365a5b9d1817d961e6`  
+**Task:** ENG-201-03 / [#572](https://github.com/Suthankan1/voltgrid/issues/572)
+**Observation UTC:** 2026-12-06T05:50:00Z
+**Audited main:** `92ae26d3e81b3fb4468ea0365a5b9d1817d961e6`
 
 ## Acceptance
 
