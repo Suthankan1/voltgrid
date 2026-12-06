@@ -4,7 +4,8 @@
 | --- | --- |
 | Task | `ENG-202-10` / #587 |
 | Parent | #4 |
-| Candidate base | `7809cff0fe9413446d93f0ca8fcad63af152d75c` (+ this PR tip) |
+| Tested SHA | `5c78354834653d6be2e3b8557299a2711f2e3d18` (signed) |
+| Candidate base | `7809cff0fe9413446d93f0ca8fcad63af152d75c` |
 | Credit | ADR 0005 / VG-202 `04-device-credentials-and-ocpp-security.md`; AUTH-01 token fingerprints (separate plane) |
 
 ## Acceptance mapping
