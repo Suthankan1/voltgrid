@@ -47,3 +47,7 @@ cd services/operations-service && ./mvnw -Dtest=KeycloakAccessTokenPolicyTests t
 - Station unit fixture uses HMAC decoder for isolations; production path is JWKS RS256 (Ops IT covers JWKS plane).
 - HTTP acceptance suites (`StationJwtHttpAcceptanceTests`, `OperationsJwtHttpAcceptanceTests`) remain complementary end-to-end evidence.
 - Shared tracker deferred.
+
+## Hosted CI note (transient)
+
+Post-#1186 tip CI saw unrelated Authorization Flow E2E failure (`Port 8082 was already in use`) and Authorization image scan Maven Central `429 Too Many Requests`. Classified transient infrastructure; re-triggered without product changes.
