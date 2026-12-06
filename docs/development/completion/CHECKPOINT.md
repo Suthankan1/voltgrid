@@ -2,23 +2,23 @@
 
 ## Live header (authoritative)
 
-**Observation time (UTC):** 2026-12-06T04:45:00Z
-**Observed `origin/main`:** `66f15b5976feedad65cdc80809922a3e44dc8cab` (owner ordinary merges through Batch 005 catch-up #1178 after tip #1179)
+**Observation time (UTC):** 2026-12-06T05:05:00Z
+**Observed `origin/main`:** `92ae26d3e81b3fb4468ea0365a5b9d1817d961e6` (Batch 005 closeout #1180 merged; Batch 006 started)
 **This SHA is a snapshot of main, not the hash of the commit that contains this file.**
 
 | Field | Current value |
 | --- | --- |
-| Active batch | Batch 005 (X-DOC-002…X-REPO-002 / #558–#567) |
-| Latest completed task (technical) | X-REPO-002 (#567) — [PR #1179](https://github.com/Suthankan1/voltgrid/pull/1179) tip `727254131a90f2fc8fdf5f6cdfce5dd3d16dd481` (49 CI green; Codex clean) |
-| Active task / branch / PR | **None** — Batch 005 tips merged; ledger closeout [#1180](https://github.com/Suthankan1/voltgrid/pull/1180) only |
-| Verified cumulative candidate | Ancestor tip of #1170 `102dc5b8…` includes #1169 ADR reconciliation |
-| Exact next dependency-ready task | **Batch 005 complete** — owner merge closeout [#1180](https://github.com/Suthankan1/voltgrid/pull/1180); do **not** start X-REPO-003/#568 / Batch 006 |
-| Open delivery PRs (merge order) | Merged: #1169–#1179 including catch-up [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) and tip [#1179](https://github.com/Suthankan1/voltgrid/pull/1179). Remaining: closeout [#1180](https://github.com/Suthankan1/voltgrid/pull/1180). |
-| Owner merge method | **Create a merge commit** only; do not squash/rebase the cumulative chain; do not merge later PRs first |
+| Active batch | Batch 006 (X-REPO-003…ENG-201-08 / #568–#577) |
+| Latest completed task (technical) | X-REPO-002 (#567) — merged via Batch 005 |
+| Active task / branch / PR | X-REPO-004 (#569) grouped with X-REPO-003 (#568) on `cursor/b006-repo-ownership-markers-fd24` (PR pending) |
+| Verified cumulative candidate | Audited main `92ae26d3e81b3fb4468ea0365a5b9d1817d961e6` / tree `1f00bdd8…` for Group A inventories |
+| Exact next dependency-ready task | Finish Group A PR CI+Codex; then Group B ENG-201-01…03 (#570–#572). Do **not** claim Batch 006 complete. |
+| Open delivery PRs (merge order) | Group A pending open. Owner: defer merges until sprint freeze handoff. |
+| Owner merge method | Prefer native GitHub stack when linked; otherwise ordinary merge commits bottom-up. Never squash cumulative layers. |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
-| Cloud environment | VoltGrid Development; Build identifier **not exposed** to the agent. Java 25, Node 26.14.0, pnpm 12.4.2, Docker 29.10.1, OpenSSL 3.0.13 ([B-OPENSSL-TLS](BLOCKERS.md)), Terraform CLI absent locally, actionlint present. Preserve untracked `apps/driver-web/AGENTS.md`. |
-| Effective main rules (read-only) | Ruleset `28591373` (`VoltGrid main verification`) **active** on `refs/heads/main`: deletion + non_fast_forward + pull_request + required_status_checks. Zero required approving reviews observed previously; reconcile with [REQUIRED-CHECKS.md](REQUIRED-CHECKS.md) / [B-GOV](BLOCKERS.md). |
-| Safe resume | `git fetch origin --prune && git rev-parse origin/main`; continue from latest green Batch 005 tip; never force-push; never push to main; never delete remote refs in this batch |
+| Cloud environment | VoltGrid Development; Build identifier **not exposed**. Usage **not exposed** — conservative groups + reserve before 2026-12-07 22:00 Asia/Colombo planning cutoff. Java 25, Node v22.23.4 / pnpm 10.33.4, Docker up, OpenSSL 3.0.13 ([B-OPENSSL-TLS](BLOCKERS.md)), Terraform CLI absent. Preserve untracked `apps/driver-web/AGENTS.md`. |
+| Effective main rules (read-only) | Ruleset `28591373` (`VoltGrid main verification`) **active** on `refs/heads/main`. Reconcile with [REQUIRED-CHECKS.md](REQUIRED-CHECKS.md) / [B-GOV](BLOCKERS.md). |
+| Safe resume | `git fetch origin --prune && git rev-parse origin/main`; continue Group A then ENG-201; never force-push; never push to main; never delete remote refs |
 
 ### Issue-state vs acceptance discrepancies (preserve both)
 
@@ -45,7 +45,7 @@
 | 09 | #566 | X-REPO-001 | [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) | merge `66f15b5976feedad65cdc80809922a3e44dc8cab` | **MERGED** ordinary merge |
 | 10 | #567 | X-REPO-002 | [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) | merge `2a2bc51caf25c9258318625d5a7b325f4e33f951` | **MERGED** ordinary merge |
 
-Stop after Batch 005 (#567). Do **not** start #568 / X-REPO-003 in this assignment.
+Batch 005 complete. Batch 006 Group A in progress (#568/#569). Continue while budget/gates permit; stop at reserve/cutoff.
 
 ## Batch 004 delivery checkpoint (historical — MERGED)
 
