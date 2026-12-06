@@ -20,8 +20,8 @@
 | BUG-001 completeness overflow | **Verified resolved** | `TransactionCompletenessService` `MAX_ENUMERATED_MISSING=10000` → `UNBOUNDED_SEQUENCE_GAP`; ingress `seqNo<=1_000_000`; unit tests | VG-201 / ENG-201-03 |
 | BUG-002 stale outbox | **Partially resolved** | `@Transactional` + outbox writer present; multi-instance fencing still open | ENG-201-04 / VG-204 #6 |
 | BUG-003 reconnect ownership | **Partially resolved** | Generation/session fencing present; multi-instance registry still open | ENG-201-05 / VG-204 #6 |
-| BUG-004 outbox poison pill | **Partially resolved** | Retry columns (V14 lineage) present; dead-letter/quarantine remains | VG-204 #6 / ENG-204 later |
-| BUG-005 unbounded GraphQL | **Partially resolved** | Station/Operations `PageBounds` / capped unpaginated paths exist; depth/complexity gates still tracked under VG-205 | VG-205 #7 |
+| BUG-004 outbox poison pill | **Verified resolved (engineering)** | `retry_count` + claim SQL excludes `retry_count >= 5`; `OutboxQuarantineReplayService` authorized replay; evidence `vg-204/10-outbox-retry-quarantine-replay.md` | VG-204 #6 (Refs; keep parent open) |
+| BUG-005 unbounded GraphQL | **Verified resolved (engineering)** | Station + Operations `GraphQlSecurityConfiguration` depth/complexity/alias instrumentation; evidence `vg-205/08-station-graphql-workload.md` | VG-205 #7 (Refs; keep parent open) |
 | BUG-006 outbox claim inversion | **Verified resolved (engineering)** | ADR 0017 + `docs/audit/verification/vg-204/08-same-aggregate-outbox-claim-ordering.md` | VG-204 #6 (Refs) |
 | BUG-007 port collision | **Verified resolved** | Prometheus `127.0.0.1:9091`, auth gRPC `127.0.0.1:9090` | VG-201 |
 | BUG-008 connector monotonicity | **Partially resolved / revisit** | Older timestamps rejected; equal-timestamp / tie contract under ENG-201-06 | ENG-201-06 / VG-205 |
@@ -36,6 +36,7 @@
 
 - Historical VG-201 text claimed observability still on `0.0.0.0` and operations projection still `VARCHAR(128)`. Those limitations are **stale** relative to audited main `92ae26d3…` and are corrected above.
 - BUG-004/005/006 are **in scope** for ENG-201-01 mapping even when owned by later milestones; they are dispositioned here with ownership pointers, not omitted.
+- BUG-004/005 were rechecked against executable implementations (quarantine/replay + GraphQL workload instrumentation) and existing VG-204/205 evidence; dispositions no longer claim those protections are outstanding.
 
 ## Commands
 
@@ -49,4 +50,4 @@ sed -n '1,20p' services/operations-service/src/main/resources/db/migration/V4__a
 ## Limits
 
 - Does not close parent #3 or later milestone issues solely from this reconciliation.
-- BUG-005 “partially resolved” does not claim full GraphQL complexity gating; remaining work stays on VG-205 criteria.
+- Engineering-complete dispositions for BUG-004/005/006 do **not** auto-close parent milestones #6/#7/#3.
