@@ -4,7 +4,7 @@
 | --- | --- |
 | Task | `ENG-202-14` / #591 |
 | Parent | #4 (VG-202) |
-| Tested SHA | _(filled after signed commit)_ |
+| Tested SHA | `2f4410d851e6bc1541c289d1e88bd81443a6dc50` (signed) |
 | Candidate base | `7809cff0fe9413446d93f0ca8fcad63af152d75c` (`origin/main` after #1194) |
 | Classification | VERIFY → list only; no production code change; no fabricated approvals |
 | Credit | ADR 0001; parent #4 acceptance reconciliation; [`13-human-and-external-gates.md`](../../../programme/recovery-2026-12-02/13-human-and-external-gates.md); VG-202 identity architecture; ENG-202-01..13 software evidence |
