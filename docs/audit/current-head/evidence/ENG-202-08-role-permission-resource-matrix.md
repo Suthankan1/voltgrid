@@ -4,7 +4,8 @@
 | --- | --- |
 | Task | `ENG-202-08` / #585 |
 | Parent | #4 |
-| Candidate base | `d735ffdaa0e5892a85a9c727fc23af34b009e0b1` (+ this PR tip) |
+| Tested SHA | `474048742c973b6732c31f64175754d2a65fb94f` (signed) |
+| Candidate base | `d735ffdaa0e5892a85a9c727fc23af34b009e0b1` |
 | Sources of truth | `RolePermissions.java`, `Permission.java`, `Role.java` (Station); `OperationsPermission.java`, `OrganizationRole.java` (Operations) |
 | Credit | ADR 0004; AUD-NEW-001 Operations GraphQL permissions; HOST-01 `SITE_HOST` |
 
