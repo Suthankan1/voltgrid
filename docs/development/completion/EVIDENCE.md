@@ -386,7 +386,7 @@ Owner merged restacked [#1178](https://github.com/Suthankan1/voltgrid/pull/1178)
 
 ## Batch 006 X-REPO-003 module ownership map
 
-Audited main `92ae26d3…` / tree `1f00bdd8…`; **2936** tracked paths assigned to 14 modules; ownership SHA-256 `d6bbd714…`; 29 dependency edges; drift vs X-REPO-001: +29 added, 12 blob-changed, 0 removed. Evidence: [X-REPO-003-module-ownership-map.md](../../audit/current-head/evidence/X-REPO-003-module-ownership-map.md).
+Audited main `92ae26d3…` / tree `1f00bdd8…`; **2936** tracked paths assigned to 14 modules; ownership SHA-256 `d6bbd714…`; 31 dependency edges; drift vs X-REPO-001: +29 added, 12 blob-changed, 0 removed. Evidence: [X-REPO-003-module-ownership-map.md](../../audit/current-head/evidence/X-REPO-003-module-ownership-map.md).
 
 ## Batch 006 X-REPO-004 unfinished markers
 

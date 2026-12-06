@@ -89,6 +89,16 @@ DECLARED_DEPS = [
     ("apps/operator-web", "apps/shared-auth", "BFF session/OIDC helpers"),
     ("apps/driver-web", "services/operations-service", "driver GraphQL/API reads (server-side)"),
     ("apps/operator-web", "services/operations-service", "operator GraphQL/API reads/mutations"),
+    (
+        "apps/driver-web",
+        "services/station-service",
+        "STATION_GRAPHQL_URL driver start/stop commands (driver-command-api.ts)",
+    ),
+    (
+        "apps/operator-web",
+        "services/station-service",
+        "STATION_GRAPHQL_URL station registration mutations (station-registration.ts)",
+    ),
     ("apps/shared-auth", "infrastructure", "PostgreSQL browser-session store DDL/roles (ADR 0018)"),
     # infra / observability / tests
     ("services/station-service", "infrastructure", "local/compose Postgres/Kafka/TLS fixtures"),
