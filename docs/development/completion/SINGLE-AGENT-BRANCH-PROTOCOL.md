@@ -4,7 +4,8 @@ Normative delivery rules for repository-connected agents. Supplements [AGENTS.md
 
 ## Goals
 
-- One accountable agent, one active implementation task, one delivery PR.
+- One accountable agent, one active implementation task, and **at most one agent-active delivery PR** (AGENTS.md).
+- Earlier cumulative tips may remain open only as **frozen ancestors** awaiting owner ordered merge commits; they are not parallel agent workstreams and must not receive competing agent pushes.
 - No force-push, no direct push to `main`, no agent merge or auto-merge.
 - Every tip has hosted CI + required review evidence before the owner merges with an **ordinary merge commit**.
 
@@ -32,11 +33,13 @@ Normative delivery rules for repository-connected agents. Supplements [AGENTS.md
 
 ## Pull request
 
-1. Open **one** delivery PR to `main` with [.github/pull_request_template.md](../../../.github/pull_request_template.md).
-2. Each new cumulative tip must be a **descendant** of earlier open tips (earlier tips stay ancestors of later tips); do not open competing implementation PRs for the same task or parallel agents on the same repo.
-3. Use `Refs #…` until full acceptance evidence exists. Do not close parent milestones or external gates (#64 / #520 / #527 / #535) from agent delivery alone.
-4. Wait for applicable hosted checks (release candidate aggregate when scope is `full`) and Codex/review clean on the **exact tip SHA**.
-5. Do not enable auto-merge. Do not approve your own work as the required independent review.
+1. Keep **at most one agent-active delivery PR**. When advancing a cumulative batch, mark the previous tip `VERIFIED` in the tracker (no longer agent-active) before opening the next tip PR; `validate_tracker.py` enforces a single `PR_OPEN` row.
+2. Open that tip PR to `main` with [.github/pull_request_template.md](../../../.github/pull_request_template.md).
+3. Each new cumulative tip must be a **descendant** of earlier frozen tips (earlier tips stay ancestors). Do not open a second agent-active PR, a competing PR for the same task, or a parallel agent PR outside the assigned cumulative chain.
+4. Frozen ancestor PRs stay open only so the owner can merge them in order with ordinary merge commits; agents must not treat them as concurrent delivery workstreams.
+5. Use `Refs #…` until full acceptance evidence exists. Do not close parent milestones or external gates (#64 / #520 / #527 / #535) from agent delivery alone.
+6. Wait for applicable hosted checks (release candidate aggregate when scope is `full`) and Codex/review clean on the **exact tip SHA**.
+7. Do not enable auto-merge. Do not approve your own work as the required independent review.
 
 ## Merge (owner only)
 

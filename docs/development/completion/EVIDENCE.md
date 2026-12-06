@@ -309,4 +309,69 @@ Re-verified automation identical to `origin/main` on parent tip `38ee7bb5…`. L
 
 ## Batch 005 X-GIT-005 single-agent branch protocol
 
-Wrote normative [SINGLE-AGENT-BRANCH-PROTOCOL.md](SINGLE-AGENT-BRANCH-PROTOCOL.md) covering branch, commit, push, PR and owner-only merge rules (one active task; no force-push; no direct main push). Machine checks: tracker single-`PR_OPEN`, branch-name fixtures 4/4, PR template from #508. Evidence: [X-GIT-005-single-agent-protocol.md](../../audit/current-head/evidence/X-GIT-005-single-agent-protocol.md).
+Wrote normative [SINGLE-AGENT-BRANCH-PROTOCOL.md](SINGLE-AGENT-BRANCH-PROTOCOL.md) covering branch, commit, push, PR and owner-only merge rules (one active task; no force-push; no direct main push). Machine checks: tracker single-`PR_OPEN`, branch-name fixtures 4/4, PR template from #508. Evidence: [X-GIT-005-single-agent-protocol.md](../../audit/current-head/evidence/X-GIT-005-single-agent-protocol.md). Tip `6f6279bc…` release [47301732836](https://github.com/Suthankan1/voltgrid/actions/runs/47301732836) 49/49 green; Codex clean after ancestry wording fix.
+
+## Batch 005 X-REPO-001 tracked-file manifest
+
+Inventory of **2907** tracked files on audited main `7f26cedb…` / tree `a4b2871d…`. Content SHA-256 `e2057f8b…` over sorted `path\0blob`. Spaced blob OIDs in CSV. Evidence: [X-REPO-001-tracked-file-manifest.md](../../audit/current-head/evidence/X-REPO-001-tracked-file-manifest.md). Tip `7f080bf3…` release [47307644417](https://github.com/Suthankan1/voltgrid/actions/runs/47307644417) 49/49 green; Codex clean after single-PR boundary clarification.
+
+## Batch 005 X-REPO-002 generated/vendored classification
+
+Classified **135** non-source tracked paths into lockfile/binary/vendored/generated/script/SQL/operational-DDL/fixture categories with explicit review methods. Browser-session DDL and Station maintenance SQL are operational (not fixtures) after Codex P2. Zero vendored trees, zero generated sources, zero build outputs on audited main. Evidence: [X-REPO-002-generated-vendored-classification.md](../../audit/current-head/evidence/X-REPO-002-generated-vendored-classification.md). Stop after #567. Tip `4b7b8282…` content green; handoff tip `72725413…` release [47314897139](https://github.com/Suthankan1/voltgrid/actions/runs/47314897139) 49/49 green.
+
+## Batch 005 owner merge rehearsal / handoff
+
+Merge **ordinary merge commits only**, earlier tip before later tip:
+
+1. [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) X-DOC-002
+2. [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) X-DOC-003
+3. [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) X-DOC-004
+4. [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) X-GIT-001 (not #1172)
+5. [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) X-GIT-002
+6. [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) X-GIT-003
+7. [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) X-GIT-004
+8. [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) X-GIT-005
+9. [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) X-REPO-001
+10. [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) X-REPO-002 — final tip `727254131a90f2fc8fdf5f6cdfce5dd3d16dd481`
+
+Do **not** squash/rebase the chain. Do **not** close #64/#520/#527/#535 from merge alone. Do **not** start Batch 006 / X-REPO-003 (#568). Preserve untracked `apps/driver-web/AGENTS.md`. External gates: [B-SESSION](BLOCKERS.md), [B-GOV](BLOCKERS.md), [B-FORK](BLOCKERS.md), [B-OPENSSL-TLS](BLOCKERS.md).
+
+## Batch 005 owner merges #1169–#1171
+
+Owner merged ordinary merge commits in order (2026-12-04 UTC):
+
+| PR | Task | Merge SHA |
+| --- | --- | --- |
+| [#1169](https://github.com/Suthankan1/voltgrid/pull/1169) | X-DOC-002 | `35957f894ad3059f6726a3dae5818e66dc4c511b` |
+| [#1170](https://github.com/Suthankan1/voltgrid/pull/1170) | X-DOC-003 | `bcb666918d05ab47b4d03270ed8fee4a8edabfc7` |
+| [#1171](https://github.com/Suthankan1/voltgrid/pull/1171) | X-DOC-004 | `25c437e10d62b8e05727622d5e68640f3e8e21c9` |
+
+Observed `origin/main` tip after #1171: `25c437e1…`. Remaining owner merges: #1173→#1179 (skip superseded #1172). No Batch 006.
+
+## Batch 005 owner merge #1172 (X-GIT-001)
+
+Owner merged [#1172](https://github.com/Suthankan1/voltgrid/pull/1172) with ordinary merge `3b64a4453120efb8db00948c82f2f4686fc3253d` (2026-12-04T13:08:10Z) despite the superseded banner. Tip `35917b8f` already included spaced OID encoding in the CSV ledger. Clean replacement [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) is now **CONFLICTING** with main and should be closed without merge. Remaining tips #1174–#1179 require restack onto `origin/main` (merge of main into tip recorded on #1179).
+
+## Batch 005 owner merge #1173 (X-GIT-001 clean tip)
+
+Owner merged [#1173](https://github.com/Suthankan1/voltgrid/pull/1173) with ordinary merge `7feee6fbe382ef3a1edaea532141dbd30075b85b` (2026-12-04T13:13:22Z) after already merging #1172. Agent had recommended close-without-merge; owner proceeded. Remaining tips #1174–#1179 restacked again onto `origin/main`.
+
+## Batch 005 owner merge #1174 (X-GIT-002)
+
+Owner merged [#1174](https://github.com/Suthankan1/voltgrid/pull/1174) with ordinary merge `89a1667556ff4c9b61ba28bcbdaf8e002942afa4` (2026-12-04T13:30:20Z). Remaining tips #1175–#1179 restacked onto `origin/main`.
+
+## Batch 005 tip CI after #1174 restack
+
+Tip `7b610afaef592763b6f35e46bcaedc759f8cdc0b` on `cursor/b005-10-generated-vendored-fd24` / [#1179](https://github.com/Suthankan1/voltgrid/pull/1179): **49/49** required checks green (subscription delivery 2026-12-04T13:57Z class). Intermediate restack tips also green: #1175 `cdd46ace`, #1176 `1c445bfa`, #1177 `3cbd1ad7`, #1178 `54202284`. Codex reviews on those heads were stale; re-requested `@codex review` on #1175–#1179.
+
+## Batch 005 owner merge #1175 (X-GIT-003)
+
+Owner merged [#1175](https://github.com/Suthankan1/voltgrid/pull/1175) with ordinary merge `e8cd1985db9a21917703d5045fd03acd337f97cc` (2026-12-04T14:29:49Z). Remaining tips #1176–#1179 restacked onto `origin/main`.
+
+## Batch 005 owner merge #1176 (X-GIT-004)
+
+Owner merged [#1176](https://github.com/Suthankan1/voltgrid/pull/1176) with ordinary merge `101fd16e23bc977b966509385074877833af5f5d` (2026-12-04T14:45:01Z). Remaining tips #1177–#1179 restacked onto `origin/main`.
+
+## Batch 005 owner merge #1177 (X-GIT-005)
+
+Owner merged [#1177](https://github.com/Suthankan1/voltgrid/pull/1177) with ordinary merge `d3716e3578111edbff33bb6d8285aacb46c02d60` (2026-12-04T20:34:42Z). Remaining tips #1178–#1179 restacked onto `origin/main`.
