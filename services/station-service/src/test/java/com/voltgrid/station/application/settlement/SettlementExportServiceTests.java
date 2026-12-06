@@ -61,7 +61,11 @@ class SettlementExportServiceTests {
                 List.of(new SettlementExportService.LedgerSourceLine("sess-1", 5000, 0, 100))
         );
         assertThatThrownBy(() -> exports.exportCsv("org-b", snapshot.id(), "finance-b"))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Snapshot not in organization");
+        assertThatThrownBy(() -> exports.closeSnapshot("org-b", snapshot.id()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Snapshot not in organization");
 
         var closed = exports.closeSnapshot("org-a", snapshot.id());
         assertThat(closed.status()).isEqualTo(SettlementSnapshotStatus.CLOSED);
