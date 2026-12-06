@@ -1,7 +1,7 @@
 # Batch 005 — Owner merge rehearsal and handoff
 
-**Observation UTC:** 2026-12-04T20:40:00Z  
-**Observed `origin/main`:** `d3716e3578111edbff33bb6d8285aacb46c02d60` (owner ordinary merges #1169→#1177)
+**Observation UTC:** 2026-12-06T04:40:00Z  
+**Observed `origin/main`:** `2a2bc51caf25c9258318625d5a7b325f4e33f951`  
 
 ## Merges completed (owner)
 
@@ -16,12 +16,14 @@
 | #1175 | `e8cd1985db9a21917703d5045fd03acd337f97cc` | 2026-12-04T14:29:49Z |
 | #1176 | `101fd16e23bc977b966509385074877833af5f5d` | 2026-12-04T14:45:01Z |
 | #1177 | `d3716e3578111edbff33bb6d8285aacb46c02d60` | 2026-12-04T20:34:42Z |
+| #1179 | `2a2bc51caf25c9258318625d5a7b325f4e33f951` | 2026-12-06T04:33:54Z |
 
-## Remaining merge order
+**Note:** Owner merged tip [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) while [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) was still open. Tip already contained X-REPO-001; **close #1178 without merging**.
 
-| Order | PR | Task |
-| --- | ---: | --- |
-| 1 | [#1178](https://github.com/Suthankan1/voltgrid/pull/1178) | X-REPO-001 |
-| 2 | [#1179](https://github.com/Suthankan1/voltgrid/pull/1179) | X-REPO-002 |
+## Batch 005 status
 
-Do **not** start Batch 006 / X-REPO-003 (#568).
+**Complete** for technical tips #558–#567 / X-DOC-002…X-REPO-002. Do **not** start Batch 006 / X-REPO-003 (#568).
+
+## External gates still open
+
+B-SESSION (#520), B-GOV (#527), B-FORK (#535/#555), B-OPENSSL-TLS.
