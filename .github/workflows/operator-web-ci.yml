@@ -315,10 +315,11 @@ jobs:
   cross-browser:
     name: Cross-Browser (${{ matrix.browser }})
     runs-on: ubuntu-latest
-    # Even on Playwright cache hit, `install-deps` still runs apt. Observed webkit
-    # deps install alone ~14.5m under slow Azure Ubuntu mirrors (ENG-203-05 tip
-    # 9ccd4e3c cancelled mid-apt). Keep suite headroom after install.
-    timeout-minutes: 25
+    # Even on Playwright cache hit, `install-deps` still runs apt. ENG-203-05
+    # observed webkit deps alone ~14.5–24.5m on slow Azure Ubuntu mirrors; the
+    # standalone operator-web workflow completed webkit in ~22m on tip c76376a5
+    # while the RC path cancelled at 25m mid-apt. Keep suite headroom after install.
+    timeout-minutes: 40
     needs: build
     strategy:
       fail-fast: false
