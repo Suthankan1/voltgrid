@@ -4,7 +4,7 @@
 | --- | --- |
 | Task | `ENG-203-02` / #593 |
 | Parent | #5 (VG-203) |
-| Tested SHA | _(filled at commit)_ |
+| Tested SHA | `caadba6f5738f4c1442365ba096530a791b6a8f4` (signed) |
 | Candidate base | `741b8599ea00acfc4bc93eb2e850e4c1534b8fa9` (`origin/main` after #1202) |
 | Credit | ADR 0011; Operations `ProductionSecurityConfiguration` HTTPS URL guards; VG-203 `02-transport-encryption-and-network-boundaries.md`; ENG-203-01 inventory (#1203) |
 
