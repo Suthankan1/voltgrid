@@ -4,7 +4,7 @@
 | --- | --- |
 | Task | `ENG-203-04` / #596 |
 | Parent | #5 (VG-203) |
-| Tested SHA |  (signed) |
+| Tested SHA | `15e5c4640412f6ad5a65225ef433405afdfa270c` (signed) |
 | Candidate base | `88a857e7ea1fd885ec6ddfae7b48c8e26a848ebb` (`origin/main` after #1205) |
 | Credit | ADR 0011; VG-203 `02-…` / `07-grpc-certificate-expiry-and-rotation.md`; `AuthorizationGrpcTlsIntegrationTests`; `ServiceAuthenticationInterceptor` |
 
