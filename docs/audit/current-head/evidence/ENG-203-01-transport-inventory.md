@@ -4,7 +4,7 @@
 | --- | --- |
 | Task | `ENG-203-01` / #592 |
 | Parent | #5 (VG-203) |
-| Tested SHA | _(filled after signed commit)_ |
+| Tested SHA | `16c0d06842ebc09deaef88a833ecfef5f8f374cc` (signed) |
 | Candidate base | `4c9136540f9268c03cbb9555d606791e43dfa737` (`origin/main` after #1201) |
 | Credit | ADR 0011; [`docs/audit/verification/vg-203/`](../../verification/vg-203/README.md) especially `02-…`, `09-…`, `10-…`; ProductionSecurityConfiguration guards |
 
