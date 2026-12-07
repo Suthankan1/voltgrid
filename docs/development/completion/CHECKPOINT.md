@@ -68,14 +68,14 @@ Batch 005 complete (historical tips above).
 | 06 | #583 | ENG-202-06 | [#1192](https://github.com/Suthankan1/voltgrid/pull/1192) | merge `f2d4f0e8377ae3338070b0e50a80dbb956e5a4f6` | **MERGED** |
 | 07 | #584 | ENG-202-07 | [#1193](https://github.com/Suthankan1/voltgrid/pull/1193) | merge `4815787e7228ae73b0058a84c9a3829a35aa2ad6` | **MERGED** |
 | 08 | #585 | ENG-202-08 | [#1194](https://github.com/Suthankan1/voltgrid/pull/1194) | merge `7809cff0fe9413446d93f0ca8fcad63af152d75c` | **MERGED** |
-| 09 | #586 | ENG-202-09 | [#1195](https://github.com/Suthankan1/voltgrid/pull/1195) | tip `419e0855f0152742e79d91c87ad183d3e255526f` | **VERIFIED / freeze** |
-| 10 | #587 | ENG-202-10 | [#1196](https://github.com/Suthankan1/voltgrid/pull/1196) | tip `8f7b3d2d8f8b902b990f22a45f41d48a60087176` | **VERIFIED / freeze** |
-| 11 | #588 | ENG-202-11 | [#1197](https://github.com/Suthankan1/voltgrid/pull/1197) | tip `172ca0cb65e1354dc040f3027eeeac3409b33d2c` | **VERIFIED / freeze** |
-| 12 | #589 | ENG-202-12 | [#1198](https://github.com/Suthankan1/voltgrid/pull/1198) | tip `367518f4162b1c5d7719610c84664fa4a95e4097` | **VERIFIED / freeze** |
-| 13 | #590 | ENG-202-13 | [#1199](https://github.com/Suthankan1/voltgrid/pull/1199) | tip `8e33d37fe9ff5676d7854c595e2b79c16c54e10d` | **VERIFIED / freeze** |
-| 14 | #591 | ENG-202-14 | [#1200](https://github.com/Suthankan1/voltgrid/pull/1200) | tip `c4e2f8b4d78c3d3e7c7ecb6390b63d15e4e12b97` | **VERIFIED / freeze** |
+| 09 | #586 | ENG-202-09 | [#1195](https://github.com/Suthankan1/voltgrid/pull/1195) | merge `8ab48ca481dabfffc60021c113f3d50b27a6976f` (tested `419e0855…`) | **MERGED** |
+| 10 | #587 | ENG-202-10 | [#1196](https://github.com/Suthankan1/voltgrid/pull/1196) | merge `b4cb831f01f41fdb17ed71795b32cf29f5c2e614` (tested `5c783548…`) | **MERGED** |
+| 11 | #588 | ENG-202-11 | [#1197](https://github.com/Suthankan1/voltgrid/pull/1197) | merge `02f4ede8c4fac940ad9bf61bb076d482203f49a5` (tested `0147e7ab…`) | **MERGED** |
+| 12 | #589 | ENG-202-12 | [#1198](https://github.com/Suthankan1/voltgrid/pull/1198) | merge `0f0821d0d836367bb43b7d33b7d1bd730522076f` (tested `ba53aedf…`) | **MERGED** |
+| 13 | #590 | ENG-202-13 | [#1199](https://github.com/Suthankan1/voltgrid/pull/1199) | merge `1b48ab01478a2f1af0037baa2778e60ed18aa721` (tested `005fa0a4…`) | **MERGED** |
+| 14 | #591 | ENG-202-14 | [#1200](https://github.com/Suthankan1/voltgrid/pull/1200) | merge `2800ebcfeefd0b727b33f339d1cb6d8651b2f755` (tested `2f4410d8…`) | **MERGED** |
 
-Ledger `verified_sha` holds the evidenced tested tip (not the GitHub merge commit); merge SHAs are in `implementation_sha` for MERGED rows. Batch 006 software complete on main. Batch 007 software delivery complete; owner merges #1195–#1200; MFA/recovery/human a11y/production IdP remain [external](../../programme/recovery-2026-12-02/13-human-and-external-gates.md).
+Ledger `verified_sha` holds the evidenced tested tip (not the GitHub merge commit); merge SHAs are in `implementation_sha` for MERGED rows. Batch 006 and Batch 007 software are on main. MFA/recovery/human a11y/production IdP remain [external](../../programme/recovery-2026-12-02/13-human-and-external-gates.md). Closeout [#1201](https://github.com/Suthankan1/voltgrid/pull/1201); next ENG-203-01.
 
 ## Batch 004 delivery checkpoint (historical — MERGED)
 
