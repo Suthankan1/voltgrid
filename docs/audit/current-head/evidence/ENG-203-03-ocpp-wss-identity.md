@@ -4,7 +4,7 @@
 | --- | --- |
 | Task | `ENG-203-03` / #594 |
 | Parent | #5 (VG-203) |
-| Tested SHA |  (signed) |
+| Tested SHA | `2bddb3c1091e84f389cfb18398f77182862efb8c` (signed) |
 | Candidate base | `c73b55d6f536f060ba5055d888029d538761df51` (`origin/main` after #1203/#1204) |
 | Credit | ADR 0011; VG-203 `03-ocpp-proxy-trust.md`; ENG-202-10 device credential lifecycle; `OcppHandshakeInterceptor*` + live WS revoke IT |
 
