@@ -15,7 +15,7 @@
 | Trusted CA/hostname success | `HttpTlsTrustChainIntegrationTests` HTTPS GET `/health` with CA-signed `DNS:localhost` leaf and matching trust store → HTTP 200 |
 | Wrong CA rejection | Same listener rejected with `SSLHandshakeException` when client trusts a different CA |
 | Wrong hostname rejection | Client to `https://127.0.0.1` against `DNS:localhost` leaf → `SSLHandshakeException` (no matching SAN IP) |
-| Expiry rejection | Separate HTTPS listener presenting CA-signed leaf with `not_after` in the past → `SSLHandshakeException` |
+| Expiry rejection | Separate HTTPS listener presenting CA-signed leaf dated via `openssl ca -startdate/-enddate` (OpenSSL 3.0.13-compatible; avoids `x509 -not_before/-not_after`) → `SSLHandshakeException` |
 | Plaintext rejection | `http://` client against the TLS port fails (`IOException`); prod bootstrap rejects `http://` station-access base URL |
 | Trace parent criteria / record evidence | This document + focused Maven + existing ProductionSecurityConfigurationTests |
 

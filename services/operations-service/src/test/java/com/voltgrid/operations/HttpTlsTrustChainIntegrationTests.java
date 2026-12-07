@@ -232,6 +232,38 @@ class HttpTlsTrustChainIntegrationTests {
             Path leafPrivateKey,
             String host
     ) throws Exception {
+        // OpenSSL 3.0.13 (documented cloud baseline) lacks `x509 -not_before/-not_after`.
+        // Use `openssl ca -startdate/-enddate`, which is available on that toolchain.
+        Path workDir = leafCertificate.getParent();
+        Path caDir = Files.createDirectories(workDir.resolve("demoCA"));
+        Files.createDirectories(caDir.resolve("newcerts"));
+        Path index = caDir.resolve("index.txt");
+        Path serial = caDir.resolve("serial");
+        Files.writeString(index, "", StandardCharsets.US_ASCII);
+        Files.writeString(serial, "1000\n", StandardCharsets.US_ASCII);
+
+        Path config = workDir.resolve("openssl-ca.cnf");
+        Files.writeString(config, """
+                [ ca ]
+                default_ca = CA_default
+                [ CA_default ]
+                dir = %s
+                database = $dir/index.txt
+                new_certs_dir = $dir/newcerts
+                serial = $dir/serial
+                default_md = sha256
+                policy = policy_any
+                email_in_dn = no
+                copy_extensions = copy
+                [ policy_any ]
+                commonName = supplied
+                [ v3_server ]
+                basicConstraints = CA:FALSE
+                keyUsage = digitalSignature,keyEncipherment
+                extendedKeyUsage = serverAuth
+                subjectAltName = DNS:%s
+                """.formatted(caDir.toAbsolutePath(), host), StandardCharsets.US_ASCII);
+
         Path csr = leafCertificate.resolveSibling(leafCertificate.getFileName() + ".csr");
         runOpenssl(
                 "req", "-newkey", "rsa:2048", "-nodes",
@@ -241,15 +273,15 @@ class HttpTlsTrustChainIntegrationTests {
                 "-addext", "subjectAltName=DNS:" + host
         );
         runOpenssl(
-                "x509", "-req",
+                "ca", "-batch",
+                "-config", config.toAbsolutePath().toString(),
+                "-cert", caCertificate.toAbsolutePath().toString(),
+                "-keyfile", caPrivateKey.toAbsolutePath().toString(),
                 "-in", csr.toAbsolutePath().toString(),
-                "-CA", caCertificate.toAbsolutePath().toString(),
-                "-CAkey", caPrivateKey.toAbsolutePath().toString(),
-                "-CAcreateserial",
                 "-out", leafCertificate.toAbsolutePath().toString(),
-                "-not_before", "20200101000000Z",
-                "-not_after", "20200102000000Z",
-                "-copy_extensions", "copy"
+                "-startdate", "20200101000000Z",
+                "-enddate", "20200102000000Z",
+                "-extensions", "v3_server"
         );
     }
 
