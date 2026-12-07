@@ -72,4 +72,34 @@ class DeniedAuditControllerTests {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         verifyNoInteractions(audit);
     }
+
+    @Test
+    void recordsServerDerivedActorWithCorrelationAndDoesNotAcceptClientActor() {
+        SecurityContext.set(new AuthenticatedUser("server-actor", "server@example.test", Set.of(), "org-a"));
+        var controller = new DeniedAuditController(audit);
+
+        var response = controller.record(new DeniedAuditController.DeniedAuditRequest(
+                "OPERATIONS_PERMISSION_DENIED",
+                "org-a",
+                "FRAUD_RULE",
+                "rule-9",
+                "UPSERT_FRAUD_RULE",
+                "Organization role does not grant the required Operations permission",
+                "corr-eng-202-12"
+        ));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+        // Actor comes from SecurityContext only; request body has no actor field.
+        verify(audit).recordDeniedEvent(
+                eq("OPERATIONS_PERMISSION_DENIED"),
+                eq("server-actor"),
+                eq("USER"),
+                eq("org-a"),
+                eq("FRAUD_RULE"),
+                eq("rule-9"),
+                eq("UPSERT_FRAUD_RULE"),
+                eq("Organization role does not grant the required Operations permission"),
+                eq("corr-eng-202-12")
+        );
+    }
 }
