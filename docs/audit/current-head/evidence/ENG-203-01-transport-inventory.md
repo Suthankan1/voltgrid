@@ -20,7 +20,7 @@
 
 | Surface | Protocol / port | Effective in-repo setting | Source of truth | Local compose | Production posture |
 | --- | --- | --- | --- | --- | --- |
-| Edge ALB | HTTPS 443; HTTP 80→301 | Listener wiring + ACM cert ARN variable | `infrastructure/terraform/environments/dev/load-balancer.tf` | N/A | Cert issuance/apply **OPEN** (VG-203 `08`) |
+| Edge ALB | HTTPS 443 only | `aws_lb_listener.https` on 443 + ACM cert ARN; SG public ingress 443 only (no HTTP:80 listener/redirect in current Terraform) | `load-balancer.tf`, `security.tf` | N/A | Cert issuance/apply **OPEN** (VG-203 `08`); historical “80→301” claim in older VG-203 prose is **not** current HCL |
 | Operator/Driver BFF → backends | HTTPS / HTTP | Browser opaque cookie; BFF→services Bearer over configured base URL | `apps/*/src/lib/auth.ts`; compose uses `http://station-service:8080` | HTTP inside compose network | Edge TLS via ALB; app TLS termination not claimed here |
 | OCPP EVSE → Station | WSS (OCPP 2.0.1) | `voltgrid.ocpp.require-secure-transport` default **true** under prod guards; rejects `ws`/`http` and bad `X-Forwarded-Proto` | `ProductionSecurityConfiguration`; `OcppHandshakeInterceptor` | Bind `127.0.0.1:8080`; secure-transport may be relaxed in non-prod fixtures | Guard present; trusted-proxy CIDRs empty (fail-closed); live WSS acceptance **OPEN** |
 | Station → Authorization | gRPC (+ optional TLS) | Client `spring.grpc…ssl.enabled` default **true**; server Netty TLS + `X-Service-Key` | `application.properties`; `AuthorizationGrpcTlsIntegrationTests` | Compose sets `AUTHORIZATION_GRPC_TLS_ENABLED=false` for local | TLS required in prod profiles; plaintext rejected |
