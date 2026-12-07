@@ -14,6 +14,10 @@ Candidate references only (baseline `5bd882ca406dbfe5adc935a892c3f6c8e88f14d9`):
 
 Reconcile PRs #488–#513, later merges and [audit evidence](../../audit/current-head/evidence/). For each verified task record source path, exact tested SHA, commands, environment, counts, hosted run URLs and limitations. Record actual PR head and merged SHA separately. Local tests are not hosted CI. Cancelled, skipped unexpectedly or absent checks are not success. Redact sensitive data.
 
+## Batch 006 / Batch 007 ledger reconciliation (2026-12-06)
+
+Exclusive-writer update of [TASKS.csv](TASKS.csv) / [CHECKPOINT.md](CHECKPOINT.md) after Batch 006 merges (#1181, #1184–#1186) and Batch 007 ENG-202-01…08 merges (#1187–#1194). ENG-202-09…14 tips #1195–#1200 are recorded as **VERIFIED** (CI+Codex freeze) pending owner merge; validator forbids more than one `PR_OPEN` row. `verified_sha` is the evidenced tested tip; GitHub merge commits are stored in `implementation_sha` for MERGED rows (not substituted as the tested revision). Per-task evidence remains under [audit evidence](../../audit/current-head/evidence/) (`ENG-201-*`, `ENG-202-*`, `X-REPO-003*`, `X-REPO-004*`). External MFA/recovery/human accessibility/production IdP rows stay open per ENG-202-14. Do not treat this ledger update as production readiness.
+
 ## Delivery and repository reconciliation
 
 - At `6409cf12040ecba222cb69545b03cc07f2cad4ba`, bare branch protection was absent, the effective branch rules endpoint returned an empty array, and the pre-existing ruleset was disabled. Repository workflow tokens default to read access, with PR approval disabled. Branch naming, CodeQL and security scanning succeeded on this main SHA. The tracker-only merge triggered no path-filtered application workflows. [Ruleset](https://github.com/Suthankan1/voltgrid/rules/28591373) · [Branch naming](https://github.com/Suthankan1/voltgrid/actions/runs/46961183218) · [CodeQL](https://github.com/Suthankan1/voltgrid/actions/runs/46961183217) · [Security scanning](https://github.com/Suthankan1/voltgrid/actions/runs/46961183260)
