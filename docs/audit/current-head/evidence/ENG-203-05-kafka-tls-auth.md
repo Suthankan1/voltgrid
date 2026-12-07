@@ -4,7 +4,7 @@
 | --- | --- |
 | Task | `ENG-203-05` / #597 |
 | Parent | #5 (VG-203) |
-| Tested SHA | 5646ecfb04c8c9bf50b664e238e31e448b3869fb |
+| Tested SHA | `8ba3e2863e2c04d52df58dca6a98143329b40857` (signed; Codex P2 strengthenings) |
 | Candidate base | `1b92df7aeab22d2358516cef0df7e2be919dbef9` (`origin/main` after #1206) |
 | Credit | ADR 0011; VG-203 `04-kafka-tls-wire.md` / `06-kafka-certificate-expiry-and-rotation.md`; `KafkaTlsIntegrationTests`; `OutboxInfrastructureOutageRecoveryIntegrationTests` (plaintext outbox complement) |
 
