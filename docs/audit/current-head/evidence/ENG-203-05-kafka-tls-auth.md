@@ -15,8 +15,8 @@
 | Broker identity | Trusted PKCS12 truststore + `security.protocol=SSL` → `describeCluster` returns nodes (`KafkaTlsIntegrationTests`) |
 | Client auth (mTLS) | Broker `ssl.client.auth=required`; allowed CA-signed client succeeds; missing client keystore and foreign-CA client fail handshake (`KafkaTlsAuthenticationMatrixIntegrationTests`) |
 | Certificate rotation | Dual-trust PKCS12 accepts current leaf; retired-only rejects (`KafkaTlsCertificateLifecycleIntegrationTests`) |
-| Unauthorized topic access | `StandardAuthorizer` + `allow.everyone.if.no.acl.found=false`; `User:CN=denied` mTLS client denied topic describe while `User:CN=allowed` succeeds |
-| Outage recovery | Trusted SSL AdminClient fails while broker container paused; recovers after unpause (`KafkaTlsAuthenticationMatrixIntegrationTests`); Spring outbox pause/unpause remains covered by `OutboxInfrastructureOutageRecoveryIntegrationTests` |
+| Unauthorized topic access | Denied principal authenticates (cluster describe ACL only), then `describeTopics` fails with `TopicAuthorizationException`; allowed principal retains topic access |
+| Outage recovery | One SSL `AdminClient` succeeds, fails while broker paused, then recovers after unpause on the same client; Spring outbox pause/unpause remains covered by `OutboxInfrastructureOutageRecoveryIntegrationTests` |
 | Expired leaf (toolchain) | CA-signed leaf via `openssl ca -startdate/-enddate` (OpenSSL 3.0.13 / `B-OPENSSL-TLS` compatible) → handshake rejected |
 | Prod protocol guard | `ProductionSecurityConfiguration` accepts only `SSL` / `SASL_SSL` |
 

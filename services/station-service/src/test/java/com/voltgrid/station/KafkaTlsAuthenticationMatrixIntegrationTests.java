@@ -12,6 +12,7 @@ import org.apache.kafka.common.acl.AccessControlEntry;
 import org.apache.kafka.common.acl.AclBinding;
 import org.apache.kafka.common.acl.AclOperation;
 import org.apache.kafka.common.acl.AclPermissionType;
+import org.apache.kafka.common.errors.TopicAuthorizationException;
 import org.apache.kafka.common.resource.PatternType;
 import org.apache.kafka.common.resource.ResourcePattern;
 import org.apache.kafka.common.resource.ResourceType;
@@ -110,17 +111,23 @@ class KafkaTlsAuthenticationMatrixIntegrationTests {
                     assertThat(allowed.describeCluster().nodes().get(30, TimeUnit.SECONDS)).isNotEmpty();
                     allowed.createTopics(List.of(new NewTopic(TOPIC, 1, (short) 1))).all().get(30, TimeUnit.SECONDS);
                     grantTopicAcls(allowed, "User:CN=allowed", TOPIC);
+                    // Let the denied principal complete mTLS and cluster describe, but not topic access.
+                    grantClusterDescribeAcl(allowed, "User:CN=denied");
                     assertThat(allowed.describeTopics(List.of(TOPIC)).allTopicNames().get(30, TimeUnit.SECONDS))
                             .containsKey(TOPIC);
                 }
 
                 Path trust = clientTruststore;
                 Path deniedStore = deniedKeystore;
-                assertThatThrownBy(() -> {
-                    try (AdminClient denied = AdminClient.create(mtlsAdminConfig(bootstrap, trust, deniedStore))) {
-                        denied.describeTopics(List.of(TOPIC)).allTopicNames().get(15, TimeUnit.SECONDS);
-                    }
-                }).isInstanceOfAny(ExecutionException.class, KafkaException.class, TimeoutException.class);
+                try (AdminClient denied = AdminClient.create(mtlsAdminConfig(bootstrap, trust, deniedStore))) {
+                    assertThat(denied.describeCluster().nodes().get(30, TimeUnit.SECONDS))
+                            .as("denied principal must authenticate over mTLS before ACL evaluation")
+                            .isNotEmpty();
+                    assertThatThrownBy(() ->
+                            denied.describeTopics(List.of(TOPIC)).allTopicNames().get(15, TimeUnit.SECONDS))
+                            .isInstanceOf(ExecutionException.class)
+                            .hasCauseInstanceOf(TopicAuthorizationException.class);
+                }
 
                 Path foreignStore = foreignKeystore;
                 assertThatThrownBy(() -> {
@@ -173,24 +180,24 @@ class KafkaTlsAuthenticationMatrixIntegrationTests {
                 kafka.start();
                 String bootstrap = "localhost:" + hostPort;
 
-                try (AdminClient before = AdminClient.create(sslTrustOnlyConfig(bootstrap, truststorePath))) {
-                    assertThat(before.describeCluster().nodes().get(30, TimeUnit.SECONDS)).isNotEmpty();
-                }
+                try (AdminClient client = AdminClient.create(sslTrustOnlyConfig(bootstrap, truststorePath))) {
+                    assertThat(client.describeCluster().nodes().get(30, TimeUnit.SECONDS)).isNotEmpty();
 
-                kafka.getDockerClient().pauseContainerCmd(kafka.getContainerId()).exec();
-                try {
-                    Path pausedTrust = truststorePath;
-                    assertThatThrownBy(() -> {
-                        try (AdminClient during = AdminClient.create(sslTrustOnlyConfig(bootstrap, pausedTrust))) {
-                            during.describeCluster().nodes().get(5, TimeUnit.SECONDS);
-                        }
-                    }).isInstanceOfAny(ExecutionException.class, KafkaException.class, TimeoutException.class);
-                } finally {
-                    kafka.getDockerClient().unpauseContainerCmd(kafka.getContainerId()).exec();
-                }
+                    kafka.getDockerClient().pauseContainerCmd(kafka.getContainerId()).exec();
+                    try {
+                        assertThatThrownBy(() ->
+                                client.describeCluster().nodes().get(5, TimeUnit.SECONDS))
+                                .isInstanceOfAny(
+                                        ExecutionException.class,
+                                        KafkaException.class,
+                                        TimeoutException.class);
+                    } finally {
+                        kafka.getDockerClient().unpauseContainerCmd(kafka.getContainerId()).exec();
+                    }
 
-                try (AdminClient after = AdminClient.create(sslTrustOnlyConfig(bootstrap, truststorePath))) {
-                    assertThat(after.describeCluster().nodes().get(30, TimeUnit.SECONDS)).isNotEmpty();
+                    assertThat(client.describeCluster().nodes().get(45, TimeUnit.SECONDS))
+                            .as("same SSL AdminClient must recover after broker unpause")
+                            .isNotEmpty();
                 }
             }
         } finally {
@@ -202,15 +209,23 @@ class KafkaTlsAuthenticationMatrixIntegrationTests {
 
     private static void grantTopicAcls(AdminClient admin, String principal, String topic) throws Exception {
         Collection<AclBinding> bindings = List.of(
-                acl(topic, principal, AclOperation.DESCRIBE),
-                acl(topic, principal, AclOperation.READ),
-                acl(topic, principal, AclOperation.WRITE),
-                acl(topic, principal, AclOperation.CREATE)
+                topicAcl(topic, principal, AclOperation.DESCRIBE),
+                topicAcl(topic, principal, AclOperation.READ),
+                topicAcl(topic, principal, AclOperation.WRITE),
+                topicAcl(topic, principal, AclOperation.CREATE)
         );
         admin.createAcls(bindings).all().get(30, TimeUnit.SECONDS);
     }
 
-    private static AclBinding acl(String topic, String principal, AclOperation operation) {
+    private static void grantClusterDescribeAcl(AdminClient admin, String principal) throws Exception {
+        AclBinding binding = new AclBinding(
+                new ResourcePattern(ResourceType.CLUSTER, "kafka-cluster", PatternType.LITERAL),
+                new AccessControlEntry(principal, "*", AclOperation.DESCRIBE, AclPermissionType.ALLOW)
+        );
+        admin.createAcls(List.of(binding)).all().get(30, TimeUnit.SECONDS);
+    }
+
+    private static AclBinding topicAcl(String topic, String principal, AclOperation operation) {
         return new AclBinding(
                 new ResourcePattern(ResourceType.TOPIC, topic, PatternType.LITERAL),
                 new AccessControlEntry(principal, "*", operation, AclPermissionType.ALLOW)
