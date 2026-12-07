@@ -103,6 +103,25 @@ class TokenFingerprintMigrationTests {
     }
 
     @Test
+    void shouldFailStartupWhenActiveKeyMissing() {
+        assertThatThrownBy(() -> new TokenFingerprintService(
+                "  ",
+                "v1",
+                null,
+                true
+        )).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("A configured authorization token HMAC key is required");
+    }
+
+    @Test
+    void shouldExposeActiveAndLegacyKeyVersions() {
+        assertThat(fingerprintService.getActiveKeyVersion()).isEqualTo("v2");
+        assertThat(fingerprintService.getConfiguredKeyVersions()).containsExactlyInAnyOrder("v2", "v1");
+        assertThat(fingerprintService.candidateFingerprints("RFID-VERSION-PROBE"))
+                .containsOnlyKeys("v2", "v1");
+    }
+
+    @Test
     void shouldFailStartupWhenKeyIsShorterThan32Bytes() {
         assertThatThrownBy(() -> new TokenFingerprintService("too-short"))
                 .isInstanceOf(IllegalArgumentException.class)
