@@ -2,23 +2,23 @@
 
 ## Live header (authoritative)
 
-**Observation time (UTC):** 2026-12-06T14:55:00Z
-**Observed `origin/main`:** `7809cff0fe9413446d93f0ca8fcad63af152d75c` (through ENG-202-08 / #1194; Batch 006 complete on main)
+**Observation time (UTC):** 2026-12-07T06:55:00Z
+**Observed `origin/main`:** `2800ebcfeefd0b727b33f339d1cb6d8651b2f755` (ENG-202-14 / #1200 merged; Batch 006+007 software on main)
 **This SHA is a snapshot of main, not the hash of the commit that contains this file.**
 
 | Field | Current value |
 | --- | --- |
-| Active batch | Batch 007 freeze queue (ENG-202-09…14 / #586–#591) awaiting owner merges; software delivery complete |
-| Latest completed task (technical) | ENG-202-08 (#585) — merged via [#1194](https://github.com/Suthankan1/voltgrid/pull/1194); ENG-202-14 VERIFY tip frozen on [#1200](https://github.com/Suthankan1/voltgrid/pull/1200) |
-| Active task / branch / PR | None (no `PR_OPEN` ledger row). Exclusive writer reconciles Batch 006/007 here. |
-| Verified cumulative candidate | Merged main `7809cff0…` plus frozen tips #1195–#1200 (not yet on main) |
-| Exact next dependency-ready task | Owner merges #1195→#1200 bottom-up; then ENG-203-01 (#592) / Batch 008 transport inventory. Do **not** claim VG-202 external gates closed. |
-| Open delivery PRs (merge order) | [#1195](https://github.com/Suthankan1/voltgrid/pull/1195) → [#1196](https://github.com/Suthankan1/voltgrid/pull/1196) → [#1197](https://github.com/Suthankan1/voltgrid/pull/1197) → [#1198](https://github.com/Suthankan1/voltgrid/pull/1198) → [#1199](https://github.com/Suthankan1/voltgrid/pull/1199) → [#1200](https://github.com/Suthankan1/voltgrid/pull/1200) |
+| Active batch | Batch 008 next: ENG-203 transport inventory (#592…) after this closeout merges |
+| Latest completed task (technical) | ENG-202-14 (#591) — merged via [#1200](https://github.com/Suthankan1/voltgrid/pull/1200); ledger closeout [#1201](https://github.com/Suthankan1/voltgrid/pull/1201) |
+| Active task / branch / PR | None (no `PR_OPEN`). Closeout [#1201](https://github.com/Suthankan1/voltgrid/pull/1201) records MERGED tips for #1195–#1200. |
+| Verified cumulative candidate | Merged main `2800ebcf…` |
+| Exact next dependency-ready task | ENG-203-01 (#592) inventory every transport. Do **not** claim VG-202 external gates closed. |
+| Open delivery PRs (merge order) | [#1201](https://github.com/Suthankan1/voltgrid/pull/1201) closeout only |
 | Owner merge method | Ordinary merge commits; never squash cumulative layers; agent does not merge. |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
 | Cloud environment | VoltGrid Development; Build identifier **not exposed**. Usage **not exposed**. Java 25, Node v22 / pnpm 10, Docker up, OpenSSL 3.0.13 ([B-OPENSSL-TLS](BLOCKERS.md)), Terraform CLI absent. |
 | Effective main rules (read-only) | Ruleset `28591373` (`VoltGrid main verification`) **active** on `refs/heads/main`. Reconcile with [REQUIRED-CHECKS.md](REQUIRED-CHECKS.md) / [B-GOV](BLOCKERS.md). |
-| Safe resume | `git fetch origin --prune && git rev-parse origin/main`; drain Batch 007 freeze queue; then ENG-203; never force-push; never push to main; never delete remote refs |
+| Safe resume | `git fetch origin --prune && git rev-parse origin/main`; merge #1201; start ENG-203-01; never force-push main; never delete remote refs |
 
 ### Issue-state vs acceptance discrepancies (preserve both)
 
