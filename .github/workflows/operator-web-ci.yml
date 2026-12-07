@@ -315,9 +315,10 @@ jobs:
   cross-browser:
     name: Cross-Browser (${{ matrix.browser }})
     runs-on: ubuntu-latest
-    # Firefox/WebKit install alone has taken ~8m on loaded runners; keep headroom
-    # for the suite after install (observed webkit/firefox 10m cancels on ENG-203-05).
-    timeout-minutes: 15
+    # Even on Playwright cache hit, `install-deps` still runs apt. Observed webkit
+    # deps install alone ~14.5m under slow Azure Ubuntu mirrors (ENG-203-05 tip
+    # 9ccd4e3c cancelled mid-apt). Keep suite headroom after install.
+    timeout-minutes: 25
     needs: build
     strategy:
       fail-fast: false
