@@ -79,6 +79,20 @@ class StationCredentialServiceTests {
     }
 
     @Test
+    void shouldRejectExpiredActiveCredentialEvenWithCorrectPassword() {
+        String stationId = "STA-EXP-01";
+        String password = "StillCorrectPassword123!";
+        String hash = credentialService.hashPassword(password);
+
+        var cred = new StationCredentialEntity("cred-exp", stationId, "BASIC_AUTH", hash, "ACTIVE");
+        cred.setExpiresAt(Instant.now().minusSeconds(60));
+        when(credentialRepository.findByStationIdAndStatus(stationId, "ACTIVE")).thenReturn(List.of(cred));
+
+        assertThat(credentialService.validateCredential(stationId, password)).isFalse();
+        assertThat(credentialService.authenticateCredential(stationId, password)).isEmpty();
+    }
+
+    @Test
     void shouldValidateAndTransparentlyUpgradeLegacyHash() {
         String stationId = "STA-UPGRADE-01";
         String password = "LegacyPassword123!";
@@ -118,6 +132,11 @@ class StationCredentialServiceTests {
         assertThat(newCred.getPasswordHash()).startsWith("pbkdf2-v2:210000:");
         verify(credentialRepository, times(1)).save(oldCred);
         verify(credentialRepository, times(1)).save(newCred);
+
+        // Hard cut: ROTATED prior secret is not accepted (no ADR grace window).
+        when(credentialRepository.findByStationIdAndStatus(stationId, "ACTIVE")).thenReturn(List.of(newCred));
+        assertThat(credentialService.validateCredential(stationId, oldPassword)).isFalse();
+        assertThat(credentialService.validateCredential(stationId, newPassword)).isTrue();
     }
 
     @Test
