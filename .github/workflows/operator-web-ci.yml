@@ -186,7 +186,9 @@ jobs:
   e2e-chromium:
     name: E2E Chromium (Shard ${{ matrix.shard }}/${{ matrix.shards }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Playwright browser install + OIDC fixture can exhaust 10m under runner load
+    # (observed Chromium shard cancel during Install Chromium on ENG-203-05 tips).
+    timeout-minutes: 15
     needs: build
     strategy:
       fail-fast: false
@@ -313,7 +315,9 @@ jobs:
   cross-browser:
     name: Cross-Browser (${{ matrix.browser }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Firefox/WebKit install alone has taken ~8m on loaded runners; keep headroom
+    # for the suite after install (observed webkit/firefox 10m cancels on ENG-203-05).
+    timeout-minutes: 15
     needs: build
     strategy:
       fail-fast: false
