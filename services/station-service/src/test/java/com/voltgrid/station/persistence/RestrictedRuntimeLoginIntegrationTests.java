@@ -137,6 +137,13 @@ class RestrictedRuntimeLoginIntegrationTests {
                 .rootCause()
                 .hasMessageContaining("permission denied");
 
+        assertThat(jdbc.queryForObject(
+                "SELECT has_schema_privilege(current_user, 'public', 'CREATE')",
+                Boolean.class)).isFalse();
+        assertThatThrownBy(() -> jdbc.execute("CREATE TABLE runtime_ddl_probe (id integer)"))
+                .rootCause()
+                .hasMessageContaining("permission denied");
+
         assertThat(stations.count()).isGreaterThanOrEqualTo(0);
     }
 
