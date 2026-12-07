@@ -210,6 +210,36 @@ class GrpcTlsCertificateLifecycleIntegrationTests {
             Path serverCertificate,
             Path serverPrivateKey
     ) throws Exception {
+        // OpenSSL 3.0.13 (B-OPENSSL-TLS) lacks `x509 -not_before/-not_after`.
+        // Use `openssl ca -startdate/-enddate` for the expired-leaf cell.
+        Path workDir = serverCertificate.getParent();
+        Path caDir = Files.createDirectories(workDir.resolve("demoCA"));
+        Files.createDirectories(caDir.resolve("newcerts"));
+        Files.writeString(caDir.resolve("index.txt"), "", StandardCharsets.US_ASCII);
+        Files.writeString(caDir.resolve("serial"), "1000\n", StandardCharsets.US_ASCII);
+
+        Path config = workDir.resolve("openssl-ca.cnf");
+        Files.writeString(config, """
+                [ ca ]
+                default_ca = CA_default
+                [ CA_default ]
+                dir = %s
+                database = $dir/index.txt
+                new_certs_dir = $dir/newcerts
+                serial = $dir/serial
+                default_md = sha256
+                policy = policy_any
+                email_in_dn = no
+                copy_extensions = copy
+                [ policy_any ]
+                commonName = supplied
+                [ v3_server ]
+                basicConstraints = CA:FALSE
+                keyUsage = digitalSignature,keyEncipherment
+                extendedKeyUsage = serverAuth
+                subjectAltName = DNS:localhost
+                """.formatted(caDir.toAbsolutePath()), StandardCharsets.US_ASCII);
+
         runOpenssl(
                 "req", "-x509", "-newkey", "rsa:2048", "-nodes",
                 "-keyout", caPrivateKey.toAbsolutePath().toString(),
@@ -228,15 +258,15 @@ class GrpcTlsCertificateLifecycleIntegrationTests {
         );
 
         runOpenssl(
-                "x509", "-req",
+                "ca", "-batch",
+                "-config", config.toAbsolutePath().toString(),
+                "-cert", caCertificate.toAbsolutePath().toString(),
+                "-keyfile", caPrivateKey.toAbsolutePath().toString(),
                 "-in", csr.toAbsolutePath().toString(),
-                "-CA", caCertificate.toAbsolutePath().toString(),
-                "-CAkey", caPrivateKey.toAbsolutePath().toString(),
-                "-CAcreateserial",
                 "-out", serverCertificate.toAbsolutePath().toString(),
-                "-not_before", "20200101000000Z",
-                "-not_after", "20200102000000Z",
-                "-copy_extensions", "copy"
+                "-startdate", "20200101000000Z",
+                "-enddate", "20200102000000Z",
+                "-extensions", "v3_server"
         );
 
         assertThat(caCertificate).exists();
