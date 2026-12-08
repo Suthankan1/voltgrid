@@ -45,6 +45,7 @@ class PostgresTlsIntegrationTests {
 
             String secureUrl = url + "?sslmode=verify-full";
             assertThat(ProductionSecurityConfiguration.isSecureDatabaseUrl(secureUrl)).isTrue();
+            assertThat(ProductionSecurityConfiguration.isSecureDatabaseUrl(url + "?sslmode=require")).isFalse();
             try (var connection = DriverManager.getConnection(secureUrl, credentials);
                  var statement = connection.createStatement();
                  var result = statement.executeQuery("select ssl from pg_stat_ssl where pid = pg_backend_pid()")) {
@@ -52,6 +53,17 @@ class PostgresTlsIntegrationTests {
                 assertThat(result.getBoolean("ssl")).isTrue();
             }
 
+            // prove hostname verification is distinct from transport encryption alone:
+            // sslmode=require to 127.0.0.1 still encrypts, while verify-full rejects the IP SAN miss.
+            String requireIpUrl = url.replace("://localhost:", "://127.0.0.1:") + "?sslmode=require";
+            try (var connection = DriverManager.getConnection(requireIpUrl, credentials);
+                 var statement = connection.createStatement();
+                 var result = statement.executeQuery("select ssl from pg_stat_ssl where pid = pg_backend_pid()")) {
+                assertThat(result.next()).isTrue();
+                assertThat(result.getBoolean("ssl"))
+                        .as("sslmode=require must encrypt without hostname verification")
+                        .isTrue();
+            }
             assertThatThrownBy(() -> connect(secureUrl.replace("://localhost:", "://127.0.0.1:"), credentials))
                     .isInstanceOf(SQLException.class).hasMessageContaining("hostname");
             assertThatThrownBy(() -> connect(url + "?sslmode=disable", credentials))
