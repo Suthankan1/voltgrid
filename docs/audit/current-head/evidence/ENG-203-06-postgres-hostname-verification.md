@@ -4,7 +4,7 @@
 | --- | --- |
 | Task | `ENG-203-06` / #598 |
 | Parent | #5 (VG-203) |
-| Tested SHA | *(filled after commit)* |
+| Tested SHA |  |
 | Candidate base | `ddb4ecfe8c076d9e4f84dd3a07192084c751c038` (`origin/main` after #1207) |
 | Credit | ADR 0011; VG-203 `02-…` / `05-certificate-expiry-and-rotation.md`; `PostgresTlsIntegrationTests`; Terraform `postgres_ssl_mode=verify-full` |
 
