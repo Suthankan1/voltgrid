@@ -161,6 +161,7 @@ jobs:
               "StationDataRetentionSchedulerDisabledByDefaultTests": 21,
               "StationJwtHttpAcceptanceTests": 17,
               "KafkaTlsCertificateLifecycleIntegrationTests": 15,
+              "KafkaTlsAuthenticationMatrixIntegrationTests": 14,
               "OutboxMultiInstanceScheduledRelayIntegrationTests": 14,
               "DualContextStationCommandDispatchScheduledPeerDeathIntegrationTests": 13,
               "DualContextStationCommandDispatchPeerSessionIntegrationTests": 12,

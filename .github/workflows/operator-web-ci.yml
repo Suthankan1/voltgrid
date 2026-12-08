@@ -99,7 +99,9 @@ jobs:
   e2e-session-lifecycle:
     name: E2E (Chromium Session Lifecycle)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Install Chromium + suite can land just over 10m under slow apt (ENG-203-05 tip
+    # cb964932: tests succeeded, job cancelled during artifact upload at ~10m).
+    timeout-minutes: 15
     needs: build
     defaults:
       run:
@@ -186,7 +188,9 @@ jobs:
   e2e-chromium:
     name: E2E Chromium (Shard ${{ matrix.shard }}/${{ matrix.shards }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Playwright browser install + OIDC fixture can exhaust 10m under runner load
+    # (observed Chromium shard cancel during Install Chromium on ENG-203-05 tips).
+    timeout-minutes: 15
     needs: build
     strategy:
       fail-fast: false
@@ -313,7 +317,11 @@ jobs:
   cross-browser:
     name: Cross-Browser (${{ matrix.browser }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Even on Playwright cache hit, `install-deps` still runs apt. ENG-203-05
+    # observed webkit deps alone ~14.5–24.5m on slow Azure Ubuntu mirrors; the
+    # standalone operator-web workflow completed webkit in ~22m on tip c76376a5
+    # while the RC path cancelled at 25m mid-apt. Keep suite headroom after install.
+    timeout-minutes: 40
     needs: build
     strategy:
       fail-fast: false
