@@ -4,7 +4,7 @@
 | --- | --- |
 | Task | `ENG-203-07` / #599 |
 | Parent | #5 (VG-203) |
-| Tested SHA | _(stamped after commit)_ |
+| Tested SHA | `1d170de64c761233a9b9d490fb7aaff7c4db0b49` (signed) |
 | Candidate base | `75556d0605e8d9b6c85ac3b4af97685fb889784d` (`origin/main` after #1208) |
 | Credit | ADR 0011; VG-203 `02`/`03`; existing `OcppHandshakeTransportSecurityTests`; Operator `sanitizeInternalReturnPath` + registration host gates |
 
