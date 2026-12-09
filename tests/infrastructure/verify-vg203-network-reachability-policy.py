@@ -77,6 +77,16 @@ RESOURCE_INGRESS_RE = re.compile(
     r'resource\s+"aws_vpc_security_group_ingress_rule"\s+"(?P<name>[^"]+)"\s*\{(?P<body>.*?)\n\}',
     re.S,
 )
+# Alternate ingress forms are unsupported by the allowlist and must be rejected.
+LEGACY_SG_RULE_RE = re.compile(
+    r'resource\s+"aws_security_group_rule"\s+"(?P<name>[^"]+)"\s*\{(?P<body>.*?)\n\}',
+    re.S,
+)
+AWS_SECURITY_GROUP_RE = re.compile(
+    r'resource\s+"aws_security_group"\s+"(?P<name>[^"]+)"\s*\{(?P<body>.*?)\n\}',
+    re.S,
+)
+INLINE_INGRESS_RE = re.compile(r"(?m)^\s*ingress\s*\{")
 LISTENER_RE = re.compile(
     r'resource\s+"aws_lb_listener"\s+"(?P<name>[^"]+)"\s*\{(?P<body>.*?)\n\}',
     re.S,
@@ -107,6 +117,31 @@ def _collect_ingress(root: Path) -> dict[str, tuple[Path, str]]:
                 raise SystemExit(f"duplicate ingress resource name {name!r}")
             found[name] = (path, match.group("body"))
     return found
+
+
+def _reject_alternate_ingress_forms(root: Path, errors: list[str]) -> None:
+    """Fail closed on aws_security_group_rule / inline SG ingress (not allowlisted)."""
+    env_dir = root / TF_ENV
+    for path in sorted(env_dir.rglob("*.tf")):
+        text = path.read_text(encoding="utf-8")
+        rel = path.relative_to(root)
+        for match in LEGACY_SG_RULE_RE.finditer(text):
+            body = match.group("body")
+            rule_type = (_attr(body, "type") or "").strip().strip('"')
+            if rule_type == "ingress" or rule_type == "":
+                # Empty type is invalid HCL in practice; still reject the resource form.
+                errors.append(
+                    f"{rel}: unsupported aws_security_group_rule "
+                    f"{match.group('name')!r} (use aws_vpc_security_group_ingress_rule "
+                    "and the exhaustive allowlist)"
+                )
+        for match in AWS_SECURITY_GROUP_RE.finditer(text):
+            if INLINE_INGRESS_RE.search(match.group("body")):
+                errors.append(
+                    f"{rel}: unsupported inline ingress block on aws_security_group "
+                    f"{match.group('name')!r} (use aws_vpc_security_group_ingress_rule "
+                    "and the exhaustive allowlist)"
+                )
 
 
 def _normalize_publish(
@@ -262,6 +297,35 @@ def _self_check_mutations() -> None:
     if normalized is None or normalized[0] != "0.0.0.0":
         raise SystemExit("self-check failed: wildcard host not parsed for rejection")
 
+    alt_errors: list[str] = []
+    sample = (
+        'resource "aws_security_group_rule" "extra" {\n'
+        '  type = "ingress"\n'
+        "  from_port = 8080\n"
+        "  to_port = 8080\n"
+        '  protocol = "tcp"\n'
+        '  cidr_blocks = ["203.0.113.0/24"]\n'
+        "  security_group_id = aws_security_group.station.id\n"
+        "}\n"
+        'resource "aws_security_group" "station" {\n'
+        "  ingress {\n"
+        "    from_port = 8080\n"
+        "    to_port = 8080\n"
+        '    protocol = "tcp"\n'
+        '    cidr_blocks = ["0.0.0.0/0"]\n'
+        "  }\n"
+        "}\n"
+    )
+    tmp_root = Path("/tmp/eng-203-08-alt-ingress-self-check")
+    tf_dir = tmp_root / TF_ENV
+    tf_dir.mkdir(parents=True, exist_ok=True)
+    (tf_dir / "extra.tf").write_text(sample, encoding="utf-8")
+    _reject_alternate_ingress_forms(tmp_root, alt_errors)
+    if not any("aws_security_group_rule" in e for e in alt_errors):
+        raise SystemExit("self-check failed: aws_security_group_rule not rejected")
+    if not any("inline ingress" in e for e in alt_errors):
+        raise SystemExit("self-check failed: inline ingress block not rejected")
+
 
 def main() -> int:
     root = Path(__file__).resolve().parents[2]
@@ -269,6 +333,7 @@ def main() -> int:
     inventory: list[str] = []
 
     _self_check_mutations()
+    _reject_alternate_ingress_forms(root, errors)
 
     ingress_by_name = _collect_ingress(root)
     discovered = set(ingress_by_name)
