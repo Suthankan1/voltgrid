@@ -211,4 +211,68 @@ class OcppHandshakeTransportSecurityTests {
 
         assertThat(allowed).isTrue();
     }
+
+    @Test
+    void ignoresClientSpoofedForwardedProtoWhenTrustedProxyCidrsEmpty() {
+        var interceptor = new OcppHandshakeInterceptor(stationReader, credentialService, true, true);
+        when(request.getURI()).thenReturn(URI.create("http://station-service:8080/ocpp/CS001"));
+        when(request.getRemoteAddress()).thenReturn(new InetSocketAddress("203.0.113.10", 443));
+        headers.set("X-Forwarded-Proto", "https");
+        headers.set("X-Forwarded-Host", "trusted.example");
+        headers.set("Host", "trusted.example");
+        headers.set("Upgrade", "websocket");
+        headers.set("Connection", "Upgrade");
+
+        assertThat(interceptor.beforeHandshake(request, response, wsHandler, attributes)).isFalse();
+        verify(response).setStatusCode(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void rejectsRepeatedForwardedProtoHeadersEvenFromTrustedPeer() {
+        var interceptor = new OcppHandshakeInterceptor(
+                stationReader, credentialService, true, true, "192.0.2.0/28");
+        when(request.getURI()).thenReturn(URI.create("http://station-service:8080/ocpp/CS001"));
+        when(request.getRemoteAddress()).thenReturn(new InetSocketAddress("192.0.2.6", 443));
+        headers.add("X-Forwarded-Proto", "https");
+        headers.add("X-Forwarded-Proto", "https");
+
+        assertThat(interceptor.beforeHandshake(request, response, wsHandler, attributes)).isFalse();
+        verify(response).setStatusCode(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void rejectsMissingRemoteAddressEvenWithForwardedHttps() {
+        var interceptor = new OcppHandshakeInterceptor(
+                stationReader, credentialService, true, true, "192.0.2.0/28");
+        when(request.getURI()).thenReturn(URI.create("http://station-service:8080/ocpp/CS001"));
+        when(request.getRemoteAddress()).thenReturn(null);
+        headers.set("X-Forwarded-Proto", "https");
+
+        assertThat(interceptor.beforeHandshake(request, response, wsHandler, attributes)).isFalse();
+        verify(response).setStatusCode(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void rejectsInvalidTrustedProxyCidrAtConstruction() {
+        assertThatThrownBy(() -> new OcppHandshakeInterceptor(
+                stationReader, credentialService, true, true, "not-a-cidr"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("CIDR");
+    }
+
+    @Test
+    void hostHeaderSpoofingDoesNotSatisfySecureTransportWithoutTrustedPeer() {
+        var interceptor = new OcppHandshakeInterceptor(stationReader, credentialService, true, true);
+        when(request.getURI()).thenReturn(URI.create("ws://evil.example/ocpp/CS001"));
+        when(request.getRemoteAddress()).thenReturn(new InetSocketAddress("198.51.100.20", 443));
+        headers.set("Host", "voltgrid.example");
+        headers.set("X-Forwarded-Host", "voltgrid.example");
+        headers.set("X-Forwarded-Proto", "wss");
+        headers.set("Upgrade", "websocket");
+        headers.set("Connection", "Upgrade");
+        headers.set("Sec-WebSocket-Protocol", "ocpp2.0.1");
+
+        assertThat(interceptor.beforeHandshake(request, response, wsHandler, attributes)).isFalse();
+        verify(response).setStatusCode(HttpStatus.FORBIDDEN);
+    }
 }
