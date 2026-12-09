@@ -4,7 +4,7 @@
 | --- | --- |
 | Task | `ENG-203-08` / #600 |
 | Parent | #5 (VG-203) |
-| Tested SHA | _(stamped after commit)_ |
+| Tested SHA | `9f61b3bbf4917656839e05405fe0aaf88dc2598a` (signed) |
 | Candidate base | `80a7f0caa8cb832d29142165cb18446d18bcfbb6` (`origin/main` after #1209) |
 | Credit | ADR 0011; ENG-203-01 inventory; `verify-local-observability-ports.py`; Terraform `security.tf` / `database-network.tf` / ALB HTTPS-only |
 
