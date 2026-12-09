@@ -4,7 +4,7 @@
 | --- | --- |
 | Task | `ENG-203-08` / #600 |
 | Parent | #5 (VG-203) |
-| Tested SHA | `23c8249a9cb3683dc0b4b44aba6f22d279d1494d` (signed) |
+| Tested SHA | _(stamped after commit)_ |
 | Candidate base | `80a7f0caa8cb832d29142165cb18446d18bcfbb6` (`origin/main` after #1209) |
 | Credit | ADR 0011; ENG-203-01 inventory; `verify-local-observability-ports.py`; Terraform `security.tf` / `database-network.tf` / ALB HTTPS-only |
 
@@ -30,7 +30,7 @@ Artifacts: `/opt/cursor/artifacts/eng-203-08-reachability.log`, `eng-203-08-obse
 
 ## Changes in this delivery
 
-- `tests/infrastructure/verify-vg203-network-reachability-policy.py` — exhaustive SG ingress allowlist across every env `*.tf`, destination-SG assertions, reject `aws_security_group_rule`/inline SG ingress, PyYAML Compose publish parse with fail-closed omitted-host / non-loopback rejection, inline negative self-checks
+- `tests/infrastructure/verify-vg203-network-reachability-policy.py` — exhaustive SG ingress allowlist across every env `*.tf`, destination-SG assertions, reject `aws_security_group_rule`/inline SG ingress/`network_mode: host`, PyYAML Compose publish parse with fail-closed omitted-host / non-loopback rejection, inline negative self-checks
 - Evidence document
 
 ## Limitations

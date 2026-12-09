@@ -198,6 +198,13 @@ def _compose_published(
     for service, cfg in services.items():
         if not isinstance(cfg, dict):
             continue
+        network_mode = cfg.get("network_mode")
+        if isinstance(network_mode, str) and network_mode.strip().lower() == "host":
+            errors.append(
+                f"{rel}:{service}: network_mode=host is forbidden "
+                "(bypasses loopback publish isolation)"
+            )
+            continue
         ports = cfg.get("ports") or []
         if ports is None:
             continue
@@ -325,6 +332,18 @@ def _self_check_mutations() -> None:
         raise SystemExit("self-check failed: aws_security_group_rule not rejected")
     if not any("inline ingress" in e for e in alt_errors):
         raise SystemExit("self-check failed: inline ingress block not rejected")
+
+    host_net_errors: list[str] = []
+    host_net_root = Path("/tmp/eng-203-08-host-net-self-check")
+    host_net_root.mkdir(parents=True, exist_ok=True)
+    host_compose = host_net_root / "compose-host.yaml"
+    host_compose.write_text(
+        "services:\n  kafka:\n    network_mode: host\n",
+        encoding="utf-8",
+    )
+    _compose_published(host_net_root, "compose-host.yaml", host_net_errors)
+    if not any("network_mode=host" in e for e in host_net_errors):
+        raise SystemExit("self-check failed: network_mode=host not rejected")
 
 
 def main() -> int:
