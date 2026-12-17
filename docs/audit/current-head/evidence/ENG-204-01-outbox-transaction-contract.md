@@ -98,4 +98,10 @@ test)
 
 ## Tested SHA / PR
 
-Filled after local verification completes on this delivery tip.
+| Field | Value |
+| --- | --- |
+| Tested SHA |  (signed) |
+| Station suites | 15/0/0 |
+| Operations suites | 10/0/0 |
+| Artifacts | ,  |
+| PR | opening on  |
