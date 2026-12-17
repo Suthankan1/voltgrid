@@ -66,5 +66,6 @@ test)
 | Operations suites | StationStatusCausalOrdering 3/0/0 |
 | Static gate | `verify-vg204-same-aggregate-ordering-contract.py` exit 0 |
 | Artifacts | `/opt/cursor/artifacts/eng-204-02-station-ordering.log`, `eng-204-02-ops-causal.log`, `eng-204-02-static-gate.log` |
+| Tested SHA | `eac95418c6a6a707517188c07eeb3e75109c79cd` (signed) |
 | PR | opening |
 
