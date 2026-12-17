@@ -22,6 +22,11 @@ Trace domain write → outbox insert → relay claim → Kafka publish → ackno
 | Consumer | `StationStatusChangedConsumer` → `ProjectingStationStatusChangedHandler` (`@Transactional` receipt `insertIfAbsent` + projection) |
 | Kafka ack | `spring.kafka.listener.ack-mode=record`, `enable-auto-commit=false` |
 | Ordering ADR | [ADR 0017](../../../adr/0017-same-aggregate-outbox-claim-ordering.md) |
+| Reliability ADR | [ADR 0012](../../../adr/0012-distributed-reliability-ordering-and-fencing.md) (at-least-once; no exactly-once claim) |
+
+**Claim vs lease naming:** There are no durable `lease_owner` / `lease_until` columns on `outbox_events`. “Claim” means a **transaction-scoped** `FOR UPDATE … SKIP LOCKED` row lock held only for the duration of `relayNext()`. Durable lease/fencing matrices belong to ENG-204-03.
+
+**Historical credit:** `docs/audit/verification/vg-204/01-outbox-acknowledgement-recovery.md`, `07-fault-injection-matrix.md`; ENG-201-04 stale-offline outbox evidence.
 
 ## Sequence (happy path)
 
@@ -55,9 +60,9 @@ Station worker                     PostgreSQL (Station)              Kafka      
 | 3 | Outbox insert failure | Dependent domain write rolls back (same TX) | Same CHECK-constraint rollback path | PASS (local) |
 | 4 | Broker unavailable | Committed outbox remains unpublished; recovers after broker | `OutboxRelayServiceTests.shouldLeaveEventUnpublishedWhenKafkaSendFails`; `OutboxInfrastructureOutageRecoveryIntegrationTests.brokerPauseLeavesEventUnpublishedThenRecoversAfterUnpause` | PASS (local) |
 | 5 | Relay interrupt before publish | Row stays unpublished / recoverable | Kafka send failure path leaves `published_at` null + records failure | PASS (local) |
-| 6 | Publish then DB mark fails | Recoverable duplicate publish; retry budget not spent | `OutboxRelayIntegrationTests.shouldRedeliverTheSameEventAfterAcknowledgementAndDatabaseRollback`; `OutboxRelayServiceTests.shouldPropagatePersistenceFailureAfterAcknowledgementWithoutRecordingASendFailure` | PASS (local) |
+| 6 | Publish then DB mark fails | Recoverable duplicate publish; retry budget not spent | `OutboxRelayIntegrationTests.shouldRedeliverTheSameEventAfterAcknowledgementAndDatabaseRollback`; `OutboxRelayServiceTests.shouldPropagatePersistenceFailureAfterAcknowledgementWithoutRecordingASendFailure`; peer recover in `OutboxMultiInstanceRelayOwnershipIntegrationTests` | PASS (local) |
 | 7 | Consumer failure before commit | No durable receipt/projection; Kafka redelivery | Handler `@Transactional` + `ack-mode=record`; `StationStatusFailureE2EIntegrationTests` retry/DLT path; projection E2E duplicate delivery | PASS (local) |
-| 8 | Consumer ack after successful TX | Ack cannot discard uncommitted projection (ack only after listener returns) | Config + handler transaction boundary; duplicate E2E proves idempotent second delivery | PASS (local) |
+| 8 | Consumer ack after successful TX | Ack cannot discard uncommitted projection (ack only after listener returns) | Config + handler transaction boundary; duplicate E2E; concurrent duplicate handler IT; cross-tenant receipt integrity E2E | PASS (local) |
 
 **Not claimed:** Kafka exactly-once; production multi-AZ HA; physical process kill of JVM mid-broker-ack (simulated via DB rollback after send and broker pause fixtures).
 
@@ -78,8 +83,13 @@ test)
 (cd services/operations-service && ./mvnw -Dtest=\
 StationStatusProjectionE2EIntegrationTests,\
 StationStatusFailureE2EIntegrationTests,\
-ProjectingStationStatusChangedHandlerIntegrationTests \
+ProjectingStationStatusChangedHandlerIntegrationTests,\
+ProjectingStationStatusChangedHandlerConcurrencyIntegrationTests,\
+StationStatusTenantReceiptIntegrityE2EIntegrationTests \
 test)
+
+# Station — multi-instance claim after ack/rollback (supplemental)
+(cd services/station-service && ./mvnw -Dtest=OutboxMultiInstanceRelayOwnershipIntegrationTests test)
 ```
 
 ## Guarantees established
@@ -102,7 +112,7 @@ test)
 | --- | --- |
 | Tested software SHA | `8f1900ab4b79273ac619c229ba60ba4929f58323` (evidence commit; suites ran against main tree + this docs tip) |
 | Delivery tip | `3dabbf7bd405d11fec93f067ce05cd14e0886a13` (signed) |
-| Station suites | 15/0/0 |
-| Operations suites | 10/0/0 |
+| Station suites | 15/0/0 core + 4/0/0 multi-instance ownership = **19/0/0** |
+| Operations suites | 10/0/0 core + 2/0/0 concurrency/tenant = **12/0/0** |
 | Artifacts | `/opt/cursor/artifacts/eng-204-01-station-outbox-contract.log`, `/opt/cursor/artifacts/eng-204-01-ops-consumer-contract.log` |
-| PR | [#1217](https://github.com/Suthankan1/voltgrid/pull/1217) tip `b3f50862…` |
+| PR | [#1217](https://github.com/Suthankan1/voltgrid/pull/1217) |
