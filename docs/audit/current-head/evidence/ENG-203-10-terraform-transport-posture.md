@@ -7,6 +7,9 @@
 | Audited baseline | Cumulative tip `589e257f6e8a7fd7098f3c57470861ac921c3072` (ENG-203-09 freeze / #1213) |
 | Tested SHA | `9eb173ba8007112135292a1b0c37a2b0b1495007` (signed; software + evidence) |
 | Delivery tip | `c31ceacc220b7d9607cfaf609e2540396557a5ee` (pre-PR-url tip; tip advances with tracker) |
+| Delivery tip (freeze) | `ed5ff9dd2fbb12af901ea0ef97e4667df24b2581` (signed) |
+| Hosted CI | [Release candidate run 50055620208](https://github.com/Suthankan1/voltgrid/actions/runs/50055620208) — SUCCESS on tip `ed5ff9dd` |
+| Codex | No findings on tip `ed5ff9dd2fbb12af901ea0ef97e4667df24b2581` |
 | PR | [#1214](https://github.com/Suthankan1/voltgrid/pull/1214) |
 | Classification | VERIFY (credit existing Terraform + ENG-203-08 reachability; add offline posture gate) |
 | Disposition | No infrastructure mutation; no apply |
