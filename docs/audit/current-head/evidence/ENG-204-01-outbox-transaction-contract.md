@@ -100,8 +100,9 @@ test)
 
 | Field | Value |
 | --- | --- |
-| Tested SHA |  (signed) |
+| Tested software SHA | `8f1900ab4b79273ac619c229ba60ba4929f58323` (evidence commit; suites ran against main tree + this docs tip) |
+| Delivery tip | `3dabbf7bd405d11fec93f067ce05cd14e0886a13` (signed) |
 | Station suites | 15/0/0 |
 | Operations suites | 10/0/0 |
-| Artifacts | ,  |
-| PR | opening on  |
+| Artifacts | `/opt/cursor/artifacts/eng-204-01-station-outbox-contract.log`, `/opt/cursor/artifacts/eng-204-01-ops-consumer-contract.log` |
+| PR | opening on `cursor/b008-eng-204-01-outbox-fd24` |
