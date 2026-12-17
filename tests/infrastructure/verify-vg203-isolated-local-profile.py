@@ -124,6 +124,11 @@ def assert_local_credentials_present(errors: list[str], notes: list[str]) -> Non
         text = (ROOT / rel).read_text(encoding="utf-8")
         if "isSecureDatabaseUrl" not in text:
             errors.append(f"{service}: ProductionSecurityConfiguration missing DB URL guard")
+        if "isAcceptableDatabasePassword" not in text:
+            errors.append(f"{service}: ProductionSecurityConfiguration missing local DB password rejection")
+        for marker in LOCAL_PASSWORD_MARKERS:
+            if f'"{marker}"' not in text and f"'{marker}'" not in text:
+                errors.append(f"{service}: ProductionSecurityConfiguration must reject `{marker}`")
         if "prod" not in text or "production" not in text:
             errors.append(f"{service}: ProductionSecurityConfiguration must bind prod/production profiles")
 
@@ -152,17 +157,24 @@ def assert_tests_cover_fixture_rejection(errors: list[str], notes: list[str]) ->
         errors.append("Station ProductionSecurityConfigurationTests must cover LOCAL_DISPATCH_FIXTURE rejection")
     else:
         notes.append("Station ProductionSecurityConfigurationTests covers LOCAL_DISPATCH_FIXTURE rejection")
+    if "rejectsInventoriedLocalDatabasePasswords" not in station_tests:
+        errors.append("Station ProductionSecurityConfigurationTests must reject inventoried local DB passwords")
+    else:
+        notes.append("Station ProductionSecurityConfigurationTests rejects inventoried local DB passwords")
     for label, rel in (
         ("authorization", "services/authorization-service/src/test/java/com/voltgrid/authorization/ProductionSecurityConfigurationTests.java"),
         ("operations", "services/operations-service/src/test/java/com/voltgrid/operations/ProductionSecurityConfigurationTests.java"),
     ):
         text = (ROOT / rel).read_text(encoding="utf-8")
         if "rejectsPlaintextDatabaseUrl" not in text and "plaintext" not in text.lower():
-            # Allow alternate method names but require IllegalStateException path language
             if "IllegalStateException" not in text:
                 errors.append(f"{label}: ProductionSecurityConfigurationTests missing fail-closed coverage")
         else:
             notes.append(f"{label}: ProductionSecurityConfigurationTests present")
+        if "rejectsInventoriedLocalDatabasePasswords" not in text:
+            errors.append(f"{label}: ProductionSecurityConfigurationTests must reject inventoried local DB passwords")
+        else:
+            notes.append(f"{label}: ProductionSecurityConfigurationTests rejects inventoried local DB passwords")
 
 
 def main() -> int:

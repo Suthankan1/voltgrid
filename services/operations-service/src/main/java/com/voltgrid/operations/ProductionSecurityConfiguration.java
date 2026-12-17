@@ -21,13 +21,27 @@ public final class ProductionSecurityConfiguration {
             @Value("${voltgrid.security.jwt.jwk-set-uri:}") String jwks,
             @Value("${voltgrid.station-access-base-url:}") String stationAccess,
             @Value("${spring.datasource.url:}") String datasourceUrl,
+            @Value("${spring.datasource.password:}") String datasourcePassword,
             @Value("${spring.kafka.properties.security.protocol:${spring.kafka.security.protocol:PLAINTEXT}}") String kafkaSecurityProtocol
     ) {
         if (!requireOperatorAuth || !issuer.startsWith("https://") || !jwks.startsWith("https://")
                 || !stationAccess.startsWith("https://")
-                || !isSecureDatabaseUrl(datasourceUrl) || !isSecureKafkaProtocol(kafkaSecurityProtocol)) {
+                || !isSecureDatabaseUrl(datasourceUrl)
+                || !isAcceptableDatabasePassword(datasourcePassword)
+                || !isSecureKafkaProtocol(kafkaSecurityProtocol)) {
             throw new IllegalStateException("Production security requires authenticated endpoints, explicit credentials and TLS");
         }
+    }
+
+    /** Reject blank and inventoried local Compose / application.properties defaults. */
+    public static boolean isAcceptableDatabasePassword(String password) {
+        if (password == null || password.isBlank()) {
+            return false;
+        }
+        return switch (password) {
+            case "voltgrid_dev", "voltgrid_app_dev", "voltgrid_migrator_dev" -> false;
+            default -> true;
+        };
     }
 
     public static boolean isSecureDatabaseUrl(String url) {

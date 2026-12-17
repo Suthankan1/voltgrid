@@ -103,6 +103,7 @@ class HttpTlsTrustChainIntegrationTests {
                     "https://idp.voltgrid.internal/realms/voltgrid/protocol/openid-connect/certs",
                     "http://station.voltgrid.internal:8080",
                     "jdbc:postgresql://db.voltgrid.internal:5432/voltgrid_operations?sslmode=verify-full",
+                    "production-operations-db-password",
                     "SSL"
             )).isInstanceOf(IllegalStateException.class);
         } finally {

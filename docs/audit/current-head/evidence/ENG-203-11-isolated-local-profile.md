@@ -30,7 +30,7 @@ No single gate combined (a) effective rendered Compose publishes across root + o
 | Criterion | Result |
 | --- | --- |
 | Development Compose endpoints loopback-bound | **PASS** — `docker compose config` for root, OIDC, observability, postgres, operator override, driver override |
-| Test credentials cannot leak into production profiles | **PASS** — local password markers inventoried; `LOCAL_DISPATCH_FIXTURE` rejected; prod/production `@Profile` guards; Maven ProductionSecurityConfigurationTests **10+6+7 / 0 / 0** |
+| Test credentials cannot leak into production profiles | **PASS** — local password markers inventoried; production guards reject `voltgrid_dev` / `voltgrid_app_dev` / `voltgrid_migrator_dev` with otherwise-valid TLS; `LOCAL_DISPATCH_FIXTURE` rejected; Maven ProductionSecurityConfigurationTests **11+7+8 / 0 / 0** |
 | Record SHA / commands / limitations | This document |
 
 ## Local vs production matrix
@@ -38,7 +38,7 @@ No single gate combined (a) effective rendered Compose publishes across root + o
 | Surface | Local / Compose | Production profile |
 | --- | --- | --- |
 | Host publishes | Explicit `127.0.0.1` (effective config) | N/A (ECS/ALB; not Compose) |
-| DB password defaults | `voltgrid_dev` / `*_dev` in Compose + `application.properties` | Must supply secrets; insecure JDBC rejected |
+| DB password defaults | `voltgrid_dev` / `*_dev` in Compose + `application.properties` | Blank + inventoried local passwords rejected (`isAcceptableDatabasePassword`); insecure JDBC rejected |
 | Kafka protocol | PLAINTEXT local broker | `SSL` / `SASL_SSL` required |
 | OCPP / operator auth | May relax in operator-test override | `require-auth` / device auth / secure transport required |
 | Command dispatch key | `LOCAL_DISPATCH_FIXTURE` allowed locally | Rejected by Station production guard |
@@ -52,18 +52,21 @@ python3 tests/infrastructure/verify-local-observability-ports.py
 python3 tests/infrastructure/verify-vg203-network-reachability-policy.py
 
 # Focused production fail-closed suites
-(cd services/station-service && ./mvnw -q -Dtest=ProductionSecurityConfigurationTests test)       # 10/0/0
-(cd services/authorization-service && ./mvnw -q -Dtest=ProductionSecurityConfigurationTests test) # 6/0/0
-(cd services/operations-service && ./mvnw -q -Dtest=ProductionSecurityConfigurationTests test)    # 7/0/0
+(cd services/station-service && ./mvnw -q -Dtest=ProductionSecurityConfigurationTests test)       # 11/0/0
+(cd services/authorization-service && ./mvnw -q -Dtest=ProductionSecurityConfigurationTests test) # 7/0/0
+(cd services/operations-service && ./mvnw -q -Dtest=ProductionSecurityConfigurationTests test)    # 8/0/0
 ```
 
 Artifact: `/opt/cursor/artifacts/eng-203-11-local-profile.log`
 
 ## Changes in this delivery
 
+- `ProductionSecurityConfiguration` (Station / Authorization / Operations): reject inventoried local DB passwords independently of JDBC TLS
+- Matching `rejectsInventoriedLocalDatabasePasswords` tests
 - `tests/infrastructure/verify-vg203-isolated-local-profile.py`
 - This evidence document
 - Tracker / checkpoint updates
+- Codex P2 remediation: credential rejection with otherwise-valid transport settings
 
 ## Limitations
 

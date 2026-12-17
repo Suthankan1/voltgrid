@@ -20,12 +20,25 @@ public final class ProductionSecurityConfiguration {
             @Value("${voltgrid.security.require-secure-keys:true}") boolean requireSecureKeys,
             @Value("${spring.grpc.server.ssl.enabled:false}") boolean grpcTls,
             @Value("${spring.grpc.server.ssl.bundle:}") String sslBundle,
-            @Value("${spring.datasource.url:}") String datasourceUrl
+            @Value("${spring.datasource.url:}") String datasourceUrl,
+            @Value("${spring.datasource.password:}") String datasourcePassword
     ) {
         if (!requireServiceAuth || !requireSecureKeys || !grpcTls || sslBundle.isBlank()
-                || !isSecureDatabaseUrl(datasourceUrl)) {
+                || !isSecureDatabaseUrl(datasourceUrl)
+                || !isAcceptableDatabasePassword(datasourcePassword)) {
             throw new IllegalStateException("Production security requires authenticated endpoints, explicit credentials and TLS");
         }
+    }
+
+    /** Reject blank and inventoried local Compose / application.properties defaults. */
+    public static boolean isAcceptableDatabasePassword(String password) {
+        if (password == null || password.isBlank()) {
+            return false;
+        }
+        return switch (password) {
+            case "voltgrid_dev", "voltgrid_app_dev", "voltgrid_migrator_dev" -> false;
+            default -> true;
+        };
     }
 
     public static boolean isSecureDatabaseUrl(String url) {

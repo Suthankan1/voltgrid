@@ -25,12 +25,17 @@ public final class ProductionSecurityConfiguration {
             @Value("${voltgrid.security.jwt.jwk-set-uri:}") String jwks,
             @Value("${voltgrid.service-auth.station-service-key:${SERVICE_IDENTITY_STATION_SERVICE_KEY:}}") String stationKey,
             @Value("${spring.datasource.url:}") String datasourceUrl,
+            @Value("${spring.datasource.password:}") String datasourcePassword,
+            @Value("${spring.flyway.password:}") String flywayPassword,
             @Value("${spring.kafka.properties.security.protocol:${spring.kafka.security.protocol:PLAINTEXT}}") String kafkaSecurityProtocol,
             @Value("${voltgrid.station.command-dispatch-key:}") String commandDispatchKey
     ) {
         if (!requireOperatorAuth || !requireDeviceAuth || !requireSecureTransport || !grpcTls || stationKey.length() < 32
                 || !issuer.startsWith("https://") || !jwks.startsWith("https://")
-                || !isSecureDatabaseUrl(datasourceUrl) || !isSecureKafkaProtocol(kafkaSecurityProtocol)
+                || !isSecureDatabaseUrl(datasourceUrl)
+                || !isAcceptableDatabasePassword(datasourcePassword)
+                || !isAcceptableDatabasePassword(flywayPassword)
+                || !isSecureKafkaProtocol(kafkaSecurityProtocol)
                 || !isAcceptableCommandDispatchKey(commandDispatchKey)) {
             throw new IllegalStateException("Production security requires authenticated endpoints, explicit credentials and TLS");
         }
@@ -40,6 +45,17 @@ public final class ProductionSecurityConfiguration {
         return key != null
                 && key.length() >= 32
                 && !CommandDispatchSealer.LOCAL_DISPATCH_FIXTURE.equals(key);
+    }
+
+    /** Reject blank and inventoried local Compose / application.properties defaults. */
+    public static boolean isAcceptableDatabasePassword(String password) {
+        if (password == null || password.isBlank()) {
+            return false;
+        }
+        return switch (password) {
+            case "voltgrid_dev", "voltgrid_app_dev", "voltgrid_migrator_dev" -> false;
+            default -> true;
+        };
     }
 
     public static boolean isSecureDatabaseUrl(String url) {
