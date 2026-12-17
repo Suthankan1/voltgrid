@@ -3,17 +3,17 @@
 ## Live header (authoritative)
 
 **Observation time (UTC):** 2026-12-17T12:45:00Z
-**Observed `origin/main`:** `44789c2960256e9681871db88758ca8b5e1b00f9` (#1212 ledger + CI remediations merged; Batch 008 software 8/11 on main)
+**Observed `origin/main`:** `aebc02ef312639f7e359b886bf21c8fde6005608` (#1213 ENG-203-09 merged; Batch 008 software 9/11 on main)
 **This SHA is a snapshot of main, not the hash of the commit that contains this file.**
 
 | Field | Current value |
 | --- | --- |
 | Active batch | Batch 008 remaining: ENG-203-10…11 (#602–#603), then VG-204 / VG-205 |
-| Latest completed task (technical) | ENG-203-09 (#601) frozen merge-ready [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) tip `589e257f…` |
+| Latest completed task (technical) | ENG-203-09 (#601) **MERGED** [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) → `aebc02ef…` |
 | Active task / branch / PR | ENG-203-10 (#602) [#1214](https://github.com/Suthankan1/voltgrid/pull/1214) on `cursor/b008-eng-203-10-terraform-fd24` |
-| Verified cumulative candidate | Ancestor [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) tip `589e257f…`; ENG-203-10 tip descends from it. Main still `44789c29…` until owner merges #1213+ |
+| Verified cumulative candidate | Main `aebc02ef…` includes ENG-203-09; ENG-203-10 [#1214](https://github.com/Suthankan1/voltgrid/pull/1214) tip `88806ea8…` MERGEABLE ordinary merge |
 | Exact next dependency-ready task | After ENG-203-10 freeze: ENG-203-11 (#603). Do **not** claim live VPC/ACM/MSK/RDS plan or VG-202 external gates closed. |
-| Open delivery PRs (merge order) | Frozen [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) → ENG-203-10 tip; Dependabot [#1211](https://github.com/Suthankan1/voltgrid/pull/1211) untouched |
+| Open delivery PRs (merge order) | [#1214](https://github.com/Suthankan1/voltgrid/pull/1214) (ENG-203-10); Dependabot [#1211](https://github.com/Suthankan1/voltgrid/pull/1211) untouched |
 | Owner merge method | Ordinary merge commits; never squash cumulative layers; agent does not merge. |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
 | Cloud environment | VoltGrid Development; Build identifier **not exposed**. Usage **not exposed**. Java 25, Node v22 / pnpm 10, Docker up, OpenSSL 3.0.13, Terraform **1.16.3** installed ephemerally for ENG-203-10 offline gates. |
@@ -89,8 +89,8 @@ Ledger `verified_sha` holds the evidenced tested tip (not the GitHub merge commi
 | 06 | #598 | ENG-203-06 | [#1208](https://github.com/Suthankan1/voltgrid/pull/1208) | `047135da…` | `75556d06…` | **MERGED** |
 | 07 | #599 | ENG-203-07 | [#1209](https://github.com/Suthankan1/voltgrid/pull/1209) | `1d170de6…` | `80a7f0ca…` | **MERGED** (issue CLOSED) |
 | 08 | #600 | ENG-203-08 | [#1210](https://github.com/Suthankan1/voltgrid/pull/1210) | `9f61b3bb…` | `4b55b008…` | **MERGED** (issue CLOSED); static SG/Compose only — live VPC OPEN |
-| 09 | #601 | ENG-203-09 | [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) | tip `589e257f…` (tested `98c735fc…`) | — | **VERIFIED** freeze; RC SUCCESS on tip |
-| 10 | #602 | ENG-203-10 | [#1214](https://github.com/Suthankan1/voltgrid/pull/1214) | tip pending CI | — | **PR_OPEN** (agent-active); AWS plan BLOCKED_ENVIRONMENT |
+| 09 | #601 | ENG-203-09 | [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) | tested `98c735fc…` | `aebc02ef…` | **MERGED** ordinary merge |
+| 10 | #602 | ENG-203-10 | [#1214](https://github.com/Suthankan1/voltgrid/pull/1214) | tip `88806ea8…` | — | **PR_OPEN** (agent-active); AWS plan BLOCKED_ENVIRONMENT; CI in progress |
 | 11 | #603 | ENG-203-11 | — | — | — | **NOT_STARTED** (next after 10 freeze) |
 
 Limitations preserved: live ACM/MSK/RDS/WSS cutover, production trusted-proxy CIDRs, Station `assign_public_ip=true` residual, Dependabot #1211 untouched.
