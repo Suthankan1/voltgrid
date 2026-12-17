@@ -5,6 +5,9 @@
 | Task | `ENG-203-11` / #603 |
 | Parent | #5 (VG-203) |
 | Audited baseline | Cumulative tip `077b373401d3cc66ce2cc1c9620b47c2acf22e07` (ENG-203-10 freeze / #1214) |
+| Tested SHA | `3ceca62f7400967e16f21cc4d3ec0c9e53ef02fb` (signed; software + evidence) |
+| Delivery tip | `cbad625bf5f5aee7b51597161466815a18f7090d` (signed; includes tracker) |
+| PR | [#1215](https://github.com/Suthankan1/voltgrid/pull/1215) |
 | Classification | VERIFY (credit ENG-203-08 loopback inventory + ProductionSecurityConfiguration; add effective Compose + profile gate) |
 
 ## Objective
