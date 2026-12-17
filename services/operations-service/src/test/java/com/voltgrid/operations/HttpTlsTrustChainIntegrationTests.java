@@ -36,10 +36,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * HTTP/TLS trust-chain wire matrix for ENG-203-02 / VG-203 (Refs #593 / #5).
+ * HTTP/TLS trust-chain and dual-trust rotation wire matrix for ENG-203-02 / ENG-203-09
+ * / VG-203 (Refs #593 / #601 / #5).
  *
  * <p>Covers trusted CA + matching hostname success plus wrong CA, wrong hostname,
- * expired leaf, and plaintext rejection against an HTTPS-only listener.
+ * expired leaf, plaintext rejection, and overlapping-trust rotation against an
+ * HTTPS-only listener.
  */
 class HttpTlsTrustChainIntegrationTests {
 
@@ -110,6 +112,53 @@ class HttpTlsTrustChainIntegrationTests {
         }
     }
 
+    @Test
+    void acceptsRotatedLeafWhenTrustBundleContainsOldAndNewCas() throws Exception {
+        Path workDir = Files.createTempDirectory("voltgrid-http-dual-trust-");
+        Path retiredCaCert = workDir.resolve("retired-ca.crt");
+        Path retiredCaKey = workDir.resolve("retired-ca.key");
+        Path currentCaCert = workDir.resolve("current-ca.crt");
+        Path currentCaKey = workDir.resolve("current-ca.key");
+        Path currentLeafCert = workDir.resolve("current-leaf.crt");
+        Path currentLeafKey = workDir.resolve("current-leaf.key");
+        Path dualTrust = workDir.resolve("dual-trust.pem");
+        Path retiredOnly = workDir.resolve("retired-only.pem");
+        HttpsServer server = null;
+        try {
+            generateCa(retiredCaCert, retiredCaKey, "VoltGridHttpRetiredCA");
+            generateCa(currentCaCert, currentCaKey, "VoltGridHttpCurrentCA");
+            generateCaSignedLeaf(currentCaCert, currentCaKey, currentLeafCert, currentLeafKey, "localhost", "365");
+            Files.writeString(
+                    dualTrust,
+                    Files.readString(retiredCaCert, StandardCharsets.US_ASCII)
+                            + Files.readString(currentCaCert, StandardCharsets.US_ASCII),
+                    StandardCharsets.US_ASCII
+            );
+            Files.writeString(
+                    retiredOnly,
+                    Files.readString(retiredCaCert, StandardCharsets.US_ASCII),
+                    StandardCharsets.US_ASCII
+            );
+
+            server = startHttpsServer(currentLeafCert, currentLeafKey);
+            int port = server.getAddress().getPort();
+
+            HttpResponse<String> accepted = get(
+                    "https://localhost:" + port + "/health",
+                    clientTrusting(dualTrust));
+            assertThat(accepted.statusCode()).isEqualTo(200);
+            assertThat(accepted.body()).isEqualTo("ok");
+
+            assertThatThrownBy(() -> get(
+                    "https://localhost:" + port + "/health",
+                    clientTrusting(retiredOnly)))
+                    .isInstanceOf(SSLHandshakeException.class);
+        } finally {
+            stopQuietly(server);
+            deleteRecursively(workDir);
+        }
+    }
+
     private static HttpResponse<String> get(String uri, HttpClient client) throws Exception {
         HttpRequest request = HttpRequest.newBuilder(URI.create(uri))
                 .timeout(Duration.ofSeconds(5))
@@ -159,10 +208,12 @@ class HttpTlsTrustChainIntegrationTests {
     }
 
     private static SSLContext sslContextTrusting(Path trustPem) throws Exception {
-        X509Certificate certificate = readCertificate(trustPem);
+        List<X509Certificate> certificates = readCertificates(trustPem);
         KeyStore trustStore = KeyStore.getInstance("PKCS12");
         trustStore.load(null, null);
-        trustStore.setCertificateEntry("ca", certificate);
+        for (int i = 0; i < certificates.size(); i++) {
+            trustStore.setCertificateEntry("ca-" + i, certificates.get(i));
+        }
 
         TrustManagerFactory trustManagers = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
         trustManagers.init(trustStore);
@@ -173,8 +224,18 @@ class HttpTlsTrustChainIntegrationTests {
     }
 
     private static X509Certificate readCertificate(Path pem) throws Exception {
+        List<X509Certificate> certificates = readCertificates(pem);
+        assertThat(certificates).isNotEmpty();
+        return certificates.getFirst();
+    }
+
+    private static List<X509Certificate> readCertificates(Path pem) throws Exception {
         try (var input = Files.newInputStream(pem)) {
-            return (X509Certificate) CertificateFactory.getInstance("X.509").generateCertificate(input);
+            List<X509Certificate> certificates = new ArrayList<>();
+            for (Certificate certificate : CertificateFactory.getInstance("X.509").generateCertificates(input)) {
+                certificates.add((X509Certificate) certificate);
+            }
+            return certificates;
         }
     }
 
