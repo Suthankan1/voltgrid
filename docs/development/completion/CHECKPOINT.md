@@ -10,7 +10,7 @@
 | --- | --- |
 | Active batch | Batch 008 remaining: ENG-203-09…11 (#601–#603), then VG-204 / VG-205 |
 | Latest completed task (technical) | ENG-203-08 (#600) merged; #1212 ledger reconcile merged |
-| Active task / branch / PR | ENG-203-09 (#601) — `cursor/b008-eng-203-09-rotation-fd24` (PR pending) |
+| Active task / branch / PR | ENG-203-09 (#601) — [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) / `cursor/b008-eng-203-09-rotation-fd24` |
 | Verified cumulative candidate | Main `44789c29…` + ENG-203-09 tip `98c735fc…` |
 | Exact next dependency-ready task | After ENG-203-09 freeze: ENG-203-10 (#602). Do **not** claim live VPC/ACM/MSK/RDS or VG-202 external gates closed. |
 | Open delivery PRs (merge order) | ENG-203-09 (this tip); Dependabot [#1211](https://github.com/Suthankan1/voltgrid/pull/1211) untouched |
