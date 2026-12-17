@@ -22,13 +22,19 @@ FROM eclipse-temurin:25-jre-noble AS runtime
 
 WORKDIR /application
 
+# Create the runtime user, then remove shadow-utils account tools (login/passwd).
+# CVE-2026-150246 has no Ubuntu noble fixed package yet; these binaries are unused
+# after image build (no AccountsService; process runs as non-root).
 RUN groupadd --system voltgrid \
     && useradd \
         --system \
         --gid voltgrid \
         --home-dir /application \
         --shell /usr/sbin/nologin \
-        voltgrid
+        voltgrid \
+    && apt-get update \
+    && apt-get purge -y --allow-remove-essential --auto-remove login passwd \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build \
     --chown=voltgrid:voltgrid \
