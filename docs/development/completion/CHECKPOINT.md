@@ -2,23 +2,23 @@
 
 ## Live header (authoritative)
 
-**Observation time (UTC):** 2026-12-07T06:55:00Z
-**Observed `origin/main`:** `2800ebcfeefd0b727b33f339d1cb6d8651b2f755` (ENG-202-14 / #1200 merged; Batch 006+007 software on main)
+**Observation time (UTC):** 2026-12-17T03:15:00Z
+**Observed `origin/main`:** `4b55b008d156c0b8826211b7e01568920faab62f` (ENG-203-08 / #1210 merged; Batch 008 software 8/11 on main)
 **This SHA is a snapshot of main, not the hash of the commit that contains this file.**
 
 | Field | Current value |
 | --- | --- |
-| Active batch | Batch 008 next: ENG-203 transport inventory (#592…) after this closeout merges |
-| Latest completed task (technical) | ENG-202-14 (#591) — merged via [#1200](https://github.com/Suthankan1/voltgrid/pull/1200); ledger closeout [#1201](https://github.com/Suthankan1/voltgrid/pull/1201) |
-| Active task / branch / PR | None (no `PR_OPEN`). Closeout [#1201](https://github.com/Suthankan1/voltgrid/pull/1201) records MERGED tips for #1195–#1200. |
-| Verified cumulative candidate | Merged main `2800ebcf…` |
-| Exact next dependency-ready task | ENG-203-01 (#592) inventory every transport. Do **not** claim VG-202 external gates closed. |
-| Open delivery PRs (merge order) | [#1201](https://github.com/Suthankan1/voltgrid/pull/1201) closeout only |
+| Active batch | Batch 008 remaining: ENG-203-09…11 (#601–#603), then VG-204 / VG-205 |
+| Latest completed task (technical) | ENG-203-08 (#600) — merged via [#1210](https://github.com/Suthankan1/voltgrid/pull/1210); ledger reconcile records #1203–#1210 |
+| Active task / branch / PR | Ledger reconcile only (no software `PR_OPEN` yet). Next software: ENG-203-09 (#601). |
+| Verified cumulative candidate | Merged main `4b55b008…` |
+| Exact next dependency-ready task | ENG-203-09 (#601) secret/certificate rotation. Do **not** claim live VPC/ACM/MSK/RDS or VG-202 external gates closed. |
+| Open delivery PRs (merge order) | Dependabot [#1211](https://github.com/Suthankan1/voltgrid/pull/1211) only (not agent delivery) |
 | Owner merge method | Ordinary merge commits; never squash cumulative layers; agent does not merge. |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
-| Cloud environment | VoltGrid Development; Build identifier **not exposed**. Usage **not exposed**. Java 25, Node v22 / pnpm 10, Docker up, OpenSSL 3.0.13 ([B-OPENSSL-TLS](BLOCKERS.md)), Terraform CLI absent. |
+| Cloud environment | VoltGrid Development; Build identifier **not exposed**. Usage **not exposed**. Java 25, Node v22 / pnpm 10, Docker up, OpenSSL 3.0.13 ([B-OPENSSL-TLS](BLOCKERS.md) fixture paths mostly migrated to `openssl ca`), Terraform CLI absent. |
 | Effective main rules (read-only) | Ruleset `28591373` (`VoltGrid main verification`) **active** on `refs/heads/main`. Reconcile with [REQUIRED-CHECKS.md](REQUIRED-CHECKS.md) / [B-GOV](BLOCKERS.md). |
-| Safe resume | `git fetch origin --prune && git rev-parse origin/main`; merge #1201; start ENG-203-01; never force-push main; never delete remote refs |
+| Safe resume | `git fetch origin --prune && git rev-parse origin/main`; start ENG-203-09; never force-push main; never delete remote refs |
 
 ### Issue-state vs acceptance discrepancies (preserve both)
 
@@ -75,7 +75,23 @@ Batch 005 complete (historical tips above).
 | 13 | #590 | ENG-202-13 | [#1199](https://github.com/Suthankan1/voltgrid/pull/1199) | merge `1b48ab01478a2f1af0037baa2778e60ed18aa721` (tested `005fa0a4…`) | **MERGED** |
 | 14 | #591 | ENG-202-14 | [#1200](https://github.com/Suthankan1/voltgrid/pull/1200) | merge `2800ebcfeefd0b727b33f339d1cb6d8651b2f755` (tested `2f4410d8…`) | **MERGED** |
 
-Ledger `verified_sha` holds the evidenced tested tip (not the GitHub merge commit); merge SHAs are in `implementation_sha` for MERGED rows. Batch 006 and Batch 007 software are on main. MFA/recovery/human a11y/production IdP remain [external](../../programme/recovery-2026-12-02/13-human-and-external-gates.md). Closeout [#1201](https://github.com/Suthankan1/voltgrid/pull/1201); next ENG-203-01.
+Ledger `verified_sha` holds the evidenced tested tip (not the GitHub merge commit); merge SHAs are in `implementation_sha` for MERGED rows. Batch 006 and Batch 007 software are on main. MFA/recovery/human a11y/production IdP remain [external](../../programme/recovery-2026-12-02/13-human-and-external-gates.md).
+
+### Batch 008 technical tips (ENG-203 software on main; ledger reconcile)
+
+| Seq | Issue | Task | PR | Tested tip | Merge SHA | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | #592 | ENG-203-01 | [#1203](https://github.com/Suthankan1/voltgrid/pull/1203) | `16c0d068…` | `cf598007…` | **MERGED** (GitHub issue may remain OPEN) |
+| 02 | #593 | ENG-203-02 | [#1204](https://github.com/Suthankan1/voltgrid/pull/1204) | `caadba6f…` | `c73b55d6…` | **MERGED** |
+| 03 | #594 | ENG-203-03 | [#1205](https://github.com/Suthankan1/voltgrid/pull/1205) | `2bddb3c1…` | `88a857e7…` | **MERGED** |
+| 04 | #596 | ENG-203-04 | [#1206](https://github.com/Suthankan1/voltgrid/pull/1206) | `15e5c464…` | `1b92df7a…` | **MERGED** |
+| 05 | #597 | ENG-203-05 | [#1207](https://github.com/Suthankan1/voltgrid/pull/1207) | `8ba3e286…` | `ddb4ecfe…` | **MERGED** |
+| 06 | #598 | ENG-203-06 | [#1208](https://github.com/Suthankan1/voltgrid/pull/1208) | `047135da…` | `75556d06…` | **MERGED** |
+| 07 | #599 | ENG-203-07 | [#1209](https://github.com/Suthankan1/voltgrid/pull/1209) | `1d170de6…` | `80a7f0ca…` | **MERGED** (issue CLOSED) |
+| 08 | #600 | ENG-203-08 | [#1210](https://github.com/Suthankan1/voltgrid/pull/1210) | `9f61b3bb…` | `4b55b008…` | **MERGED** (issue CLOSED); static SG/Compose only — live VPC OPEN |
+| 09–11 | #601–#603 | ENG-203-09…11 | — | — | — | **NOT_STARTED** (next) |
+
+Limitations preserved: live ACM/MSK/RDS/WSS cutover, production trusted-proxy CIDRs, Station `assign_public_ip=true` residual, Dependabot #1211 untouched.
 
 ## Batch 004 delivery checkpoint (historical — MERGED)
 
