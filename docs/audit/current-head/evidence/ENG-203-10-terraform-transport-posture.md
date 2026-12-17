@@ -4,7 +4,8 @@
 | --- | --- |
 | Task | `ENG-203-10` / #602 |
 | Parent | #5 (VG-203) |
-| Audited baseline | Cumulative tip `589e257f6e8a7fd7098f3c57470861ac921c3072` (ENG-203-09 freeze / #1213) |
+| Audited baseline | Cumulative tip `589e257f6e8a7fd7098f3c57470861ac921c3072`
+| Tested SHA | `9eb173ba8007112135292a1b0c37a2b0b1495007` (signed) (ENG-203-09 freeze / #1213) |
 | Classification | VERIFY (credit existing Terraform + ENG-203-08 reachability; add offline posture gate) |
 | Disposition | No infrastructure mutation; no apply |
 
