@@ -10,7 +10,7 @@
 | --- | --- |
 | Active batch | Batch 008 remaining: ENG-203-10…11 (#602–#603), then VG-204 / VG-205 |
 | Latest completed task (technical) | ENG-203-09 (#601) frozen merge-ready [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) tip `589e257f…` |
-| Active task / branch / PR | ENG-203-10 (#602) on `cursor/b008-eng-203-10-terraform-fd24` (agent-active) |
+| Active task / branch / PR | ENG-203-10 (#602) [#1214](https://github.com/Suthankan1/voltgrid/pull/1214) on `cursor/b008-eng-203-10-terraform-fd24` |
 | Verified cumulative candidate | Ancestor [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) tip `589e257f…`; ENG-203-10 tip descends from it. Main still `44789c29…` until owner merges #1213+ |
 | Exact next dependency-ready task | After ENG-203-10 freeze: ENG-203-11 (#603). Do **not** claim live VPC/ACM/MSK/RDS plan or VG-202 external gates closed. |
 | Open delivery PRs (merge order) | Frozen [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) → ENG-203-10 tip; Dependabot [#1211](https://github.com/Suthankan1/voltgrid/pull/1211) untouched |
@@ -90,7 +90,7 @@ Ledger `verified_sha` holds the evidenced tested tip (not the GitHub merge commi
 | 07 | #599 | ENG-203-07 | [#1209](https://github.com/Suthankan1/voltgrid/pull/1209) | `1d170de6…` | `80a7f0ca…` | **MERGED** (issue CLOSED) |
 | 08 | #600 | ENG-203-08 | [#1210](https://github.com/Suthankan1/voltgrid/pull/1210) | `9f61b3bb…` | `4b55b008…` | **MERGED** (issue CLOSED); static SG/Compose only — live VPC OPEN |
 | 09 | #601 | ENG-203-09 | [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) | tip `589e257f…` (tested `98c735fc…`) | — | **VERIFIED** freeze; RC SUCCESS on tip |
-| 10 | #602 | ENG-203-10 | — | tip pending push | — | **PR_OPEN** (agent-active); AWS plan BLOCKED_ENVIRONMENT |
+| 10 | #602 | ENG-203-10 | [#1214](https://github.com/Suthankan1/voltgrid/pull/1214) | tip pending CI | — | **PR_OPEN** (agent-active); AWS plan BLOCKED_ENVIRONMENT |
 | 11 | #603 | ENG-203-11 | — | — | — | **NOT_STARTED** (next after 10 freeze) |
 
 Limitations preserved: live ACM/MSK/RDS/WSS cutover, production trusted-proxy CIDRs, Station `assign_public_ip=true` residual, Dependabot #1211 untouched.
