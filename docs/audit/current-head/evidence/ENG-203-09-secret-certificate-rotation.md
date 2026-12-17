@@ -5,6 +5,7 @@
 | Task | `ENG-203-09` / #601 |
 | Parent | #5 (VG-203) |
 | Audited baseline | `44789c2960256e9681871db88758ca8b5e1b00f9` (`origin/main` after #1212) |
+| Tested SHA | `98c735fc23761a34eae97e5050b2a891854fd917` (signed) |
 | Credit | ENG-202-02/04/10/11; ENG-203-02…06 dual-trust and credential lifecycle; ADR 0011 / 0018 |
 | Classification | VERIFY → IMPLEMENT (HTTP dual-trust cell) + ALREADY_VERIFIED (other planes re-run) |
 
