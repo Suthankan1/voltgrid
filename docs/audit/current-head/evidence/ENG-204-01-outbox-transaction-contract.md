@@ -105,4 +105,4 @@ test)
 | Station suites | 15/0/0 |
 | Operations suites | 10/0/0 |
 | Artifacts | `/opt/cursor/artifacts/eng-204-01-station-outbox-contract.log`, `/opt/cursor/artifacts/eng-204-01-ops-consumer-contract.log` |
-| PR | opening on `cursor/b008-eng-204-01-outbox-fd24` |
+| PR | [#1217](https://github.com/Suthankan1/voltgrid/pull/1217) tip `b3f50862…` |
