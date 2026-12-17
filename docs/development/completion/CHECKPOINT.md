@@ -89,7 +89,7 @@ Ledger `verified_sha` holds the evidenced tested tip (not the GitHub merge commi
 | 06 | #598 | ENG-203-06 | [#1208](https://github.com/Suthankan1/voltgrid/pull/1208) | `047135da…` | `75556d06…` | **MERGED** |
 | 07 | #599 | ENG-203-07 | [#1209](https://github.com/Suthankan1/voltgrid/pull/1209) | `1d170de6…` | `80a7f0ca…` | **MERGED** (issue CLOSED) |
 | 08 | #600 | ENG-203-08 | [#1210](https://github.com/Suthankan1/voltgrid/pull/1210) | `9f61b3bb…` | `4b55b008…` | **MERGED** (issue CLOSED); static SG/Compose only — live VPC OPEN |
-| 09 | #601 | ENG-203-09 | [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) | tip `d494f8b3…` (tested `98c735fc…`) | — | **VERIFIED** frozen merge-ready; RC SUCCESS; Codex clean on `beb6217` |
+| 09 | #601 | ENG-203-09 | [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) | tip `33abfdec…` (tested `98c735fc…`) | — | **VERIFIED** freeze; RC re-trigger after membership Maven flake on `218e37a5` |
 | 10–11 | #602–#603 | ENG-203-10…11 | — | — | — | **NOT_STARTED** (next after 09 freeze) |
 
 Limitations preserved: live ACM/MSK/RDS/WSS cutover, production trusted-proxy CIDRs, Station `assign_public_ip=true` residual, Dependabot #1211 untouched.
