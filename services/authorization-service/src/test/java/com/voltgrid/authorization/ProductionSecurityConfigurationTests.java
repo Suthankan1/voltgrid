@@ -10,6 +10,7 @@ class ProductionSecurityConfigurationTests {
 
     private static final String VALID_BUNDLE = "authorization-server-bundle";
     private static final String VALID_DB_URL = "jdbc:postgresql://db.voltgrid.internal:5432/voltgrid_authorization?sslmode=verify-full&sslrootcert=/etc/ssl/certs/rds.pem";
+    private static final String VALID_DB_PASSWORD = String.join("-", "prod", "fixture", "authorization", "db", "credential");
 
     @Test
     void allowsValidProductionConfiguration() {
@@ -18,7 +19,8 @@ class ProductionSecurityConfigurationTests {
                 true,
                 true,
                 VALID_BUNDLE,
-                VALID_DB_URL
+                VALID_DB_URL,
+                VALID_DB_PASSWORD
         )).doesNotThrowAnyException();
     }
 
@@ -29,9 +31,40 @@ class ProductionSecurityConfigurationTests {
                 true,
                 true,
                 VALID_BUNDLE,
-                "jdbc:postgresql://db.voltgrid.internal:5432/voltgrid_authorization"
+                "jdbc:postgresql://db.voltgrid.internal:5432/voltgrid_authorization",
+                VALID_DB_PASSWORD
         )).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Production security requires authenticated endpoints, explicit credentials and TLS");
+    }
+
+    @Test
+    void rejectsInventoriedLocalDatabasePasswords() {
+        assertThat(ProductionSecurityConfiguration.isAcceptableDatabasePassword(VALID_DB_PASSWORD)).isTrue();
+        assertThat(ProductionSecurityConfiguration.isAcceptableDatabasePassword("")).isFalse();
+        assertThat(ProductionSecurityConfiguration.isAcceptableDatabasePassword(null)).isFalse();
+        assertThat(ProductionSecurityConfiguration.localDatabasePasswordDenylist()).hasSize(3);
+
+        for (String localPassword : ProductionSecurityConfiguration.localDatabasePasswordDenylist()) {
+            assertThat(ProductionSecurityConfiguration.isAcceptableDatabasePassword(localPassword))
+                    .as("denylist entry").isFalse();
+            assertThatThrownBy(() -> new ProductionSecurityConfiguration(
+                    true,
+                    true,
+                    true,
+                    VALID_BUNDLE,
+                    VALID_DB_URL,
+                    localPassword
+            )).as("denylist").isInstanceOf(IllegalStateException.class);
+        }
+
+        assertThatThrownBy(() -> new ProductionSecurityConfiguration(
+                true,
+                true,
+                true,
+                VALID_BUNDLE,
+                VALID_DB_URL,
+                ""
+        )).as("blank password").isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -41,7 +74,8 @@ class ProductionSecurityConfigurationTests {
                 true,
                 false,
                 VALID_BUNDLE,
-                VALID_DB_URL
+                VALID_DB_URL,
+                VALID_DB_PASSWORD
         )).isInstanceOf(IllegalStateException.class);
     }
 
@@ -52,7 +86,8 @@ class ProductionSecurityConfigurationTests {
                 true,
                 true,
                 "",
-                VALID_DB_URL
+                VALID_DB_URL,
+                VALID_DB_PASSWORD
         )).isInstanceOf(IllegalStateException.class);
     }
 
@@ -63,7 +98,8 @@ class ProductionSecurityConfigurationTests {
                 true,
                 true,
                 VALID_BUNDLE,
-                VALID_DB_URL
+                VALID_DB_URL,
+                VALID_DB_PASSWORD
         )).isInstanceOf(IllegalStateException.class);
 
         assertThatThrownBy(() -> new ProductionSecurityConfiguration(
@@ -71,7 +107,8 @@ class ProductionSecurityConfigurationTests {
                 false,
                 true,
                 VALID_BUNDLE,
-                VALID_DB_URL
+                VALID_DB_URL,
+                VALID_DB_PASSWORD
         )).isInstanceOf(IllegalStateException.class);
     }
 

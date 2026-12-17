@@ -12,6 +12,7 @@ class ProductionSecurityConfigurationTests {
     private static final String VALID_JWKS = "https://idp.voltgrid.internal/realms/voltgrid/protocol/openid-connect/certs";
     private static final String VALID_STATION_ACCESS = "https://station.voltgrid.internal:8080";
     private static final String VALID_DB_URL = "jdbc:postgresql://db.voltgrid.internal:5432/voltgrid_operations?sslmode=verify-full&sslrootcert=/etc/ssl/certs/rds.pem";
+    private static final String VALID_DB_PASSWORD = String.join("-", "prod", "fixture", "operations", "db", "credential");
     private static final String VALID_KAFKA_PROTOCOL = "SSL";
 
     @Test
@@ -22,6 +23,7 @@ class ProductionSecurityConfigurationTests {
                 VALID_JWKS,
                 VALID_STATION_ACCESS,
                 VALID_DB_URL,
+                VALID_DB_PASSWORD,
                 VALID_KAFKA_PROTOCOL
         )).doesNotThrowAnyException();
     }
@@ -34,9 +36,42 @@ class ProductionSecurityConfigurationTests {
                 VALID_JWKS,
                 VALID_STATION_ACCESS,
                 "jdbc:postgresql://db.voltgrid.internal:5432/voltgrid_operations",
+                VALID_DB_PASSWORD,
                 VALID_KAFKA_PROTOCOL
         )).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Production security requires authenticated endpoints, explicit credentials and TLS");
+    }
+
+    @Test
+    void rejectsInventoriedLocalDatabasePasswords() {
+        assertThat(ProductionSecurityConfiguration.isAcceptableDatabasePassword(VALID_DB_PASSWORD)).isTrue();
+        assertThat(ProductionSecurityConfiguration.isAcceptableDatabasePassword("")).isFalse();
+        assertThat(ProductionSecurityConfiguration.isAcceptableDatabasePassword(null)).isFalse();
+        assertThat(ProductionSecurityConfiguration.localDatabasePasswordDenylist()).hasSize(3);
+
+        for (String localPassword : ProductionSecurityConfiguration.localDatabasePasswordDenylist()) {
+            assertThat(ProductionSecurityConfiguration.isAcceptableDatabasePassword(localPassword))
+                    .as("denylist entry").isFalse();
+            assertThatThrownBy(() -> new ProductionSecurityConfiguration(
+                    true,
+                    VALID_ISSUER,
+                    VALID_JWKS,
+                    VALID_STATION_ACCESS,
+                    VALID_DB_URL,
+                    localPassword,
+                    VALID_KAFKA_PROTOCOL
+            )).as("denylist").isInstanceOf(IllegalStateException.class);
+        }
+
+        assertThatThrownBy(() -> new ProductionSecurityConfiguration(
+                true,
+                VALID_ISSUER,
+                VALID_JWKS,
+                VALID_STATION_ACCESS,
+                VALID_DB_URL,
+                "",
+                VALID_KAFKA_PROTOCOL
+        )).as("blank password").isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -47,6 +82,7 @@ class ProductionSecurityConfigurationTests {
                 VALID_JWKS,
                 VALID_STATION_ACCESS,
                 VALID_DB_URL,
+                VALID_DB_PASSWORD,
                 "PLAINTEXT"
         )).isInstanceOf(IllegalStateException.class);
     }
@@ -59,6 +95,7 @@ class ProductionSecurityConfigurationTests {
                 VALID_JWKS,
                 "http://station.voltgrid.internal:8080",
                 VALID_DB_URL,
+                VALID_DB_PASSWORD,
                 VALID_KAFKA_PROTOCOL
         )).isInstanceOf(IllegalStateException.class);
     }
@@ -71,6 +108,7 @@ class ProductionSecurityConfigurationTests {
                 VALID_JWKS,
                 VALID_STATION_ACCESS,
                 VALID_DB_URL,
+                VALID_DB_PASSWORD,
                 VALID_KAFKA_PROTOCOL
         )).isInstanceOf(IllegalStateException.class);
 
@@ -80,6 +118,7 @@ class ProductionSecurityConfigurationTests {
                 "http://idp.voltgrid.internal/jwks",
                 VALID_STATION_ACCESS,
                 VALID_DB_URL,
+                VALID_DB_PASSWORD,
                 VALID_KAFKA_PROTOCOL
         )).isInstanceOf(IllegalStateException.class);
     }

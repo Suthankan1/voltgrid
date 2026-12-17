@@ -2,23 +2,23 @@
 
 ## Live header (authoritative)
 
-**Observation time (UTC):** 2026-12-17T12:55:00Z
+**Observation time (UTC):** 2026-12-17T13:05:00Z
 **Observed `origin/main`:** `aebc02ef312639f7e359b886bf21c8fde6005608` (#1213 ENG-203-09 merged; Batch 008 software 9/11 on main)
 **This SHA is a snapshot of main, not the hash of the commit that contains this file.**
 
 | Field | Current value |
 | --- | --- |
-| Active batch | Batch 008 remaining: ENG-203-11 (#603), then VG-204 / VG-205 |
+| Active batch | Batch 008 remaining: ENG-203-11 (#603) agent-active, then VG-204 / VG-205 |
 | Latest completed task (technical) | ENG-203-10 (#602) frozen merge-ready [#1214](https://github.com/Suthankan1/voltgrid/pull/1214) tip `ed5ff9dd…`; ENG-203-09 MERGED |
-| Active task / branch / PR | None agent-active. ENG-203-10 frozen [#1214](https://github.com/Suthankan1/voltgrid/pull/1214). Next: ENG-203-11 (#603). |
+| Active task / branch / PR | ENG-203-11 (#603) [#1216](https://github.com/Suthankan1/voltgrid/pull/1216) on `cursor/b008-eng-203-11-local-profile-clean-fd24` (supersedes #1215) |
 | Verified cumulative candidate | ENG-203-10 tip `ed5ff9dd…` (descendant of main `aebc02ef…` via ordinary merge ancestry); next branch from this tip |
-| Exact next dependency-ready task | ENG-203-11 (#603) isolated local profile. Do **not** claim live VPC/ACM/MSK/RDS plan or VG-202 external gates closed. |
-| Open delivery PRs (merge order) | Frozen [#1214](https://github.com/Suthankan1/voltgrid/pull/1214) then next tip; Dependabot [#1211](https://github.com/Suthankan1/voltgrid/pull/1211) untouched |
+| Exact next dependency-ready task | Complete ENG-203-11 freeze then VG-204 ENG-204-01 (#604). Do **not** claim live VPC/ACM/MSK/RDS plan or VG-202 external gates closed. |
+| Open delivery PRs (merge order) | Frozen [#1214](https://github.com/Suthankan1/voltgrid/pull/1214) → [#1216](https://github.com/Suthankan1/voltgrid/pull/1216) (supersedes #1215); Dependabot [#1211](https://github.com/Suthankan1/voltgrid/pull/1211) untouched |
 | Owner merge method | Ordinary merge commits; never squash cumulative layers; agent does not merge. |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
 | Cloud environment | VoltGrid Development; Build identifier **not exposed**. Usage **not exposed**. Java 25, Node v22 / pnpm 10, Docker up, OpenSSL 3.0.13, Terraform **1.16.3** installed ephemerally for ENG-203-10 offline gates. |
 | Effective main rules (read-only) | Ruleset `28591373` (`VoltGrid main verification`) **active** on `refs/heads/main`. Reconcile with [REQUIRED-CHECKS.md](REQUIRED-CHECKS.md) / [B-GOV](BLOCKERS.md). |
-| Safe resume | `git fetch origin --prune && git rev-parse origin/main`; start ENG-203-11 from tip `ed5ff9dd…`; never force-push main; never delete remote refs |
+| Safe resume | `git fetch origin --prune && git rev-parse origin/main`; continue ENG-203-11 from tip `077b3734…`; never force-push main; never delete remote refs |
 
 ### Issue-state vs acceptance discrepancies (preserve both)
 
@@ -91,7 +91,7 @@ Ledger `verified_sha` holds the evidenced tested tip (not the GitHub merge commi
 | 08 | #600 | ENG-203-08 | [#1210](https://github.com/Suthankan1/voltgrid/pull/1210) | `9f61b3bb…` | `4b55b008…` | **MERGED** (issue CLOSED); static SG/Compose only — live VPC OPEN |
 | 09 | #601 | ENG-203-09 | [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) | tested `98c735fc…` | `aebc02ef…` | **MERGED** ordinary merge |
 | 10 | #602 | ENG-203-10 | [#1214](https://github.com/Suthankan1/voltgrid/pull/1214) | tip `ed5ff9dd…` (tested `9eb173ba…`) | — | **VERIFIED** freeze; RC SUCCESS; Codex clean; AWS plan BLOCKED_ENVIRONMENT |
-| 11 | #603 | ENG-203-11 | — | — | — | **NOT_STARTED** (next after 10 freeze) |
+| 11 | #603 | ENG-203-11 | [#1216](https://github.com/Suthankan1/voltgrid/pull/1216) | tip `fbc082bb…` | — | **PR_OPEN** (agent-active; supersedes #1215 GG history) |
 
 Limitations preserved: live ACM/MSK/RDS/WSS cutover, production trusted-proxy CIDRs, Station `assign_public_ip=true` residual, Dependabot #1211 untouched.
 

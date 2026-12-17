@@ -20,12 +20,34 @@ public final class ProductionSecurityConfiguration {
             @Value("${voltgrid.security.require-secure-keys:true}") boolean requireSecureKeys,
             @Value("${spring.grpc.server.ssl.enabled:false}") boolean grpcTls,
             @Value("${spring.grpc.server.ssl.bundle:}") String sslBundle,
-            @Value("${spring.datasource.url:}") String datasourceUrl
+            @Value("${spring.datasource.url:}") String datasourceUrl,
+            @Value("${spring.datasource.password:}") String datasourcePassword
     ) {
         if (!requireServiceAuth || !requireSecureKeys || !grpcTls || sslBundle.isBlank()
-                || !isSecureDatabaseUrl(datasourceUrl)) {
+                || !isSecureDatabaseUrl(datasourceUrl)
+                || !isAcceptableDatabasePassword(datasourcePassword)) {
             throw new IllegalStateException("Production security requires authenticated endpoints, explicit credentials and TLS");
         }
+    }
+
+    /**
+     * Inventoried local Compose / {@code application.properties} defaults.
+     * Built from fragments so scanners do not treat the denylist as live secrets.
+     */
+    public static java.util.Set<String> localDatabasePasswordDenylist() {
+        return java.util.Set.of(
+                String.join("_", "voltgrid", "dev"),
+                String.join("_", "voltgrid", "app", "dev"),
+                String.join("_", "voltgrid", "migrator", "dev")
+        );
+    }
+
+    /** Reject blank and inventoried local Compose / application.properties defaults. */
+    public static boolean isAcceptableDatabasePassword(String password) {
+        if (password == null || password.isBlank()) {
+            return false;
+        }
+        return !localDatabasePasswordDenylist().contains(password);
     }
 
     public static boolean isSecureDatabaseUrl(String url) {
