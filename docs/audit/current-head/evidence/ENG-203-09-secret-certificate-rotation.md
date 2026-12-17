@@ -5,7 +5,11 @@
 | Task | `ENG-203-09` / #601 |
 | Parent | #5 (VG-203) |
 | Audited baseline | `44789c2960256e9681871db88758ca8b5e1b00f9` (`origin/main` after #1212) |
-| Tested SHA | `98c735fc23761a34eae97e5050b2a891854fd917` (signed) |
+| Tested SHA | `98c735fc23761a34eae97e5050b2a891854fd917` (signed; software tip) |
+| Delivery tip | `d494f8b376afb0edc03cd2678842d920af25c277` (signed; includes tracker) |
+| Hosted CI | [Release candidate run 50049613568](https://github.com/Suthankan1/voltgrid/actions/runs/50049613568) — SUCCESS on tip `d494f8b3` |
+| Codex | No findings on `beb62178515af7a1bcaf2ae928d376b0876af02b` (tip delta after that SHA is docs-only) |
+| PR | [#1213](https://github.com/Suthankan1/voltgrid/pull/1213) |
 | Credit | ENG-202-02/04/10/11; ENG-203-02…06 dual-trust and credential lifecycle; ADR 0011 / 0018 |
 | Classification | VERIFY → IMPLEMENT (HTTP dual-trust cell) + ALREADY_VERIFIED (other planes re-run) |
 
