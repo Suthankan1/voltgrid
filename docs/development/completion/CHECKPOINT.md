@@ -2,23 +2,23 @@
 
 ## Live header (authoritative)
 
-**Observation time (UTC):** 2026-12-17T13:40:00Z
-**Observed `origin/main`:** `d4ab82d0bc30ad7a03e6d78f21e6f968443551ad` (#1216 ENG-203-11 merged; Batch 008 / VG-203 technical deliveries 11/11 on main)
+**Observation time (UTC):** 2026-12-17T14:45:00Z
+**Observed `origin/main`:** `0f5b3870cc094d0bf721a05bd8f8731c6c42aade` (#1217 ENG-204-01 merged; VG-203 complete; VG-204 started)
 **This SHA is a snapshot of main, not the hash of the commit that contains this file.**
 
 | Field | Current value |
 | --- | --- |
-| Active batch | VG-204 (ENG-204-01…11); VG-203 complete on main |
-| Latest completed task (technical) | ENG-203-11 (#603) MERGED [#1216](https://github.com/Suthankan1/voltgrid/pull/1216) merge `d4ab82d0…`; ENG-203-10 MERGED [#1214](https://github.com/Suthankan1/voltgrid/pull/1214) merge `6c32b14f…` |
-| Active task / branch / PR | ENG-204-01 (#604) on `cursor/b008-eng-204-01-outbox-fd24` (VERIFY outbox transaction contract) |
-| Verified cumulative candidate | `origin/main` `d4ab82d0…` |
-| Exact next dependency-ready task | Complete ENG-204-01 evidence + focused Testcontainers verification, then ENG-204-02 (#605). Do **not** claim exactly-once or live VPC/ACM/MSK/RDS. |
-| Open delivery PRs (merge order) | ENG-204-01 (opening); Dependabot [#1211](https://github.com/Suthankan1/voltgrid/pull/1211) untouched |
+| Active batch | VG-204 (ENG-204-02…11); ENG-204-01 MERGED |
+| Latest completed task (technical) | ENG-204-01 (#604) MERGED [#1217](https://github.com/Suthankan1/voltgrid/pull/1217) merge `0f5b3870…` (tested `8f1900ab…` / tip `b9f91da0…`) |
+| Active task / branch / PR | ENG-204-02 (#605) on `cursor/b008-eng-204-02-ordering-fd24` (VERIFY same-aggregate outbox ordering) |
+| Verified cumulative candidate | `origin/main` `0f5b3870…` |
+| Exact next dependency-ready task | Complete ENG-204-02 VERIFY, then ENG-204-03 (#606). Do **not** claim global ordering or exactly-once. |
+| Open delivery PRs (merge order) | ENG-204-02 (opening); Dependabot [#1211](https://github.com/Suthankan1/voltgrid/pull/1211) untouched |
 | Owner merge method | Ordinary merge commits; never squash cumulative layers; agent does not merge. |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
 | Cloud environment | VoltGrid Development; Build identifier **not exposed**. Usage **not exposed**. Java 25, Node v22 / pnpm 10, Docker up, OpenSSL 3.0.13. |
 | Effective main rules (read-only) | Ruleset `28591373` (`VoltGrid main verification`) **active** on `refs/heads/main`. Reconcile with [REQUIRED-CHECKS.md](REQUIRED-CHECKS.md) / [B-GOV](BLOCKERS.md). |
-| Safe resume | `git fetch origin --prune && git rev-parse origin/main`; continue ENG-204-01 on `cursor/b008-eng-204-01-outbox-fd24`; never force-push main; never delete remote refs |
+| Safe resume | `git fetch origin --prune && git rev-parse origin/main`; continue ENG-204-02 on `cursor/b008-eng-204-02-ordering-fd24`; never force-push main; never delete remote refs |
 
 ### Issue-state vs acceptance discrepancies (preserve both)
 
