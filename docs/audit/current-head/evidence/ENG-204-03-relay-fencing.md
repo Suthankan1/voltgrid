@@ -62,5 +62,5 @@ test)
 | Static gate | `verify-vg204-relay-fencing-contract.py` exit 0 |
 | Artifacts | `/opt/cursor/artifacts/eng-204-03-station-fencing.log`, `eng-204-03-static-gate.log` |
 | Tested SHA | `3084c287e7144ecb793ee86df891db0edf0bf69a` (signed) |
-| PR | opening |
+| PR | [#1219](https://github.com/Suthankan1/voltgrid/pull/1219) |
 
