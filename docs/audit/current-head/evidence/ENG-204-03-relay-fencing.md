@@ -61,5 +61,6 @@ test)
 | Station suites | MultiInstanceOwnership 4/0/0; ScheduledRelay 4/0/0; RelayIntegration 2/0/0; ClaimConcurrency 1/0/0 (**11/0/0**) |
 | Static gate | `verify-vg204-relay-fencing-contract.py` exit 0 |
 | Artifacts | `/opt/cursor/artifacts/eng-204-03-station-fencing.log`, `eng-204-03-static-gate.log` |
+| Tested SHA | `3084c287e7144ecb793ee86df891db0edf0bf69a` (signed) |
 | PR | opening |
 
