@@ -78,5 +78,6 @@ test)
 | Static gates | retry contract exit 0; quarantine contract exit 0 |
 | Artifacts | `/opt/cursor/artifacts/eng-204-04-station-retry.log`, `eng-204-04-ops-retry.log`, `eng-204-04-quarantine.log`, `eng-204-04-retry-gate.log` |
 | Tested SHA | `6a2a267642b7f455dffe0aed7e3aecc81c8a3d4b` (signed) |
+| Hosted CI first attempt | RC run [50729066602](https://github.com/Suthankan1/voltgrid/actions/runs/50729066602) failed membership fixture **build** on Maven Central `429 Too Many Requests` (`spring-boot-starter-parent:4.1.3`). Unrelated to this VERIFY delivery; retriggered. |
 | PR | [#1220](https://github.com/Suthankan1/voltgrid/pull/1220) |
 
