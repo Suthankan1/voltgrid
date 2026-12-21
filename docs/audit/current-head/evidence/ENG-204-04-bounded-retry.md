@@ -77,5 +77,6 @@ test)
 | Operations suites | StationStatusFailureE2E 2/0/0 |
 | Static gates | retry contract exit 0; quarantine contract exit 0 |
 | Artifacts | `/opt/cursor/artifacts/eng-204-04-station-retry.log`, `eng-204-04-ops-retry.log`, `eng-204-04-quarantine.log`, `eng-204-04-retry-gate.log` |
+| Tested SHA |  (signed) |
 | PR | opening |
 
