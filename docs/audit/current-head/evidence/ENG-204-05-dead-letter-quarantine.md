@@ -74,5 +74,5 @@ test)
 | Static gates | quarantine contract exit 0; DLT/receipt integrity exit 0 |
 | Artifacts | `/opt/cursor/artifacts/eng-204-05-station-quarantine.log`, `eng-204-05-ops-dlt.log`, `eng-204-05-handler.log` |
 | Tested SHA | `ad88fb50b806c9cbe8e886cc5ae6d658d51911e3` (signed) |
-| PR | opening |
+| PR | [#1221](https://github.com/Suthankan1/voltgrid/pull/1221) |
 
