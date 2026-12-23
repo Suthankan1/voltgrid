@@ -13,7 +13,7 @@
 | Active task / branch / PR | ENG-204-06 (#609) on `cursor/b008-eng-204-06-idempotency-fd24` (VERIFY consumer idempotency) |
 | Verified cumulative candidate | `origin/main` `cf4fd7fb…` |
 | Exact next dependency-ready task | Complete ENG-204-06 VERIFY, then ENG-204-07 (#610). Do **not** claim Kafka exactly-once. |
-| Open delivery PRs (merge order) | ENG-204-06 (opening); Dependabot [#1211](https://github.com/Suthankan1/voltgrid/pull/1211) untouched |
+| Open delivery PRs (merge order) | ENG-204-06 [#1222](https://github.com/Suthankan1/voltgrid/pull/1222); Dependabot [#1211](https://github.com/Suthankan1/voltgrid/pull/1211) untouched |
 | Owner merge method | Ordinary merge commits; never squash cumulative layers; agent does not merge. |
 | Tracker (validator) | 600 tasks; statuses derived by `validate_tracker.py` (do not hand-copy counts) |
 | Cloud environment | VoltGrid Development; Build identifier **not exposed**. Usage **not exposed**. Java 25, Node v22 / pnpm 10, Docker up, OpenSSL 3.0.13. |

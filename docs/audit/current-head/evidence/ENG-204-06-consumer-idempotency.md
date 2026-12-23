@@ -65,4 +65,4 @@ done
 | Concurrency reruns | 5/5 exit 0 |
 | Artifacts | `/opt/cursor/artifacts/eng-204-06-ops-idempotency.log` |
 | Tested SHA | `cf4fd7fbe702f0b172d54ff702b9c89499d86160` (current main; production sources unchanged) |
-| PR | pending |
+| PR | [#1222](https://github.com/Suthankan1/voltgrid/pull/1222) |
