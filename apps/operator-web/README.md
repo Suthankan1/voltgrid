@@ -53,7 +53,7 @@ For the isolated local fixture, `OIDC_LOCAL_HTTP=true` requires both the app and
 
 ## Verification Commands
 
-Run these commands from `apps/operator-web` with Node 24 or later and `pnpm@12.4.2`. Browser suites also require the local OIDC fixture and the client and password variables in the [fixture guide](../../integration-tests/oidc/README.md).
+Run these commands from `apps/operator-web` with Node 24 or later and `pnpm@12.30.1`. Browser suites also require the local OIDC fixture and the client and password variables in the [fixture guide](../../integration-tests/oidc/README.md).
 
 ```sh
 pnpm install --frozen-lockfile
