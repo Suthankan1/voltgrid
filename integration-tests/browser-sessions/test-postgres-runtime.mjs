@@ -34,16 +34,33 @@ const processes = new Set();
 const containers = [];
 let fixtureDir, postgres, databasePort, issuer, browser, backend, backendUrl;
 
+function isTransientDockerRegistryError(detail) {
+  return /TLS handshake timeout|failed to fetch oauth token|failed to resolve reference|i\/o timeout|connection reset by peer|Temporary failure in name resolution|toomanyrequests|429 Too Many Requests|net\/http: request canceled/i.test(detail);
+}
+
+function sleepMs(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
 function docker(args, input) {
-  try {
-    return execFileSync("docker", args, { encoding: "utf8", input, timeout: 90_000, stdio: ["pipe", "pipe", "pipe"] }).trim();
-  } catch (error) {
-    const detail = [password, clientSecret, pgSecret, originalKey, nextKey].reduce(
-      (message, secret) => message.replaceAll(secret, "[redacted]"),
-      String(error.stderr ?? "").trim(),
-    );
-    throw new Error(`Docker fixture command ${args[0]} failed${detail ? ": " + detail : ""}`);
+  const attempts = args[0] === "run" || args[0] === "pull" ? 4 : 1;
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return execFileSync("docker", args, { encoding: "utf8", input, timeout: 90_000, stdio: ["pipe", "pipe", "pipe"] }).trim();
+    } catch (error) {
+      const detail = [password, clientSecret, pgSecret, originalKey, nextKey].reduce(
+        (message, secret) => message.replaceAll(secret, "[redacted]"),
+        String(error.stderr ?? "").trim(),
+      );
+      lastError = new Error(`Docker fixture command ${args[0]} failed${detail ? ": " + detail : ""}`);
+      if (attempt === attempts || !isTransientDockerRegistryError(detail)) {
+        throw lastError;
+      }
+      sleepMs(attempt * 2000);
+    }
   }
+  throw lastError;
 }
 
 function launch(args) {
